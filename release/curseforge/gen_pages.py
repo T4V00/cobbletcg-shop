@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CF = 'https://www.curseforge.com/minecraft/mc-mods/'
 GH_MOD = 'https://github.com/T4V00/cobbletcg-shop'
 GH_API = 'https://github.com/T4V00/masterball-api'
-GH_REL = GH_MOD + '/releases/tag/v1.1.0'
+GH_REL = GH_MOD + '/releases/tag/v1.4.0'
 
 PROJ = {
     ('mod', 'fabric'): dict(name='MasterBall Traders Co.', slug='masterball-traders-co',
@@ -133,17 +133,15 @@ def mod_page(loader):
     s.append(h2('📥', 'Pick your loader', CYAN))
     s.append(loader_table())
     s.append(HR)
-    s.append(h2('🎉', 'Version 1.1 — the shop gets real', PINK))
+    s.append(h2('🎉', 'Version 1.4 — faster, brighter, bigger', PINK))
     s.append(table([
-        ['🔒 <strong>Open / closed shop</strong>', 'Close it and customers, events and thieves stop. Break your shop block and <strong>nothing is lost</strong>: money, stats, staff and reviews come back when you place it.'],
-        ['🧑‍💼 <strong>Better staff</strong>', 'Cashiers walk up to customers, <strong>cashier upgrades</strong> (one even handles hagglers), <strong>up to 3 guards</strong> and a clear Upgrades tab.'],
-        ['💰 <strong>Smarter register</strong>', 'Withdraw by percentage with a confirmation, or deposit money. Tips are capped at $50,000.'],
-        ['🗣️ <strong>Customers with charm</strong>', 'A simpler haggling window. Got a good offer? Don\'t get greedy: tell a <strong>joke</strong>, a <strong>story</strong> or a <strong>compliment</strong> for a bigger tip. 1,000+ new lines and 200+ Latin American names.'],
-        ['🧹 <strong>Clean &amp; pretty</strong>', 'Mop up droppings, clean graffiti, raise the new <strong>decoration bar</strong>, and show off statues, a 3-block-wide shutter and ten new decor pieces.'],
-        ['🎩 <strong>New faces</strong>', 'The <strong>Mayor</strong> collects taxes (refuse and face his Cobblemon team), robbed collectors fight back, Scalpers walk in, and the <strong>CREATive Engineer</strong> sells Create gear.'],
-        ['📱 <strong>Phone upgrades</strong>', 'Grade 10 prices, a <strong>Ranking app</strong> to dethrone <strong>Don Cobbledome</strong>, owner of the Cobbledale Cobbledome, a $1,000,000 loan and a call to the Furniture Seller.'],
-        ['🧤 <strong>New toys</strong>', '<strong>Box-Opening Gloves</strong>, binders that never drop on death, set-completion rewards, shelf markup, new gambling tables and sounds.'],
-        ['🎲 <strong>Harder pulls</strong>', 'Much rarer hits and high grades: a booster box only rarely pays for itself.'],
+        ['⚡ <strong>Big performance pass</strong>', 'Shops, displays and statues off screen are no longer drawn, text and prices are cached, binders and the phone stop rebuilding every frame, lighter NPC and shop work on the server and smaller sync packets. Nothing was removed.'],
+        ['💡 <strong>40 new lights</strong>', '30 ceiling lamps (10 large, 10 medium, 10 small, 10 Pokémon-themed) and 10 new kinds of lighting, in a new Lighting category.'],
+        ['🏛️ <strong>Customer&#39;s Hall</strong>', 'A new <strong>11×10 wide hall</strong> that centres on your door, up to <strong>4 halls per shop</strong>, and customers arrive only on your halls. New marble art, lanterns and rope barriers.'],
+        ['🏰 <strong>A new MasterBall Mansion</strong>', 'Redesigned house and garden, <strong>chests</strong> with a welcome gift, every statue fixed, and a <strong>random legendary Pokémon</strong> living at your estate.'],
+        ['📦 <strong>Cleaner viewers</strong>', 'Booster packs are hidden from creative and REI/JEI/EMI by default (one config option shows them again).'],
+        ['🛠️ <strong>Fixes</strong>', 'Remote players no longer risk a crash from our mods when leaving a server, and the log now names any mod whose registry problem crashes them.'],
+        ['🧩 <strong>Also included</strong>', 'Everything from 1.2, 1.3 and 1.3.5: late-game Empire, theme park, quick Binder storing, a cleaning robot, a Pokémon repeller, sales history and more.'],
     ]))
     s.append(center(c('Full list in each file\'s changelog.', GREY)))
     s.append(HR)
@@ -163,7 +161,7 @@ def mod_page(loader):
     s.append(h2('🧰', 'Requirements', CYAN))
     s.append('<table style="width: 100%;"><tbody>'
              '<tr><td style="background-color: #3a2a55;"><strong></strong></td><td style="background-color: #3a2a55;"><strong>Mod</strong></td><td style="background-color: #3a2a55;"><strong>Notes</strong></td></tr>'
-             f'<tr><td>✅ <strong>Required</strong></td><td>{api_link} 0.3.1+</td><td>Cards, packs, rarities and card art.</td></tr>'
+             f'<tr><td>✅ <strong>Required</strong></td><td>{api_link} 0.4.0+</td><td>Cards, packs, rarities and card art.</td></tr>'
              + dollars +
              f'<tr><td>✅ <strong>Required</strong></td><td>{req_loader}</td><td>Minecraft 1.21.1 · Java 21</td></tr>'
              f'<tr><td>⭐ Recommended</td><td><a href="{CF}cobblemon">Cobblemon</a></td><td>Pokémon battles, the Mayor\'s team, event Pokémon and more.</td></tr>'
@@ -185,7 +183,7 @@ def mod_page(loader):
         'Inspired by <strong>TCG Card Shop Simulator</strong> and <strong>Pokémon TCG Pocket</strong>.',
         'Pokémon TCG rules engine from <a href="https://github.com/twinleafgg/twinleafgg">twinleaf.gg</a>, based on <a href="https://github.com/keeshii/ryuu-play">ryuu-play</a> (MIT, included).',
         'Market data from TCGplayer via <a href="https://tcgcsv.com">tcgcsv.com</a>.',
-        f'Source code and every jar: <a href="{GH_REL}">GitHub release v1.1.0</a>.',
+        f'Source code and every jar: <a href="{GH_REL}">GitHub release v1.4.0</a>.',
     ]))
     s.append(h2('🤖', 'AI disclosure', GREY))
     s.append('<p>Made with the help of <strong>Claude</strong> (Anthropic): code, procedurally generated textures, texts and balancing. '
@@ -219,6 +217,13 @@ def api_page(loader):
         ['🎨 <strong>Original art by default</strong>', 'Every card gets generated pixel art with a type-colored border and its real name. No official art is included.'],
         ['🖼️ <strong>Official art, if you want it</strong>', 'On first launch the API asks whether to download the official card art (~3 GB, resumable, with a progress bar). Change your mind any time with <strong>Y</strong> → <em>Download official art</em>.'],
         ['📁 <strong>Your own images</strong>', 'Drop images in <code>PNGS POKEMOMN</code> or the <code>imageFolder</code> set in <code>config/masterball-api.json</code>.'],
+    ]))
+    s.append(h2('🆕', 'New in 0.4.0', PINK))
+    s.append(ul([
+        'Booster packs are hidden from creative and REI/JEI/EMI by default. Show them with <code>showPacksInCreativeAndRecipeViewers</code> in <code>config/masterball-api.json</code>.',
+        'A registry audit in the log on world start: it names any mod whose registry problem makes players crash when they leave a server.',
+        'Safer disconnect handling, a card texture memory budget and a disk cache for the original art.',
+        'Same features on Fabric and NeoForge. Requires MasterBall Traders Co. 1.4.0.',
     ]))
     s.append(h2('🛠️', 'For mod developers', PURPLE))
     s.append('<p>Version 0.3.0 adds a loader-independent platform layer (<code>dev.masterball.api.platform</code>): networking, events, renderers, '
