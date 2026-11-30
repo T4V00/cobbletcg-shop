@@ -10,10 +10,8 @@ This release is mostly about performance: the mod should use much less CPU and m
 
 ## Old ScalperTCG / CobbleTCG worlds (API 0.4.0)
 
-- **The API no longer bundles the ScalperTCG/CobbleTCG world conversion.** API 0.4.0 (Fabric) does not convert `cobbletcg:` items, does not rescue placed ScalperTCG albums and pack boxes, and no longer declares that it breaks ScalperTCG. The NeoForge API never had this conversion, so nothing changes there.
-- The conversion is now a separate, optional Fabric mod: **MasterBall Traders ScalperTCG Migration 1.0.0** (`masterball-traders-scalpertcg-migration-1.0.0.jar`), **distributed on GitHub only**. When installed it does exactly what the API did up to 0.3.x.
-- **Players converting an old ScalperTCG world must install the migration mod from GitHub once:** back up the world, remove ScalperTCG, add the migration jar next to API 0.4.0, then load the world and visit the areas with old cards, albums and pack boxes. Afterwards it can be removed again (leaving it installed is harmless). While ScalperTCG is installed it does nothing.
-- Worlds that never used ScalperTCG do not need it. Card ids that MasterBall Traders Co. itself saved with the old `cobbletcg:` namespace (Binder, collection, wishlists) are still read correctly without it.
+- **The API no longer converts ScalperTCG/CobbleTCG worlds.** API 0.4.0 (Fabric) does not convert `cobbletcg:` items, does not rescue placed ScalperTCG albums and pack boxes, and no longer declares that it breaks ScalperTCG. The NeoForge API never had this conversion, so nothing changes there.
+- Card ids that MasterBall Traders Co. itself saved with the old `cobbletcg:` namespace (Binder, collection, wishlists) are still read correctly.
 
 ## NeoForge
 
@@ -134,6 +132,6 @@ Grouped by area, biggest expected wins first.
 
 ## Notes
 
-- The `masterball_api` selftest step now checks that the API alone converts no `cobbletcg:` ids; when the ScalperTCG Migration mod is installed it also runs the migration's own self-check (old ids, saved items, album rescue into a barrel).
+- The `masterball_api` selftest step now checks that the API alone converts no `cobbletcg:` ids.
 - New selftest steps: `render_caches`, `gui_caches`, `server_caches`, `sync_caches`, `api_caches`, `price_caches`, `lighting`, `halls`, `disconnect_safety` and `registry_audit`; `mansion` was extended.
 - A new client on an old server gets no answer to the new Empire single-system request, so an open system panel would stop refreshing until you return to the hub. Update client and server together.
