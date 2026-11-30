@@ -39,11 +39,15 @@ import net.minecraft.world.level.saveddata.SavedData;
  * <b>Player capital</b> = CobbleDollars in the wallet + money in the registers of all your shops (dormant ones too) + the
  * value of your shops (the price of each shop's tier) + assets: the market value of the stock on your shops' displays
  * (sealed boxes included; as last seen by ShopLife) and of the cards in your General Binders (graded slabs at their
- * graded value) - what you still owe the Wholesaler. The wallet of an offline player is the last one seen. Profit % =
+ * graded value), plus (1.3) the assets of your unlocked late-game Empire systems (EmpireSystem.assetValue) - what you
+ * still owe the Wholesaler. The wallet of an offline player is the last one seen. Profit % =
  * (revenue - costs) / revenue of all your shops.
  * <p>
  * Ordinary owners (ranks 11-100) get unique generated names (a collision is re-rolled). The app's request is limited to
  * one every {@link #ASK_COOLDOWN} ticks per player (each one scans every shop and binder of that player).
+ * <p>
+ * 1.3 (C2): a player who bought out Don Cobbledome's title (lategame.buyout.DonBuyout, last piece) is placed above
+ * everyone for good, Don included; real players' rows also carry how many franchises they own (lategame.franchise).
  * <p>
  * Every minute the capital of online players is refreshed; climbing to a better rank than ever before shows a phone
  * notice, and passing Don Cobbledome is announced to the whole server (once per player). Stored in the Overworld:
@@ -84,6 +88,10 @@ public final class Ranking extends SavedData {
         long wallet, capital, revenue, costs;
         int bestRank = Integer.MAX_VALUE;
         boolean beatDon;
+        /** 1.3 (C2): bought out Don Cobbledome's title (lategame.buyout.DonBuyout): #1 of the table for good. */
+        boolean crown;
+        /** 1.4.0 (O, B6): the capital parts the last refresh computed (not saved): send() reuses them instead of a second scan. */
+        long[] parts;
 
         CompoundTag write() {
             CompoundTag c = new CompoundTag();
@@ -94,6 +102,7 @@ public final class Ranking extends SavedData {
             c.putLong("k", costs);
             c.putInt("b", bestRank);
             c.putBoolean("d", beatDon);
+            if (crown) c.putBoolean("cr", true);
             return c;
         }
 
@@ -106,6 +115,7 @@ public final class Ranking extends SavedData {
             s.costs = c.getLong("k");
             s.bestRank = c.contains("b") ? c.getInt("b") : Integer.MAX_VALUE;
             s.beatDon = c.getBoolean("d");
+            s.crown = c.getBoolean("cr");
             return s;
         }
     }
@@ -120,7 +130,7 @@ public final class Ranking extends SavedData {
     }
 
     static void register() {
-        ServerEvents.TICK_END.register(s -> { if (s.getTickCount() % 1200 == 600) tick(s); });
+        ServerEvents.TICK_END.register(Ranking::tick);
         PlayerEvents.JOIN.register(p -> p.server.execute(() -> refresh(p, false)));
         PlayerEvents.LEAVE.register(p -> LAST_ASK.remove(p.getUUID()));
         ServerEvents.STOPPED.register(s -> { LAST_ASK.clear(); NAMES.clear(); });
@@ -201,23 +211,41 @@ public final class Ranking extends SavedData {
                 shops += ShopTier.byRank(z.tier).price;
                 stock += Math.max(0, z.stockValue);
             }
+        stock = sat(stock, dev.tcgshop.lategame.empire.Empire.assetValue(server, id)); // 1.3: late-game Empire assets (registered systems)
         Loans.Credit cr = Loans.peek(server, id);
         long owed = cr != null && cr.loan != null ? cr.loan.owed : 0;
         return new long[]{registers, shops, owed, stock, binderValue(server, id)};
     }
 
-    /** Market value of every card in the General Binders that player owns (print variants and graded slabs included). */
-    static long binderValue(MinecraftServer server, UUID id) {
+    /** The pre-1.4.0 binderValue (a fresh unit map per call) of those binders, for the selftest. */
+    public static long binderValueUncached(Iterable<dev.tcgshop.collection.BinderData> binders) {
         long v = 0;
         Map<String, Long> unit = new HashMap<>();
-        for (dev.tcgshop.collection.BinderData b : dev.tcgshop.collection.BinderRegistry.get(server).ownedBy(id)) {
+        for (dev.tcgshop.collection.BinderData b : binders) {
             for (Map.Entry<String, Integer> e : b.counts.entrySet()) {
                 if (e.getValue() <= 0) continue;
-                long u = unit.computeIfAbsent(e.getKey(), k -> {
-                    net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(k);
-                    net.minecraft.world.item.Item item = rl == null ? null : dev.masterball.api.card.CardInfo.item(rl);
-                    return item == null ? 0L : Math.max(0, dev.tcgshop.pricing.PriceService.priceCd(new net.minecraft.world.item.ItemStack(item)));
-                });
+                long u = unit.computeIfAbsent(e.getKey(), dev.tcgshop.pricing.StandardPrices::unitCdUncached);
+                v = sat(v, mul(u, e.getValue()));
+            }
+            for (dev.tcgshop.collection.BinderData.Special s : b.specials)
+                if (s.count > 0 && !s.stack.isEmpty()) v = sat(v, mul(Math.max(0, dev.tcgshop.shop.ShopServer.priceOf(s.stack, 1.0)), s.count));
+        }
+        return v;
+    }
+
+    /** Market value of every card in the General Binders that player owns (print variants and graded slabs included). */
+    static long binderValue(MinecraftServer server, UUID id) {
+        return binderValue(dev.tcgshop.collection.BinderRegistry.get(server).ownedBy(id));
+    }
+
+    /** binderValue of those binders (public for the selftest). */
+    public static long binderValue(Iterable<dev.tcgshop.collection.BinderData> binders) {
+        long v = 0;
+        for (dev.tcgshop.collection.BinderData b : binders) {
+            for (Map.Entry<String, Integer> e : b.counts.entrySet()) {
+                if (e.getValue() <= 0) continue;
+                // 1.4.0 (O, B6): server-wide standard unit prices, rebuilt when PriceService.revision() changes
+                long u = dev.tcgshop.pricing.StandardPrices.unitCd(e.getKey());
                 v = sat(v, mul(u, e.getValue()));
             }
             for (dev.tcgshop.collection.BinderData.Special s : b.specials)
@@ -253,7 +281,9 @@ public final class Ranking extends SavedData {
         s.name = p.getGameProfile().getName();
         if (CobbleDollarsBridge.isAvailable()) s.wallet = CobbleDollarsBridge.getBalance(p);
         long[] pt = parts(server, p.getUUID());
+        s.parts = pt;
         s.capital = capital(s.wallet, pt[0], pt[1], pt[2], sat(pt[3], pt[4]));
+        s.crown = dev.tcgshop.lategame.buyout.DonBuyout.crowned(server, p.getUUID()); // 1.3 (C2)
         long rev = 0, costs = 0;
         for (ServerLevel w : server.getAllLevels()) {
             ShopZones zs = ShopZones.get(w);
@@ -264,7 +294,14 @@ public final class Ranking extends SavedData {
         s.costs = costs;
         st.setDirty();
         if (!quiet) checkClimb(p, st, s);
+        dev.tcgshop.lategame.empire.Empire.onCapital(p, s.capital); // 1.3: the late game starts at LateGameConfig.lateGameCapital
         return s;
+    }
+
+    /** 1.3: the player's capital as last refreshed (0 if never seen). For the Empire app's progress bar. */
+    public static long lastCapital(MinecraftServer server, UUID id) {
+        Snap s = get(server).players.get(id);
+        return s == null ? 0 : s.capital;
     }
 
     private static void checkClimb(ServerPlayer p, Ranking st, Snap s) {
@@ -292,8 +329,14 @@ public final class Ranking extends SavedData {
         }
     }
 
+    /**
+     * 1.4.0 (O, B6): each player is still refreshed once a minute, but on their own tick of the minute
+     * ((tickCount + hash(uuid)) % 1200 == 600) instead of every player on the same tick.
+     */
     private static void tick(MinecraftServer server) {
+        int t = server.getTickCount();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (Math.floorMod((long) t + p.getUUID().hashCode(), 1200L) != 600) continue;
             try {
                 refresh(p, false);
             } catch (Exception e) {
@@ -319,6 +362,8 @@ public final class Ranking extends SavedData {
         });
         // ties: the fictional owner keeps the place (you have to EARN MORE than them)
         rows.sort(Comparator.comparingLong(Row::capital).reversed().thenComparingInt(r -> r.npc() < 0 ? 1 : 0));
+        // 1.3 (C2): players who bought out Don Cobbledome's title stay above everyone (among themselves by capital)
+        rows.sort(Comparator.comparingInt(r -> r.npc() < 0 && real.get(r.player()) != null && real.get(r.player()).crown ? 0 : 1));
         return rows;
     }
 
@@ -354,7 +399,7 @@ public final class Ranking extends SavedData {
         d.putInt("total", table.size());
         d.putInt("best", me.bestRank == Integer.MAX_VALUE ? 0 : me.bestRank);
         d.putBoolean("beatDon", me.beatDon);
-        long[] pt = parts(server, p.getUUID());
+        long[] pt = me.parts != null ? me.parts : parts(server, p.getUUID()); // 1.4.0 (O, B6): what refresh() just computed
         d.putLong("capital", me.capital);
         d.putLong("wallet", Math.max(0, me.wallet));
         d.putLong("registers", pt[0]);
@@ -363,6 +408,10 @@ public final class Ranking extends SavedData {
         d.putLong("assets", sat(pt[3], pt[4]));
         d.putDouble("profit", me.revenue <= 0 ? 0 : Math.round((me.revenue - me.costs) * 1000.0 / me.revenue) / 10.0);
         d.putLong("don", DON_CAPITAL);
+        // 1.3 (C2): franchises (lategame.franchise) and the Don Cobbledome buyout crown
+        d.putInt("franchises", dev.tcgshop.lategame.franchise.Franchises.count(server, p.getUUID()));
+        d.putLong("frDaily", dev.tcgshop.lategame.franchise.Franchises.expectedDaily(server, p.getUUID()));
+        if (me.crown) d.putBoolean("crown", true);
         if (rank > 1) {
             Row next = table.get(rank - 2);
             d.putString("nextName", next.name());
@@ -387,6 +436,12 @@ public final class Ranking extends SavedData {
             } else c.putString("s", row.name());
             if (p.getUUID().equals(row.player())) c.putBoolean("me", true);
             else if (row.npc() < 0) c.putBoolean("real", true);
+            if (row.npc() < 0) { // 1.3 (C2): franchise count and the buyout crown of real players
+                int fr = dev.tcgshop.lategame.franchise.Franchises.count(server, row.player());
+                if (fr > 0) c.putInt("fr", fr);
+                Snap rs = st.players.get(row.player());
+                if (rs != null && rs.crown) c.putBoolean("crown", true);
+            }
             rows.add(c);
         }
         d.put("rows", rows);

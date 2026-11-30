@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "tcgshop:block/lux_marble_floor"
+  }
+}

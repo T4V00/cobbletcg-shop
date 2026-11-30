@@ -78,6 +78,7 @@ public class DealScreen extends Screen {
         super(Component.translatable("tcgshop.deal.title"));
         this.deal = deal;
         this.counter = suggested(deal);
+        OwnedBadge.refresh(); // 1.2: the "owned / missing" badge on the card they offer
         history.add(new Hist(false, H_OPEN, deal.price(), -1));
         mood = moodTarget = 0.25f + 0.6f * patienceFrac(deal);
     }
@@ -326,6 +327,7 @@ public class DealScreen extends Screen {
         if (!deal.item().isEmpty()) {
             int cy = top + Math.max(0, (topEnd - top - 12 - ch) / 2);
             product(ctx, deal.item(), cx, cy, cw, mx, t);
+            if (deal.sellToYou()) OwnedBadge.draw(ctx, deal.item(), cx, cy, cw); // 1.2: do you already own the card they sell?
             Ui.text(ctx, Component.literal(Ui.ellipsis(deal.item().getHoverName().getString(), (int) ((cw + 10) / 0.8f))), cx - 5, cy + ch + 2, cw + 10, 9, 0xFFFFFFFF, true);
         }
 
@@ -623,7 +625,7 @@ public class DealScreen extends Screen {
         int best = -1;
         for (ShopClient.ZoneInfo z : ShopClient.zones) {
             if (!z.dormant() && z.box().contains(at)) return z.reputation();
-            if (z.owner().equals(minecraft.player.getUUID())) best = Math.max(best, z.reputation());
+            if (z.canManage(minecraft.player.getUUID())) best = Math.max(best, z.reputation());
         }
         return best;
     }
@@ -686,6 +688,8 @@ public class DealScreen extends Screen {
         Draw.scaledCentered(ctx, Component.translatable("tcgshop.deal.you_give"), rx + cw / 2f, cy - 10, 1f, 0xFFFF9F6B);
         product(ctx, deal.item(), lx, cy, cw, mouseX, t);
         product(ctx, deal.want(), rx, cy, cw, mouseX, t);
+        OwnedBadge.draw(ctx, deal.item(), lx, cy, cw); // 1.2: owned / missing (the card you get, and how many of yours you have)
+        OwnedBadge.draw(ctx, deal.want(), rx, cy, cw);
         float pulse = (float) (0.5 + 0.5 * Math.sin(t * 4));
         Draw.scaledCentered(ctx, Component.literal("⇄").withStyle(ChatFormatting.BOLD), x + w / 2f, cy + ch / 2f - 8, 2.4f, Draw.withAlpha(Ui.GOLD, 0.6f + 0.4f * pulse));
         int iy = cy + ch + 4;
@@ -709,6 +713,7 @@ public class DealScreen extends Screen {
         if (deal.item().isEmpty()) return;
         int cw = 76, cx = x + w - cw - 14, cy = y + 32;
         product(ctx, deal.item(), cx, cy, cw, mouseX, t);
+        if (deal.sellToYou()) OwnedBadge.draw(ctx, deal.item(), cx, cy, cw); // 1.2: owned / missing
         int py = Math.max(ty + 6, y + 108);
         ctx.drawString(font, Component.literal(Ui.ellipsis(deal.item().getHoverName().getString(), textW)), x + 12, py, 0xFFFFFFFF);
         double diff = deal.market() == 0 ? 0 : (deal.price() - deal.market()) * 100.0 / deal.market();

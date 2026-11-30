@@ -1,0 +1,107 @@
+{
+ "parent": "tcgshop:block/lamp_brass_chandelier",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    1.421,
+    0
+   ],
+   "scale": [
+    0.4082,
+    0.4082,
+    0.4082
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3.568,
+    0
+   ],
+   "scale": [
+    0.1633,
+    0.1633,
+    0.1633
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    1.136,
+    0
+   ],
+   "scale": [
+    0.3265,
+    0.3265,
+    0.3265
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    3.352,
+    0
+   ],
+   "scale": [
+    0.2449,
+    0.2449,
+    0.2449
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0.909,
+    0
+   ],
+   "scale": [
+    0.2612,
+    0.2612,
+    0.2612
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    0.909,
+    0
+   ],
+   "scale": [
+    0.2612,
+    0.2612,
+    0.2612
+   ]
+  }
+ }
+}

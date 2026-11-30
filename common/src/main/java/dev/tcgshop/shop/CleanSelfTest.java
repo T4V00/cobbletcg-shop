@@ -279,7 +279,10 @@ public final class CleanSelfTest {
             BlockState ps = w.getBlockState(p);
             check(ps.is(CleanBlocks.WIDE_DOOR), "door part missing at " + p);
             check(WideDoorBlock.mainPos(ps, p).equals(main), "door part " + p + " does not know its main part");
-            check(ps.is(BlockTags.WOODEN_DOORS), "the wide door is not tagged as a wooden door");
+            // 1.2: iron-door semantics
+            check(ps.is(BlockTags.DOORS) && !ps.is(BlockTags.WOODEN_DOORS) && !ps.is(BlockTags.MOB_INTERACTABLE_DOORS),
+                    "the wide door must be a door but not a wooden / mob-interactable one");
+            check(!DoorBlock.isWoodenDoor(ps) && !CleanBlocks.WIDE_DOOR.type().canOpenByHand(), "the wide door can still be opened by hand");
         }
         check(ShopLife.shopDoors(w, z).stream().filter(p -> parts.contains(p)).count() == 1, "the wide door must count as exactly one shop door");
         check(ShopLife.shopDoors(w, z).contains(main), "the shop door is not the main part");
@@ -311,7 +314,8 @@ public final class CleanSelfTest {
         check("tcgshop.wide_door.occupied".equals(WideDoorBlock.placementProblem(w, spot, Direction.NORTH, null)), "placing a door over a customer was allowed");
         check(WideDoorBlock.foreignZone(w, null, parts) == z, "door parts in someone else's shop were not detected");
         c.discard();
-        // the doorway is clear: the scheduled retry closes it
+        // the doorway is clear: the scheduled retry closes it, even when the pending close was forgotten (server restart)
+        WideDoorBlock.forgetPending(w);
         w.getBlockState(main).tick(w, main, w.random);
         check(!WideDoorBlock.closePending(w, main), "the retried close is still pending");
         for (BlockPos p : parts) check(!w.getBlockState(p).getValue(DoorBlock.OPEN), "a door part did not close");
@@ -321,18 +325,45 @@ public final class CleanSelfTest {
         c2.moveTo(main.getX() + 0.5, main.getY(), main.getZ() - 2.5, 0, 0);
         for (int i = 0; i < 25; i++) c2.move(MoverType.SELF, new Vec3(0, -0.05, 0.2));
         check(c2.getZ() < main.getZ() + 1, "a customer walked through the closed door (z " + c2.getZ() + ")");
-        // customers find a path through the closed door (they open wooden doors)
+        // 1.2: a hand or an NPC never opens it
+        check(CleanBlocks.WIDE_DOOR.useWithoutItem(w.getBlockState(main), w, main, null, null) == net.minecraft.world.InteractionResult.PASS,
+                "a right-click on the shutter was handled");
+        CleanBlocks.WIDE_DOOR.setOpen(c2, w, w.getBlockState(main), main, true);
+        for (BlockPos p : parts) check(!w.getBlockState(p).getValue(DoorBlock.OPEN), "an NPC opened the shutter");
+        check(!ShopLife.passableDoor(w, main), "a closed shutter counts as passable");
+        check(ShopLife.shopDoors(w, z).contains(main), "a closed shutter no longer counts as a shop door");
+        // closed, customers find no path through it (it is a wall for pathfinding, like an iron door)
         c2.moveTo(main.getX() + 0.5, main.getY(), main.getZ() - 4.5, 0, 0);
         c2.setOnGround(true);
+        Path shut = c2.getNavigation().createPath(main.offset(0, 0, 4), 0);
+        check(!crosses(shut, main), "customers plan a path through the closed shutter");
+        // redstone opens it (all six parts), and then they path through it
+        BlockPos torch = o.offset(-2, 1, 0); // wall cell next to the lower left part
+        w.setBlockAndUpdate(torch, Blocks.REDSTONE_BLOCK.defaultBlockState());
+        for (BlockPos p : parts) check(w.getBlockState(p).getValue(DoorBlock.OPEN) && w.getBlockState(p).getValue(DoorBlock.POWERED),
+                "redstone did not open every shutter part");
+        check(ShopLife.passableDoor(w, main), "an open shutter is not passable");
         Path path = c2.getNavigation().createPath(main.offset(0, 0, 4), 0);
-        check(path != null && path.canReach(), "customers find no path through the wide door");
-        boolean through = false;
-        for (int i = 0; i < path.getNodeCount(); i++) {
-            var n = path.getNode(i);
-            if (n.z == main.getZ() && Math.abs(n.x - main.getX()) <= 1) through = true;
-        }
-        check(through, "the customers' path does not go through the door");
+        check(path != null && path.canReach(), "customers find no path through the open shutter");
+        check(crosses(path, main), "the customers' path does not go through the open shutter");
+        CleanBlocks.WIDE_DOOR.setOpen(c2, w, w.getBlockState(main), main, false);
+        check(w.getBlockState(main).getValue(DoorBlock.OPEN), "an NPC closed the powered shutter");
         c2.discard();
+        // redstone off: it closes again
+        w.setBlockAndUpdate(torch, Blocks.STONE.defaultBlockState());
+        for (BlockPos p : parts) check(!w.getBlockState(p).getValue(DoorBlock.OPEN), "the shutter did not close when the redstone went off");
+        // 1.2 review: with the shutter closed, NPCs are sent to another passable door (never the shutter), and so are
+        // customers leaving a shop whose shutter closed behind them
+        BlockPos oak = o.offset(4, 1, 0);
+        BlockState oakLow = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
+        w.setBlock(oak, oakLow, 2 | 16);
+        w.setBlock(oak.above(), oakLow.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 2 | 16);
+        BlockPos alt = ShopLife.altDoor(w, z, main);
+        check(alt != null && !alt.equals(main) && ShopLife.passableDoor(w, alt), "no other passable door was found while the shutter is closed: " + alt);
+        check(ShopLife.rerouteExit(w, z, main) != null, "leaving customers got no way out through the other door");
+        check(!ShopLife.passableDoor(w, main), "the closed shutter must stay impassable for the reroute");
+        w.setBlock(oak.above(), Blocks.STONE.defaultBlockState(), 2 | 16);
+        w.setBlock(oak, Blocks.STONE.defaultBlockState(), 2 | 16);
         // breaking any part removes the whole door
         w.destroyBlock(parts.get(5), false);
         for (BlockPos p : parts) check(!w.getBlockState(p).is(CleanBlocks.WIDE_DOOR), "a door part was left over at " + p);
@@ -340,6 +371,16 @@ public final class CleanSelfTest {
         BlockState lower = CleanBlocks.WIDE_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
         check(lower.canSurvive(w, main), "a door can't stand on a floor");
         return "OK (" + parts.size() + " parts, path " + path.getNodeCount() + " nodes, walked " + String.format(java.util.Locale.ROOT, "%.1f", walked) + " blocks)";
+    }
+
+    /** Does the path step on the 3 lower cells of the door whose main part is at main (door facing north)? */
+    private static boolean crosses(@org.jetbrains.annotations.Nullable Path path, BlockPos main) {
+        if (path == null) return false;
+        for (int i = 0; i < path.getNodeCount(); i++) {
+            var n = path.getNode(i);
+            if (n.z == main.getZ() && n.y == main.getY() && Math.abs(n.x - main.getX()) <= 1) return true;
+        }
+        return false;
     }
 
     private static void floor(ServerLevel w, BlockPos o, int r) {

@@ -3,6 +3,11 @@
  "values": [
   "tcgshop:wall_clock",
   "tcgshop:shopkeeper_standee",
-  "tcgshop:potted_palm"
+  "tcgshop:potted_palm",
+  "tcgshop:wall_of_fame",
+  "tcgshop:bounty_board",
+  "tcgshop:lamp_grand_paper_lantern",
+  "tcgshop:lamp_paper_lantern",
+  "tcgshop:lamp_grass_bud"
  ]
 }

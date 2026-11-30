@@ -36,11 +36,58 @@ public final class ClientCollection {
 
     private ClientCollection() {}
 
+    /** 1.2: bumped on every collection / owned-counts sync (the trade pickers' filter cache, CardFilterBar). */
+    public static int revision;
+
+    /**
+     * 1.4.0 (O, A6-02): the new ids exactly as the server last sent them (before this client's own markSeen), so a delta
+     * gives the same {@link #fresh} a full sync would (server set minus the ids still waiting in pendingSeen).
+     */
+    private static Set<String> serverFresh = new HashSet<>();
+
     public static void apply(CollectionSyncPayload p) {
-        counts = new HashMap<>(p.counts());
-        fresh = new HashSet<>(p.fresh());
+        revision++;
+        // 1.4.0 (O, A6-08): the payload's own collections are adopted (the server sends snapshots; decoding makes new ones)
+        counts = p.counts();
+        serverFresh = new HashSet<>(p.fresh());
+        fresh = new HashSet<>(serverFresh);
         fresh.removeAll(pendingSeen);
-        List<Long> s = p.stats();
+        applyStats(p.stats());
+        wishlist = new HashSet<>(p.wishlist());
+        titles = p.titles();
+        title = p.title();
+        setSpecials(p.specials(), p.specialCounts());
+        synced = true;
+        hasGeneral = p.hasGeneral();
+    }
+
+    /**
+     * 1.4.0 (O, A6-02): what changed since the last sync, applied on top of what this client holds: the same state a full
+     * {@link #apply} of the server's current collection gives. Every collection is a new instance again (identity-keyed
+     * screen caches), and revision moves exactly as with a full sync.
+     */
+    public static void applyDelta(dev.tcgshop.network.CollectionDeltaPayload p) {
+        revision++;
+        Map<String, Integer> c = new HashMap<>(counts);
+        dev.tcgshop.collection.CollectionDelta.apply(c, p.put(), p.removed());
+        counts = c;
+        dev.tcgshop.collection.CollectionDelta.apply(serverFresh, p.freshAdded(), p.freshRemoved());
+        fresh = new HashSet<>(serverFresh);
+        fresh.removeAll(pendingSeen);
+        applyStats(p.stats());
+        wishlist = p.wishlist() != null ? new HashSet<>(p.wishlist()) : new HashSet<>(wishlist);
+        titles = p.titles() != null ? p.titles() : new ArrayList<>(titles);
+        title = p.title();
+        if (p.specials() != null && p.specialCounts() != null) setSpecials(p.specials(), p.specialCounts());
+        else {
+            specials = new ArrayList<>(specials);
+            specialCounts = new ArrayList<>(specialCounts);
+        }
+        synced = true;
+        hasGeneral = p.hasGeneral();
+    }
+
+    private static void applyStats(List<Long> s) {
         totalObtained = s.size() > 0 ? s.get(0) : 0;
         packsOpened = s.size() > 1 ? s.get(1) : 0;
         packsRuined = s.size() > 2 ? s.get(2) : 0;
@@ -48,21 +95,65 @@ public final class ClientCollection {
         credited = s.size() > 4 ? s.get(4) : 0;
         rewardMoney = s.size() > 5 ? s.get(5) : 0;
         rewardBalls = s.size() > 6 ? s.get(6) : 0;
-        wishlist = new HashSet<>(p.wishlist());
-        titles = new ArrayList<>(p.titles());
-        title = p.title();
-        specials = new ArrayList<>(p.specials());
-        specialCounts = new ArrayList<>(p.specialCounts());
+    }
+
+    private static void setSpecials(List<net.minecraft.world.item.ItemStack> list, List<Integer> listCounts) {
+        specials = list;
+        specialCounts = listCounts;
         while (specialCounts.size() < specials.size()) specialCounts.add(1);
         Map<String, Integer> bySig = new HashMap<>();
         for (int i = 0; i < specials.size(); i++)
             bySig.merge(dev.tcgshop.collection.BinderData.signature(specials.get(i)), specialCounts.get(i), Integer::sum);
         specialBySig = bySig;
-        hasGeneral = p.hasGeneral();
     }
 
     /** Copies per special-card signature (built once per sync: count() is called for every cell every frame). */
     private static Map<String, Integer> specialBySig = new HashMap<>();
+
+    /** 1.2: has the server sent the collection at least once this session? */
+    public static boolean synced;
+
+    /**
+     * 1.2: copies per base card id in the player's OWN binders (General + Personal), from OwnedCountsPayload: not the
+     * binder open on screen, so the badge always matches the server's count.
+     */
+    private static Map<String, Integer> owned = new HashMap<>();
+
+    public static void applyOwned(dev.tcgshop.network.OwnedCountsPayload p) {
+        owned = p.counts(); // 1.4.0 (O, A6-08): adopted (a server snapshot or a freshly decoded map)
+        revision++;
+    }
+
+    /** 1.4.0 (O, A6-02): owned counts changed since the last sync (a new map, as a full sync gives). */
+    public static void applyOwnedDelta(dev.tcgshop.network.OwnedCountsDeltaPayload p) {
+        Map<String, Integer> o = new HashMap<>(owned);
+        dev.tcgshop.collection.CollectionDelta.apply(o, p.put(), p.removed());
+        owned = o;
+        revision++;
+    }
+
+    /** 1.2: copies of a card (base id, any print variant or grade) kept in the player's own binders. */
+    public static int ownedStored(String baseId) {
+        return owned.getOrDefault(baseId, 0);
+    }
+
+    /**
+     * 1.2: leaving a server: forgets its collection so another server never shows it (until its own sync arrives).
+     * 1.4.0 (X): render thread only (screens read this state every frame): TcgShopClient runs it through mc.execute on
+     * DISCONNECT and again on JOIN, in case the disconnect dropped the queued task.
+     */
+    public static void reset() {
+        revision++;
+        counts = new HashMap<>();
+        specials = new ArrayList<>();
+        specialCounts = new ArrayList<>();
+        specialBySig = new HashMap<>();
+        owned = new HashMap<>();
+        fresh = new HashSet<>();
+        serverFresh = new HashSet<>();
+        pendingSeen.clear();
+        synced = false;
+    }
 
     /** Changes whenever the set of special cards or their copies change (screens use it to rebuild their layout). */
     public static int specialsHash() { return specialBySig.hashCode(); }
@@ -82,8 +173,10 @@ public final class ClientCollection {
         long now = System.currentTimeMillis();
         if (!pendingSeen.isEmpty() && now - lastSeenFlush > 500) {
             lastSeenFlush = now;
-            ClientPlatform.INSTANCE.send(new BinderActionPayload(BinderActionPayload.MARK_SEEN, String.join(",", pendingSeen), 0));
-            pendingSeen.clear();
+            // 1.4.0 (X): joins a copy of the pending ids and catches send failures (leaving a server): never throws
+            if (net.minecraft.client.Minecraft.getInstance().getConnection() == null) return; // disconnecting: keep them
+            dev.tcgshop.collection.SeenBatch.flush(pendingSeen, ids ->
+                    ClientPlatform.INSTANCE.send(new BinderActionPayload(BinderActionPayload.MARK_SEEN, ids, 0)));
         }
     }
 
@@ -91,13 +184,10 @@ public final class ClientCollection {
     public static void flushSeen() {
         if (pendingSeen.isEmpty()) return;
         if (net.minecraft.client.Minecraft.getInstance().getConnection() == null) return; // disconnecting
-        try {
-            ClientPlatform.INSTANCE.send(new BinderActionPayload(BinderActionPayload.MARK_SEEN, String.join(",", pendingSeen), 0));
-            pendingSeen.clear();
+        // 1.4.0 (X): a copy is joined; on a send failure (no connection) the server keeps them marked as new
+        if (dev.tcgshop.collection.SeenBatch.flush(pendingSeen, ids ->
+                ClientPlatform.INSTANCE.send(new BinderActionPayload(BinderActionPayload.MARK_SEEN, ids, 0))))
             lastSeenFlush = System.currentTimeMillis();
-        } catch (IllegalStateException ignored) {
-            // no connection: the server will keep them marked as new
-        }
     }
 
     public static void action(int action, String arg, int amount) {

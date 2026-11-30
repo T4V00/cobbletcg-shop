@@ -53,6 +53,17 @@ public class MansionState extends SavedData {
         /** Construction attempts (so a failing job is not resumed forever). */
         public int attempts;
         public final List<Resident> residents = new ArrayList<>();
+        /** 1.4.0 (M): design generation this estate was (last) built with (0 = 0.9.5, see MansionDesign.VERSION). */
+        public int designVersion;
+        /** Statues of the design already handed over once (bit = MansionDesign.StatueSpec.index): never recreated. */
+        public int statueMask;
+        /** The welcome loot has been put in this estate's chests (once per owner, see MansionState#lootOwners). */
+        public boolean lootGiven;
+        /** The estate's legendary resident: species ("" = not picked yet), its entity once spawned, owner told. */
+        public String legendary = "";
+        @Nullable
+        public UUID legendaryId;
+        public boolean legendaryTold;
 
         public Record(UUID id, UUID owner, String ownerName, BlockPos origin, Direction facing, long seed) {
             this.id = id;
@@ -86,6 +97,12 @@ public class MansionState extends SavedData {
             ListTag l = new ListTag();
             for (Resident r : residents) l.add(r.write());
             c.put("residents", l);
+            c.putInt("design", designVersion);
+            c.putInt("statue_mask", statueMask);
+            c.putBoolean("loot_given", lootGiven);
+            c.putString("legendary", legendary == null ? "" : legendary);
+            if (legendaryId != null) c.putUUID("legendary_id", legendaryId);
+            c.putBoolean("legendary_told", legendaryTold);
             return c;
         }
 
@@ -102,6 +119,13 @@ public class MansionState extends SavedData {
             r.attempts = c.getInt("attempts");
             ListTag l = c.getList("residents", 10);
             for (int i = 0; i < l.size(); i++) r.residents.add(Resident.read(l.getCompound(i)));
+            // 1.4.0: missing in older saves -> 0 / false / "" (the 0.9.5 design, nothing handed over yet)
+            r.designVersion = c.getInt("design");
+            r.statueMask = c.getInt("statue_mask");
+            r.lootGiven = c.getBoolean("loot_given");
+            r.legendary = c.getString("legendary");
+            r.legendaryId = c.hasUUID("legendary_id") ? c.getUUID("legendary_id") : null;
+            r.legendaryTold = c.getBoolean("legendary_told");
             return r;
         }
     }
@@ -109,6 +133,8 @@ public class MansionState extends SavedData {
     private static final Factory<MansionState> TYPE = new Factory<>(MansionState::new, MansionState::fromNbt, null);
 
     private final List<Record> records = new ArrayList<>();
+    /** 1.4.0: owners whose mansion chests already got the one-time welcome loot (rebuilding never refills them). */
+    private final java.util.Set<UUID> lootOwners = new java.util.LinkedHashSet<>();
 
     public static MansionState get(ServerLevel world) {
         return world.getDataStorage().computeIfAbsent(TYPE, "tcgshop_mansions");
@@ -140,8 +166,30 @@ public class MansionState extends SavedData {
         return ok;
     }
 
+    public boolean hadLoot(UUID owner) {
+        return lootOwners.contains(owner);
+    }
+
+    public void markLoot(UUID owner) {
+        if (lootOwners.add(owner)) setDirty();
+    }
+
+    /** Record -> NBT -> record (selftest of the save format). */
+    @Nullable
+    static Record copy(Record r) {
+        return Record.read(r.write());
+    }
+
+    /** Reads one record tag (selftest: tags written by older versions). */
+    @Nullable
+    static Record readTag(CompoundTag c) {
+        return Record.read(c);
+    }
+
     private static MansionState fromNbt(CompoundTag nbt, HolderLookup.Provider lookup) {
         MansionState s = new MansionState();
+        ListTag lo = nbt.getList("loot_owners", 11);
+        for (int i = 0; i < lo.size(); i++) s.lootOwners.add(net.minecraft.nbt.NbtUtils.loadUUID(lo.get(i)));
         ListTag l = nbt.getList("mansions", 10);
         for (int i = 0; i < l.size(); i++) {
             Record r = Record.read(l.getCompound(i));
@@ -155,6 +203,9 @@ public class MansionState extends SavedData {
         ListTag l = new ListTag();
         for (Record r : records) l.add(r.write());
         nbt.put("mansions", l);
+        ListTag lo = new ListTag();
+        for (UUID u : lootOwners) lo.add(net.minecraft.nbt.NbtUtils.createUUID(u));
+        nbt.put("loot_owners", lo);
         return nbt;
     }
 }

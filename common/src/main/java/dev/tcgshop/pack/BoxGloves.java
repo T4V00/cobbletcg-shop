@@ -71,11 +71,12 @@ public final class BoxGloves {
         p.level().playSound(null, p.blockPosition(), TcgSounds.BOX_OPEN_ALL, SoundSource.PLAYERS, 1f, 1f);
         p.sendSystemMessage(Component.translatable(r.toBinder() ? "tcgshop.box_gloves.done_binder" : "tcgshop.box_gloves.done_inv",
                 boxes, r.packs(), r.cards(), Component.literal(PriceService.format(r.value())).withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.AQUA));
-        for (int i = 0; i < r.best().size(); i++) {
+        for (int i = 0; i < Math.min(3, r.best().size()); i++) {
             ItemStack c = r.best().get(i);
             p.sendSystemMessage(Component.literal("  " + (i + 1) + ". ").withStyle(ChatFormatting.GRAY).append(c.getHoverName().copy().withStyle(ChatFormatting.WHITE))
                     .append(Component.literal("  " + PriceService.format(r.bestPrices().get(i))).withStyle(ChatFormatting.GOLD)));
         }
         if (r.godPacks() > 0) p.sendSystemMessage(Component.translatable("tcgshop.box_gloves.god", r.godPacks()).withStyle(ChatFormatting.LIGHT_PURPLE));
+        PackSpectators.onDirectOpening(p, set, r.packs(), r.godPacks(), r.best(), r.bestPrices()); // 1.2: watchable as a summary
     }
 }

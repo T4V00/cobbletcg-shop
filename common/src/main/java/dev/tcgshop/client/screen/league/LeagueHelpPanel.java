@@ -367,6 +367,7 @@ public final class LeagueHelpPanel {
                 rows.add(para(tx("ai.cols"), soft, w, false));
                 rows.add(para(tx("ai.casual"), body, w, true));
                 rows.add(para(tx("ai.ranked"), body, w, true));
+                if (PtcgDuels.HOUSE_PRIZE_DAILY > 0) rows.add(para(tx("ai.limit", PtcgDuels.HOUSE_PRIZE_DAILY), body, w, true)); // 1.3
                 // levels that get locked in League as you rank up
                 List<String> blocks = new ArrayList<>();
                 for (int k = 0; k < nLevels; k++)
@@ -389,6 +390,9 @@ public final class LeagueHelpPanel {
                 }
                 rows.add(gap(3));
                 rows.add(para(tx("pvp.penalty", money(PtcgDuels.PVP_PENALTY)), body, w, true));
+                if (PtcgDuels.PVP_HOUSE_BONUS > 0 && PtcgDuels.PVP_HOUSE_BONUS_DAILY > 0) // 1.3 (C1): house bonus for League PvP wins
+                    rows.add(para(tx("pvp.bonus", money(PtcgDuels.PVP_HOUSE_BONUS), PtcgDuels.PVP_HOUSE_BONUS_DAILY, PtcgDuels.PVP_HOUSE_BONUS_PER_OPPONENT,
+                            PtcgDuels.PVP_HOUSE_BONUS_MIN_TURNS, PtcgDuels.PVP_HOUSE_BONUS_MIN_MINUTES), body, w, true));
                 rows.add(para(tx("pvp.modes"), body, w, true));
                 rows.add(para(tx("pvp.friendly"), body, w, true));
             }

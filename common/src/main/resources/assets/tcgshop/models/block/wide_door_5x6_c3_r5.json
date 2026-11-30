@@ -1,0 +1,87 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "face": "tcgshop:block/wide_door_panel_5x6",
+  "guide": "tcgshop:block/wide_door_guide",
+  "housing": "tcgshop:block/wide_door_housing",
+  "particle": "tcgshop:block/wide_door_roll"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    13
+   ],
+   "to": [
+    16,
+    12,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#face",
+     "uv": [
+      12.8,
+      0.6667,
+      9.6,
+      2.6667
+     ]
+    },
+    "south": {
+     "texture": "#face",
+     "uv": [
+      9.6,
+      0.6667,
+      12.8,
+      2.6667
+     ]
+    },
+    "east": {
+     "texture": "#guide"
+    },
+    "west": {
+     "texture": "#guide"
+    },
+    "up": {
+     "texture": "#guide"
+    },
+    "down": {
+     "texture": "#guide"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    12,
+    11
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#housing"
+    },
+    "south": {
+     "texture": "#housing"
+    },
+    "east": {
+     "texture": "#guide"
+    },
+    "west": {
+     "texture": "#guide"
+    },
+    "up": {
+     "texture": "#housing"
+    },
+    "down": {
+     "texture": "#guide"
+    }
+   }
+  }
+ ]
+}

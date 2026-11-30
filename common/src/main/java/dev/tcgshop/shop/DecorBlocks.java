@@ -155,7 +155,7 @@ public final class DecorBlocks {
         protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
             if (world instanceof ServerLevel sw && world.getBlockEntity(pos) instanceof DecorEntity be) {
                 ShopZones.Zone z = ShopZones.get(sw).at(pos);
-                if (z == null || z.owner.equals(player.getUUID())) {
+                if (z == null || z.canManage(player.getUUID())) {
                     List<String> sets = sets();
                     if (!sets.isEmpty()) {
                         int i = sets.indexOf(be.set);
@@ -237,11 +237,37 @@ public final class DecorBlocks {
     /** Cash register: the owner takes payments here; the drawer opens with each sale. If a cashier is hired, they serve. */
     public static class RegisterBlock extends FacingDecor implements ShopFurniture {
         private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 11, 14);
+        /** 1.3 (C4a item 16): gold-plated (lategame.luxury.GoldPlatingItem); looks gold and adds luxury decoration points. */
+        public static final net.minecraft.world.level.block.state.properties.BooleanProperty GOLD =
+                net.minecraft.world.level.block.state.properties.BooleanProperty.create("gold");
 
-        public RegisterBlock(Properties s) { super(s, SHAPE, SHAPE, SHAPE, SHAPE); }
+        public RegisterBlock(Properties s) {
+            super(s, SHAPE, SHAPE, SHAPE, SHAPE);
+            registerDefaultState(defaultBlockState().setValue(GOLD, false)); // older saves without the property load as plain registers
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(GOLD);
+        }
 
         @Override
         protected MapCodec<? extends BaseEntityBlock> codec() { return simpleCodec(RegisterBlock::new); }
+
+        // 1.4.0 (O, B3): the register list and queue lines (RegisterSpots) are cached for 5 s; a register placed, broken or
+        // turned clears them, so the customers' register search (which now reads that list) sees it at once
+        @Override
+        protected void onPlace(BlockState state, Level world, BlockPos pos, BlockState old, boolean moved) {
+            super.onPlace(state, world, pos, old, moved);
+            if (!world.isClientSide && old != state) RegisterSpots.invalidate();
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
+            if (!world.isClientSide && newState != state) RegisterSpots.invalidate();
+            super.onRemove(state, world, pos, newState, moved);
+        }
 
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {

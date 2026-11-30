@@ -41,6 +41,8 @@ public final class TcgItems {
     /** 0.9 events: mop (puddles, droppings, mess) and repair kit (sparks, scorch marks, showcases). */
     public static final Item MOP = register("mop", new dev.tcgshop.events.incident.IncidentToolItem(new Item.Properties().durability(64), "mop"));
     public static final Item REPAIR_KIT = register("repair_kit", new dev.tcgshop.events.incident.IncidentToolItem(new Item.Properties().durability(12), "repair_kit"));
+    /** 1.2: Grade-Breaking Pliers (buy-only): crack a slab below Grade 5.0 into a partially damaged card (Card Restorer). */
+    public static final Item GRADE_PLIERS = register("grade_pliers", new GradePliersItem(new Item.Properties().durability(GradePliersItem.USES).rarity(Rarity.UNCOMMON)));
     public static final Item WHOLESALER_SPAWN_EGG = register("wholesaler_spawn_egg",
             new SpawnEggItem(TcgEntities.WHOLESALER, 0x5B3A1E, 0xF2C230, new Item.Properties()));
     public static final Item FURNITURE_SELLER_SPAWN_EGG = register("furniture_seller_spawn_egg",
@@ -64,6 +66,7 @@ public final class TcgItems {
                         e.accept(DEODORANT_SPRAY);
                         e.accept(MOP);
                         e.accept(REPAIR_KIT);
+                        e.accept(GRADE_PLIERS); // 1.2
                         for (dev.tcgshop.shop.ShopTier t : dev.tcgshop.shop.ShopTier.values()) e.accept(dev.tcgshop.shop.TcgBlocks.CORE_ITEMS.get(t));
                         e.accept(dev.tcgshop.shop.TcgBlocks.DISPLAY_CASE_ITEM);
                         e.accept(dev.tcgshop.shop.TcgBlocks.CARD_STAND_ITEM);
@@ -83,8 +86,21 @@ public final class TcgItems {
                         for (Item it : dev.tcgshop.casino.CasinoBlocks.ITEMS) e.accept(it); // 1.0 beta 3 casino
                         e.accept(dev.tcgshop.shop.TcgBlocks.MYSTERY_BOX);
                         for (Item it : dev.tcgshop.luxury.LuxuryBlocks.items()) e.accept(it);
+                        e.accept(dev.tcgshop.lategame.hall.HallBlocks.ITEM); // 1.3 (C1) Customer's Hall
+                        e.accept(dev.tcgshop.lategame.hall.HallBlocks.WIDE_ITEM); // 1.4.0 (H) Customer's Hall (Wide)
+                        e.accept(dev.tcgshop.lategame.vending.VendingBlocks.ITEM); // 1.3 (C2) village vending machine
+                        for (Item it : dev.tcgshop.lategame.milestones.MilestoneItems.TROPHIES) e.accept(it); // 1.3 (C2) trillionaire trophies
+                        for (Item it : dev.tcgshop.lategame.cards.CardItems.items()) e.accept(it); // 1.3 (C3b) cases, premium pack, crown, walls, board
+                        for (Item it : dev.tcgshop.lategame.peak.PeakBlocks.items()) e.accept(it); // 1.3 (C4a) luxury cosmetics, VIP sofa, statues
+                        for (Item it : dev.tcgshop.lategame.life.LifeBlocks.items()) e.accept(it); // 1.3 (C6) shuttle stop, high-roller table, membership card
+                        // 1.3 (C7) theme park structures, path, lamp: operator-items view only (park content is licence-gated)
+                        if (ctx.hasPermissions()) for (Item it : dev.tcgshop.lategame.park.ParkBlocks.items()) e.accept(it);
                         e.accept(dev.tcgshop.world.WorldLoot.TRASH_CAN_ITEM); // 1.0 decorative trash can
                         for (Item it : dev.tcgshop.shop.CleanBlocks.CATALOG) e.accept(it); // 1.1 wall freshener, wide door, decor
+                        for (Item it : dev.tcgshop.shop.BlackShelves.ITEMS) e.accept(it); // 1.2 Noir shelves
+                        for (Item it : dev.tcgshop.shop.LightingBlocks.ITEMS) e.accept(it); // 1.4.0 (F7) Lighting collection
+                        e.accept(dev.tcgshop.shop.CleaningRobot.ITEM); // 1.3.5 cleaning robot
+                        e.accept(dev.tcgshop.shop.PokemonRepeller.ITEM); // 1.3.5 (F5) Pokemon repeller
                         for (String set : new String[]{"mew151", "prismaticevolutions", "eskies", "baseset", "drivals", "crising"})
                             e.accept(dev.tcgshop.shop.BoosterBox.of(set));
                         e.accept(WHOLESALER_SPAWN_EGG);

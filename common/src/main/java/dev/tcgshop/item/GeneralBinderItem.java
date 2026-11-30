@@ -29,6 +29,13 @@ public class GeneralBinderItem extends Item {
         return InteractionResultHolder.sidedSuccess(user.getItemInHand(hand), world.isClientSide);
     }
 
+    /** 1.3.5 (F1): drop cards from the cursor onto this binder in an inventory to file them at once (binder.QuickStore). */
+    @Override
+    public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, net.minecraft.world.inventory.Slot slot,
+                                            net.minecraft.world.inventory.ClickAction action, Player player, net.minecraft.world.entity.SlotAccess access) {
+        return dev.tcgshop.binder.QuickStore.stackedOnBinder(stack, other, slot, action, player, access);
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
         BinderTag tag = stack.get(TcgItems.BINDER_TAG);

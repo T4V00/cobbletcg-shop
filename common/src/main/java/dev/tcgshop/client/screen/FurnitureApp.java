@@ -45,6 +45,8 @@ public class FurnitureApp {
 
     /** Color of the Mansion Key tile (gold). */
     private static final int MANSION_COLOR = 0xFFC640;
+    /** 1.3 (C1): Customer's Hall tile and tooltip color (marble gold). */
+    private static final int HALL_COLOR = 0xE8C25A;
 
     /** Panel currently waiting for / showing data (the last one created or that requested the catalog). */
     @Nullable private static FurnitureApp active;
@@ -195,7 +197,7 @@ public class FurnitureApp {
             boolean key = LuxuryShop.isMansionKey(id);
             if (key) dev.tcgshop.luxury.house.MansionKeyItem.clientPrice = p.buy().get(i);
             entries.add(new Entry(id, st, FurnitureShop.category(id), p.buy().get(i), p.sell().get(i),
-                    st.getHoverName().getString().toLowerCase(Locale.ROOT), lux, lux != null || key));
+                    st.getHoverName().getString().toLowerCase(Locale.ROOT), lux, LuxuryShop.isExclusive(id))); // 1.3: the Customer's Hall too
         }
         loaded = true;
         if (selected != null && entries.stream().noneMatch(e -> e.id.equals(selected))) selected = null;
@@ -345,7 +347,7 @@ public class FurnitureApp {
             Ui.rounded(ctx, tx + 1, ty + 2, TILE_W, TILE_H, 4, 0x40000000);
             if (e.excl) {
                 // Exclusives: background in the tier color and a slightly pulsing border
-                int c = 0xFF000000 | (e.lux != null ? e.lux.color : MANSION_COLOR);
+                int c = 0xFF000000 | (e.lux != null ? e.lux.color : LuxuryShop.isHall(e.id) ? HALL_COLOR : MANSION_COLOR);
                 float pulse = 0.55f + 0.25f * (float) Math.sin(now() * 3 + (e.lux != null ? e.lux.ordinal() : 7));
                 Ui.roundedGradient(ctx, tx, ty - (hov ? 1 : 0), TILE_W, TILE_H, 4,
                         Draw.withAlpha(c, sel ? 0.55f : hov ? 0.42f : 0.30f), sel ? 0xFF2A1A08 : 0xFF14101E);
@@ -403,8 +405,20 @@ public class FurnitureApp {
                 StatueTier t = hovered.lux;
                 tip.add(Component.translatable("tcgshop.lux.tip_tier", t.index(), StatueTier.values().length).withColor(t.color));
                 tip.add(Component.translatable("tcgshop.lux.flavor." + t.key).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
-                tip.add(Component.translatable("tcgshop.lux.tip_size", t.heightBlocks()).withStyle(ChatFormatting.GRAY));
+                tip.add(t.sizeTip().withStyle(ChatFormatting.GRAY));
                 tip.add(Component.translatable("tcgshop.lux.tip_no_resale").withStyle(ChatFormatting.RED));
+                tooltip(tip);
+                return;
+            }
+            if (hovered.excl && LuxuryShop.isHall(hovered.id)) { // 1.3 (C1) Customer's Hall
+                dev.tcgshop.lategame.hall.HallShape hs = dev.tcgshop.lategame.hall.HallBlocks.shapeOf(hovered.id); // 1.4.0 (H): 10x10 or 11x10
+                if (hs == dev.tcgshop.lategame.hall.HallShape.WIDE) tip.add(Component.translatable("tcgshop.hall.tip.wide").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+                tip.add(Component.translatable("tcgshop.hall.tip.size", hs.sideX, hs.sideZ,
+                        dev.tcgshop.lategame.hall.HallShape.PILLAR_BLOCKS + 1).withColor(HALL_COLOR));
+                tip.add(Component.translatable("tcgshop.hall.tip.where", dev.tcgshop.lategame.LateGame.hallMax()).withStyle(ChatFormatting.GRAY));
+                tip.add(Component.translatable("tcgshop.hall.tip.effect", Math.round(dev.tcgshop.lategame.LateGame.hallBonus() * 100) + "%",
+                        Math.round(dev.tcgshop.lategame.LateGame.hallShare() * 100) + "%").withStyle(ChatFormatting.AQUA));
+                tip.add(Component.translatable("tcgshop.hall.tip.no_resale").withStyle(ChatFormatting.RED));
                 tooltip(tip);
                 return;
             }

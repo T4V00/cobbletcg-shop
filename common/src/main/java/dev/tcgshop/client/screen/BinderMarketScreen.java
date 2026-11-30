@@ -38,6 +38,8 @@ public class BinderMarketScreen extends Screen {
     private CompoundTag data;
     private final Set<String> fav = new HashSet<>();
     private final Set<String> sel = new HashSet<>();
+    /** 1.4.0 (O, A1-13): bumped on every change of sel (keys the bottom bar's totals). */
+    private int selMods;
     private final List<int[]> rects = new ArrayList<>();
     private final List<Runnable> acts = new ArrayList<>();
     /** Visible rows (for drag selection) and whether the drag checks or unchecks. */
@@ -63,6 +65,7 @@ public class BinderMarketScreen extends Screen {
         data = d;
         fav.clear();
         for (Tag e : d.getList("fav", Tag.TAG_STRING)) fav.add(e.getAsString());
+        favVersion++;
         confirm = false;
     }
 
@@ -85,34 +88,96 @@ public class BinderMarketScreen extends Screen {
 
     private double rate() { return data.contains("rate") ? data.getDouble("rate") : 0.5; }
 
-    private record Row(Catalog.Card card, int count, long unit) {}
+    /** A list row; {@code name} is the card's resolved hover name (resolved once per rebuild, not every frame). */
+    private record Row(Catalog.Card card, int count, long unit, String name) {}
 
-    private List<Row> rows() {
-        List<Row> out = new ArrayList<>();
-        List<Catalog.CardSet> sets = Catalog.sets();
-        String q = search == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
+    /** Bumped whenever the favorite set changes (it is part of the filter when "only favorites" is on). */
+    private int favVersion;
+    // 1.2 (X1): per-frame caches. The owned-card pass (unit prices, names, total value) is rebuilt only when the Binder
+    // sync (ClientCollection.revision / counts identity) or the price table (PriceService.revision) changes, or at most
+    // every 10 s as a safety net for other price inputs; the filtered + sorted row list additionally on filter / search.
+    private long ownedKey, ownedAt;
+    private boolean ownedBuilt;
+    private final Map<String, Row> owned = new LinkedHashMap<>();
+    private long ownedTotal;
+    private int ownedCount;
+    private String rowsKey;
+    private List<Row> rowsCache = List.of();
+    /** 1.4.0 (O, A1-13): bumped whenever the owned rows were rebuilt. */
+    private int ownedGen;
+    /** 1.4.0 (O, A1-13): bottom bar totals and what they were computed from. */
+    private int barSelMods = -1, barFav = -1, barOwned = -1, barData, barN, barFavSel;
+    private boolean barKeep;
+    private long barPay;
+    private Row barSingle;
+    /** 1.4.0 (O, A1-13): per row: set name, market / quick-sell / total price strings (row instances live until ownedGen changes). */
+    private final Map<Row, String[]> rowText = new java.util.IdentityHashMap<>();
+    private int rowTextOwned = -1, rowTextGen;
+    private double rowTextRate = Double.NaN;
+    private String rowTextSuffix;
+
+    private void refreshOwned() {
+        long key = ((long) ClientCollection.revision * 31 + System.identityHashCode(ClientCollection.counts)) * 31
+                + PriceService.revision();
+        long now = System.currentTimeMillis();
+        if (ownedBuilt && key == ownedKey && now - ownedAt < 10_000 && now >= ownedAt) return;
+        owned.clear();
+        long total = 0;
+        int n = 0;
         for (Map.Entry<String, Integer> e : ClientCollection.counts.entrySet()) {
             if (e.getValue() <= 0) continue;
             Catalog.Card c = Catalog.card(e.getKey());
             if (c == null) continue;
+            long unit = PriceService.priceCd(c.stack());
+            owned.put(c.key(), new Row(c, e.getValue(), unit, c.stack().getHoverName().getString()));
+            total += unit * e.getValue();
+            n += e.getValue();
+        }
+        ownedBuilt = true;
+        ownedKey = key;
+        ownedAt = now;
+        ownedGen++;
+        ownedTotal = total;
+        ownedCount = n;
+        rowsKey = null; // the row list depends on these rows
+    }
+
+    /** Unit price of an owned card from the cache, or a fresh price for a card not in it. */
+    private Row ownedRow(String k, Catalog.Card c, int count) {
+        Row r = owned.get(k);
+        if (r != null && r.count == count) return r;
+        long unit = r != null ? r.unit : PriceService.priceCd(c.stack());
+        return new Row(c, count, unit, r != null ? r.name : c.stack().getHoverName().getString());
+    }
+
+    private List<Row> rows() {
+        refreshOwned();
+        String q = search == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
+        String key = setIdx + "|" + rarityIdx + "|" + onlyFav + "|" + favVersion + "|" + qtyBand + "|" + valueBand + "|" + sort + "|" + q;
+        if (key.equals(rowsKey)) return rowsCache;
+        List<Row> out = new ArrayList<>();
+        List<Catalog.CardSet> sets = Catalog.sets();
+        for (Row r : owned.values()) {
+            Catalog.Card c = r.card;
             if (setIdx >= 0 && setIdx < sets.size() && !sets.get(setIdx).id().equals(c.set())) continue;
             if (rarityIdx >= 0 && c.rarity().family != Rarity.Family.values()[rarityIdx]) continue;
             if (onlyFav && !fav.contains(c.key())) continue;
-            if (qtyBand == 1 && e.getValue() < 2) continue;
-            if (qtyBand == 2 && e.getValue() < 5) continue;
-            long unit = PriceService.priceCd(c.stack());
-            if (unit < BANDS[valueBand][0] || unit > BANDS[valueBand][1]) continue;
-            if (!q.isEmpty() && !c.stack().getHoverName().getString().toLowerCase(Locale.ROOT).contains(q)) continue;
-            out.add(new Row(c, e.getValue(), unit));
+            if (qtyBand == 1 && r.count < 2) continue;
+            if (qtyBand == 2 && r.count < 5) continue;
+            if (r.unit < BANDS[valueBand][0] || r.unit > BANDS[valueBand][1]) continue;
+            if (!q.isEmpty() && !r.name.toLowerCase(Locale.ROOT).contains(q)) continue;
+            out.add(r);
         }
         Comparator<Row> cmp = switch (sort) {
             case 1 -> Comparator.comparingInt((Row r) -> r.count).reversed();
-            case 2 -> Comparator.comparing((Row r) -> r.card.stack().getHoverName().getString());
+            case 2 -> Comparator.comparing((Row r) -> r.name);
             case 3 -> Comparator.comparingLong((Row r) -> r.unit * r.count).reversed();
             default -> Comparator.comparingLong((Row r) -> r.unit).reversed();
         };
         out.sort(cmp);
-        return out;
+        rowsKey = key;
+        rowsCache = java.util.Collections.unmodifiableList(out);
+        return rowsCache;
     }
 
     private int sellQty(Row r) {
@@ -128,15 +193,8 @@ public class BinderMarketScreen extends Screen {
         int x = 14, w = width - 28;
         Draw.scaledCentered(ctx, Component.translatable("tcgshop.bm2.title").withStyle(ChatFormatting.BOLD), width / 2f, 8, 1.3f, 0xFFFFFFFF);
         // total collection value
-        long total = 0;
-        int owned = 0;
-        for (Map.Entry<String, Integer> e : ClientCollection.counts.entrySet()) {
-            Catalog.Card c = Catalog.card(e.getKey());
-            if (c == null || e.getValue() <= 0) continue;
-            total += PriceService.priceCd(c.stack()) * e.getValue();
-            owned += e.getValue();
-        }
-        ctx.drawString(font, Component.translatable("tcgshop.bm2.value", PriceService.format(total), owned), x, 10, Ui.GOLD);
+        refreshOwned();
+        ctx.drawString(font, Component.translatable("tcgshop.bm2.value", PriceService.format(ownedTotal), ownedCount), x, 10, Ui.GOLD);
         tab(ctx, x, 28, Component.translatable("tcgshop.bm2.tab_cards"), !history, mx, my, () -> history = false);
         tab(ctx, x + 84, 28, Component.translatable("tcgshop.bm2.tab_history"), history, mx, my, () -> history = true);
         if (!data.getBoolean("binder")) {
@@ -178,20 +236,20 @@ public class BinderMarketScreen extends Screen {
             ctx.drawString(font, isFav ? "★" : "☆", x + 18, y + 4, isFav ? 0xFFFFD34D : 0xFF6A7090, false);
             if (Ui.in(mx, my, x, ly, w, lh)) {
                 rects.add(new int[]{x, Math.max(y, ly), w, rowH});
-                acts.add(() -> { if (!sel.remove(key)) sel.add(key); confirm = false; dragAdd = sel.contains(key); });
+                acts.add(() -> { if (!sel.remove(key)) sel.add(key); selMods++; confirm = false; dragAdd = sel.contains(key); });
                 int hy = Math.max(y, ly);
                 rowHits.add(new Object[]{x, hy, w, Math.min(y + rowH, ly + lh) - hy, key});
                 rects.add(new int[]{x + 16, Math.max(y, ly), 12, rowH}); // the star goes on top of the row
-                acts.add(() -> { CompoundTag d = new CompoundTag(); d.putString("a", "fav"); d.putString("id", key); act(d); if (!fav.remove(key)) fav.add(key); });
+                acts.add(() -> { CompoundTag d = new CompoundTag(); d.putString("a", "fav"); d.putString("id", key); act(d); if (!fav.remove(key)) fav.add(key); favVersion++; });
             }
-            String name = Ui.ellipsis(r.card.stack().getHoverName().getString(), colQty - x - 150);
+            String name = Ui.ellipsis(r.name, colQty - x - 150);
             ctx.drawString(font, name, x + 32, y + 4, r.card.rarity().color | 0xFF000000, false);
-            ctx.drawString(font, Ui.ellipsis(Component.translatable("masterball.set." + r.card.set()).getString(), 110), colQty - 118, y + 4, 0xFF8A90A8, false);
+            String[] txt = rowText(r);
+            ctx.drawString(font, txt[0], colQty - 118, y + 4, 0xFF8A90A8, false);
             ctx.drawString(font, "×" + r.count, colQty, y + 4, r.count > 1 ? 0xFF8BE08B : 0xFFCCCCCC, false);
-            ctx.drawString(font, PriceService.format(r.unit), colUnit, y + 4, Ui.GOLD, false);
-            long sellUnit = Math.max(1, Math.round(r.unit * rate()));
-            ctx.drawString(font, PriceService.format(sellUnit), colSell, y + 4, isFav ? 0xFF6A7090 : 0xFFFF9F6B, false);
-            ctx.drawString(font, PriceService.format(r.unit * r.count), colTot, y + 4, 0xFFDDE3F0, false);
+            ctx.drawString(font, txt[1], colUnit, y + 4, Ui.GOLD, false);
+            ctx.drawString(font, txt[2], colSell, y + 4, isFav ? 0xFF6A7090 : 0xFFFF9F6B, false);
+            ctx.drawString(font, txt[3], colTot, y + 4, 0xFFDDE3F0, false);
         }
         ctx.disableScissor();
         // column header
@@ -203,9 +261,8 @@ public class BinderMarketScreen extends Screen {
         bottomBar(ctx, x, height - 46, w, rows, mx, my);
     }
 
-    private void bottomBar(GuiGraphics ctx, int x, int y, int w, List<Row> rows, int mx, int my) {
-        Ui.roundGradient(ctx, x, y, w, 40, 0xF01F2333, 0xF0171A26);
-        // the selection (whether or not it is still in the filtered list)
+    /** The bottom bar's totals of the selection (cached by bottomBar). */
+    private void sumSelection() {
         int n = 0;
         long pay = 0;
         Row single = null;
@@ -215,7 +272,7 @@ public class BinderMarketScreen extends Screen {
             int count = ClientCollection.count(k);
             if (c == null || count <= 0) continue;
             if (fav.contains(k)) { favSel++; continue; }
-            Row r = new Row(c, count, PriceService.priceCd(c.stack()));
+            Row r = ownedRow(k, c, count);
             int q = sellQty(r);
             if (q <= 0) continue;
             n += q;
@@ -225,8 +282,55 @@ public class BinderMarketScreen extends Screen {
         if (sel.size() == 1 && single == null) {
             String k = sel.iterator().next();
             Catalog.Card c = Catalog.card(k);
-            if (c != null && ClientCollection.count(k) > 0) single = new Row(c, ClientCollection.count(k), PriceService.priceCd(c.stack()));
+            if (c != null && ClientCollection.count(k) > 0) single = ownedRow(k, c, ClientCollection.count(k));
         }
+        barN = n;
+        barPay = pay;
+        barSingle = single;
+        barFavSel = favSel;
+    }
+
+    /**
+     * 1.4.0 (O, A1-13): a row's set name and its three prices as drawn (translated / formatted once per row while the owned
+     * rows, the quick-sell rate, the currency suffix and the language / fonts stay the same).
+     */
+    private String[] rowText(Row r) {
+        int gen = dev.tcgshop.client.render.RenderCaches.gen();
+        double rate = rate();
+        String suffix = dev.tcgshop.TcgShopConfig.INSTANCE.currencySuffix;
+        if (rowTextOwned != ownedGen || rowTextGen != gen || rate != rowTextRate || !java.util.Objects.equals(suffix, rowTextSuffix)) {
+            rowText.clear();
+            rowTextOwned = ownedGen;
+            rowTextGen = gen;
+            rowTextRate = rate;
+            rowTextSuffix = suffix;
+        }
+        String[] t = rowText.get(r);
+        if (t == null) {
+            long sellUnit = Math.max(1, Math.round(r.unit * rate));
+            t = new String[]{Ui.ellipsis(Component.translatable("masterball.set." + r.card.set()).getString(), 110), PriceService.format(r.unit),
+                    PriceService.format(sellUnit), PriceService.format(r.unit * r.count)};
+            rowText.put(r, t);
+        }
+        return t;
+    }
+
+    private void bottomBar(GuiGraphics ctx, int x, int y, int w, List<Row> rows, int mx, int my) {
+        Ui.roundGradient(ctx, x, y, w, 40, 0xF01F2333, 0xF0171A26);
+        // the selection (whether or not it is still in the filtered list); 1.4.0 (O, A1-13): summed again only when the
+        // selection, the favorites, the owned rows (sync / prices), keep-one or the screen data (rate) changed
+        if (barSelMods != selMods || barFav != favVersion || barOwned != ownedGen || barKeep != keepOne || barData != System.identityHashCode(data)) {
+            sumSelection();
+            barSelMods = selMods;
+            barFav = favVersion;
+            barOwned = ownedGen;
+            barKeep = keepOne;
+            barData = System.identityHashCode(data);
+        }
+        int n = barN;
+        long pay = barPay;
+        Row single = barSingle;
+        int favSel = barFavSel;
         ctx.drawString(font, Component.translatable("tcgshop.bm2.selected", sel.size(), n, PriceService.format(pay)), x + 8, y + 6, 0xFFFFFFFF, false);
         if (favSel > 0) ctx.drawString(font, Component.translatable("tcgshop.bm2.fav_protected", favSel), x + 8, y + 18, 0xFFFFD34D, false);
         Ui.button(ctx, x + 8, y + 22, 112, 14, Component.translatable(keepOne ? "tcgshop.bm2.keep_one_on" : "tcgshop.bm2.keep_one_off"), mx, my, true, 0xFF39415E);
@@ -234,7 +338,7 @@ public class BinderMarketScreen extends Screen {
         acts.add(() -> { keepOne = !keepOne; confirm = false; });
         Ui.button(ctx, x + 124, y + 22, 90, 14, Component.translatable("tcgshop.bm2.select_all"), mx, my, true, 0xFF39415E);
         rects.add(new int[]{x + 124, y + 22, 90, 14});
-        acts.add(() -> { if (sel.isEmpty()) for (Row r : rows) sel.add(r.card.key()); else sel.clear(); confirm = false; });
+        acts.add(() -> { if (sel.isEmpty()) for (Row r : rows) sel.add(r.card.key()); else sel.clear(); selMods++; confirm = false; });
         // sell
         final int fn = n;
         Component sellLabel = confirm ? Component.translatable("tcgshop.bm2.confirm_sell", PriceService.format(pay)) : Component.translatable("tcgshop.bm2.sell");
@@ -260,6 +364,7 @@ public class BinderMarketScreen extends Screen {
                 d.put("items", items);
                 act(d);
                 sel.clear();
+                selMods++;
                 confirm = false;
             });
         }
@@ -394,6 +499,7 @@ public class BinderMarketScreen extends Screen {
                 if (!Ui.in(mouseX, mouseY, (int) r[0], (int) r[1], (int) r[2], (int) r[3])) continue;
                 String key = (String) r[4];
                 if (dragAdd) sel.add(key); else sel.remove(key);
+                selMods++;
                 confirm = false;
                 break;
             }

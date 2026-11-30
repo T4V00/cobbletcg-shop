@@ -260,7 +260,7 @@ public final class ActorModule {
         EventInstance inst = EventManager.instance(ref.uid);
         ShopZones.Zone z = inst == null ? null : ShopZones.get(w).byId(inst.zoneId);
         if (inst == null || z == null) return InteractionResult.FAIL;
-        if (!z.owner.equals(p.getUUID()) && !p.hasPermissions(2)) {
+        if (!z.canManage(p.getUUID()) && !p.hasPermissions(2)) {
             if (hand == InteractionHand.MAIN_HAND) p.displayClientMessage(Component.translatable("tcgshop.actor.only_owner").withStyle(ChatFormatting.GRAY), true);
             return InteractionResult.FAIL;
         }

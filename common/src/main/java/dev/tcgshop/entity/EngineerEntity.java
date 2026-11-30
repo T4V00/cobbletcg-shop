@@ -116,6 +116,7 @@ public class EngineerEntity extends PathfinderMob implements TcgNpc {
         }
         d.put("goods", goods);
         d.putLongArray("prices", prices);
+        dev.tcgshop.shop.ShopServer.flushZones(p); // 1.4.0 (O, A4-07): a zone sync due this tick goes out before the window opens
         var payload = new dev.tcgshop.network.UiPayloads.Open("engineer", d);
         if (Net.INSTANCE.canSend(p, payload.type())) Net.INSTANCE.send(p, payload);
     }
@@ -225,7 +226,7 @@ public class EngineerEntity extends PathfinderMob implements TcgNpc {
         double best = 96 * 96;
         boolean atShop = false;
         for (ShopZones.Zone z : ShopZones.get(world).all()) {
-            if (!z.owner.equals(p.getUUID())) continue;
+            if (!z.canManage(p.getUUID())) continue; // 1.2: owner or partner
             double dd = z.core.getCenter().distanceToSqr(p.position());
             if (dd < best) { best = dd; center = z.core.getCenter(); atShop = true; }
         }

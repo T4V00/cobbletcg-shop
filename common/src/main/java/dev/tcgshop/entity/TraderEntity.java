@@ -241,8 +241,11 @@ public class TraderEntity extends PathfinderMob implements TcgNpc {
         return stock.remove((int) full.get(random.nextInt(full.size()))).copyWithCount(1);
     }
 
-    /** The card in the player's inventory that it wants (slot), or -1. */
-    private int wishSlot(ServerPlayer player) {
+    /**
+     * The card in the player's inventory (or Binder) that it wants (slot), or -1. view = the request's Binder slots
+     * (1.4.0, O: one Binder snapshot per request).
+     */
+    private int wishSlot(ServerPlayer player, dev.tcgshop.collection.BinderSlots.View view) {
         String want = wishes.get(player.getUUID());
         if (want != null && want.isEmpty()) return -1;
         var inv = player.getInventory();
@@ -256,24 +259,29 @@ public class TraderEntity extends PathfinderMob implements TcgNpc {
                         && !CollectorTheft.isHot(player.getServer(), st)) return i; // 1.0 beta 3: never the hunted copy
             }
             if (hash < 0) {
-                int b = dev.tcgshop.collection.BinderSlots.findInBinder(player, dev.tcgshop.collection.BinderSlots.stackFor(wid, 1));
+                int b = view.find(dev.tcgshop.collection.BinderSlots.stackFor(wid, 1));
                 if (b >= 0) return b;
             }
         }
         // picks a new one from inventory and Binder: prefers the most valuable ones, with some randomness
         List<Integer> cards = new ArrayList<>();
         for (int i = 0; i < 36; i++) if (CardInfo.isCard(inv.getItem(i)) && !CollectorTheft.isHot(player.getServer(), inv.getItem(i))) cards.add(i);
-        var bd = dev.tcgshop.collection.CollectionService.ownedBinder(player);
-        if (bd != null) {
-            int n = dev.tcgshop.collection.BinderSlots.ids(bd.counts).size();
-            for (int i = 0; i < n; i++) cards.add(dev.tcgshop.collection.BinderSlots.BASE + i);
-        }
+        int n = view.binderSize();
+        for (int i = 0; i < n; i++) cards.add(dev.tcgshop.collection.BinderSlots.BASE + i);
         if (cards.isEmpty()) return -1;
-        cards.sort((a, b) -> Long.compare(CardSales.unitValue(dev.tcgshop.collection.BinderSlots.peek(player, b)),
-                CardSales.unitValue(dev.tcgshop.collection.BinderSlots.peek(player, a))));
-        int top = Math.max(1, Math.min(12, (cards.size() + 1) / 2));
-        int slot = cards.get(random.nextInt(top));
-        ItemStack picked = dev.tcgshop.collection.BinderSlots.peek(player, slot);
+        // 1.4.0 (O, A6-01): each card's value worked out once (the comparator used to look both slots up, sorting the whole
+        // Binder id list each time); a stable sort on the same keys gives the same order, top window and pick
+        int size = cards.size();
+        long[] value = new long[size];
+        Integer[] order = new Integer[size];
+        for (int i = 0; i < size; i++) {
+            value[i] = CardSales.unitValue(view.peek(cards.get(i)));
+            order[i] = i;
+        }
+        java.util.Arrays.sort(order, (a, b) -> Long.compare(value[b], value[a]));
+        int top = Math.max(1, Math.min(12, (size + 1) / 2));
+        int slot = cards.get(order[random.nextInt(top)]);
+        ItemStack picked = view.peek(slot);
         dev.masterball.api.card.PrintVariant pv = dev.masterball.api.card.PrintVariant.of(picked);
         wishes.put(player.getUUID(), CardInfo.id(picked).toString() + (pv == dev.masterball.api.card.PrintVariant.STANDARD ? "" : "#" + pv.key));
         return slot;
@@ -284,8 +292,9 @@ public class TraderEntity extends PathfinderMob implements TcgNpc {
         List<Long> prices = new ArrayList<>();
         for (ItemStack st : stock) prices.add(CardSales.unitValue(st));
         int left = tradesLeft(player), tier = tier(player);
-        int ws = left > 0 ? wishSlot(player) : -1;
-        long wp = ws < 0 ? 0 : Math.round(CardSales.unitValue(dev.tcgshop.collection.BinderSlots.peek(player, ws)) * WISH_BONUS);
+        var view = new dev.tcgshop.collection.BinderSlots.View(player);
+        int ws = left > 0 ? wishSlot(player, view) : -1;
+        long wp = ws < 0 ? 0 : Math.round(CardSales.unitValue(view.peek(ws)) * WISH_BONUS);
         var p = new MarketPayloads.TraderOpen(getId(), List.copyOf(stock), prices, ws, wp, left, giveMax(tier), takeMax(tier), talksLeft(player),
                 dev.tcgshop.shop.Charisma.level(player.getServer(), player.getUUID()));
         if (Net.INSTANCE.canSend(player, p.type())) Net.INSTANCE.send(player, p);
@@ -322,18 +331,19 @@ public class TraderEntity extends PathfinderMob implements TcgNpc {
             return;
         }
         if (a.slot() < 0 || (a.slot() >= 36 && !dev.tcgshop.collection.BinderSlots.isBinder(a.slot()))) return;
-        ItemStack mine = dev.tcgshop.collection.BinderSlots.peek(player, a.slot());
+        var view = new dev.tcgshop.collection.BinderSlots.View(player); // 1.4.0 (O): one Binder snapshot for this request
+        ItemStack mine = view.peek(a.slot());
         if (!CardInfo.isCard(mine)) return;
         if (CollectorTheft.refuseHot(player, mine)) return; // 1.0 beta 3: no collector buys a card another one is hunting for
         if (a.action() == MarketPayloads.SELL_WISH) {
-            if (a.slot() != wishSlot(player)) return;
+            if (a.slot() != wishSlot(player, view)) return;
             if (!CobbleDollarsBridge.isAvailable()) {
                 player.displayClientMessage(Component.translatable("tcgshop.sell.no_bank").withStyle(ChatFormatting.RED), true);
                 return;
             }
             long price = Math.round(CardSales.unitValue(mine) * WISH_BONUS);
             Component name = mine.getHoverName();
-            if (dev.tcgshop.collection.BinderSlots.take(player, a.slot(), 1).isEmpty()) return;
+            if (view.take(a.slot(), 1).isEmpty()) return;
             dev.tcgshop.collection.BinderSlots.sync(player);
             CobbleDollarsBridge.add(player, price);
             wishes.put(player.getUUID(), "");
@@ -379,9 +389,10 @@ public class TraderEntity extends PathfinderMob implements TcgNpc {
             return;
         }
         long total = 0;
+        var view = new dev.tcgshop.collection.BinderSlots.View(player); // 1.4.0 (O): one Binder snapshot for the checks
         for (int s : slots) {
             if (s < 0 || (s >= 36 && !dev.tcgshop.collection.BinderSlots.isBinder(s))) return;
-            ItemStack st = dev.tcgshop.collection.BinderSlots.peek(player, s);
+            ItemStack st = view.peek(s);
             if (!CardInfo.isCard(st)) return;
             if (CollectorTheft.refuseHot(player, st)) return; // 1.0 beta 3: stolen card still being hunted
             total += CardSales.unitValue(st);
@@ -424,8 +435,9 @@ public class TraderEntity extends PathfinderMob implements TcgNpc {
         // highest slot first: taking the last copy of a Binder card removes it from the list and shifts the Binder slots after it
         slots.sort(java.util.Comparator.reverseOrder());
         List<ItemStack> given = new ArrayList<>();
+        var takeView = new dev.tcgshop.collection.BinderSlots.View(player); // a fresh snapshot: charisma code ran since the checks
         for (int s : slots) {
-            ItemStack g = dev.tcgshop.collection.BinderSlots.take(player, s, 1);
+            ItemStack g = takeView.take(s, 1);
             if (g.isEmpty() || !CardInfo.isCard(g)) { // should not happen (validated this same tick): undo and stop
                 if (!g.isEmpty()) player.getInventory().placeItemBackInInventory(g);
                 for (ItemStack back : given) player.getInventory().placeItemBackInInventory(back);

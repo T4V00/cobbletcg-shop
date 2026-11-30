@@ -1,0 +1,148 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "chrome": "tcgshop:block/lighting/chrome",
+  "glow_white": "tcgshop:block/lighting/glow_white",
+  "particle": "tcgshop:block/lighting/chrome"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    14.5,
+    5
+   ],
+   "to": [
+    15,
+    16,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chrome",
+     "uv": [
+      1,
+      0,
+      15,
+      1.5
+     ]
+    },
+    "south": {
+     "texture": "#chrome",
+     "uv": [
+      1,
+      0,
+      15,
+      1.5
+     ]
+    },
+    "east": {
+     "texture": "#chrome",
+     "uv": [
+      5,
+      0,
+      11,
+      1.5
+     ]
+    },
+    "west": {
+     "texture": "#chrome",
+     "uv": [
+      5,
+      0,
+      11,
+      1.5
+     ]
+    },
+    "up": {
+     "texture": "#chrome",
+     "uv": [
+      1,
+      5,
+      15,
+      11
+     ]
+    },
+    "down": {
+     "texture": "#chrome",
+     "uv": [
+      1,
+      5,
+      15,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.5,
+    14,
+    5.5
+   ],
+   "to": [
+    14.5,
+    14.5,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#glow_white",
+     "uv": [
+      1.5,
+      1.5,
+      14.5,
+      2.0
+     ]
+    },
+    "south": {
+     "texture": "#glow_white",
+     "uv": [
+      1.5,
+      1.5,
+      14.5,
+      2.0
+     ]
+    },
+    "east": {
+     "texture": "#glow_white",
+     "uv": [
+      5.5,
+      1.5,
+      10.5,
+      2.0
+     ]
+    },
+    "west": {
+     "texture": "#glow_white",
+     "uv": [
+      5.5,
+      1.5,
+      10.5,
+      2.0
+     ]
+    },
+    "up": {
+     "texture": "#glow_white",
+     "uv": [
+      1.5,
+      5.5,
+      14.5,
+      10.5
+     ]
+    },
+    "down": {
+     "texture": "#glow_white",
+     "uv": [
+      1.5,
+      5.5,
+      14.5,
+      10.5
+     ]
+    }
+   },
+   "shade": false
+  }
+ ]
+}

@@ -164,10 +164,19 @@ public final class CosmeticsPanel {
 
     // ------------------------------------------------------------------ backgrounds
 
+    /** 1.4.0 (O, A3-08): the board equipped when the Backgrounds tab was last drawn (kept when the others are released). */
+    private String lastEquippedBoard = "classic";
+
+    /** 1.4.0 (O, A3-08): the Backgrounds tab closed: free every generated board except the equipped one. */
+    public void boardsClosed() {
+        DuelBackgrounds.releaseExcept(lastEquippedBoard);
+    }
+
     public double boards(GuiGraphics ctx, JsonObject L, int px, int py, int pw, int ph, int mx, int my, double t, double scroll, AreaSink areas) {
         JsonObject c = cos(L);
         Set<String> un = unlocked(c);
         String eq = c.has("board") ? c.get("board").getAsString() : "classic";
+        lastEquippedBoard = eq;
         List<Cosmetics.Board> list = Cosmetics.BOARDS;
         int have = 0;
         for (Cosmetics.Board b : list) if (un.contains("board:" + b.id())) have++;

@@ -31,12 +31,27 @@ public class CustomerNpcRenderer<T extends Mob & TcgNpc> extends TcgNpcRenderer<
     public static MutableComponent rainbow(String s, float time) {
         MutableComponent out = Component.empty();
         int i = 0;
-        for (int cp : s.codePoints().toArray()) {
+        for (String letter : letters(s)) { // 1.4.0 (O, B6): the name split into code points once, not per frame
             float hue = (time * 0.012f + i * 0.075f) % 1f;
             int rgb = Mth.hsvToRgb(hue < 0 ? hue + 1 : hue, 0.7f, 1f);
-            out.append(Component.literal(new String(Character.toChars(cp))).withStyle(st -> st.withColor(rgb).withBold(true)));
+            out.append(Component.literal(letter).withStyle(st -> st.withColor(rgb).withBold(true)));
             i++;
         }
         return out;
+    }
+
+    /** 1.4.0 (O, B6): code points of each name as strings (the 10 fixed customers' names; bounded). */
+    private static final java.util.Map<String, String[]> LETTERS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static String[] letters(String s) {
+        String[] l = LETTERS.get(s);
+        if (l == null) {
+            int[] cps = s.codePoints().toArray();
+            l = new String[cps.length];
+            for (int k = 0; k < cps.length; k++) l[k] = new String(Character.toChars(cps[k]));
+            if (LETTERS.size() > 256) LETTERS.clear();
+            LETTERS.put(s, l);
+        }
+        return l;
     }
 }

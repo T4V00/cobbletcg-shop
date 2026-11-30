@@ -194,6 +194,37 @@ public final class ClientSpeech {
         if (drew && consumers instanceof MultiBufferSource.BufferSource imm) imm.endBatch();
     }
 
+    private static final it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<String> PADS = new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>();
+    private static Object padsLanguage, padsFont;
+
+    /**
+     * 1.4.0 (O, B6): the bubble background line: " " plus spaces until it is at least target - 2 wide (the old
+     * while-loop, which measured a growing string every frame), memoized per target width. Dropped when the font or the
+     * Language instance changes (every resource reload injects a new Language, so new font metrics are picked up too).
+     * Render thread only.
+     */
+    public static String bubblePad(Font tr, int target) {
+        Object lang = net.minecraft.locale.Language.getInstance();
+        if (lang != padsLanguage || tr != padsFont || PADS.size() > 512) {
+            PADS.clear();
+            padsLanguage = lang;
+            padsFont = tr;
+        }
+        String s = PADS.get(target);
+        if (s == null) {
+            s = bubblePadUncached(tr, target);
+            PADS.put(target, s);
+        }
+        return s;
+    }
+
+    /** The original loop (the reference). */
+    public static String bubblePadUncached(Font tr, int target) {
+        StringBuilder pad = new StringBuilder(" ");
+        while (tr.width(pad.toString()) < target - 2) pad.append(' ');
+        return pad.toString();
+    }
+
     /** Same comic bubble as TcgNpcRenderer: background, tail pointing at the entity and letter-by-letter text. */
     private static boolean bubble(Font tr, Entity who, Speech sp, float tickDelta, PoseStack matrices,
                                   MultiBufferSource consumers, Quaternionf cameraRotation) {
@@ -226,9 +257,8 @@ public final class ClientSpeech {
         if (bgCol != 0) {
             Matrix4f mb = matrices.last().pose();
             for (int i = 0; i < sp.lines.size(); i++) {
-                StringBuilder pad = new StringBuilder(" ");
-                while (tr.width(pad.toString()) < target - 2) pad.append(' ');
-                tr.drawInBatch(pad.toString(), x0, y0 + padY + i * lineH, 0x01000000, false, mb, consumers, Font.DisplayMode.NORMAL, bgCol, 0xF000F0);
+                String pad = dev.tcgshop.client.ClientSpeech.bubblePad(tr, target); // 1.4.0 (O): memoized per width
+                tr.drawInBatch(pad, x0, y0 + padY + i * lineH, 0x01000000, false, mb, consumers, Font.DisplayMode.NORMAL, bgCol, 0xF000F0);
             }
             String tail = "▼";
             tr.drawInBatch(tail, -tr.width(tail) / 2f, y0 + padY + sp.lines.size() * lineH - 2, (Math.max(8, Math.round(alpha * 255)) << 24) | (bg & 0xFFFFFF),

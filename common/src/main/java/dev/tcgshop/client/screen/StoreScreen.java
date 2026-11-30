@@ -42,6 +42,11 @@ public class StoreScreen extends Screen {
                 || dev.tcgshop.shop.CoreResale.unitPrice(st) > 0;
         sellGrid.extra = st -> dev.tcgshop.shop.CoreResale.isCore(st) ? dev.tcgshop.shop.CoreResale.unitPrice(st) : dev.tcgshop.shop.VanillaPrices.price(st);
         sellGrid.locked = CardPickGrid::lockedCore;
+        // 1.2 (D5): clicking a locked shop core asks the server why (info-only "core_why", never a sale), which explains the way out in chat (restore it, or
+        // "[Abandon it]" and the core becomes a plain one that sells); the screen closes so the chat is visible
+        sellGrid.lockedClick = slot -> {
+            if (CardPickGrid.askWhyLocked(minecraft, slot)) onClose();
+        };
         sellGrid.includeBinder = true; // Binder cards too
     }
 
@@ -78,12 +83,13 @@ public class StoreScreen extends Screen {
             tabActions.add(() -> ClientPlatform.INSTANCE.send(
                     new dev.tcgshop.network.MarketPayloads.Sell(source, dev.tcgshop.network.MarketPayloads.SELL_EMERALDS, java.util.List.of())));
         }
-        // cards at 40%
+        // cards at the Wholesaler's rate (EconomyConfig.wholesalerSellRate, 40% by default)
         int gy = y + 36, gh = h - 36 - 30;
-        ctx.drawString(font, Component.translatable("tcgshop.sell.wholesaler_hint"), x + 2, gy, 0xFFE0C8A8, false);
+        Component wHint = Component.translatable("tcgshop.sell.wholesaler_hint", Math.round(dev.tcgshop.shop.CardSales.WHOLESALER_RATE * 100));
+        ctx.drawString(font, wHint, x + 2, gy, 0xFFE0C8A8, false);
         if (dev.tcgshop.shop.CoreResale.rate() > 0) { // 1.1: old shop cores, right-aligned (scaled down if the hint leaves no room)
             Component ch = Component.translatable("tcgshop.sell.core_short", Math.round(dev.tcgshop.shop.CoreResale.rate() * 100));
-            int free = w - 8 - font.width(Component.translatable("tcgshop.sell.wholesaler_hint")), cwid = font.width(ch);
+            int free = w - 8 - font.width(wHint), cwid = font.width(ch);
             float sc = cwid <= free ? 1f : Math.max(0.6f, free / (float) Math.max(1, cwid));
             if (cwid * sc <= free + 1) {
                 var m = ctx.pose();

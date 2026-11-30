@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tcgshop:block/giant_card_statue"
+    },
+    "facing=east": {
+      "model": "tcgshop:block/giant_card_statue",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tcgshop:block/giant_card_statue",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tcgshop:block/giant_card_statue",
+      "y": 270
+    }
+  }
+}

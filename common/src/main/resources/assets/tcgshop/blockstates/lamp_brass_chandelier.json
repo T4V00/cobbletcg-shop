@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "tcgshop:block/lamp_brass_chandelier",
+   "y": 0
+  },
+  "facing=east": {
+   "model": "tcgshop:block/lamp_brass_chandelier",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "tcgshop:block/lamp_brass_chandelier",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "tcgshop:block/lamp_brass_chandelier",
+   "y": 270
+  }
+ }
+}

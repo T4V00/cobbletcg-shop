@@ -211,7 +211,9 @@
      ],
      "texture": "#glow"
     }
-   }
+   },
+   "shade": false,
+   "light_emission": 15
   },
   {
    "from": [
@@ -279,7 +281,9 @@
      ],
      "texture": "#glow"
     }
-   }
+   },
+   "shade": false,
+   "light_emission": 15
   },
   {
    "from": [
@@ -891,7 +895,9 @@
      ],
      "texture": "#glow"
     }
-   }
+   },
+   "shade": false,
+   "light_emission": 15
   }
  ]
 }

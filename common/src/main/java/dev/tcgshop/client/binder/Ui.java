@@ -197,7 +197,32 @@ public final class Ui {
         }
         roundedOutline(ctx, x, y, w, h, r, 0xAA000000);
     }
+    /**
+     * 1.4.0 (O, A1-09): results of {@link #ellipsis} by (text, width). Most lists call it for every visible row every frame,
+     * and a string that does not fit costs one allocation and one full width measure per removed character. Cleared at
+     * 4,096 entries and whenever the language, the fonts or the resources change (RenderCaches.gen): same output.
+     */
+    private record EllipsisKey(String s, int w) {}
+
+    private static final java.util.Map<EllipsisKey, String> ELLIPSIS = new java.util.HashMap<>();
+    private static int ellipsisGen = Integer.MIN_VALUE;
+
     public static String ellipsis(String s, int maxWidth) {
+        int g = dev.tcgshop.client.render.RenderCaches.gen();
+        if (g != ellipsisGen || ELLIPSIS.size() >= 4096) {
+            ELLIPSIS.clear();
+            ellipsisGen = g;
+        }
+        EllipsisKey k = new EllipsisKey(s, maxWidth);
+        String r = ELLIPSIS.get(k);
+        if (r == null) {
+            r = ellipsisUncached(s, maxWidth);
+            ELLIPSIS.put(k, r);
+        }
+        return r;
+    }
+
+    private static String ellipsisUncached(String s, int maxWidth) {
         if (font().width(s) <= maxWidth) return s;
         while (s.length() > 1 && font().width(s + "…") > maxWidth) s = s.substring(0, s.length() - 1);
         return s + "…";

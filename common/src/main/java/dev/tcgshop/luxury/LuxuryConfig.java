@@ -9,7 +9,11 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -39,6 +43,16 @@ public class LuxuryConfig {
     public int mansionBlocksPerTick = 3000;
     /** Spawn resident Pokémon (Cobblemon) on the estate once it is finished. */
     public boolean mansionPokemon = true;
+    /** 1.4.0: one random legendary resident per estate (Cobblemon only), picked once and kept. */
+    public boolean mansionLegendary = true;
+    /** 1.4.0: pick it among Cobblemon's species labelled legendary / mythical when readable (false = always the list). */
+    public boolean mansionLegendaryFromLabels = true;
+    /** 1.4.0: species to pick from when the labels can't be read (or mansionLegendaryFromLabels is false). */
+    public List<String> mansionLegendaries = new ArrayList<>(dev.tcgshop.luxury.house.MansionPokemon.defaultLegendaries());
+    /** 1.4.0: the legendary's level. */
+    public int mansionLegendaryLevel = 70;
+    /** 1.4.0: the estate's chests get a small one-time welcome loot on the owner's first build. */
+    public boolean mansionChestLoot = true;
     /** 1.0: customers walking past a statue (from statuePackMinTier up) sometimes drop a sealed pack next to it. */
     public boolean statuePacksEnabled = true;
     /** First statue tier (1-7) where customers can drop packs. Default 3 = gold. */
@@ -74,6 +88,17 @@ public class LuxuryConfig {
         statuePackCooldownSeconds = Math.max(0, Math.min(86_400, statuePackCooldownSeconds));
         mansionPrice = Math.max(1L, Math.min(MAX_PRICE, mansionPrice));
         mansionBlocksPerTick = Math.max(200, Math.min(50_000, mansionBlocksPerTick));
+        LinkedHashSet<String> legends = new LinkedHashSet<>();
+        if (mansionLegendaries != null)
+            for (String sp : mansionLegendaries) {
+                if (sp == null) continue;
+                String n = sp.trim().toLowerCase(Locale.ROOT);
+                int c = n.indexOf(':');
+                if (c >= 0) n = n.substring(c + 1);
+                if (!n.isEmpty()) legends.add(n);
+            }
+        mansionLegendaries = legends.isEmpty() ? new ArrayList<>(dev.tcgshop.luxury.house.MansionPokemon.defaultLegendaries()) : new ArrayList<>(legends);
+        mansionLegendaryLevel = Math.max(1, Math.min(100, mansionLegendaryLevel));
         _help = new LinkedHashMap<>();
         _help.put("aplicar", "Edit this file and use /tcgshop reload (operator) or restart the server.");
         _help.put("prices", "Price of each statue (bronze, silver, gold, emerald, diamond, netherite, masterball) in CobbleDollars. "
@@ -86,6 +111,12 @@ public class LuxuryConfig {
         _help.put("statuePacks*", "1.0: customers who walk within statuePackRadius blocks of a statue of tier statuePackMinTier (3 = gold) or higher may drop a random sealed pack next to it (never one of the locked top sets). "
                 + "statuePackChance = chance per customer and statue, per tier; gold is almost never, then it grows with the tier. statuePackCooldownSeconds between drops at the same statue.");
         _help.put("mansionPokemon", "true = the estate comes with resident Pokémon (Cobblemon only): they cannot be caught, do not battle and do not despawn.");
+        _help.put("mansionLegendary", "1.4.0: true = every estate gets one random legendary Pokémon living in its shrine (Cobblemon only; same rules as the other residents). "
+                + "It is picked once from the estate and never rerolls; estates built before 1.4.0 get theirs the next time they are loaded. false = no new legendaries (existing ones stay).");
+        _help.put("mansionLegendaryFromLabels", "1.4.0: true = pick among Cobblemon's species labelled legendary or mythical; false (or labels unreadable) = pick from mansionLegendaries.");
+        _help.put("mansionLegendaries", "1.4.0: Cobblemon species names (e.g. \"lugia\", \"hooh\", \"tapukoko\") the legendary is picked from when mansionLegendaryFromLabels is false or the labels can't be read. Empty = the default Gen 1-9 list.");
+        _help.put("mansionLegendaryLevel", "1.4.0: level of the estate's legendary (1-100).");
+        _help.put("mansionChestLoot", "1.4.0: true = the estate's chests and barrels come with a small welcome loot (a few packs and everyday items, no money) on the owner's first build only; rebuilding never refills them.");
     }
 
     /** Default drop chance per tier: nothing below gold, almost never at gold, then growing with the tier. */

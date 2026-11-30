@@ -14,7 +14,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Draws the player's TCG title ("Pikachu Fan"...) above their name. */
+/**
+ * Draws the player's TCG title ("Pikachu Fan"...) above their name, and (1.3 C2) above it the badge line of the late game:
+ * prestige rank, noble title and trillionaire badge (lategame.nobility.client.NobleClient).
+ */
 @Mixin(PlayerRenderer.class)
 public abstract class PlayerEntityRendererMixin {
     @Unique
@@ -29,10 +32,18 @@ public abstract class PlayerEntityRendererMixin {
         if (player != mc.player || mc.options.getCameraType().isFirstPerson() || mc.options.hideGui) return;
         String key = ClientCollection.playerTitles.get(player.getStringUUID());
         if (key == null || key.isEmpty()) key = ClientCollection.title;
-        if (key == null || key.isEmpty()) return;
+        Component noble = dev.tcgshop.lategame.nobility.client.NobleClient.line(player.getUUID()); // 1.3 (C2)
+        boolean hasTitle = key != null && !key.isEmpty();
+        if (!hasTitle && noble == null) return;
         tcgshop$drawing = true;
-        ((PlayerEntityRendererInvoker) this).tcgshop$renderLabel(player, Titles.display(key).copy().withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC),
+        if (hasTitle) ((PlayerEntityRendererInvoker) this).tcgshop$renderLabel(player, Titles.display(key).copy().withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC),
                 matrices, consumers, light, tickDelta);
+        if (noble != null) {
+            matrices.pushPose();
+            matrices.translate(0, hasTitle ? 0.25f : 0f, 0);
+            ((PlayerEntityRendererInvoker) this).tcgshop$renderLabel(player, noble, matrices, consumers, light, tickDelta);
+            matrices.popPose();
+        }
         tcgshop$drawing = false;
     }
 
@@ -42,12 +53,18 @@ public abstract class PlayerEntityRendererMixin {
                                int light, float tickDelta, CallbackInfo ci) {
         if (tcgshop$drawing) return;
         String key = ClientCollection.playerTitles.get(player.getStringUUID());
-        if (key == null || key.isEmpty()) return;
+        Component noble = dev.tcgshop.lategame.nobility.client.NobleClient.line(player.getUUID()); // 1.3 (C2)
+        boolean hasTitle = key != null && !key.isEmpty();
+        if (!hasTitle && noble == null) return;
         tcgshop$drawing = true;
         matrices.pushPose();
         matrices.translate(0, 0.25f, 0);
-        ((PlayerEntityRendererInvoker) this).tcgshop$renderLabel(player, Titles.display(key).copy().withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC),
-                matrices, consumers, light, tickDelta);
+        if (hasTitle) {
+            ((PlayerEntityRendererInvoker) this).tcgshop$renderLabel(player, Titles.display(key).copy().withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC),
+                    matrices, consumers, light, tickDelta);
+            matrices.translate(0, 0.25f, 0);
+        }
+        if (noble != null) ((PlayerEntityRendererInvoker) this).tcgshop$renderLabel(player, noble, matrices, consumers, light, tickDelta);
         matrices.popPose();
         tcgshop$drawing = false;
     }

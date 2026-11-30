@@ -17,6 +17,13 @@ public record BinderActionPayload(int action, String arg, int amount) implements
      * pocket (swaps if occupied). PERSONAL_DEPOSIT: files the inventory cards into free pockets.
      */
     public static final int WITHDRAW_MANY = 7, PERSONAL_REMOVE_MANY = 14, PERSONAL_MOVE = 15, PERSONAL_DEPOSIT = 16;
+    /** 1.2: send me my collection again (screens that offer cards show whether you own them). Rate-limited on the server. */
+    public static final int SYNC = 20;
+    /**
+     * 1.3.5 (F1): the player confirmed "store the cards in my hand in my Binder". arg = card id the client saw in that
+     * hand (nothing is stored if the hand changed meanwhile), amount = hand (0 main, 1 off). See binder.QuickStore.
+     */
+    public static final int STORE_HELD = 21;
 
     public static final Type<BinderActionPayload> ID = new Type<>(ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "binder_action"));
     public static final StreamCodec<RegistryFriendlyByteBuf, BinderActionPayload> CODEC = StreamCodec.composite(

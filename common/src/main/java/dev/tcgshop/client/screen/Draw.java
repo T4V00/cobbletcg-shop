@@ -52,6 +52,15 @@ public final class Draw {
         // DrawContext rectangles and fills are batched and drawn at the end; the texture is drawn immediately.
         // Without flushing them first, a panel drawn BEFORE the card ended up on top (phone quick sell without art).
         ctx.flush();
+        textureNoFlush(ctx, tex, x, y, w, h, alpha);
+    }
+
+    /**
+     * 1.4.0 (O, A1-04): {@link #texture} without the flush, for card grids that draw their cells in passes (every underlay,
+     * one flush, then all the faces back to back, then the overlays): nothing is batched between two faces, so flushing
+     * before each one only split the GUI batches into a few draw calls per card. The caller flushes once before the faces.
+     */
+    public static void textureNoFlush(GuiGraphics ctx, ResourceLocation tex, float x, float y, float w, float h, float alpha) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(1f, 1f, 1f, alpha);
@@ -84,16 +93,27 @@ public final class Draw {
     public static void cardFace(GuiGraphics ctx, ResourceLocation tex, ItemStack stack, float x, float y, float w, float h, float alpha) {
         if (textureExists(tex)) {
             texture(ctx, tex, x, y, w, h, alpha);
-        } else {
-            ctx.fillGradient(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h), withAlpha(0xFFEFE6C8, alpha), withAlpha(0xFFD2C49A, alpha));
-            PoseStack m = ctx.pose();
-            m.pushPose();
-            m.translate(x + w / 2, y + h * 0.38f, 0);
-            float s = w / 28f;
-            m.scale(s, s, 1);
-            ctx.renderItem(stack, -8, -8);
-            m.popPose();
-        }
+        } else cardFaceFallback(ctx, stack, x, y, w, h, alpha);
+    }
+
+    /**
+     * 1.4.0 (O, A1-04): {@link #cardFace} for the faces pass of a card grid (see {@link #textureNoFlush}): the caller has
+     * flushed what was batched before the first face. The placeholder (missing texture) is the same as cardFace's.
+     */
+    public static void cardFaceNoFlush(GuiGraphics ctx, ResourceLocation tex, ItemStack stack, float x, float y, float w, float h, float alpha) {
+        if (textureExists(tex)) textureNoFlush(ctx, tex, x, y, w, h, alpha);
+        else cardFaceFallback(ctx, stack, x, y, w, h, alpha);
+    }
+
+    private static void cardFaceFallback(GuiGraphics ctx, ItemStack stack, float x, float y, float w, float h, float alpha) {
+        ctx.fillGradient(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h), withAlpha(0xFFEFE6C8, alpha), withAlpha(0xFFD2C49A, alpha));
+        PoseStack m = ctx.pose();
+        m.pushPose();
+        m.translate(x + w / 2, y + h * 0.38f, 0);
+        float s = w / 28f;
+        m.scale(s, s, 1);
+        ctx.renderItem(stack, -8, -8);
+        m.popPose();
     }
 
     /**

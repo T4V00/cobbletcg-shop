@@ -20,12 +20,16 @@ tasks.register('bundleGraal') {
         project.delete(dir)
         dir.mkdirs()
         def names = []
+        def sizes = [:]
         configurations.graalBundle.resolvedConfiguration.resolvedArtifacts.each { a ->
             def name = "${a.moduleVersion.id.name}-${a.moduleVersion.id.version}.jar"
-            java.nio.file.Files.copy(a.file.toPath(), new File(dir, name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            def out = new File(dir, name)
+            java.nio.file.Files.copy(a.file.toPath(), out.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
             names << name
+            sizes[name] = out.length()
         }
-        new File(dir, 'index.txt').text = names.sort().join(System.lineSeparator()) + System.lineSeparator()
+        // 1.4.0: "name<TAB>size" lines, so PtcgEngine can skip jars already copied to disk without reading them into memory
+        new File(dir, 'index.txt').text = names.sort().collect { "${it}\t${sizes[it]}" }.join(System.lineSeparator()) + System.lineSeparator()
     }
 }
 

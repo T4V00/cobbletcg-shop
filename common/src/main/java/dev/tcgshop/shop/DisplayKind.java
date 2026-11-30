@@ -75,7 +75,76 @@ public enum DisplayKind {
     /** Grand gallery wall: 5 x 3 cards hung on the wall (3 x 3). */
     GRAND_WALL(3, 3, 1, Layout.UPRIGHT, grid(new double[]{0.32, 0.91, 1.5, 2.09, 2.68}, new double[]{2.36, 1.42, 0.48}, 0.66, 0.66, 1, 0)),
     /** Three card frames in a row on the wall (3 x 1). */
-    WALL_TRIO(3, 1, 1, Layout.UPRIGHT, grid(new double[]{0.5, 1.5, 2.5}, new double[]{0.5}, 0.84, 0.82, 1, 0));
+    WALL_TRIO(3, 1, 1, Layout.UPRIGHT, grid(new double[]{0.5, 1.5, 2.5}, new double[]{0.5}, 0.84, 0.82, 1, 0)),
+
+    // ---- 1.2 "Noir" collection (shop.BlackShelves, tools/gen_black_shelves.py): own slot layouts and outlines.
+    // Shelves and steps sit just behind each row's price tag (slot z - 0.07), so the tags stay visible.
+    /** Floating wall shelf: 3 leaning cards (2 x 1). */
+    NOIR_WALL_SHELF(2, 1, 1, out(0, 1, 8, 16, 15.5, 16), Layout.UPRIGHT,
+            grid(new double[]{0.38, 1.0, 1.62}, new double[]{0.58}, 0.6, 0.62, 1, 10)),
+    /** Three floating cubbies, one card each (3 x 1, wall-hung). */
+    NOIR_FLOATING_TRIO(3, 1, 1, out(0, 0.5, 8.5, 16, 15.5, 16), Layout.UPRIGHT,
+            grid(new double[]{0.5, 1.5, 2.5}, new double[]{0.5}, 0.78, 0.70, 1, 0)),
+    /** Framed card gallery: 3 x 2 cards (3 x 2, wall-hung). */
+    NOIR_CARD_GALLERY(3, 2, 1, out(0, 0, 11, 16, 16, 16), Layout.UPRIGHT,
+            grid(new double[]{0.5, 1.5, 2.5}, new double[]{1.5, 0.5}, 0.82, 0.72, 1, 0)),
+    /** Grand fluted gallery: 5 x 3 cards (4 x 3, wall-hung). */
+    NOIR_GRAND_GALLERY(4, 3, 1, out(0, 0, 10, 16, 16, 16), Layout.UPRIGHT,
+            grid(new double[]{0.4, 1.2, 2.0, 2.8, 3.6}, new double[]{2.4, 1.45, 0.5}, 0.8, 0.70, 1, 0)),
+    /** Tall glass vitrine: 4 cards, one per glass shelf (1 x 3). */
+    NOIR_TALL_VITRINE(1, 3, 1, out(0.5, 0, 0.5, 15.5, 16, 15.5), Layout.UPRIGHT,
+            grid(new double[]{0.5}, new double[]{2.47, 1.79, 1.11, 0.43}, 0.5, 0.56, 1, 6)),
+    /** Double-door vitrine: 2 x 3 cards (2 x 3). */
+    NOIR_DOUBLE_VITRINE(2, 3, 1, out(0, 0, 0.5, 16, 16, 16), Layout.UPRIGHT,
+            grid(new double[]{0.5, 1.5}, new double[]{2.3, 1.45, 0.6}, 0.55, 0.70, 1, 6)),
+    /** Narrow pack tower: 2 x 4 packs (1 x 3). */
+    NOIR_PACK_TOWER(1, 3, 1, out(0, 0, 0.5, 16, 16, 16), Layout.UPRIGHT,
+            grid(new double[]{0.28, 0.72}, new double[]{2.45, 1.75, 1.05, 0.38}, 0.45, 0.55, 1, 8)),
+    /** Booster pack wall: 5 x 3 packs (3 x 3). */
+    NOIR_PACK_WALL(3, 3, 1, out(0, 0, 1, 16, 16, 16), Layout.UPRIGHT,
+            grid(new double[]{0.32, 0.91, 1.5, 2.09, 2.68}, new double[]{2.42, 1.47, 0.52}, 0.42, 0.72, 1, 8)),
+    /** Booster box cabinet: 3 x 2 boxes (3 x 2). */
+    NOIR_BOX_CABINET(3, 2, 1, Layout.BOXES,
+            s(0.5, 0.10, 0.5, 0.9, 1, 0, false), s(1.5, 0.10, 0.5, 0.9, 1, 0, false), s(2.5, 0.10, 0.5, 0.9, 1, 0, false),
+            s(0.5, 1.075, 0.5, 0.9, 1, 0, false), s(1.5, 1.075, 0.5, 0.9, 1, 0, false), s(2.5, 1.075, 0.5, 0.9, 1, 0, false)),
+    /** Booster box tower: 3 stacked boxes (1 x 3). */
+    NOIR_BOX_TOWER(1, 3, 1, Layout.BOXES,
+            s(0.5, 0.10, 0.5, 0.88, 1, 0, false), s(0.5, 1.075, 0.5, 0.88, 1, 0, false), s(0.5, 2.056, 0.5, 0.88, 1, 0, false)),
+    /** Glass counter case: 5 cards lying under the glass (3 x 1). */
+    NOIR_COUNTER_CASE(3, 1, 1, Layout.LYING,
+            s(0.32, 0.63, 0.50, 0.70, 1, 68, false), s(0.91, 0.63, 0.50, 0.70, 1, 68, false), s(1.5, 0.63, 0.50, 0.70, 1, 68, false),
+            s(2.09, 0.63, 0.50, 0.70, 1, 68, false), s(2.68, 0.63, 0.50, 0.70, 1, 68, false)),
+    /** Jewel case on brass legs: 3 cards lying under the glass (2 x 1). */
+    NOIR_JEWEL_CASE(2, 1, 1, Layout.LYING,
+            s(0.40, 0.80, 0.50, 0.62, 1, 68, false), s(1.0, 0.80, 0.50, 0.62, 1, 68, false), s(1.60, 0.80, 0.50, 0.62, 1, 68, false)),
+    /** Three-step stand: 3 rows x 3 cards (2 x 2). */
+    NOIR_TIERED_STAND(2, 2, 1, out2(new double[]{0, 0, 0, 16, 16, 16}, new double[]{0, 0, 4, 16, 14, 16}), Layout.UPRIGHT, concat(
+            grid(new double[]{0.38, 1.0, 1.62}, new double[]{0.5}, 0.3, 0.58, 1, 12),
+            concat(grid(new double[]{0.38, 1.0, 1.62}, new double[]{1.0}, 0.55, 0.58, 1, 12),
+                    grid(new double[]{0.38, 1.0, 1.62}, new double[]{1.5}, 0.78, 0.58, 1, 12)))),
+    /** Pyramid stand: 3 - 2 - 1 cards (3 x 2). */
+    NOIR_PYRAMID_STAND(3, 2, 1, out2(new double[]{0, 0, 0, 16, 16, 16}, new double[]{0, 0, 5, 16, 14, 16}), Layout.UPRIGHT,
+            s(0.75, 0.45, 0.28, 0.58, 1, 12, false), s(1.5, 0.45, 0.28, 0.58, 1, 12, false), s(2.25, 0.45, 0.28, 0.58, 1, 12, false),
+            s(1.125, 1.0, 0.52, 0.58, 1, 12, false), s(1.875, 1.0, 0.52, 0.58, 1, 12, false),
+            s(1.5, 1.55, 0.76, 0.58, 1, 12, false)),
+    /** Corner etagere: 3 cards, one per shelf (1 x 3). */
+    NOIR_CORNER_ETAGERE(1, 3, 1, out(0.5, 0, 0.5, 16, 16, 16), Layout.UPRIGHT,
+            grid(new double[]{0.5}, new double[]{2.3, 1.45, 0.6}, 0.45, 0.62, 1, 8)),
+    /** Column pedestal with a glass dome: one product spinning (1 x 2). */
+    NOIR_PEDESTAL(1, 2, 1, out2(new double[]{1.5, 0, 1.5, 14.5, 16, 14.5}, new double[]{1.4, 0, 1.4, 14.6, 16, 14.6}), Layout.SPIN,
+            s(0.5, 1.38, 0.5, 0.86, 1, 0, true)),
+    /** Low plinth with a brass turntable: one product spinning (1 x 1). */
+    NOIR_PLINTH(1, 1, 1, out(1, 0, 1, 15, 14, 15), Layout.SPIN, s(0.5, 0.68, 0.5, 0.50, 1, 0, true)),
+    /** Double-sided island: 2 rows x 4 on each side (3 x 2). */
+    NOIR_ISLAND(3, 2, 1, Layout.DOUBLE, concat(
+            grid(new double[]{0.42, 1.14, 1.86, 2.58}, new double[]{1.42, 0.50}, 0.27, 0.78, 1, 6),
+            grid(new double[]{0.42, 1.14, 1.86, 2.58}, new double[]{1.42, 0.50}, 0.73, 0.78, -1, 6))),
+    /** Graded slab cabinet: 3 x 4 slabs behind glass (2 x 3). */
+    NOIR_SLAB_CABINET(2, 3, 1, out(0, 0, 0.5, 16, 16, 16), Layout.UPRIGHT,
+            grid(new double[]{0.35, 1.0, 1.65}, new double[]{2.5, 1.85, 1.2, 0.55}, 0.5, 0.55, 1, 0)),
+    /** Lacquer easel: 2 hero cards (2 x 2). */
+    NOIR_EASEL(2, 2, 1, out2(new double[]{0, 0, 2, 16, 16, 14}, new double[]{0, 0, 3, 16, 13, 13}), Layout.UPRIGHT,
+            grid(new double[]{0.5, 1.5}, new double[]{1.15}, 0.45, 1.0, 1, 14));
 
     public enum Layout { UPRIGHT, LYING, DOUBLE, BOXES, SPIN }
 
@@ -84,14 +153,64 @@ public enum DisplayKind {
     public final int w, h, d;
     public final Layout layout;
     public final Slot[] slots;
+    /**
+     * 1.2: outline of every part (pixels, facing north) given with the kind: {bottom row} or {bottom row, upper rows};
+     * null = the per-kind switch in {@link #shape}.
+     */
+    @Nullable
+    private final double[][] outline;
 
     DisplayKind(int w, int h, int d, Layout layout, Slot... slots) {
+        this(w, h, d, null, layout, slots);
+    }
+
+    DisplayKind(int w, int h, int d, @Nullable double[][] outline, Layout layout, Slot... slots) {
         this.w = w;
         this.h = h;
         this.d = d;
+        this.outline = outline;
         this.layout = layout;
         this.slots = slots;
+        for (Direction f : Direction.values()) {
+            double[] rel = new double[slots.length * 3];
+            for (int i = 0; i < slots.length; i++) {
+                Vec3 r = slotLightRelUncached(f, slots[i]);
+                rel[i * 3] = r.x;
+                rel[i * 3 + 1] = r.y;
+                rel[i * 3 + 2] = r.z;
+            }
+            lightRel[f.ordinal()] = rel;
+        }
     }
+
+    /** 1.4.0 (O, A2-08): per facing (ordinal), x/y/z of {@link #slotLightRelUncached} for every slot, computed once. */
+    private final double[][] lightRel = new double[6][];
+
+    /**
+     * Offset from the master block of the point whose light a product uses (a little in front of the slot, so a product
+     * on a tall fixture takes the light of its own shelf): slot i is at [i*3 .. i*3+2]. Read only; do not modify.
+     */
+    public double[] slotLightRel(Direction facing) {
+        return lightRel[facing.ordinal()];
+    }
+
+    /** The formula behind {@link #slotLightRel} (the selftest compares both). */
+    public static Vec3 slotLightRelUncached(Direction facing, Slot s) {
+        return toWorld(facing, new Vec3(s.x(), s.y(), s.face() < 0 ? s.z() + 0.3 : s.z() - 0.3));
+    }
+
+    /** One outline for every part. */
+    private static double[][] out(double x0, double y0, double z0, double x1, double y1, double z1) {
+        return new double[][]{{x0, y0, z0, x1, y1, z1}};
+    }
+
+    /** One outline for the bottom row and another for the rows above. */
+    private static double[][] out2(double[] bottom, double[] upper) {
+        return new double[][]{bottom, upper};
+    }
+
+    /** 1.2: one of the "Noir" collection's layouts (shop.BlackShelves). */
+    public boolean noir() { return name().startsWith("NOIR_"); }
 
     private static Slot s(double x, double y, double z, double size, int face, float tilt, boolean spin) {
         return new Slot(x, y, z, size, face, tilt, spin);
@@ -114,7 +233,7 @@ public enum DisplayKind {
     /** Hung on a wall (frames, card walls): products are drawn straight, without the acrylic foot or the "messy" jitter. */
     public boolean wallHung() {
         return switch (this) {
-            case FRAME, CARD_WALL, BIG_FRAME, GRAND_WALL, WALL_TRIO -> true;
+            case FRAME, CARD_WALL, BIG_FRAME, GRAND_WALL, WALL_TRIO, NOIR_FLOATING_TRIO, NOIR_CARD_GALLERY, NOIR_GRAND_GALLERY -> true;
             default -> false;
         };
     }
@@ -161,6 +280,7 @@ public enum DisplayKind {
     /** Outline/collision shape of a part (already rotated). */
     public VoxelShape shape(Direction facing, int part) {
         int[] c = cell(part);
+        if (outline != null) return rotated(facing, c[1] == 0 || outline.length == 1 ? outline[0] : outline[1]);
         double[] b = switch (this) {
             case CARD_STAND -> c[1] == 0 ? new double[]{0, 0, 3, 16, 16, 13} : new double[]{0, 0, 4, 16, 11, 12};
             case PEDESTAL -> c[1] == 0 ? new double[]{2, 0, 2, 14, 16, 14} : new double[]{1, 0, 1, 15, 16, 15};

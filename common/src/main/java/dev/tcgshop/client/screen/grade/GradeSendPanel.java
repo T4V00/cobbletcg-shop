@@ -164,8 +164,36 @@ public final class GradeSendPanel {
             ItemStack st = p.getInventory().getItem(i);
             s = s * 31 + (st.isEmpty() ? 0 : System.identityHashCode(st.getItem()) * 64L + st.getCount() + Grading.grade(st) * 7919L);
         }
-        s = s * 31 + ClientCollection.counts.hashCode();
+        // 1.4.0 (O, A1-10): counts is replaced (never edited) on every sync, so its identity and the revision cover it; its
+        // hashCode walked every owned entry each frame
+        s = s * 31 + ClientCollection.revision;
         return s * 31 + System.identityHashCode(ClientCollection.counts);
+    }
+
+    /**
+     * 1.4.0 (O, A1-10): name / set name (lowercase) and value of each Binder card, kept across refreshes while the market
+     * day, the price revision and the language / fonts stay the same, so a sync re-reads only what changed. Binder stacks
+     * are plain cards (no print variant or grade), so these depend on the card id alone; inventory cards are always built
+     * fresh. Same values as building every entry again.
+     */
+    private record BinderInfo(String lname, String lset, long value) {}
+
+    private final Map<String, BinderInfo> binderInfo = new HashMap<>();
+    private long infoDay = Long.MIN_VALUE;
+    private int infoRev, infoGen;
+    /** Rarity families present in {@link #all}, in Family order (rebuilt with it). */
+    private List<Rarity.Family> famsPresent = List.of();
+
+    private Entry binderEntry(int slot, ItemStack st) {
+        ResourceLocation id = CardInfo.id(st);
+        String key = id.toString();
+        BinderInfo bi = binderInfo.get(key);
+        if (bi == null) {
+            Entry e = entry(slot, st);
+            binderInfo.put(key, new BinderInfo(e.lname, e.lset, e.value));
+            return e;
+        }
+        return new Entry(slot, st, id, key, bi.lname, CardInfo.setId(id), bi.lset, CardInfo.cardNumber(id), Rarity.of(st), bi.value);
     }
 
     private Entry entry(int slot, ItemStack st) {
@@ -186,14 +214,29 @@ public final class GradeSendPanel {
             ItemStack st = p.getInventory().getItem(i);
             if (!CardInfo.isCard(st)) continue;
             if (Grading.isGraded(st)) { ownedGraded.add(CardInfo.id(st).toString()); continue; }
+            if (Grading.isDamaged(st)) continue; // 1.2: partially damaged cards go to the Card Restorer instead
             all.add(entry(i, st));
         }
-        List<String> ids = BinderSlots.ids(ClientCollection.counts);
-        for (int k = 0; k < ids.size(); k++) {
-            ItemStack st = BinderSlots.stackFor(ids.get(k), ClientCollection.count(ids.get(k)));
-            if (CardInfo.isCard(st) && !Grading.isGraded(st)) all.add(entry(BinderSlots.BASE + k, st));
+        long day = PriceService.marketDay();
+        int rev = PriceService.revision(), gen = dev.tcgshop.client.render.RenderCaches.gen();
+        if (day != infoDay || rev != infoRev || gen != infoGen) {
+            binderInfo.clear();
+            infoDay = day;
+            infoRev = rev;
+            infoGen = gen;
+        }
+        // 1.4.0 (O, A1-10): the Binder slots and their stacks as ClientBinderSlots built them for this sync (the same sorted
+        // BinderSlots.ids order and stackFor stacks), instead of sorting every id and making new stacks again
+        for (int slot : dev.tcgshop.client.binder.ClientBinderSlots.slots()) {
+            ItemStack st = dev.tcgshop.client.binder.ClientBinderSlots.stack(p, slot);
+            if (CardInfo.isCard(st) && !Grading.isGraded(st)) all.add(binderEntry(slot, st));
         }
         for (Entry e : all) bySlot.put(e.slot, e);
+        Set<Rarity.Family> present = new HashSet<>();
+        for (Entry e : all) present.add(e.rarity.family);
+        List<Rarity.Family> fl = new ArrayList<>();
+        for (Rarity.Family fam : Rarity.Family.values()) if (present.contains(fam)) fl.add(fam);
+        famsPresent = fl;
         // if a selected slot no longer holds the same card (it was moved or sold), drop it from the selection
         sel.removeIf(slot -> { Entry e = bySlot.get(slot); return e == null || !Objects.equals(selKey.get(slot), e.key); });
         selKey.keySet().retainAll(sel);
@@ -243,7 +286,7 @@ public final class GradeSendPanel {
 
     /**
      * Expected value of the card after grading: EV_ROLLS rolls are simulated with Grading.roll (the same rules as
-     * the server, including age) and the market price of each grade is averaged. Computed a little at a time
+     * the server: the owner table of the card's print era, with decimals) and the market price of each grade is averaged. Computed a little at a time
      * (a few cards per frame) and cached until the market day changes.
      */
     private double[] ev(Entry e) {
@@ -408,11 +451,8 @@ public final class GradeSendPanel {
         if (chip(ctx, p[0], p[1], dirW, Component.literal(desc ? "▼" : "▲"), false, 0xFF8E44AD, mx, my))
             tip = List.of(Component.translatable(desc ? "tcgshop.grade.f.desc" : "tcgshop.grade.f.asc"));
         hits.add(new Hit(p[0], p[1], dirW, ROW, b -> { desc = !desc; scroll = 0; }));
-        // rarity families present
-        List<Rarity.Family> fams = new ArrayList<>();
-        Set<Rarity.Family> present = new HashSet<>();
-        for (Entry e : all) present.add(e.rarity.family);
-        for (Rarity.Family f : Rarity.Family.values()) if (present.contains(f)) fams.add(f);
+        // rarity families present (1.4.0: computed in refresh, they only depend on all)
+        List<Rarity.Family> fams = famsPresent;
         Component allLbl = Component.translatable("tcgshop.grade.f.rarity_all");
         int chipsW = Ui.chipWidth(allLbl);
         for (Rarity.Family f : fams) chipsW += GAP + Ui.chipWidth(f.shortName()) + 6;
@@ -494,21 +534,82 @@ public final class GradeSendPanel {
         boolean full = sel.size() >= Grading.MAX_PER_ORDER;
         Entry hovered = null;
         ctx.enableScissor(gx + 1, gy + 1, gx + gw - 1, gy + gh - 1);
-        for (int k = 0; k < shown.size(); k++) {
+        // 1.4.0 (O, A1-10): only the rows around the viewport are visited (the off-screen ones were skipped anyway);
+        // 1.4.0 (O, A1-04): the visible cells are drawn in batches (underlays, one flush, faces, overlays)
+        int firstRow = Math.max(0, (int) scroll / rowH - 2), lastRow = Math.min(rows - 1, ((int) scroll + gh) / rowH + 1);
+        poolUsed = 0;
+        batch.clear();
+        for (int k = firstRow * cols, kEnd = Math.min(shown.size(), (lastRow + 1) * cols); k < kEnd; k++) {
             Entry e = shown.get(k);
             int x = ox + (k % cols) * (cw + gap), y = gy + 5 + (k / cols) * rowH - (int) scroll;
             if (y + rowH < gy || y > gy + gh) continue;
             boolean on = sel.contains(e.slot), hover = Ui.in(mx, my, x, y, cw, ch) && Ui.in(mx, my, gx, gy, gw, gh) && !setOpen;
-            float alpha = on || hover ? 1f : full ? 0.45f : 0.8f;
-            if (on) Draw.glow(ctx, x + cw / 2f, y + ch / 2f, cw, ch, Ui.GOLD, 0.3f);
+            Cell c = cell();
+            c.e = e;
+            c.x = x;
+            c.y = y;
+            c.on = on;
+            c.hover = hover;
+            c.alpha = on || hover ? 1f : full ? 0.45f : 0.8f;
+            if (on) drawBatch(ctx, tr, cw, ch, cur, mx, t); // a glow only covers the cells drawn before it
+            batch.add(c);
+            if (hover) hovered = e;
+            int ry = Math.max(y, gy), rh = Math.min(y + ch, gy + gh) - ry;
+            if (rh > 0) cards.add(new CardRect(x, ry, cw, rh, e.slot, k));
+        }
+        drawBatch(ctx, tr, cw, ch, cur, mx, t);
+        ctx.disableScissor();
+        if (content > gh) {
+            int bh = Math.max(12, Math.round(gh * gh / (float) content));
+            int by = gy + Math.round((float) (scroll / Math.max(1, content - gh)) * (gh - bh));
+            Ui.round(ctx, gx + gw - 4, by, 3, bh, 0x88FFFFFF);
+        }
+        if (paint != null) applyAt(mx, my); // also when the grid scrolls under a still mouse
+        if (hovered != null && paint == null) tip = cardTip(hovered, cur);
+    }
+
+    /**
+     * 1.4.0 (O, A1-04): a visible cell of this frame (pooled). Batches: every underlay (glow, drop shadow), one flush, all
+     * the faces back to back, then every overlay. Cells never overlap (shadows reach 2-3 px into the gap, outlines 2 px,
+     * the value label stays in its row), so only the glow halos care about the order: a selected (glowing) cell starts a
+     * new batch, so its halo covers the cells drawn before it and lies under the ones after it, as before. The expected
+     * value is asked for in the same cell order, so its per-frame budget goes to the same cards.
+     */
+    private static final class Cell {
+        Entry e;
+        int x, y;
+        boolean on, hover;
+        float alpha;
+    }
+
+    private final List<Cell> cellPool = new ArrayList<>();
+    private final List<Cell> batch = new ArrayList<>();
+    private int poolUsed;
+
+    private Cell cell() {
+        if (poolUsed == cellPool.size()) cellPool.add(new Cell());
+        return cellPool.get(poolUsed++);
+    }
+
+    private void drawBatch(GuiGraphics ctx, Font tr, int cw, int ch, Grading.Service cur, int mx, double t) {
+        if (batch.isEmpty()) return;
+        for (Cell c : batch) {
+            int x = c.x, y = c.y;
+            if (c.on) Draw.glow(ctx, x + cw / 2f, y + ch / 2f, cw, ch, Ui.GOLD, 0.3f);
             ctx.fill(x + 2, y + 3, x + cw + 2, y + ch + 3, 0x55000000);
-            Draw.cardFace(ctx, CardInfo.texture(e.id), e.stack, x, y, cw, ch, alpha);
+        }
+        ctx.flush();
+        for (Cell c : batch) Draw.cardFaceNoFlush(ctx, CardInfo.texture(c.e.id), c.e.stack, c.x, c.y, cw, ch, c.alpha);
+        for (Cell c : batch) {
+            Entry e = c.e;
+            int x = c.x, y = c.y;
+            boolean on = c.on, hover = c.hover;
             if (hover && e.rarity.tier > 0) Draw.holo(ctx, x, y, cw, ch, e.rarity.tier, e.rarity.color, t, mx);
             ctx.fill(x, y + ch, x + cw, y + ch + 1, e.rarity.family.color); // stripe in the rarity family's color
             if (e.stack.getCount() > 1) {
-                String c = "x" + e.stack.getCount();
-                Ui.round(ctx, x + 1, y + ch - 10, tr.width(c) + 4, 9, 0xCC000000);
-                ctx.drawString(tr, c, x + 3, y + ch - 9, 0xFFFFFFFF, false);
+                String cnt = "x" + e.stack.getCount();
+                Ui.round(ctx, x + 1, y + ch - 10, tr.width(cnt) + 4, 9, 0xCC000000);
+                ctx.drawString(tr, cnt, x + 3, y + ch - 9, 0xFFFFFFFF, false);
             }
             if (BinderSlots.isBinder(e.slot)) {
                 Ui.round(ctx, x + 1, y + 1, 9, 9, 0xEE3A6FD8);
@@ -534,18 +635,8 @@ public final class GradeSendPanel {
             m.scale(s, s, 1);
             ctx.drawString(tr, pr, -tr.width(pr) / 2, 0, on ? Ui.GOLD : 0xFFE8D9A8, true);
             m.popPose();
-            if (hover) hovered = e;
-            int ry = Math.max(y, gy), rh = Math.min(y + ch, gy + gh) - ry;
-            if (rh > 0) cards.add(new CardRect(x, ry, cw, rh, e.slot, k));
         }
-        ctx.disableScissor();
-        if (content > gh) {
-            int bh = Math.max(12, Math.round(gh * gh / (float) content));
-            int by = gy + Math.round((float) (scroll / Math.max(1, content - gh)) * (gh - bh));
-            Ui.round(ctx, gx + gw - 4, by, 3, bh, 0x88FFFFFF);
-        }
-        if (paint != null) applyAt(mx, my); // also when the grid scrolls under a still mouse
-        if (hovered != null && paint == null) tip = cardTip(hovered, cur);
+        batch.clear();
     }
 
     private List<Component> cardTip(Entry e, Grading.Service cur) {

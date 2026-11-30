@@ -21,10 +21,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Invisible part above a tall statue (level 1 = right above the base, 2 = the next one). Fills the space that
- * the base model draws, has collision fitted to the figure and, on the MasterBall statue, level 2 draws the top
+ * Legacy (pre-1.2) part above a tall statue (level 1 = right above the base, 2 = the next one). Fills the space that
+ * the old base model draws, has collision fitted to the figure and, on the MasterBall statue, level 2 draws the top
  * of the orb and the crown. Breaking it breaks the whole statue (and drops the statue); if orphaned, it is removed.
  * It has no item of its own and drops nothing.
+ * <p>
+ * 1.2 statues use {@link StatuePieceBlock} instead; this block only stays for statues placed before 1.2 (their base
+ * has LEGACY=true) until they are rebuilt at full size ({@link StatueBlock#upgradeLegacy}).
  */
 public class StatuePartBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -56,7 +59,7 @@ public class StatuePartBlock extends Block {
             BlockPos base = basePos(pos, state);
             BlockState bs = world.getBlockState(base);
             // base in someone else's zone: not broken from here (StatueProtection already prevents it earlier; just in case)
-            if (bs.getBlock() instanceof StatueBlock && StatueProtection.canBuild(world, player, base)) {
+            if (bs.getBlock() instanceof StatueBlock && StatueBlock.isLegacy(bs) && StatueProtection.canBuild(world, player, base)) {
                 // breaking the part = breaking the statue (in creative without dropping anything, like doors)
                 if (player.isCreative()) world.setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
                 else world.destroyBlock(base, true, player);
@@ -68,9 +71,11 @@ public class StatuePartBlock extends Block {
     @Override
     protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
         // removed without a player (commands, explosions...): break the base, which drops the statue
+        // (not when the base was just rebuilt at full size: then the old parts go away quietly)
         if (!world.isClientSide && !state.is(newState.getBlock())) {
             BlockPos base = basePos(pos, state);
-            if (world.getBlockState(base).getBlock() instanceof StatueBlock) world.destroyBlock(base, true);
+            BlockState bs = world.getBlockState(base);
+            if (bs.getBlock() instanceof StatueBlock && StatueBlock.isLegacy(bs)) world.destroyBlock(base, true);
         }
         super.onRemove(state, world, pos, newState, moved);
     }
@@ -81,7 +86,7 @@ public class StatuePartBlock extends Block {
         if (direction == Direction.DOWN) {
             int level = state.getValue(LEVEL);
             boolean ok = level == 1
-                    ? neighborState.getBlock() instanceof StatueBlock
+                    ? neighborState.getBlock() instanceof StatueBlock && StatueBlock.isLegacy(neighborState)
                     : neighborState.is(this) && neighborState.getValue(LEVEL) == level - 1;
             if (!ok) return Blocks.AIR.defaultBlockState(); // orphaned
         }
@@ -95,12 +100,12 @@ public class StatuePartBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return tierOf(state).partShape(state.getValue(LEVEL), state.getValue(FACING));
+        return tierOf(state).legacyPartShape(state.getValue(LEVEL), state.getValue(FACING));
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return tierOf(state).partShape(state.getValue(LEVEL), state.getValue(FACING));
+        return tierOf(state).legacyPartShape(state.getValue(LEVEL), state.getValue(FACING));
     }
 
     @Override

@@ -109,6 +109,7 @@ public class BeggarEntity extends PathfinderMob implements TcgNpc {
             d.putInt("id", getId());
             d.putString("name", getName().getString());
             d.putBoolean("card", CardInfo.isCard(sp.getMainHandItem()));
+            dev.tcgshop.shop.ShopServer.flushZones(sp); // 1.4.0 (O, A4-07): a zone sync due this tick goes out before the window opens
             if (Net.INSTANCE.canSend(sp, dev.tcgshop.network.UiPayloads.Open.ID))
                 Net.INSTANCE.send(sp, new dev.tcgshop.network.UiPayloads.Open("beggar", d));
         }
@@ -181,9 +182,7 @@ public class BeggarEntity extends PathfinderMob implements TcgNpc {
     /** Sometimes returns the favor: a card (better if you were generous) or, rarely, a pack. */
     private void reward(ServerPlayer p, double cardChance, double packChance, boolean good) {
         if (random.nextDouble() < packChance) {
-            List<Item> packs = new ArrayList<>();
-            for (ResourceLocation id : BuiltInRegistries.ITEM.keySet())
-                if (CardInfo.NS.equals(id.getNamespace()) && id.getPath().contains("/sealed_") && !PackLock.locked(id)) packs.add(BuiltInRegistries.ITEM.get(id));
+            List<Item> packs = CardPools.unlockedSealedItems(); // 1.4.0 (O, B3): cached registry scan, lock applied live
             if (!packs.isEmpty()) {
                 give(p, new ItemStack(packs.get(random.nextInt(packs.size()))));
                 NpcLines.sayNear(this, "beg_gift");
@@ -191,8 +190,7 @@ public class BeggarEntity extends PathfinderMob implements TcgNpc {
             }
         }
         if (random.nextDouble() < cardChance) {
-            List<Item> cards = new ArrayList<>();
-            for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) if (CardInfo.isCard(id)) cards.add(BuiltInRegistries.ITEM.get(id));
+            List<Item> cards = CardPools.cards(); // 1.4.0 (O, B3): cached registry scan
             if (cards.isEmpty()) return;
             ItemStack pick = new ItemStack(cards.get(random.nextInt(cards.size())));
             for (int k = 0; k < 8 && good && Rarity.of(pick).tier == 0; k++) pick = new ItemStack(cards.get(random.nextInt(cards.size())));

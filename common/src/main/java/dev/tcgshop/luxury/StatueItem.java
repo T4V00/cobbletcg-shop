@@ -1,9 +1,9 @@
 package dev.tcgshop.luxury;
 
 import dev.tcgshop.pricing.PriceService;
-import dev.tcgshop.shop.ShopZones;
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionResult;
@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 
-/** Item for a luxury statue: name in its tier color, tier, size, catalog price and "cannot be resold". */
+/** Item for a luxury statue: name in its tier color, tier, size (1.2 footprint), catalog price and "cannot be resold". */
 public class StatueItem extends BlockItem {
     public final StatueTier tier;
 
@@ -34,7 +34,7 @@ public class StatueItem extends BlockItem {
         tooltip.add(Component.literal(stars + " ").withColor(tier.color)
                 .append(Component.translatable("tcgshop.lux.tip_tier", n, max).withStyle(ChatFormatting.GRAY)));
         tooltip.add(Component.translatable("tcgshop.lux.flavor." + tier.key).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
-        tooltip.add(Component.translatable("tcgshop.lux.tip_size", tier.heightBlocks()).withStyle(ChatFormatting.GRAY));
+        tooltip.add(tier.sizeTip().withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tcgshop.lux.tip_price", PriceService.format(tier.displayPrice())).withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.translatable("tcgshop.lux.tip_no_resale").withStyle(ChatFormatting.RED));
         if (tier.light > 0) tooltip.add(Component.translatable("tcgshop.lux.tip_glow").withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -47,12 +47,14 @@ public class StatueItem extends BlockItem {
     @Override
     public InteractionResult place(BlockPlaceContext ctx) {
         InteractionResult r = super.place(ctx);
-        if (r == InteractionResult.FAIL && ctx.getPlayer() != null && !ctx.getLevel().isClientSide && tier.parts > 0) {
-            // explain the real reason: someone else's zone or not enough height (if an entity is in the way, no message, like vanilla)
-            ShopZones.Zone z = StatueProtection.blockingStatue(ctx.getLevel(), ctx.getPlayer(), ctx.getClickedPos(), tier);
-            if (z != null) StatueProtection.sendProtected(ctx.getPlayer(), z);
-            else if (!StatueBlock.fitsAbove(ctx, tier.parts))
-                ctx.getPlayer().displayClientMessage(Component.translatable("tcgshop.lux.no_space", tier.heightBlocks()).withStyle(ChatFormatting.RED), true);
+        if (r == InteractionResult.FAIL && ctx.getPlayer() != null && !ctx.getLevel().isClientSide && tier.cellCount() > 1) {
+            // explain the real reason: someone else's zone or not enough room (if an entity is in the way, no message, like vanilla)
+            BlockPlaceContext pc = updatePlacementContext(ctx);
+            if (pc != null) {
+                Direction facing = pc.getHorizontalDirection().getOpposite();
+                StatueBlock.Problem p = StatueBlock.problem(pc.getLevel(), pc.getClickedPos(), facing, tier, pc.getPlayer(), pc, false);
+                if (p != null) StatueBlock.explain(pc.getPlayer(), p, tier, pc.getClickedPos(), facing, false);
+            }
         }
         return r;
     }

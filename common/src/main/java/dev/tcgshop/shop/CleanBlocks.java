@@ -23,7 +23,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 1.1 (cleanliness update) blocks: droppings ({@link PoopBlock}), graffiti ({@link GraffitiBlock}), the wall air freshener ({@link WallFreshenerBlock}),
- * the 3-wide storefront shutter ({@link WideDoorBlock}) and ten new decorative objects ({@link DecorPropBlock}).
+ * the 3-wide storefront shutter ({@link WideDoorBlock}; 1.2: also the big 3x4 / 3x5 / 5x5 / 5x6 ones, {@link BigDoorBlock}) and ten new
+ * decorative objects ({@link DecorPropBlock}).
  * Everything except the droppings is sold by the Furniture Seller and the phone's Furniture app (category "shop",
  * {@link #CATALOG}); the decor objects also give decoration points ({@link DecorScore}). Default prices go into
  * ShopServer's fixed prices (overridable in config/tcgshop-economy.json "itemPrices").
@@ -75,6 +76,18 @@ public final class CleanBlocks {
         }
     }, 8_000L, 0);
 
+    // ---- 1.2 (C3): the big storefront shutters, same rules and look family as the triple door (width x height)
+    public static final BigDoorBlock WIDE_DOOR_3X4 = bigDoor("wide_door_3x4", 3, 4);
+    public static final Item WIDE_DOOR_3X4_ITEM = bigDoorItem("wide_door_3x4", WIDE_DOOR_3X4, 11_000L);
+    public static final BigDoorBlock WIDE_DOOR_3X5 = bigDoor("wide_door_3x5", 3, 5);
+    public static final Item WIDE_DOOR_3X5_ITEM = bigDoorItem("wide_door_3x5", WIDE_DOOR_3X5, 13_000L);
+    public static final BigDoorBlock WIDE_DOOR_5X5 = bigDoor("wide_door_5x5", 5, 5);
+    public static final Item WIDE_DOOR_5X5_ITEM = bigDoorItem("wide_door_5x5", WIDE_DOOR_5X5, 16_000L);
+    public static final BigDoorBlock WIDE_DOOR_5X6 = bigDoor("wide_door_5x6", 5, 6);
+    public static final Item WIDE_DOOR_5X6_ITEM = bigDoorItem("wide_door_5x6", WIDE_DOOR_5X6, 19_000L);
+    /** Every storefront shutter, the triple door first. */
+    public static final List<WideDoorBlock> DOORS = List.of(WIDE_DOOR, WIDE_DOOR_3X4, WIDE_DOOR_3X5, WIDE_DOOR_5X5, WIDE_DOOR_5X6);
+
     // ---- decor objects (north-facing shapes)
     public static final DecorPropBlock POTTED_PALM = decor("potted_palm", SoundType.GRASS, 0, 3, 3_200L,
             new DecorPropBlock.Spec(Shapes.or(box(4, 0, 4, 12, 7, 12), box(2, 7, 2, 14, 16, 14)), false, false));
@@ -100,6 +113,10 @@ public final class CleanBlocks {
     public static final BlockEntityType<WallFreshenerBlock.FreshenerEntity> FRESHENER_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "wall_freshener"),
             BlockEntityType.Builder.of(WallFreshenerBlock.FreshenerEntity::new, WALL_FRESHENER).build(null));
+    /** 1.2 (C4): the shutters' animation clock, on the main (bottom center) part of every size. */
+    public static final BlockEntityType<WideDoorBlock.DoorEntity> DOOR_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "wide_door"),
+            BlockEntityType.Builder.of(WideDoorBlock.DoorEntity::new, DOORS.toArray(new Block[0])).build(null));
 
     private CleanBlocks() {}
 
@@ -113,6 +130,25 @@ public final class CleanBlocks {
         PRICE_MAP.put(it, price);
         POINTS.put(ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, name), points);
         return it;
+    }
+
+    private static BigDoorBlock bigDoor(String name, int width, int height) {
+        return block(name, new BigDoorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 6.0f).noOcclusion()
+                .pushReaction(PushReaction.BLOCK), width, height));
+    }
+
+    /** A big shutter's item: the tooltip names its size and the free space / floor it needs. */
+    private static Item bigDoorItem(String name, BigDoorBlock door, long price) {
+        return item(name, new BlockItem(door, new Item.Properties().rarity(Rarity.UNCOMMON)) {
+            @Override
+            public void appendHoverText(net.minecraft.world.item.ItemStack stack, TooltipContext context, List<net.minecraft.network.chat.Component> tooltip,
+                                        net.minecraft.world.item.TooltipFlag type) {
+                tooltip.add(net.minecraft.network.chat.Component.translatable("block.tcgshop.big_door.tip", door.width(), door.height())
+                        .withStyle(net.minecraft.ChatFormatting.GRAY));
+                tooltip.add(net.minecraft.network.chat.Component.translatable("block.tcgshop.big_door.tip2", door.width(), door.height(), door.width())
+                        .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+            }
+        }, price, 0);
     }
 
     private static DecorPropBlock decor(String name, SoundType sound, int light, int points, long price, DecorPropBlock.Spec spec) {
@@ -131,6 +167,8 @@ public final class CleanBlocks {
     /** Call from TcgShop.init (after TcgBlocks): loads the config and gives the decor objects their decoration points. */
     public static void init() {
         CleanConfig.load();
+        CleaningRobot.init(); // 1.3.5 (F2): the cleaning robot (registered on class load, here) and its wall-clock timer
+        PokemonRepeller.init(); // 1.3.5 (F5): the Pokemon repeller (registered on class load, here) and its server hooks
         dev.masterball.api.platform.event.ServerEvents.STOPPED.register(s -> Cleanliness.reset());
         POINTS.forEach((id, pts) -> { if (pts > 0) DecorScore.register(id, pts); });
     }

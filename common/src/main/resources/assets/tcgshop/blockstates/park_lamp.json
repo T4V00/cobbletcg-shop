@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "tcgshop:block/park_lamp_lower"
+    },
+    "half=upper": {
+      "model": "tcgshop:block/park_lamp_upper"
+    }
+  }
+}

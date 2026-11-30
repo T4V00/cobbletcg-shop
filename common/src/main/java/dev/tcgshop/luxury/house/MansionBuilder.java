@@ -2,11 +2,18 @@ package dev.tcgshop.luxury.house;
 
 import dev.tcgshop.TcgShop;
 import dev.tcgshop.luxury.LuxuryConfig;
+import dev.tcgshop.luxury.StatueBlock;
+import dev.tcgshop.luxury.StatuePartBlock;
+import dev.tcgshop.luxury.StatuePieceBlock;
+import dev.tcgshop.luxury.StatueTier;
 import dev.tcgshop.shop.ShopDisplayBlock;
 import dev.tcgshop.shop.ShopDisplayBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +22,8 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -32,7 +41,8 @@ import java.util.Map;
 
 /**
  * Mansion construction, spread over many ticks (in-memory queue, one build is handled at a time):
- *  0. clear, top to bottom, whatever is in the way above the ground (without neighbor updates: nothing falls or breaks);
+ *  0. clear, top to bottom, whatever is in the way above the ground, and dig out the design's explicit AIR cells below
+ *     it (the cellar and its stairwell; the subsoil is left alone) (without neighbor updates: nothing falls or breaks);
  *  1. foundations: fill gaps under the estate with dirt/stone (up to 7 blocks deep);
  *  2. structure bottom to top (with shape updates: stairs, fences and glass panes connect);
  *  3. decoration in design order (furniture, carpets, lanterns, water, beds, doors...);
@@ -44,6 +54,17 @@ import java.util.Map;
  * waiting for a restart. If the server stops midway nothing bad happens: the build is marked unfinished in {@link MansionState}
  * and resumes on the next startup. At most {@link #MAX_ATTEMPTS} attempts; after that, an op can use
  * {@code /tcgshop debug mansion resume|remove <dueño>}.
+ * <p>
+ * 1.4.0 (M), rebuilds and resumes are safe for what the design itself placed:
+ *  · phase 0 keeps every block that already matches the design's decoration (a chest keeps its contents, a display its
+ *    cards, a statue stays whole) and the pieces of a statue that matches the design;
+ *  · a luxury statue in the way is never cleared piece by piece (that used to break it and drop a free statue item):
+ *    the 0.9.5 design's own statues of an estate rebuilt with the new design are removed silently (the new design
+ *    brings its own), anything else is broken whole and dropped as its item;
+ *  · each design statue is handed over once ({@link MansionState.Record#statueMask}): if the owner later takes one
+ *    away, a rebuild doesn't make a new one;
+ *  · chests and barrels get the welcome loot ({@code tcgshop:chests/mansion_<kind>}, rolled right away so a full chest
+ *    blocks a later rebuild like any other) only on the owner's first build ({@link MansionState#hadLoot}).
  */
 public final class MansionBuilder {
     private static final TicketType<ChunkPos> TICKET = TicketType.create("tcgshop_mansion", Comparator.comparingLong(ChunkPos::toLong));
@@ -70,14 +91,31 @@ public final class MansionBuilder {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int phase, cursor, lastPct = -1, errors;
         boolean ticketed;
+        /** Design generation the estate had before this job (0.9.5 statues to replace) and the loot decision. */
+        final int fromVersion;
+        final boolean lootPending;
 
         Job(ServerLevel world, MansionState.Record rec, MansionDesign design) {
+            this(world, rec, design, rec.designVersion);
+        }
+
+        Job(ServerLevel world, MansionState.Record rec, MansionDesign design, int fromVersion) {
             this.world = world;
             this.rec = rec;
             this.design = design;
             this.plan = rec.plan();
             this.decor = new ArrayList<>(design.decor());
+            this.fromVersion = fromVersion;
+            // rec.designVersion is only bumped when the build reaches phase 4: until then it keeps the generation the
+            // estate had, so a resume after a restart still knows which old statues are the estate's own
+            this.lootPending = LuxuryConfig.INSTANCE.mansionChestLoot && !rec.lootGiven && !hadLoot(world.getServer(), rec.owner);
         }
+    }
+
+    /** Has that owner's mansion (in any world) already had the welcome loot? */
+    static boolean hadLoot(MinecraftServer server, java.util.UUID owner) {
+        for (ServerLevel w : server.getAllLevels()) if (MansionState.get(w).hadLoot(owner)) return true;
+        return false;
     }
 
     /** Does that player have a build in progress? */
@@ -141,7 +179,7 @@ public final class MansionBuilder {
         releaseTickets(job);
         job.rec.attempts++;
         MansionState.get(job.world).setDirty();
-        JOBS.add(new Job(job.world, job.rec, job.design));
+        JOBS.add(new Job(job.world, job.rec, job.design, job.fromVersion));
         TcgShop.LOGGER.warn("[mansion] {}'s build goes back into the queue (attempt {})", job.rec.ownerName, job.rec.attempts);
         ServerPlayer owner = job.world.getServer().getPlayerList().getPlayer(job.rec.owner);
         if (owner != null) owner.displayClientMessage(Component.translatable("tcgshop.mansion.retrying", job.rec.attempts).withStyle(ChatFormatting.YELLOW), false);
@@ -151,6 +189,7 @@ public final class MansionBuilder {
     static boolean requeue(ServerLevel world, MansionState.Record rec) {
         if (running(rec)) return false;
         MansionDesign design = MansionDesign.generate(rec.seed);
+        if (rec.designVersion != MansionDesign.VERSION) MansionPokemon.remapHomes(rec, design, rec.plan());
         rec.done = false;
         rec.attempts = 1;
         MansionState.get(world).setDirty();
@@ -238,15 +277,24 @@ public final class MansionBuilder {
             if ((++iter & 63) == 0 && System.nanoTime() > deadline) break;
             try {
             switch (job.phase) {
-                case 0 -> { // clear, top to bottom, only above the ground
-                    int total = (MansionDesign.Y_MAX + 1) * layer;
+                case 0 -> { // clear, top to bottom: above the ground, and the design's explicit AIR cells below it (cellar)
+                    int total = MansionDesign.H * layer;
                     if (job.cursor >= total) { next(job); continue; }
                     int c = job.cursor++;
                     int y = MansionDesign.Y_MAX - c / layer, rem = c % layer, z = rem / MansionDesign.W, x = rem % MansionDesign.W;
                     checks++;
-                    if (job.design.cell(x, y, z) > MansionDesign.AIR) continue; // structure goes there: replaced later
+                    short v = job.design.cell(x, y, z);
+                    if (v > MansionDesign.AIR) continue; // structure goes there: replaced later
+                    if (y < 0 && v != MansionDesign.AIR) continue; // subsoil (KEEP): left alone
                     job.plan.world(x, y, z, job.pos);
-                    if (!w.getBlockState(job.pos).isAir()) {
+                    BlockState cur = w.getBlockState(job.pos);
+                    if (!cur.isAir()) {
+                        if (keep(job, x, y, z, cur)) continue; // already what the design wants there
+                        if (isStatue(cur)) {
+                            clearStatue(job, job.pos.immutable(), cur);
+                            sets++;
+                            if (w.getBlockState(job.pos).isAir()) continue;
+                        }
                         w.setBlock(job.pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                         sets++;
                     }
@@ -288,7 +336,9 @@ public final class MansionBuilder {
                     checks++;
                     BlockState target = rotate(job, job.design.stateOf(v));
                     job.plan.world(x, y, z, job.pos);
-                    if (w.getBlockState(job.pos) != target) {
+                    BlockState cur = w.getBlockState(job.pos);
+                    if (cur != target) {
+                        if (isStatue(cur)) clearStatue(job, job.pos.immutable(), cur); // whole, never piece by piece
                         w.setBlock(job.pos, target, Block.UPDATE_CLIENTS);
                         sets++;
                     }
@@ -300,12 +350,38 @@ public final class MansionBuilder {
                     BlockState target = rotate(job, d.state());
                     BlockPos p = job.plan.world(d.x(), d.y(), d.z());
                     job.pos.set(p); // for the log if it fails
-                    if (w.getBlockState(p) == target) continue;
+                    BlockState cur = w.getBlockState(p);
+                    if (d.statue() >= 0) { // a design statue: handed over once, never rebuilt after the owner took it
+                        int bit = 1 << d.statue();
+                        if (cur == target) {
+                            w.scheduleTick(p, target.getBlock(), 1); // StatueBlock.repair fills any missing piece
+                        } else if ((job.rec.statueMask & bit) == 0 && cur.canBeReplaced()) {
+                            w.setBlock(p, target, Block.UPDATE_CLIENTS);
+                            sets++;
+                            placedHook(job, p, target);
+                        } else continue;
+                        if ((job.rec.statueMask & bit) == 0) {
+                            job.rec.statueMask |= bit;
+                            MansionState.get(w).setDirty();
+                        }
+                        continue;
+                    }
+                    if (cur == target) continue;
                     w.setBlock(p, target, Block.UPDATE_CLIENTS);
                     sets++;
                     if (d.hook()) placedHook(job, p, target);
+                    if (d.loot() != null && job.lootPending) fillLoot(job, p, d.loot());
                 }
                 case 4 -> { // residents (a failure here doesn't break the build: the house is already done)
+                    if (job.rec.designVersion != MansionDesign.VERSION) { // before the legendary: it goes to the new shrine
+                        job.rec.designVersion = MansionDesign.VERSION;
+                        MansionState.get(w).setDirty();
+                    }
+                    if (job.lootPending && !job.rec.lootGiven) {
+                        job.rec.lootGiven = true;
+                        MansionState.get(w).markLoot(job.rec.owner);
+                        MansionState.get(w).setDirty();
+                    }
                     if (LuxuryConfig.INSTANCE.mansionPokemon && !job.rec.residentsSpawned) {
                         job.rec.residentsSpawned = true; // before trying: never repeats in a loop
                         MansionState.get(w).setDirty();
@@ -315,6 +391,11 @@ public final class MansionBuilder {
                         } catch (Throwable t) {
                             TcgShop.LOGGER.error("[mansion] could not spawn {}'s residents", job.rec.ownerName, t);
                         }
+                    }
+                    try {
+                        MansionPokemon.spawnLegendary(w, job.rec); // the chunks are still ticketed here
+                    } catch (Throwable t) {
+                        TcgShop.LOGGER.error("[mansion] could not spawn {}'s legendary", job.rec.ownerName, t);
                     }
                     next(job);
                 }
@@ -346,6 +427,85 @@ public final class MansionBuilder {
         return 1;
     }
 
+    // ------------------------------------------------------------------ 1.4.0: keeping the design's own blocks
+
+    private static boolean isStatue(BlockState s) {
+        return s.getBlock() instanceof StatueBlock || s.getBlock() instanceof StatuePieceBlock || s.getBlock() instanceof StatuePartBlock;
+    }
+
+    /**
+     * Phase 0: does the block already in the world at that local cell stay? Yes when it is exactly the design's
+     * decoration for that cell, or a piece of a design statue that is standing correctly.
+     */
+    private static boolean keep(Job job, int x, int y, int z, BlockState cur) {
+        MansionDesign.Deco d = job.design.decoAt(x, y, z);
+        if (d != null && cur == rotate(job, d.state())) return true;
+        if (cur.getBlock() instanceof StatuePieceBlock && job.design.inStatueBox(x, y, z)) {
+            BlockPos base = StatueBlock.baseOf(job.world, job.pos, cur);
+            return base != null && designStatueAt(job, base, job.world.getBlockState(base));
+        }
+        return false;
+    }
+
+    /** Is there, at that world base, exactly the statue the design puts there (tier, facing, full size)? */
+    private static boolean designStatueAt(Job job, BlockPos base, BlockState state) {
+        int[] l = job.plan.local(base);
+        MansionDesign.Deco d = job.design.decoAt(l[0], l[1], l[2]);
+        return d != null && d.statue() >= 0 && state == rotate(job, d.state());
+    }
+
+    /**
+     * Phase 0 found a luxury statue block in the way. Never cleared piece by piece (a piece removed without a player
+     * breaks its base, which drops the statue): the whole statue goes at once. A statue of the 0.9.5 design (same tier
+     * at one of its spots) on an estate rebuilt from that design is the estate's own and goes silently (the new design
+     * brings its own statues); anything else is broken whole and dropped as its item, never lost.
+     */
+    static void clearStatue(Job job, BlockPos pos, BlockState state) {
+        ServerLevel w = job.world;
+        BlockPos base = StatueBlock.baseOf(w, pos, state);
+        if (base == null) { // orphaned piece / part: nothing to drop
+            w.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+            return;
+        }
+        BlockState bs = w.getBlockState(base);
+        if (job.fromVersion < MansionDesign.VERSION && ownOldStatue(job.plan, base, bs))
+            w.setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+        else
+            w.destroyBlock(base, true);
+        if (!w.getBlockState(pos).isAir()) w.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+    }
+
+    /** Is that statue base one of the 0.9.5 design's statues (same tier at the same local spot)? */
+    static boolean ownOldStatue(MansionPlan plan, BlockPos base, BlockState bs) {
+        if (!(bs.getBlock() instanceof StatueBlock sb)) return false;
+        int[] l = plan.local(base);
+        for (int[] o : MansionDesign.OLD_STATUES)
+            if (o[0] == l[0] && o[1] == l[1] && o[2] == l[2] && StatueTier.values()[o[3]] == sb.tier) return true;
+        return false;
+    }
+
+    /** Rolls the welcome loot table of that kind into the container just placed (first build per owner only). */
+    private static void fillLoot(Job job, BlockPos p, String kind) {
+        try {
+            if (!(job.world.getBlockEntity(p) instanceof RandomizableContainerBlockEntity be)) return;
+            ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "chests/mansion_" + kind));
+            be.setLootTable(key, job.rec.seed ^ p.asLong());
+            be.unpackLootTable(null);
+            be.setChanged();
+            // marked given at the first filled container, not at the end: an interrupted build that is resumed or
+            // retried later never refills (and re-places) what the owner already emptied
+            if (!job.rec.lootGiven) {
+                job.rec.lootGiven = true;
+                MansionState st = MansionState.get(job.world);
+                st.markLoot(job.rec.owner);
+                st.setDirty();
+            }
+        } catch (Throwable t) {
+            TcgShop.LOGGER.warn("[mansion] welcome loot {} at {} failed: {}", kind, p.toShortString(), t.toString());
+        }
+    }
+
     private static void next(Job job) {
         job.phase++;
         job.cursor = 0;
@@ -370,13 +530,16 @@ public final class MansionBuilder {
 
     /** State rotated to the world orientation (cached). */
     private static BlockState rotate(Job job, BlockState s) {
-        return job.rotated.computeIfAbsent(s, k -> {
-            BlockState r = k.rotate(job.plan.rotation);
-            Direction f = facingOf(k);
-            // furniture from other mods that doesn't implement rotate(): force its "facing"
-            if (f != null) r = MansionDesign.face(r, job.plan.dir(f));
-            return r;
-        });
+        return job.rotated.computeIfAbsent(s, k -> rotated(job.plan, k));
+    }
+
+    /** A design state turned to the world orientation of that plan (uncached; the pre-build check and selftest use it). */
+    static BlockState rotated(MansionPlan plan, BlockState k) {
+        BlockState r = k.rotate(plan.rotation);
+        Direction f = facingOf(k);
+        // furniture from other mods that doesn't implement rotate(): force its "facing"
+        if (f != null) r = MansionDesign.face(r, plan.dir(f));
+        return r;
     }
 
     @Nullable
@@ -393,7 +556,7 @@ public final class MansionBuilder {
         for (int i = 0; i < Math.min(job.phase, 5); i++) done += weight[i];
         if (job.phase < 5) {
             int total = switch (job.phase) {
-                case 0 -> (MansionDesign.Y_MAX + 1) * layer;
+                case 0 -> MansionDesign.H * layer;
                 case 1 -> layer;
                 case 2 -> MansionDesign.H * layer;
                 case 3 -> Math.max(1, job.decor.size());

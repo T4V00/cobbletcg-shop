@@ -7,7 +7,16 @@ All art is our own 16x16 pixel art generated here (no vanilla, Pokemon or Create
 the other shop furniture; wall objects have their back on the south side (z = 16).
 Code: shop/CleanBlocks.java, PoopBlock.java, WallFreshenerBlock.java, WideDoorBlock.java, DecorPropBlock.java.
 
-Usage: python tools/gen_clean_assets.py  (only writes the files of this area)
+1.2 (C3/C4): every storefront shutter (the 3x2 triple door and the big 3x4, 3x5, 5x5 and 5x6 ones, BigDoorBlock) is
+drawn from one generated panel texture per size (wide_door_panel_WxH, W*16 x H*16 px), shared by the resting block
+models (one cell each, UV window into the panel) and the rolling-panel renderer (client/render/ShopDoorRenderer.java).
+While a door rolls (blockstate moving=true) its cells show only the frame: floor rail, the side guide tracks of the
+outer columns (every row), the roll housing with its end brackets; the panel's 2 outer pixel columns run inside the
+guides, and its bottom bar is a raised lip. Each size has its own accent (kick plate / handle colours) so the icons and
+the doors tell the sizes apart: 3x4 teal, 3x5 blue, 5x5 red, 5x6 yellow-black hazard stripes.
+
+Usage: python tools/gen_clean_assets.py         (writes every file of this area)
+       python tools/gen_clean_assets.py doors   (only the shutters: textures, models, blockstates, loot, tags)
 """
 import json
 import math
@@ -24,9 +33,16 @@ spec.loader.exec_module(gt)
 png, hexc, T = gt.png, gt.hexc, gt.T
 
 
+def eol(path):
+    """Line ending to write: the one the file already has (the repo mixes CRLF and LF), else the platform's."""
+    if path.exists():
+        return "\r\n" if b"\r\n" in path.read_bytes() else "\n"
+    return None
+
+
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    path.write_text(json.dumps(data, indent=1), encoding="utf-8", newline=eol(path))
 
 
 def shade(c, k):
@@ -199,6 +215,36 @@ def tex_roll():
     return grid(f)
 
 
+def tex_guide():
+    """Side guide track / bottom bar: dark steel channel with a lit edge, an inner groove and bolts every 8 px."""
+    def f(x, y):
+        if x in (0, 15):
+            return hexc("252A2F")
+        if x == 1:
+            return hexc("6A737D")
+        if x in (7, 8):
+            return hexc("2B3036")  # the groove the slats run in
+        if y % 8 == 3 and x in (4, 11):
+            return hexc("B8C0C8")  # bolt heads
+        if y % 8 == 4 and x in (4, 11):
+            return hexc("1E2227")
+        return hexc("434A52") if (x + y * 3) % 7 else hexc("4C545D")
+    return grid(f)
+
+
+def tex_housing():
+    """The roll housing box: ribbed sheet metal with a darker seam band at the bottom and two rivet rows."""
+    def f(x, y):
+        if y == 0:
+            return hexc("6F7983")
+        if y >= 14:
+            return hexc("2A2F35") if y == 15 else hexc("3A4148")
+        if y in (3, 11) and x % 4 == 1:
+            return hexc("BFC7CE")
+        return hexc("59626B") if x % 4 != 3 else hexc("454D55")
+    return grid(f)
+
+
 def tex_door_item():
     """Inventory icon: the whole shutter squeezed into 16x16."""
     big = door_design()
@@ -209,6 +255,177 @@ def tex_door_item():
             return T
         return big[min(31, sy)][min(47, sx)]
     return grid(f)
+
+
+# ---- 1.2 (C3/C4): one panel texture per shutter size
+
+DOOR_SIZES = [(3, 2), (3, 4), (3, 5), (5, 5), (5, 6)]
+# per-size accent (kick plate, handle grips); None = the triple door's plain look, "hazard" = yellow-black stripes
+ACCENT = {(3, 2): None, (3, 4): "2E8C8C", (3, 5): "2F5DA8", (5, 5): "B23A3A", (5, 6): "hazard"}
+# px of the panel's outer columns that run inside the side guide tracks (models; ShopDoorRenderer.GUIDE matches)
+GUIDE = 2
+
+
+def door_id(w, h):
+    return "wide_door" if (w, h) == (3, 2) else f"wide_door_{w}x{h}"
+
+
+def shutter_design(W, H):
+    """The whole closed shutter, W blocks wide and H high (W*16 x H*16 px), in the triple door's style: dark frame,
+    brushed steel slats, a window strip under the housing (one pane per block column), lift handles and a lock on the
+    bottom bar. Doors 4+ high get a perforated vent band; 5-wide ones two extra lift handles. The top 4 px hide in
+    the roll housing."""
+    Wp, Hp = W * 16, H * 16
+    rnd = random.Random(33 + W * 7 + H)
+    frame, frame_hi = hexc("3B4148"), hexc("59616B")
+    slat, slat_dark, slat_hi = hexc("A9B3BC"), hexc("6E7882"), hexc("D2D9DF")
+    glass, glass_hi = hexc("7FC4DE"), hexc("CFEFF9")
+    dark, brass, brass_hi = hexc("2B2F35"), hexc("D9A93A"), hexc("E6C35C")
+    px = [[T] * Wp for _ in range(Hp)]
+    for y in range(Hp):
+        for x in range(Wp):
+            if x < 2 or x >= Wp - 2 or y < 2:
+                c = frame_hi if (x == 1 or y == 1 or x == Wp - 2) else frame
+            elif y >= Hp - 2:
+                c = frame_hi if y == Hp - 2 else frame
+            else:
+                band = (y - 2) % 3
+                c = slat_hi if band == 0 else slat_dark if band == 2 else shade(slat, 0.95 + rnd.random() * 0.08)
+                # vertical shading: darker near the bottom (dust), lighter at the top
+                c = shade(c, 1.04 - (y / Hp) * 0.12)
+            px[y][x] = c
+    # window strip just under the housing (one pane per block column, split by the frame)
+    for y in range(6, 12):
+        for x in range(4, Wp - 4):
+            px[y][x] = frame if x % 16 in (15, 0) else (glass_hi if (x - y) % 7 in (0, 1) else glass)
+    for x in range(4, Wp - 4):
+        px[5][x] = frame
+        px[12][x] = frame
+    # tall doors: a perforated vent band around the middle
+    if H >= 4:
+        vy = Hp // 2 - 3
+        for y in range(vy, vy + 5):
+            for x in range(4, Wp - 4):
+                if y in (vy, vy + 4):
+                    px[y][x] = slat_dark
+                elif (x + (y - vy) * 2) % 4 == 0 and y != vy + 2:
+                    px[y][x] = dark
+    # center handle bar and lock above the bottom bar
+    cx = Wp // 2
+    for x in range(cx - 4, cx + 4):
+        px[Hp - 7][x] = dark
+        px[Hp - 6][x] = brass
+    for y in range(Hp - 5, Hp - 2):
+        px[y][cx - 1] = dark
+        px[y][cx] = dark
+    px[Hp - 4][cx - 1] = brass_hi
+    # wide doors: two more lift handles
+    if W >= 5:
+        for hx in (24, Wp - 24):
+            for x in range(hx - 3, hx + 3):
+                px[Hp - 6][x] = dark
+            px[Hp - 5][hx - 3] = dark
+            px[Hp - 5][hx + 2] = dark
+    # little seams at the block columns so the parts read as one door
+    for y in range(13, Hp - 2):
+        if y % 6 == 0:
+            for x in range(16, Wp - 1, 16):
+                px[y][x] = shade(px[y][x], 0.85)
+                px[y][x - 1] = shade(px[y][x - 1], 0.85)
+    # rivets down every block seam (the slats are joined there) and some wear on the slats' lower edges
+    for y in range(14, Hp - 9, 4):
+        for x in range(16, Wp - 1, 16):
+            px[y][x - 1] = slat_hi
+            px[y + 1][x - 1] = dark
+    for y in range(13, Hp - 2):
+        if (y - 2) % 3 == 2:
+            for x in range(4, Wp - 4):
+                if rnd.random() < 0.06:
+                    px[y][x] = shade(px[y][x], 0.8)
+    accent = ACCENT.get((W, H))
+    if accent:
+        # kick plate above the bottom bar: a band in the size's colour (or hazard stripes) with a lit top edge
+        ky1 = Hp - 8
+        ky0 = ky1 - (6 if H >= 5 else 5)
+        acc = hexc(accent) if accent != "hazard" else None
+        for y in range(ky0, ky1):
+            for x in range(2, Wp - 2):
+                if y == ky0:
+                    px[y][x] = frame_hi
+                elif acc:
+                    px[y][x] = shade(acc, 1.12) if y == ky0 + 1 else shade(acc, 0.96 + 0.06 * ((x // 3) % 2))
+                else:
+                    px[y][x] = hexc("E5B82E") if ((x + y) // 4) % 2 == 0 else hexc("26292D")
+        # grips of the lift handles in the accent colour (yellow on the warehouse door)
+        grip = acc or hexc("E5B82E")
+        for x in range(cx - 4, cx + 4):
+            px[Hp - 6][x] = grip
+        if W >= 5:
+            for hx in (24, Wp - 24):
+                for x in range(hx - 2, hx + 2):
+                    px[Hp - 7][x] = grip
+        # a stencilled size plate under the right end of the window strip: W dots over H dots
+        bx = Wp - 14
+        for y in range(14, 21):
+            for x in range(bx - 1, bx + 9):
+                px[y][x] = hexc("E9ECEF") if 14 < y < 20 and bx <= x < bx + 8 else dark
+        for i in range(W):
+            px[16][bx + 1 + i] = dark
+        for i in range(min(6, H)):
+            px[18][bx + 1 + i] = acc or hexc("C79A1E")
+    return px
+
+
+def tex_big_door_item(W, H):
+    """Inventory icon, drawn at icon scale (a squeezed panel turns to noise): the shutter in its true proportions
+    (one icon column per 2.4 block px), side guides, housing, a window strip with one pane per block column, slats,
+    the vent band (4+ high), the size's accent kick plate, the bottom bar and the lift handle(s)."""
+    frame, frame_hi, dark = hexc("3B4148"), hexc("59616B"), hexc("2B3036")
+    slat, slat_dark, slat_hi = hexc("A9B3BC"), hexc("6E7882"), hexc("D2D9DF")
+    glass, glass_hi = hexc("7FC4DE"), hexc("CFEFF9")
+    k = 14.0 / max(W, H)  # icon px per block: the bigger side spans 14 px
+    iw, ih = max(7, round(W * k)) - 2, max(7, round(H * k)) - 2  # panel inside the guides / under the housing
+    x0, y0 = (16 - iw) // 2, 16 - 1 - ih
+    out = [[T] * 16 for _ in range(16)]
+    acc = ACCENT.get((W, H))
+    vent = (y0 + ih // 2) if H >= 4 else -1
+    for y in range(y0, y0 + ih):
+        for x in range(x0, x0 + iw):
+            ry = y - y0
+            if y == y0 + ih - 1:
+                c = frame_hi
+            elif ry in (1, 2):  # window strip, split at the block columns
+                col = (x - x0) * W / iw
+                c = frame if abs(col - round(col)) < 0.5 * W / iw and 0 < round(col) < W else (glass_hi if (x + y) % 4 == 0 else glass)
+            elif ry in (0, 3):
+                c = frame
+            elif y == vent:
+                c = dark if x % 2 == 0 else slat_dark
+            elif acc and y == y0 + ih - 3:
+                c = hexc(acc) if acc != "hazard" else (hexc("E5B82E") if x % 2 == 0 else hexc("26292D"))
+            else:
+                band = (ry - 4) % 2
+                c = slat_hi if band == 0 else slat
+                c = shade(c, 1.03 - 0.1 * ry / ih)
+            out[y][x] = c
+    # the lift handles on the bottom bar (three on the 5-wide doors)
+    hy = y0 + ih - 2
+    cx = x0 + iw // 2
+    handles = [cx] + ([x0 + iw // 5, x0 + iw - 1 - iw // 5] if W >= 5 else [])
+    for hx in handles:
+        out[hy][hx] = hexc(acc) if acc and acc != "hazard" else hexc("E5B82E") if acc else hexc("D9A93A")
+        if hx == cx and iw % 2 == 0:
+            out[hy][hx - 1] = out[hy][hx]
+    # side guide tracks and the roll housing on top
+    gl, gr = x0 - 1, x0 + iw
+    for y in range(y0 - 1, y0 + ih):
+        out[y][gl] = dark
+        out[y][gr] = dark
+    for x in range(gl, gr + 1):
+        out[y0 - 2][x] = hexc("6F7983")
+        out[y0 - 1][x] = hexc("3A4148")
+    out[y0 - 2][gl] = out[y0 - 2][gr] = frame
+    return out
 
 
 # ---- decor
@@ -442,6 +659,8 @@ TEX = {
     "wall_freshener_empty": lambda: tex_freshener("8A929B"),
     "wall_freshener_nozzle": tex_nozzle,
     "wide_door_roll": tex_roll,
+    "wide_door_guide": tex_guide,
+    "wide_door_housing": tex_housing,
     "decor_terracotta": tex_terracotta,
     "decor_soil": tex_soil,
     "decor_trunk": tex_trunk,
@@ -530,18 +749,8 @@ def models():
             el([7.25, 11.5, 12], [8.75, 12.5, 12.5], "#noz"),
             el([4.5, 3.5, 15.5], [11.5, 4, 16], "#noz"),
         ])
-    # ---- wide door: closed panels per part / half; open = floor rail and roll housing
-    for name, cx in DOOR_PARTS:
-        for half, cy in (("upper", 0), ("lower", 1)):
-            t = tx(f"wide_door_{half}_{name}")
-            M[f"wide_door_{half}_{name}"] = model({"face": t, "edge": tx("wide_door_roll")}, [
-                el([0, 0, 13], [16, 16, 16], {"north": "#face", "south": "#face", "*": "#edge"},
-                   uv={"north": [16, 0, 0, 16], "south": [0, 0, 16, 16]}),
-            ], particle=t)
-    M["wide_door_open_lower"] = model({"edge": tx("wide_door_roll")}, [el([0, 0, 13], [16, 1, 16], "#edge")])
-    M["wide_door_open_upper"] = model({"roll": tx("wide_door_roll")}, [
-        el([0, 12, 11], [16, 16, 16], "#roll"),
-    ])
+    # ---- shutters (every size): see door_models()
+    M.update(door_models())
     # ---- decor
     M["potted_palm"] = model({"pot": tx("decor_terracotta"), "soil": tx("decor_soil"), "trunk": tx("decor_trunk"),
                               "leaves": tx("decor_palm_leaves")}, [
@@ -595,6 +804,92 @@ def models():
     return M
 
 
+def door_models():
+    """Closed: one cell of the panel per model (UV window into wide_door_panel_WxH; the top row sits under the roll
+    housing, the bottom row has the raised bottom bar, the outer columns run inside the side guide tracks). Open or
+    rolling: just the frame (frame_model): the floor rail (bottom row), the guide tracks of the outer columns (every row)
+    and the housing with its end brackets (top row); the rolling panel itself is drawn by ShopDoorRenderer. Cell kinds:
+    l / r = the left / right outer column, m = any other column."""
+    M = {}
+    roll, guide, housing = tx("wide_door_roll"), tx("wide_door_guide"), tx("wide_door_housing")
+    g = GUIDE
+
+    def guide_els(kind, y0=0, y1=16):
+        # the U channel around the panel's outer edge
+        if kind == "m":
+            return []
+        xa, xb = (0, g + 0.5) if kind == "l" else (16 - g - 0.5, 16)
+        return [el([xa, y0, 12.25], [xb, y1, 16], "#guide")]
+
+    def housing_els(kind):
+        els = [el([0, 12, 11], [16, 16, 16], {"north": "#housing", "south": "#housing", "up": "#housing", "*": "#guide"})]
+        if kind != "m":  # end bracket: a slightly bigger box holding the roll
+            xa, xb = (0, 3) if kind == "l" else (13, 16)
+            els.append(el([xa, 11, 10.5], [xb, 16, 16], "#guide"))
+        return els
+
+    def rail_els(kind):
+        els = [el([0, 0, 12.5], [16, 0.75, 15.5], "#guide")]
+        if kind != "m":  # foot plate where the guide stands on the floor
+            xa, xb = (0, 3.5) if kind == "l" else (12.5, 16)
+            els.append(el([xa, 0, 11.75], [xb, 1, 16], "#guide"))
+        return els
+
+    for kind in ("l", "m", "r"):
+        M[f"wide_door_frame_{kind}_lower"] = model({"guide": guide}, rail_els(kind) + guide_els(kind), particle=roll)
+        if kind == "m":
+            M["wide_door_frame_m_mid"] = {"parent": "minecraft:block/block", "textures": {"particle": roll}, "elements": []}
+        else:
+            M[f"wide_door_frame_{kind}_mid"] = model({"guide": guide}, guide_els(kind), particle=roll)
+        M[f"wide_door_frame_{kind}_upper"] = model({"guide": guide, "housing": housing},
+                                                   housing_els(kind) + guide_els(kind, 0, 12), particle=roll)
+    for W, H in DOOR_SIZES:
+        face = tx(f"wide_door_panel_{W}x{H}")
+        for c in range(W):
+            kind = "l" if c == 0 else "r" if c == W - 1 else "m"
+            xa, xb = (g if kind == "l" else 0), (16 - g if kind == "r" else 16)
+            ua, ub = round((c * 16 + xa) / W, 4), round((c * 16 + xb) / W, 4)
+            for r in range(H):
+                y1 = 12 if r == H - 1 else 16
+                v0, v1 = round(((H - 1 - r) * 16 + (16 - y1)) / H, 4), round(((H - 1 - r) * 16 + 16) / H, 4)
+                els = [el([xa, 0, 13], [xb, y1, 16], {"north": "#face", "south": "#face", "*": "#guide"},
+                          uv={"north": [ub, v0, ua, v1], "south": [ua, v0, ub, v1]})]
+                if r == 0:  # the bottom bar: a raised lip on the inner face
+                    els.append(el([xa, 0, 12.5], [xb, 1.5, 16], "#guide"))
+                els += guide_els(kind, 0, y1)
+                if r == H - 1:
+                    els += housing_els(kind)
+                M[f"wide_door_{W}x{H}_c{c}_r{r}"] = model({"face": face, "guide": guide, "housing": housing}, els, particle=roll)
+    return M
+
+
+def frame_model(r, H, c, W):
+    kind = "l" if c == 0 else "r" if c == W - 1 else "m"
+    return f"wide_door_frame_{kind}_" + ("lower" if r == 0 else "upper" if r == H - 1 else "mid")
+
+
+def door_blockstates():
+    """moving=true or open=true: the frame; closed and at rest: the panel cell."""
+    B = {}
+    for W, H in DOOR_SIZES:
+        v = {}
+        for f, rot in ROT.items():
+            for c in range(W):
+                for r in range(H):
+                    if (W, H) == (3, 2):
+                        cell = "half=" + ("lower" if r == 0 else "upper")
+                        tail = "part=" + DOOR_PARTS[c][0]
+                    else:
+                        cell, tail = f"col={c}", f"row={r}"
+                    for o in (False, True):
+                        for mv in (False, True):
+                            m = frame_model(r, H, c, W) if (o or mv) else f"wide_door_{W}x{H}_c{c}_r{r}"
+                            key = f"{cell},facing={f},moving={str(mv).lower()},open={str(o).lower()},{tail}"
+                            v[key] = {"model": f"tcgshop:block/{m}", "y": rot}
+        B[door_id(W, H)] = {"variants": v}
+    return B
+
+
 DECOR = ["potted_palm", "neon_sign", "shop_rug", "wall_clock", "gumball_machine", "fish_tank", "floor_lamp",
          "card_banner", "shopkeeper_standee", "welcome_mat"]
 ROT = {"north": 0, "east": 90, "south": 180, "west": 270}
@@ -611,13 +906,7 @@ def blockstates():
     B["wall_freshener"] = {"variants": {
         f"empty={str(e).lower()},facing={f}": {"model": "tcgshop:block/wall_freshener" + ("_empty" if e else ""), "y": r}
         for e in (False, True) for f, r in ROT.items()}}
-    v = {}
-    for f, r in ROT.items():
-        for name, _ in DOOR_PARTS:
-            for half in ("lower", "upper"):
-                v[f"facing={f},half={half},open=false,part={name}"] = {"model": f"tcgshop:block/wide_door_{half}_{name}", "y": r}
-                v[f"facing={f},half={half},open=true,part={name}"] = {"model": f"tcgshop:block/wide_door_open_{half}", "y": r}
-    B["wide_door"] = {"variants": v}
+    B.update(door_blockstates())
     for d in DECOR:
         B[d] = {"variants": {f"facing={f}": {"model": f"tcgshop:block/{d}", "y": r} for f, r in ROT.items()}}
     return B
@@ -638,10 +927,7 @@ def main():
     tex.mkdir(parents=True, exist_ok=True)
     for name, fn in TEX.items():
         png(tex / f"{name}.png", fn())
-    door = door_design()
-    for name, cx in DOOR_PARTS:
-        png(tex / f"wide_door_upper_{name}.png", slice_tex(door, cx, 0))
-        png(tex / f"wide_door_lower_{name}.png", slice_tex(door, cx, 1))
+    doors()
     (A / "textures/item").mkdir(parents=True, exist_ok=True)
     png(A / "textures/item/wide_door.png", tex_door_item())
     for name, m in models().items():
@@ -658,15 +944,11 @@ def main():
         write(lt / f"{d}.json", loot(d))
     write(lt / "wall_freshener.json", loot("wall_freshener", extra=[
         {"function": "minecraft:copy_components", "source": "block_entity", "include": ["minecraft:damage"]}]))
-    write(lt / "wide_door.json", loot("wide_door", conditions=[
-        {"condition": "minecraft:block_state_property", "block": "tcgshop:wide_door", "properties": {"part": "center", "half": "lower"}}]))
-    # tags: the wide door is a wooden door (customers path through it and open it; the shop counts it as a door)
-    write(DATA / "minecraft/tags/block/wooden_doors.json", {"replace": False, "values": ["tcgshop:wide_door"]})
     write(DATA / "minecraft/tags/block/mineable/axe.json", {"replace": False, "values": [
         "tcgshop:wall_clock", "tcgshop:shopkeeper_standee", "tcgshop:potted_palm"]})
     pick = DATA / "minecraft/tags/block/mineable/pickaxe.json"
     p = json.loads(pick.read_text(encoding="utf-8"))
-    for v in ["tcgshop:wide_door", "tcgshop:wall_freshener", "tcgshop:gumball_machine", "tcgshop:fish_tank", "tcgshop:floor_lamp",
+    for v in ["tcgshop:wall_freshener", "tcgshop:gumball_machine", "tcgshop:fish_tank", "tcgshop:floor_lamp",
               "tcgshop:neon_sign"]:
         if v not in p["values"]:
             p["values"].append(v)
@@ -674,5 +956,65 @@ def main():
     print(len(TEX) + 7, "textures,", len(models()), "models,", len(blockstates()), "blockstates")
 
 
+def merge_tag(path, values, indent=1):
+    """Adds values to a block tag file, keeping what other generators put there."""
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"replace": False, "values": []}
+    for v in values:
+        if v not in data["values"]:
+            data["values"].append(v)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=indent), encoding="utf-8", newline=eol(path))
+
+
+def doors():
+    """Every storefront shutter: panel textures, item icons (big ones), models, blockstates, loot tables and tags.
+    1.2: they are iron-like doors (minecraft:doors, NOT wooden_doors: redstone only, NPCs never open them)."""
+    tex = A / "textures/block"
+    tex.mkdir(parents=True, exist_ok=True)
+    png(tex / "wide_door_roll.png", tex_roll())
+    png(tex / "wide_door_guide.png", tex_guide())
+    png(tex / "wide_door_housing.png", tex_housing())
+    for W, H in DOOR_SIZES:
+        png(tex / f"wide_door_panel_{W}x{H}.png", shutter_design(W, H))
+        # a non-square sprite needs its frame size spelled out (without it the atlas cuts square frames): one frame
+        write(tex / f"wide_door_panel_{W}x{H}.png.mcmeta", {"animation": {"width": W * 16, "height": H * 16}})
+    # the 1.2 one-for-all frame models are replaced by per-column ones (guide tracks on the outer columns)
+    for old in ("wide_door_open_lower", "wide_door_open_upper", "wide_door_frame_mid"):
+        if (A / f"models/block/{old}.json").exists():
+            (A / f"models/block/{old}.json").unlink()
+    # the 1.1 per-part slices are replaced by the panel textures
+    for name, _ in DOOR_PARTS:
+        for half in ("upper", "lower"):
+            for old in (tex / f"wide_door_{half}_{name}.png", A / f"models/block/wide_door_{half}_{name}.json"):
+                if old.exists():
+                    old.unlink()
+    for name, m in door_models().items():
+        write(A / f"models/block/{name}.json", m)
+    for name, b in door_blockstates().items():
+        write(A / f"blockstates/{name}.json", b)
+    (A / "textures/item").mkdir(parents=True, exist_ok=True)
+    lt = DATA / "tcgshop/loot_table/blocks"
+    ids = []
+    for W, H in DOOR_SIZES:
+        did = door_id(W, H)
+        ids.append("tcgshop:" + did)
+        if (W, H) == (3, 2):
+            props = {"part": "center", "half": "lower"}
+        else:
+            props = {"col": str(W // 2), "row": "0"}
+            png(A / f"textures/item/{did}.png", tex_big_door_item(W, H))
+            write(A / f"models/item/{did}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"tcgshop:item/{did}"}})
+        # only the main (bottom center) part drops the item
+        write(lt / f"{did}.json", loot(did, conditions=[
+            {"condition": "minecraft:block_state_property", "block": "tcgshop:" + did, "properties": props}]))
+    merge_tag(DATA / "minecraft/tags/block/doors.json", ids, indent=2)
+    merge_tag(DATA / "minecraft/tags/block/mineable/pickaxe.json", ids)
+    print(len(DOOR_SIZES), "shutter sizes,", len(door_models()), "door models")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:] == ["doors"]:
+        doors()
+    else:
+        main()

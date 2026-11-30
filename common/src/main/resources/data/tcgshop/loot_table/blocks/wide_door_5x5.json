@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "tcgshop:wide_door_5x5",
+     "conditions": [
+      {
+       "condition": "minecraft:block_state_property",
+       "block": "tcgshop:wide_door_5x5",
+       "properties": {
+        "col": "2",
+        "row": "0"
+       }
+      }
+     ]
+    }
+   ],
+   "conditions": [
+    {
+     "condition": "minecraft:survives_explosion"
+    }
+   ]
+  }
+ ]
+}

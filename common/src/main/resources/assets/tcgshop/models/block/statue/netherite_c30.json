@@ -1,0 +1,166 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "trim": "tcgshop:block/statue_netherite_trim",
+  "base": "tcgshop:block/statue_netherite_block",
+  "carved": "tcgshop:block/statue_netherite_carved",
+  "particle": "tcgshop:block/statue_amethyst"
+ },
+ "elements": [
+  {
+   "from": [
+    7.0,
+    0.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    2.0,
+    16.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      0.0,
+      14.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#carved"
+    },
+    "up": {
+     "uv": [
+      7.0,
+      0.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#carved"
+    }
+   }
+  },
+  {
+   "from": [
+    6.65,
+    1.1,
+    0.0
+   ],
+   "to": [
+    16.0,
+    1.94,
+    16.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      0.0,
+      14.06,
+      16.0,
+      14.9
+     ],
+     "texture": "#trim"
+    },
+    "up": {
+     "uv": [
+      6.65,
+      0.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#trim"
+    },
+    "down": {
+     "uv": [
+      6.65,
+      0.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#trim"
+    }
+   }
+  },
+  {
+   "from": [
+    6.5,
+    2.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    3.0,
+    16.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      0.0,
+      13.0,
+      16.0,
+      14.0
+     ],
+     "texture": "#base"
+    },
+    "up": {
+     "uv": [
+      6.5,
+      0.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#base"
+    },
+    "down": {
+     "uv": [
+      6.5,
+      0.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    6.15,
+    2.1,
+    0.0
+   ],
+   "to": [
+    16.0,
+    2.94,
+    16.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      0.0,
+      13.06,
+      16.0,
+      13.9
+     ],
+     "texture": "#trim"
+    },
+    "up": {
+     "uv": [
+      6.15,
+      0.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#trim"
+    },
+    "down": {
+     "uv": [
+      6.15,
+      0.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#trim"
+    }
+   }
+  }
+ ]
+}

@@ -133,3 +133,11 @@ user sees no change in game from them. Phases 3–5 are where NeoForge-specific 
 - **ItemRenderer patches:** NeoForge patches `ItemRenderer.render`, which affects the grading slab and badges. Verify them visually.
 - **CobbleDollars on NeoForge:** only Beta-6.x exists. Check that the reflected `CobbleDollarsPlayer` class is still there.
 - **Pokeblocks:** NeoForge has only an unofficial port. It is optional; its pokedoll features are skipped if the mod is missing.
+
+## 1.4.0 parity fixes (API 0.4.0)
+
+- Block entity renderers that draw outside their block override NeoForge's `getRenderBoundingBox` (no `@Override`, unused on Fabric): displays, booster box opening, casino wheel, cleaning robot label, Hall of Fame statue, plus the existing door, giant statue and park core.
+- USE_BLOCK / USE_ENTITY / ATTACK_ENTITY on the client are fired by `MultiPlayerGameModeMixin` before the packet is sent (sent only on SUCCESS, like Fabric); the NeoForge events are used on the server only.
+- ENTITY_LOAD listens to `EntityJoinLevelEvent` at LOWEST and never sees cancelled joins. BREAK_BLOCK already matches Fabric: `CommonHooks.fireBlockBreak` posts the event pre-cancelled when vanilla would refuse the break, and cancelled events do not reach the bridge.
+- Late client registrations (after their NeoForge event fired) are logged as WARN instead of being dropped silently.
+- PlayerData: Fabric saves it under `fabric:attachments`, NeoForge under `neoforge:attachments`. `PlayerDataMigration` (common `EntityLoadMixin`) imports ids found only in the other loader's compound when the player joins, on both loaders.

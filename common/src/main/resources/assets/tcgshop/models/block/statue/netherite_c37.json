@@ -1,0 +1,361 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "flame": "tcgshop:block/statue_flame_soul",
+  "particle": "tcgshop:block/statue_amethyst"
+ },
+ "elements": [
+  {
+   "from": [
+    6.0,
+    0.0,
+    6.6
+   ],
+   "to": [
+    10.0,
+    3.5,
+    9.4
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.0,
+      12.5,
+      10.0,
+      16.0
+     ],
+     "texture": "#flame"
+    },
+    "south": {
+     "uv": [
+      6.0,
+      12.5,
+      10.0,
+      16.0
+     ],
+     "texture": "#flame"
+    },
+    "east": {
+     "uv": [
+      6.6,
+      12.5,
+      9.4,
+      16.0
+     ],
+     "texture": "#flame"
+    },
+    "west": {
+     "uv": [
+      6.6,
+      12.5,
+      9.4,
+      16.0
+     ],
+     "texture": "#flame"
+    },
+    "up": {
+     "uv": [
+      6.0,
+      6.6,
+      10.0,
+      9.4
+     ],
+     "texture": "#flame"
+    }
+   },
+   "shade": false,
+   "light_emission": 15,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  },
+  {
+   "from": [
+    6.6,
+    0.0,
+    6.0
+   ],
+   "to": [
+    9.4,
+    3.5,
+    10.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.6,
+      12.5,
+      9.4,
+      16.0
+     ],
+     "texture": "#flame"
+    },
+    "south": {
+     "uv": [
+      6.6,
+      12.5,
+      9.4,
+      16.0
+     ],
+     "texture": "#flame"
+    },
+    "east": {
+     "uv": [
+      6.0,
+      12.5,
+      10.0,
+      16.0
+     ],
+     "texture": "#flame"
+    },
+    "west": {
+     "uv": [
+      6.0,
+      12.5,
+      10.0,
+      16.0
+     ],
+     "texture": "#flame"
+    },
+    "up": {
+     "uv": [
+      6.6,
+      6.0,
+      9.4,
+      10.0
+     ],
+     "texture": "#flame"
+    }
+   },
+   "shade": false,
+   "light_emission": 15,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  },
+  {
+   "from": [
+    6.7,
+    3.5,
+    7.09
+   ],
+   "to": [
+    9.3,
+    6.5,
+    8.91
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.7,
+      9.5,
+      9.3,
+      12.5
+     ],
+     "texture": "#flame"
+    },
+    "south": {
+     "uv": [
+      6.7,
+      9.5,
+      9.3,
+      12.5
+     ],
+     "texture": "#flame"
+    },
+    "east": {
+     "uv": [
+      7.09,
+      9.5,
+      8.91,
+      12.5
+     ],
+     "texture": "#flame"
+    },
+    "west": {
+     "uv": [
+      7.09,
+      9.5,
+      8.91,
+      12.5
+     ],
+     "texture": "#flame"
+    },
+    "up": {
+     "uv": [
+      6.7,
+      7.09,
+      9.3,
+      8.91
+     ],
+     "texture": "#flame"
+    },
+    "down": {
+     "uv": [
+      6.7,
+      7.09,
+      9.3,
+      8.91
+     ],
+     "texture": "#flame"
+    }
+   },
+   "shade": false,
+   "light_emission": 15,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  },
+  {
+   "from": [
+    7.09,
+    3.5,
+    6.7
+   ],
+   "to": [
+    8.91,
+    6.5,
+    9.3
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7.09,
+      9.5,
+      8.91,
+      12.5
+     ],
+     "texture": "#flame"
+    },
+    "south": {
+     "uv": [
+      7.09,
+      9.5,
+      8.91,
+      12.5
+     ],
+     "texture": "#flame"
+    },
+    "east": {
+     "uv": [
+      6.7,
+      9.5,
+      9.3,
+      12.5
+     ],
+     "texture": "#flame"
+    },
+    "west": {
+     "uv": [
+      6.7,
+      9.5,
+      9.3,
+      12.5
+     ],
+     "texture": "#flame"
+    },
+    "up": {
+     "uv": [
+      7.09,
+      6.7,
+      8.91,
+      9.3
+     ],
+     "texture": "#flame"
+    },
+    "down": {
+     "uv": [
+      7.09,
+      6.7,
+      8.91,
+      9.3
+     ],
+     "texture": "#flame"
+    }
+   },
+   "shade": false,
+   "light_emission": 15,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  },
+  {
+   "from": [
+    7.5,
+    6.5,
+    7.5
+   ],
+   "to": [
+    8.5,
+    8.5,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      9.5
+     ],
+     "texture": "#flame"
+    },
+    "south": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      9.5
+     ],
+     "texture": "#flame"
+    },
+    "east": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      9.5
+     ],
+     "texture": "#flame"
+    },
+    "west": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      9.5
+     ],
+     "texture": "#flame"
+    },
+    "up": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ],
+     "texture": "#flame"
+    },
+    "down": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ],
+     "texture": "#flame"
+    }
+   },
+   "shade": false,
+   "light_emission": 15,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  }
+ ]
+}

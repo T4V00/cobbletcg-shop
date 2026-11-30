@@ -48,21 +48,27 @@ public class BoxOpenScreen extends Screen {
     private static final double M_BURST = 1.0, M_POP = 0.25, M_RISE = 0.5, M_FLIP = 1.75, M_FLIP_LEN = 0.4, M_INFO = 2.3;
 
     public BoxOpenScreen(String set, int packs) {
-        this(set, packs, ItemStack.EMPTY, 0, false);
+        this(set, packs, ItemStack.EMPTY, 0, false, -1);
     }
 
     public BoxOpenScreen(BoxOpenPayload p) {
-        this(p.set(), p.packs(), p.card(), p.cost(), p.jackpot());
+        this(p.set(), p.packs(), p.card(), p.cost(), p.jackpot(), p.ownedBefore());
     }
 
-    private BoxOpenScreen(String set, int packs, ItemStack card, long cost, boolean jackpot) {
+    private BoxOpenScreen(String set, int packs, ItemStack card, long cost, boolean jackpot, int ownedBefore) {
         super(Component.translatable(card.isEmpty() ? "tcgshop.box.opening" : "tcgshop.mystery.opening"));
         this.set = set;
         this.packs = packs;
         this.card = card;
         this.cost = cost;
         this.jackpot = jackpot;
+        // 1.2: copies of this card the player had BEFORE this one, counted by the server before it gave the card (the
+        // client inventory may not have the card yet, or it was dropped because the inventory was full)
+        this.ownedBefore = ownedBefore;
     }
+
+    /** 1.2: copies of the revealed card the player already owned (-1 = unknown / not a card: no line shown). */
+    private final int ownedBefore;
 
     private boolean mystery() { return !card.isEmpty(); }
 
@@ -252,6 +258,10 @@ public class BoxOpenScreen extends Screen {
             Draw.scaledCentered(ctx, Component.literal((diff >= 0 ? "+" : "") + PriceService.format(diff)).withStyle(ChatFormatting.BOLD),
                     cx, bottom + 33, 1f, Draw.withAlpha(diff >= 0 ? 0xFF6BE07B : 0xFFFF6B6B, a));
             if (jackpot) Draw.scaledCentered(ctx, Component.translatable("tcgshop.mystery.jackpot_sub"), cx, bottom + 46, 1f, Draw.withAlpha(0xFFFFE08A, a));
+            if (OwnedBadge.applies(card) && ownedBefore >= 0) // 1.2: new for the collection, or how many you already had
+                Draw.scaledCentered(ctx, ownedBefore <= 0 ? Component.translatable("tcgshop.owned.new_card").withStyle(ChatFormatting.BOLD)
+                                : Component.translatable("tcgshop.owned.had_before", ownedBefore),
+                        cx, bottom + (jackpot ? 59 : 46), 1f, Draw.withAlpha(ownedBefore <= 0 ? 0xFF6BE07B : 0xFFB8C4D8, a));
             Draw.scaledCentered(ctx, Component.translatable("tcgshop.box.click_close"), cx, height - 14, 1f, Draw.withAlpha(0xFFAAAAAA, a));
         }
     }

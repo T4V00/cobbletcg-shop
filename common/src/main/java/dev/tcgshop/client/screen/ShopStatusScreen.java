@@ -49,6 +49,9 @@ public class ShopStatusScreen extends Screen {
     /** 1.1: open / close button (Overview tab; the flag flips locally, the server confirms in chat). */
     private int openX, openY, openW, openH;
     private boolean closed;
+    /** 1.2 (D5): direct upgrade button (Overview tab, two clicks: the second one pays). */
+    private int upX, upY, upW, upH;
+    private boolean upArmed;
     private final int[][] tabBox = new int[4][4];
     private int missionsRowX, missionsRowY, missionsRowW;
 
@@ -100,7 +103,14 @@ public class ShopStatusScreen extends Screen {
             tx += tw + 4;
         }
 
-        int top = y + 46, bottom = y + h - 24;
+        // 1.2 (D5): the direct upgrade button sits between the open/closed state and Close when its label fits there;
+        // otherwise (narrow GUI-scaled windows, longer translations) it gets its own row above the bottom bar
+        closeW = 80; closeH = 14; closeX = x + (w - closeW) / 2; closeY = y + h - 19;
+        Component state = Component.translatable(closed ? "tcgshop.status.state_closed" : "tcgshop.status.state_open");
+        boolean showUp = tab == TAB_OVERVIEW && d.hasUUID("zone") && upgradeShown();
+        int stripLeft = x + 12 + font.width(state), stripRight = closeX - 6;
+        boolean upRow = showUp && stripRight - stripLeft < upgradeLabelWidth();
+        int top = y + 46, bottom = y + h - (upRow ? 42 : 24);
         List<Component> tooltip = switch (tab) {
             case TAB_MISSIONS -> renderMissions(ctx, x, top, w, bottom, mx, my);
             case TAB_CUSTOMERS -> renderCustomers(ctx, x, top, w, bottom, mx, my);
@@ -109,17 +119,81 @@ public class ShopStatusScreen extends Screen {
         };
 
         // ---------------------------------------------------------------- close
-        closeW = 80; closeH = 14; closeX = x + (w - closeW) / 2; closeY = y + h - 19;
         Ui.button(ctx, closeX, closeY, closeW, closeH, Component.translatable("tcgshop.status.close"), mx, my, true, ACCENT);
         openW = 0;
+        upW = 0; // only the Overview tab has it (a stale hit box on other tabs could arm it)
         if (tab == TAB_OVERVIEW && d.hasUUID("zone")) {
             openW = Math.min(110, (w - closeW) / 2 - 16); openH = 14; openX = x + w - 8 - openW; openY = closeY;
             Ui.button(ctx, openX, openY, openW, openH, Component.translatable(closed ? "tcgshop.status.shop_open" : "tcgshop.status.shop_close"), mx, my, true,
                     closed ? 0xFF2E8A4A : 0xFFB83A3A);
-            Component state = Component.translatable(closed ? "tcgshop.status.state_closed" : "tcgshop.status.state_open");
             ctx.drawString(font, state, x + 10, closeY + 3, closed ? ORANGE : GREEN, false);
+            if (showUp) {
+                List<Component> upTip = upRow ? upgradeButton(ctx, x + 8, x + w - 8, closeY - 18, mx, my)
+                        : upgradeButton(ctx, stripLeft, stripRight, closeY, mx, my);
+                if (upTip != null && tooltip == null) tooltip = upTip;
+            }
         }
         if (tooltip != null) ctx.renderComponentTooltip(font, tooltip, mx, my);
+    }
+
+    // ==================================================================== 1.2 (D5): direct upgrade
+
+    /**
+     * "Upgrade to <next tier> · $X" between the open/closed state and the Close button (or on its own row above them when
+     * the whole label doesn't fit there). Greyed out with the reason in its
+     * tooltip when it can't be done (top tier, the bigger area would overlap another shop, turned off). First click arms
+     * it ("Confirm: pay $X"), the second sends it; the server checks everything again and charges only on success.
+     */
+    /** Is there a direct upgrade button to show (a next tier, not turned off by the server)? */
+    private boolean upgradeShown() {
+        String nextKey = d.getString("up_next");
+        return !nextKey.isEmpty() && !"disabled".equals(d.getString("up_block")) && ShopTier.byKey(nextKey) != null;
+    }
+
+    /** The button's label (armed: "Sure? Pay $X"; else "Upgrade to <tier> · $X"). */
+    private Component upgradeLabel() {
+        ShopTier to = ShopTier.byKey(d.getString("up_next"));
+        long price = d.getLong("up_price");
+        boolean ok = d.getString("up_block").isEmpty();
+        return upArmed && ok ? Component.translatable("tcgshop.core_upgrade.confirm", dev.tcgshop.pricing.PriceService.format(price))
+                : Component.translatable("tcgshop.core_upgrade.short", Component.translatable("tcgshop.shop.tier." + (to == null ? tier.key : to.key)),
+                dev.tcgshop.pricing.PriceService.format(price));
+    }
+
+    /** Width the button needs to show its whole label (both states, so it doesn't jump rows when armed). */
+    private int upgradeLabelWidth() {
+        boolean was = upArmed;
+        upArmed = false;
+        int wide = font.width(upgradeLabel());
+        upArmed = true;
+        wide = Math.max(wide, font.width(upgradeLabel()));
+        upArmed = was;
+        return wide + 14;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private List<Component> upgradeButton(GuiGraphics ctx, int left, int right, int by, int mx, int my) {
+        upW = 0;
+        if (!upgradeShown()) return null;
+        String block = d.getString("up_block");
+        ShopTier to = ShopTier.byKey(d.getString("up_next"));
+        long price = d.getLong("up_price");
+        boolean ok = block.isEmpty();
+        upW = Math.min(right - left, Math.max(90, upgradeLabelWidth())); upH = 14; upY = by;
+        upX = right - left > upW + 40 && by != closeY ? left + (right - left - upW) / 2 : left; // own row: centred
+        Component label = upgradeLabel();
+        Ui.button(ctx, upX, upY, upW, upH, label, mx, my, ok, upArmed ? 0xFFE0A030 : 0xFF2E8A8A);
+        if (!Ui.in(mx, my, upX, upY, upW, upH)) return null;
+        List<Component> tip = new java.util.ArrayList<>();
+        int size = d.getInt("up_size");
+        tip.add(Component.translatable("tcgshop.core_upgrade.offer", Component.translatable("tcgshop.shop.tier." + to.key),
+                dev.tcgshop.pricing.PriceService.format(price)).withStyle(ChatFormatting.AQUA));
+        tip.add(Component.translatable("tcgshop.core_upgrade.tip_math", dev.tcgshop.pricing.PriceService.format(d.getLong("up_full")),
+                dev.tcgshop.pricing.PriceService.format(d.getLong("up_credit"))).withStyle(ChatFormatting.GRAY));
+        tip.add(Component.translatable("tcgshop.core_upgrade.button_hover", Component.translatable("tcgshop.shop.tier." + to.key), size, size).withStyle(ChatFormatting.GRAY));
+        if (!ok) tip.add(Component.translatable("tcgshop.core_upgrade.block." + block, size, size, Component.translatable("tcgshop.shop.tier." + tier.key))
+                .withStyle(ChatFormatting.RED));
+        return tip;
     }
 
     // ==================================================================== overview
@@ -238,7 +312,11 @@ public class ShopStatusScreen extends Screen {
         }
         // suggestion to upgrade the shop when it fills up often
         if (d.getBoolean("upgrade") && !d.getString("next_tier").isEmpty()) {
-            Component up = Component.translatable("tcgshop.status.upgrade", Component.translatable("tcgshop.shop.tier." + d.getString("next_tier")), d.getInt("next_cap"));
+            // the direct upgrade (and its price) only when the server has it on; otherwise only the core item route
+            Component tierName = Component.translatable("tcgshop.shop.tier." + d.getString("next_tier"));
+            Component up = upgradeShown()
+                    ? Component.translatable("tcgshop.status.upgrade", tierName, d.getInt("next_cap"), dev.tcgshop.pricing.PriceService.format(d.getLong("up_price")))
+                    : Component.translatable("tcgshop.status.upgrade_core", tierName, d.getInt("next_cap"));
             List<FormattedCharSequence> lines = font.split(up, rw - 16);
             int bh = 6 + lines.size() * 10;
             int by = Math.max(ry + 2, bottom - bh - 4);
@@ -503,13 +581,24 @@ public class ShopStatusScreen extends Screen {
         Ui.glass(ctx, lx, ly - 3, lw, bottom - ly + 3, 5);
         ctx.drawString(font, Component.translatable("tcgshop.status.staff").withStyle(ChatFormatting.BOLD), lx + 6, ly + 1, Ui.GOLD);
         ly += 14;
-        ly = staffCard(ctx, lx, ly, lw, "cashier", d.getBoolean("cashier"), d.getString("cashier_name"), 0xFF42A5F5);
-        ly = staffCard(ctx, lx, ly, lw, "cashier2", d.getBoolean("cashier2"), d.getString("cashier2_name"), 0xFF26A69A);
-        ly = staffCard(ctx, lx, ly, lw, "guard", d.getBoolean("guard"), d.getString("guard_name"), 0xFFEF5350);
+        if (d.contains("cashiers")) { // 1.2: every cashier, guards x/max, janitors and partners (compact cards)
+            ly = crewCard(ctx, lx, ly, lw, Component.translatable("tcgshop.status.cashiers", d.getInt("cashiers"), d.getInt("cashiers_max")),
+                    d.getInt("cashiers") > 0, d.getString("cashier_names"), 0xFF42A5F5);
+            ly = crewCard(ctx, lx, ly, lw, Component.translatable("tcgshop.status.guards", d.getInt("guards"), d.getInt("guards_max")),
+                    d.getInt("guards") > 0, d.getString("guard_name"), 0xFFEF5350);
+            ly = crewCard(ctx, lx, ly, lw, Component.translatable("tcgshop.status.janitors", d.getInt("janitors"), d.getInt("janitors_max")),
+                    d.getInt("janitors") > 0, d.getString("janitor_names"), 0xFF8BC34A);
+            ly = crewCard(ctx, lx, ly, lw, Component.translatable("tcgshop.status.partners", d.getInt("partners")),
+                    d.getInt("partners") > 0, d.getString("partner_names"), 0xFFFFB300);
+        } else {
+            ly = staffCard(ctx, lx, ly, lw, "cashier", d.getBoolean("cashier"), d.getString("cashier_name"), 0xFF42A5F5);
+            ly = staffCard(ctx, lx, ly, lw, "cashier2", d.getBoolean("cashier2"), d.getString("cashier2_name"), 0xFF26A69A);
+            ly = staffCard(ctx, lx, ly, lw, "guard", d.getBoolean("guard"), d.getString("guard_name"), 0xFFEF5350);
+        }
         ly += 2;
         ly = row(ctx, lx, ly, lw, Component.translatable("tcgshop.status.wages"), Component.literal(d.getString("wages")), ORANGE);
         ly = row(ctx, lx, ly, lw, Component.translatable("tcgshop.status.shift"),
-                Component.translatable(d.getBoolean("day_shift") ? "tcgshop.status.shift_day" : "tcgshop.status.shift_night"), Ui.TEXT);
+                Component.translatable(d.getBoolean("day_shift") ? "tcgshop.status.shift_day" : d.getBoolean("night_shift") ? "tcgshop.status.shift_night_on" : "tcgshop.status.shift_night"), Ui.TEXT);
         ly += 2;
         for (FormattedCharSequence l : font.split(Component.translatable("tcgshop.status.staff_hint"), (int) ((lw - 12) / 0.75f))) {
             if (ly > bottom - 8) break;
@@ -565,6 +654,17 @@ public class ShopStatusScreen extends Screen {
         return y + 25;
     }
 
+    /** 1.2: one crew line (title with the count, names or "nobody"), 2 px shorter than staffCard so four fit. Returns the next y. */
+    private int crewCard(GuiGraphics ctx, int x, int y, int w, Component title, boolean any, String names, int color) {
+        Ui.rounded(ctx, x + 4, y, w - 8, 20, 4, any ? 0x33000000 : 0x22000000);
+        Ui.roundedOutline(ctx, x + 4, y, w - 8, 20, 4, any ? (color & 0x00FFFFFF) | 0xAA000000 : 0x33FFFFFF);
+        ctx.fill(x + 8, y + 4, x + 11, y + 16, any ? color : 0xFF555566);
+        ctx.drawString(font, Ui.ellipsis(title.getString(), w - 26), x + 15, y + 2, any ? 0xFFFFFFFF : Ui.MUTED);
+        String who = any ? (names == null || names.isEmpty() ? "-" : names) : Component.translatable("tcgshop.status.nobody").getString();
+        small(ctx, Component.literal(ellipsisScaled(who, (int) ((w - 26) / 0.75f))).getVisualOrderText(), x + 15, y + 12, any ? 0xFF9CE89C : Ui.MUTED, 0.75f);
+        return y + 22;
+    }
+
     // ==================================================================== helpers
 
     /** Permille as a percentage ("+7.5%"). */
@@ -612,6 +712,18 @@ public class ShopStatusScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (Ui.in(mouseX, mouseY, closeX, closeY, closeW, closeH)) { onClose(); return true; }
+        if (upW > 0 && Ui.in(mouseX, mouseY, upX, upY, upW, upH) && d.getString("up_block").isEmpty()) { // 1.2 (D5)
+            if (!upArmed) { upArmed = true; click(); return true; }
+            CompoundTag a = new CompoundTag();
+            a.putUUID("zone", d.getUUID("zone"));
+            a.putString("from", tier.key); // the tier shown: a duplicated request after the upgrade is refused by the server
+            a.putLong("price", d.getLong("up_price"));
+            dev.tcgshop.client.ClientSocial.act("shop_upgrade", a);
+            click();
+            onClose(); // the result (and the new tier) shows in chat; right-click the block again for the fresh status
+            return true;
+        }
+        upArmed = false;
         if (openW > 0 && Ui.in(mouseX, mouseY, openX, openY, openW, openH)) { // 1.1
             CompoundTag a = new CompoundTag();
             a.putUUID("zone", d.getUUID("zone"));

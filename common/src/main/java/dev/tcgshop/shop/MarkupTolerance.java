@@ -22,7 +22,7 @@ public final class MarkupTolerance {
         EconomyConfig c = EconomyConfig.INSTANCE;
         double r = Math.max(0, Math.min(100, rep)) / 100.0;
         double lo = Math.max(0.005, c.markupFalloffLowRep), hi = Math.max(lo, c.markupFalloffHighRep);
-        return lo + (hi - lo) * r;
+        return (lo + (hi - lo) * r) * dev.tcgshop.lategame.difficulty.Difficulty.active().tolerance; // 1.3 (C1) difficulty: Easy wider, Hard narrower
     }
 
     /**

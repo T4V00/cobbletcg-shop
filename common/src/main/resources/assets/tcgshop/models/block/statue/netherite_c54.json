@@ -1,0 +1,68 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "gem": "tcgshop:block/statue_gem_amethyst",
+  "particle": "tcgshop:block/statue_amethyst"
+ },
+ "elements": [
+  {
+   "from": [
+    0.4466,
+    11.25,
+    15.5415
+   ],
+   "to": [
+    1.9466,
+    12.75,
+    16.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      14.0534,
+      3.25,
+      15.5534,
+      4.75
+     ],
+     "texture": "#gem"
+    },
+    "east": {
+     "uv": [
+      0.0,
+      3.25,
+      0.4585,
+      4.75
+     ],
+     "texture": "#gem"
+    },
+    "west": {
+     "uv": [
+      15.5415,
+      3.25,
+      16.0,
+      4.75
+     ],
+     "texture": "#gem"
+    },
+    "up": {
+     "uv": [
+      0.4466,
+      15.5415,
+      1.9466,
+      16.0
+     ],
+     "texture": "#gem"
+    },
+    "down": {
+     "uv": [
+      0.4466,
+      0.0,
+      1.9466,
+      0.4585
+     ],
+     "texture": "#gem"
+    }
+   }
+  }
+ ]
+}

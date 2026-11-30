@@ -35,6 +35,72 @@ public final class DecorScore {
 
     public static void register(ResourceLocation id, int points) {
         EXTRA.put(id, Math.max(0, points));
+        STATE_INFO.clear(); // 1.4.0 (O): the memoized points depend on EXTRA (refreshed on /tcgshop reload)
+    }
+
+    /**
+     * 1.4.0 (O, B3): per-block-state facts the zone scans (ShopLife.recompute, ShopSeats.scan) used to work out again for
+     * every block of every scan: the registry id, string checks and the {@link #points} of the id. Block states are
+     * interned (one object per state, identity equality), so the memo gives exactly what the live checks give. It is
+     * cleared whenever {@link #register} changes the explicit values (load and /tcgshop reload).
+     */
+    public static final class StateInfo {
+        public final ResourceLocation id;
+        /** Air of any kind ({@code isAir()}) or a vanilla ("minecraft") block: skipped by the decor scans. */
+        public final boolean airOrVanilla;
+        public final boolean air, vanilla, stairs, playTable;
+        /** {@link #isSecondaryPart} (only worked out for modded, non-air states). */
+        public final boolean secondaryPart;
+        /** {@link #points(ResourceLocation)} of the id (without per-state extras such as a gold-plated register). */
+        public final int points;
+        /** {@link ShopSeats#seatWord} of the path. */
+        public final boolean seat;
+        /** A Pokeblocks pokedoll (ShopLife's plushies count). */
+        public final boolean doll;
+        public final boolean furnitureBlock, plushBlock, ownDecor;
+        @Nullable public final dev.tcgshop.luxury.StatueBlock statue;
+
+        private StateInfo(net.minecraft.world.level.block.state.BlockState s) {
+            id = BuiltInRegistries.BLOCK.getKey(s.getBlock());
+            air = s.isAir();
+            vanilla = "minecraft".equals(id.getNamespace());
+            airOrVanilla = air || vanilla;
+            stairs = s.getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+            playTable = s.is(TcgBlocks.PLAY_TABLE);
+            secondaryPart = !airOrVanilla && isSecondaryPart(s);
+            points = airOrVanilla ? 0 : points(id);
+            seat = ShopSeats.seatWord(id.getPath());
+            doll = id.getNamespace().equals("pokeblocks") && id.getPath().contains("pokedoll");
+            furnitureBlock = CobbleFurniesCompat.isFurnitureBlock(id);
+            plushBlock = CobbleFurniesCompat.isPlushBlock(id);
+            ownDecor = ShopSeats.ownDecor(id);
+            statue = s.getBlock() instanceof dev.tcgshop.luxury.StatueBlock sb ? sb : null;
+        }
+    }
+
+    private static final java.util.concurrent.ConcurrentHashMap<net.minecraft.world.level.block.state.BlockState, StateInfo> STATE_INFO =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** 1.4.0 (O, B3): the memoized facts of a block state (see {@link StateInfo}). */
+    public static StateInfo info(net.minecraft.world.level.block.state.BlockState s) {
+        StateInfo i = STATE_INFO.get(s);
+        if (i == null) {
+            i = new StateInfo(s);
+            if (STATE_INFO.size() > 65_536) STATE_INFO.clear(); // safety cap (block states are a fixed, finite set)
+            STATE_INFO.put(s, i);
+        }
+        return i;
+    }
+
+    /** 1.4.0 (O, B3): for the selftest: how many states are memoized. */
+    static int infoCount() { return STATE_INFO.size(); }
+
+    /** 1.4.0 (O, B3): fresh facts, never memoized (the selftest compares them with {@link #info}). */
+    static StateInfo infoUncached(net.minecraft.world.level.block.state.BlockState s) { return new StateInfo(s); }
+
+    /** 1.4.0 (O, B3): a palette filter for the zone scans: may this state matter to the decor count (modded, not air)? */
+    public static boolean decorCandidate(net.minecraft.world.level.block.state.BlockState s) {
+        return !info(s).airOrVanilla;
     }
 
     /** Decoration points of a placed block / its item (same registry id). 0 = not decoration. */
@@ -46,7 +112,7 @@ public final class DecorScore {
         if ("minecraft".equals(ns)) return 0;
         StatueTier st = LuxuryShop.tierOf(id);
         if (st != null) return STATUE_POINTS[Math.max(0, Math.min(STATUE_POINTS.length - 1, st.index()))];
-        if (path.equals("statue_part")) return 0;
+        if (path.equals("statue_part") || path.startsWith("statue_") && path.endsWith("_piece")) return 0; // 1.2: big statue pieces
         if (dev.tcgshop.TcgShop.MOD_ID.equals(ns)) return ownPoints(id, path);
         if (CobbleFurniesCompat.isPlushBlock(id)) return 2;
         if (CobbleFurniesCompat.isFurnitureBlock(id) || CobbleFurniesCompat.isFurniture(id)) {
@@ -116,12 +182,19 @@ public final class DecorScore {
     /**
      * 1.1: is this block the secondary half of a 2-block object (the head of a bed, the upper half of tall furniture)?
      * Those are skipped so the object counts once.
+     * <p>
+     * 1.2: also every non-master part of a multi-block shop display (integer "part" &gt; 0, e.g. a 4x3 Noir gallery is
+     * 12 blocks but one display) and the side parts of a 3-wide shutter, so a multi-block piece counts once, as the
+     * decoration tooltip promises.
      */
     public static boolean isSecondaryPart(net.minecraft.world.level.block.state.BlockState s) {
+        if (s.getBlock() instanceof ShopDisplayBlock) return s.getValue(ShopDisplayBlock.PART) != 0;
+        if (s.getBlock() instanceof WideDoorBlock) return !WideDoorBlock.isMainPart(s);
         for (net.minecraft.world.level.block.state.properties.Property<?> pr : s.getProperties()) {
             String n = pr.getName(), v = String.valueOf(s.getValue(pr)).toLowerCase(java.util.Locale.ROOT);
             if (n.equals("half") && v.equals("upper")) return true;
             if (n.equals("part") && v.equals("head")) return true;
+            if (n.equals("part") && pr instanceof net.minecraft.world.level.block.state.properties.IntegerProperty && !v.equals("0")) return true;
         }
         return false;
     }

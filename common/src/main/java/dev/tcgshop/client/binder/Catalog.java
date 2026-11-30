@@ -5,8 +5,10 @@ import dev.masterball.api.card.Rarity;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -33,10 +35,35 @@ public final class Catalog {
 
     private static List<CardSet> sets;
     private static Map<String, Card> byKey;
+    /** 1.4.0 (O, A1-06): bumped on every rebuild (caches that hold Card instances or depend on the card list key on it). */
+    private static int version;
 
     private Catalog() {}
 
-    /** Rebuilt every time a binder is opened (rarities depend on the server's tags). */
+    /**
+     * 1.4.0 (O, A1-06): built once, lazily, and again only after a client resource reload. It used to be rebuilt in every
+     * init() of the binders and the phone (open and every resize): a walk of the whole item registry creating 11,767
+     * stacks each time. Nothing in it changes within a session: the item registry is fixed, rarities come from the API's
+     * bundled RarityData and textures are plain id paths; names are resolved live through getHoverName / translatable.
+     */
+    public static void initClient() {
+        dev.masterball.api.platform.ClientPlatform.INSTANCE.clientReloadListener(
+                ResourceLocation.fromNamespaceAndPath(dev.tcgshop.TcgShop.MOD_ID, "binder_catalog"), manager -> invalidate());
+    }
+
+    /** Drops the catalog: the next access builds it again (resource reload). */
+    public static void invalidate() {
+        sets = null;
+        byKey = null;
+        LOWER.clear();
+    }
+
+    /** Changes whenever the catalog was rebuilt (its Card instances are new). */
+    public static int version() {
+        if (sets == null) rebuild();
+        return version;
+    }
+
     public static void rebuild() {
         Map<String, List<Card>> grouped = new HashMap<>();
         Map<String, Card> keys = new HashMap<>();
@@ -68,6 +95,38 @@ public final class Catalog {
         }
         sets = new ArrayList<>(ordered.values());
         byKey = keys;
+        version++;
+        LOWER.clear();
+    }
+
+    // 1.4.0 (O, A1-07): lowercase card names for the searches (General Binder, Personal Binder drawer, phone Prices),
+    // resolved once per card and language instead of once per card per keystroke / frame
+    private static final Map<Card, String> LOWER = new IdentityHashMap<>();
+    private static int lowerGen = Integer.MIN_VALUE;
+
+    /**
+     * Drops the cached lowercase names if the language, the fonts or the resources changed (RenderCaches.gen). Call it
+     * once before a loop of {@link #lowerName} calls (render thread).
+     */
+    public static void syncNames() {
+        int g = dev.tcgshop.client.render.RenderCaches.gen();
+        if (g != lowerGen) {
+            LOWER.clear();
+            lowerGen = g;
+        }
+    }
+
+    /**
+     * The card's name as the searches compare it: {@code name().getString().toLowerCase(Locale.ROOT)}. Cached for catalog
+     * cards (valid since the last {@link #syncNames}); any other Card (special cards built per layout) is resolved on the
+     * spot. Render thread.
+     */
+    public static String lowerName(Card c) {
+        String s = LOWER.get(c);
+        if (s != null) return s;
+        s = c.name().getString().toLowerCase(Locale.ROOT);
+        if (byKey != null && byKey.get(c.key()) == c) LOWER.put(c, s);
+        return s;
     }
 
     public static List<CardSet> sets() {

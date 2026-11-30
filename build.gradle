@@ -9,6 +9,8 @@ ext.apiDir = rootProject.file('../masterball-api')
 ext.apiCommonJar = new File(apiDir, "common/build/libs/masterball-traders-api-common-${api_version}.jar")
 ext.apiFabricJar = new File(apiDir, "fabric/build/libs/masterball-traders-api-${api_version}.jar")
 ext.apiNeoForgeJar = new File(apiDir, "neoforge/build/libs/masterball-traders-api-neoforge-${api_version}.jar")
+// optional Fabric add-on that converts old ScalperTCG worlds (dev runs only, see fabric/build.gradle -PwithMigration)
+ext.apiLegacyFabricJar = new File(apiDir, "legacy-fabric/build/libs/masterball-traders-scalpertcg-migration-${api_legacy_version}.jar")
 
 // Real Pokemon TCG engine (twinleaf.gg, MIT) run with GraalJS inside the mod
 ext.graalModules = ['org.graalvm.polyglot:polyglot', 'org.graalvm.sdk:collections', 'org.graalvm.sdk:nativeimage', 'org.graalvm.sdk:word',

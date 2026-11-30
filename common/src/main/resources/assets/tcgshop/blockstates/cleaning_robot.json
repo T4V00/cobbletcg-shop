@@ -1,0 +1,36 @@
+{
+ "variants": {
+  "facing=north,working=false": {
+   "model": "tcgshop:block/cleaning_robot",
+   "y": 0
+  },
+  "facing=north,working=true": {
+   "model": "tcgshop:block/cleaning_robot_on",
+   "y": 0
+  },
+  "facing=east,working=false": {
+   "model": "tcgshop:block/cleaning_robot",
+   "y": 90
+  },
+  "facing=east,working=true": {
+   "model": "tcgshop:block/cleaning_robot_on",
+   "y": 90
+  },
+  "facing=south,working=false": {
+   "model": "tcgshop:block/cleaning_robot",
+   "y": 180
+  },
+  "facing=south,working=true": {
+   "model": "tcgshop:block/cleaning_robot_on",
+   "y": 180
+  },
+  "facing=west,working=false": {
+   "model": "tcgshop:block/cleaning_robot",
+   "y": 270
+  },
+  "facing=west,working=true": {
+   "model": "tcgshop:block/cleaning_robot_on",
+   "y": 270
+  }
+ }
+}

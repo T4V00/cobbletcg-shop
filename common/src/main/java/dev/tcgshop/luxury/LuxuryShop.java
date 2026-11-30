@@ -64,9 +64,14 @@ public final class LuxuryShop {
         return LuxuryConfig.INSTANCE.mansionEnabled;
     }
 
-    /** Is it an item from the Exclusives tab (statue or mansion key)? Fixed price, one at a time, no resale. */
+    /** 1.3 (C1): the Customer's Hall (dev.tcgshop.lategame.hall), also sold in Exclusives; 1.4.0 (H): or the wide (11x10) one. */
+    public static boolean isHall(@Nullable ResourceLocation id) {
+        return dev.tcgshop.lategame.hall.HallBlocks.isHallId(id);
+    }
+
+    /** Is it an item from the Exclusives tab (statue, mansion key or 1.3 Customer's Hall)? Fixed price, one at a time, no resale. */
     public static boolean isExclusive(@Nullable ResourceLocation id) {
-        return isStatue(id) || isMansionKey(id);
+        return isStatue(id) || isMansionKey(id) || isHall(id);
     }
 
     /** Real (server) price of an exclusive, or -1 if it is not one. */
@@ -74,12 +79,17 @@ public final class LuxuryShop {
         StatueTier t = tierOf(id);
         if (t != null) return t.price();
         if (isMansionKey(id)) return LuxuryConfig.INSTANCE.mansionPrice;
+        if (isHall(id)) return dev.tcgshop.lategame.LateGameConfig.INSTANCE.hallPrice; // 1.4.0 (H): a flat price, the same for the wide hall
         return -1;
     }
 
     /** Ids of the exclusives for sale (statues from cheapest to most expensive, and the mansion key). */
     public static List<ResourceLocation> catalog() {
         List<ResourceLocation> out = new ArrayList<>();
+        if (dev.tcgshop.lategame.LateGameConfig.INSTANCE.hallEnabled) {
+            out.add(dev.tcgshop.lategame.hall.HallBlocks.ID); // 1.3 (C1)
+            out.add(dev.tcgshop.lategame.hall.HallBlocks.WIDE_ID); // 1.4.0 (H): the 11x10 wide hall
+        }
         if (LuxuryConfig.INSTANCE.enabled) for (StatueTier t : StatueTier.values()) out.add(ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, t.blockName()));
         if (mansionEnabled()) out.add(MANSION_KEY_ID); // the most expensive, at the end
         return out;
@@ -87,6 +97,7 @@ public final class LuxuryShop {
 
     /** Buys a statue (always one at a time). Validate the source first (distance to the NPC / phone). */
     public static void buy(ServerPlayer player, ResourceLocation id, @Nullable Entity npc) {
+        if (isHall(id)) { buyHall(player, id, npc); return; }
         StatueTier t = tierOf(id);
         boolean key = isMansionKey(id);
         if (key ? !mansionEnabled() : (t == null || !LuxuryConfig.INSTANCE.enabled)) return;
@@ -117,6 +128,34 @@ public final class LuxuryShop {
         if (from > 0 && level >= from && player.getServer() != null)
             player.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("tcgshop.lux.announce", player.getDisplayName(), shown.getHoverName(),
                     Component.literal(PriceService.format(price)).withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+        ShopServer.syncZones(player);
+    }
+
+    /** 1.3 (C1): buys a Customer's Hall (one at a time, into a free inventory slot, never resold); 1.4.0 (H): either type. */
+    private static void buyHall(ServerPlayer player, ResourceLocation id, @Nullable Entity npc) {
+        if (!dev.tcgshop.lategame.LateGameConfig.INSTANCE.hallEnabled) return;
+        long price = dev.tcgshop.lategame.LateGameConfig.INSTANCE.hallPrice;
+        ItemStack shown = new ItemStack(dev.tcgshop.lategame.hall.HallBlocks.item(dev.tcgshop.lategame.hall.HallBlocks.shapeOf(id)));
+        if (player.getInventory().getFreeSlot() < 0) {
+            player.displayClientMessage(Component.translatable("tcgshop.lux.inv_full").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        if (!CobbleDollarsBridge.tryCharge(player, price)) {
+            player.displayClientMessage(Component.translatable("tcgshop.shop.no_money", PriceService.format(price)).withStyle(ChatFormatting.RED), true);
+            if (npc instanceof FurnitureSellerEntity s) NpcLines.say(s, player, "furn_no_money");
+            return;
+        }
+        player.getInventory().placeItemBackInInventory(shown.copy());
+        ShopZones.get(player.serverLevel()).addCost(player.getUUID(), price);
+        player.displayClientMessage(Component.translatable("tcgshop.lux.bought", shown.getHoverName(),
+                Component.literal(PriceService.format(price)).withStyle(ChatFormatting.GOLD)), false);
+        player.displayClientMessage(Component.translatable(dev.tcgshop.lategame.hall.HallBlocks.WIDE_ID.equals(id) ? "tcgshop.hall.bought_hint_wide" : "tcgshop.hall.bought_hint")
+                .withStyle(ChatFormatting.GRAY), false);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.6f, 1.0f);
+        if (npc instanceof FurnitureSellerEntity s) {
+            NpcLines.say(s, player, "furn_buy");
+            s.flashEmote(TcgNpc.EMOTE_MONEY);
+        }
         ShopServer.syncZones(player);
     }
 
@@ -166,6 +205,7 @@ public final class LuxuryShop {
     /** Attempt to sell an exclusive (statue or mansion key). */
     public static void refuseSale(ServerPlayer player, @Nullable ResourceLocation id) {
         if (isMansionKey(id)) player.displayClientMessage(Component.translatable("tcgshop.mansion.no_resale").withStyle(ChatFormatting.RED), true);
+        else if (isHall(id)) player.displayClientMessage(Component.translatable("tcgshop.hall.no_resale").withStyle(ChatFormatting.RED), true);
         else refuseSale(player);
     }
 }

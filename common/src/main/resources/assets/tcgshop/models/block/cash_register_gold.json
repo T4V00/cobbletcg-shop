@@ -1,0 +1,9 @@
+{
+  "parent": "tcgshop:block/cash_register",
+  "textures": {
+    "base": "tcgshop:block/lux_marble_white",
+    "body": "tcgshop:block/register_body_gold",
+    "metal": "minecraft:block/gold_block",
+    "particle": "tcgshop:block/register_body_gold"
+  }
+}

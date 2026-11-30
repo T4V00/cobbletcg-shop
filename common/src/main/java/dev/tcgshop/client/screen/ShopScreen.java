@@ -32,6 +32,7 @@ public class ShopScreen extends Screen {
     public ShopScreen(ShopViewPayload data) {
         super(Component.translatable(data.owner() ? "tcgshop.shop.manage" : "tcgshop.shop.buy_title", data.ownerName()));
         this.data = data;
+        if (!data.owner()) OwnedBadge.refresh(); // 1.2: owned / missing badges on the cards for sale
     }
 
     /** The server resends the contents after every action. */
@@ -97,6 +98,7 @@ public class ShopScreen extends Screen {
                 if (r.tier > 0) Draw.glow(ctx, ix + iw / 2f, iy + ih / 2f, iw, ih, r.color, 0.3f);
                 Draw.cardFace(ctx, CardInfo.texture(CardInfo.id(st)), st, ix, iy, iw, ih, 1f);
                 if (r.tier > 0 && Ui.in(mouseX, mouseY, ix, iy, iw, ih)) Draw.holo(ctx, ix, iy, iw, ih, r.tier, r.color, t, mouseX);
+                if (!data.owner()) OwnedBadge.draw(ctx, st, ix, iy, iw); // 1.2: do you already own the card for sale?
             } else if (CardInfo.isPack(st)) {
                 Draw.pack(ctx, CardInfo.packTexture(CardInfo.id(st)), st, ix + (iw - ih * Draw.PACK_RATIO) / 2, iy, ih * Draw.PACK_RATIO, ih, 1f);
             } else if (st.is(TcgBlocks.BOOSTER_BOX_ITEM)) {

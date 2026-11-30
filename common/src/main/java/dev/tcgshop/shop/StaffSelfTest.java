@@ -88,13 +88,15 @@ public final class StaffSelfTest {
     /** Logic with no world: guard slots, the tip cap, theft risk vs reputation. */
     private static void pureChecks() {
         ShopZones.Zone z = new ShopZones.Zone(UUID.randomUUID(), UUID.randomUUID(), "selftest", BlockPos.ZERO, ShopTier.STONE.rank());
-        if (z.addGuard("A") != 0 || z.addGuard("B") != 1 || z.addGuard("C") != 2 || z.addGuard("D") != -1 || z.guardCount() != 3)
+        // 1.2: up to five guards
+        if (z.addGuard("A") != 0 || z.addGuard("B") != 1 || z.addGuard("C") != 2 || z.addGuard("D") != 3 || z.addGuard("E") != 4
+                || z.addGuard("F") != -1 || z.guardCount() != 5)
             throw new IllegalStateException("guard slots");
         ShopZones.Zone r = ShopZones.Zone.read(z.write());
-        if (r.guardCount() != 3 || !"C".equals(r.guardNameOf(2))) throw new IllegalStateException("guards not saved");
-        if (!"B".equals(r.removeGuard(1)) || r.guardCount() != 2 || !"C".equals(r.guardNameOf(1))) throw new IllegalStateException("guard removal does not shift");
-        r.removeGuard(0);
-        r.removeGuard(0);
+        if (r.guardCount() != 5 || !"C".equals(r.guardNameOf(2)) || !"E".equals(r.guardNameOf(4))) throw new IllegalStateException("guards not saved");
+        if (!"B".equals(r.removeGuard(1)) || r.guardCount() != 4 || !"C".equals(r.guardNameOf(1)) || !"E".equals(r.guardNameOf(3)))
+            throw new IllegalStateException("guard removal does not shift");
+        while (r.guardCount() > 0) r.removeGuard(0);
         if (r.guard || r.guardCount() != 0) throw new IllegalStateException("last guard removal");
         ShopZones.Zone old = new ShopZones.Zone(UUID.randomUUID(), UUID.randomUUID(), "selftest", BlockPos.ZERO, ShopTier.STONE.rank());
         old.guard = true;

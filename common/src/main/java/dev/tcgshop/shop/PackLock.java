@@ -30,25 +30,31 @@ public final class PackLock {
 
     private static Map<String, Double> seenData;
     private static int seenN = -1;
+    private static int seenRev = Integer.MIN_VALUE;
     private static Set<String> locked = Set.of();
 
-    /** Currently locked sets (recomputed if prices or the option change). */
+    /**
+     * Currently locked sets (recomputed if prices or the option change). Ranked on each set's own pack price
+     * (PriceService.sealedUsdOwn), so a pack linked to another set's price (sealedPackPriceAs) keeps its rank.
+     */
     public static synchronized Set<String> lockedSets() {
         int n = EconomyConfig.INSTANCE.lockTopPackSets;
         Map<String, Double> data = PriceService.sealedUsdView();
-        if (n == seenN && data == seenData) return locked;
+        int rev = PriceService.revision(); // 1.3.5 (F6): /tcgshop reload of sealedBoxPrices / sealedPackPriceAs bumps it
+        if (n == seenN && data == seenData && rev == seenRev) return locked;
         seenN = n;
         seenData = data;
+        seenRev = rev;
         if (n <= 0 || data.isEmpty()) return locked = Set.of();
         Set<String> sets = new LinkedHashSet<>();
         for (ResourceLocation id : BuiltInRegistries.ITEM.keySet())
             if (CardInfo.NS.equals(id.getNamespace()) && id.getPath().contains("/sealed_")) sets.add(CardInfo.setId(id));
         List<Map.Entry<String, Double>> ranked = new ArrayList<>();
-        for (String s : sets) ranked.add(Map.entry(s, PriceService.sealedUsd(s, PriceService.Sealed.PACK)));
+        for (String s : sets) ranked.add(Map.entry(s, PriceService.sealedUsdOwn(s, PriceService.Sealed.PACK)));
         ranked.sort(Collections.reverseOrder(Map.Entry.comparingByValue()));
         Set<String> out = new LinkedHashSet<>();
         for (int i = 0; i < Math.min(n, ranked.size()); i++) out.add(ranked.get(i).getKey());
-        TcgShop.LOGGER.info("Locked packs (top {} most expensive): {}", n, out);
+        if (!out.equals(locked)) TcgShop.LOGGER.info("Locked packs (top {} most expensive): {}", n, out);
         return locked = out;
     }
 

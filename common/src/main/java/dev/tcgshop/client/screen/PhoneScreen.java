@@ -23,6 +23,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -45,7 +46,7 @@ import static dev.tcgshop.client.screen.Draw.withAlpha;
  *  · Collection (General Binder) · Titles · Advancements.
  */
 public class PhoneScreen extends Screen {
-    private enum App { HOME, MARKET, PRICES, SHOP, TITLES, GRADE, LEAGUE, SELL, FRIENDS, DISPLAYS, SETTINGS, FURNITURE, UPGRADES, MESSAGES, STATS, LOANS, RANKING }
+    private enum App { HOME, MARKET, PRICES, SHOP, TITLES, GRADE, LEAGUE, SELL, FRIENDS, DISPLAYS, SETTINGS, FURNITURE, UPGRADES, MESSAGES, STATS, LOANS, RANKING, TOURNEY, EMPIRE, PARK }
 
     private record Area(int x, int y, int w, int h, Runnable action) {}
 
@@ -56,12 +57,19 @@ public class PhoneScreen extends Screen {
     private CatalogPanel market;
     /** Upgrades app (0.9): phone tiers, buying upgrades and the daily call. */
     private final dev.tcgshop.client.phone.UpgradesPanel upgrades = new dev.tcgshop.client.phone.UpgradesPanel();
+    private final dev.tcgshop.client.phone.SalesHistoryPanel historyPanel = new dev.tcgshop.client.phone.SalesHistoryPanel(); // 1.3.5 (F4)
     /** 1.0 apps: Messages (inbox, compose, loan offers), Stats (money, tips, pros and cons) and Loans (Wholesaler credit). */
     private final dev.tcgshop.client.phone.MessagesApp messagesApp = new dev.tcgshop.client.phone.MessagesApp();
     private final dev.tcgshop.client.phone.StatsApp statsApp = new dev.tcgshop.client.phone.StatsApp();
     private final dev.tcgshop.client.phone.LoansApp loansApp = new dev.tcgshop.client.phone.LoansApp();
     /** 1.1: Ranking app (beat Don Cobbledome). */
     private final dev.tcgshop.client.phone.RankingApp rankingApp = new dev.tcgshop.client.phone.RankingApp();
+    /** 1.2: Tournaments app (host / join PTCG tournaments against AI duelists and players). */
+    private final dev.tcgshop.client.phone.TournamentApp tourneyApp = new dev.tcgshop.client.phone.TournamentApp();
+    /** 1.3: Empire app (late-game hub, dev.tcgshop.lategame.empire). */
+    private final dev.tcgshop.lategame.empire.client.EmpireApp empireApp = new dev.tcgshop.lategame.empire.client.EmpireApp();
+    /** 1.3 (C7): Park app (theme park, dev.tcgshop.lategame.park). */
+    private final dev.tcgshop.lategame.park.client.ParkApp parkApp = new dev.tcgshop.lategame.park.client.ParkApp();
     /** Settings section: "general" or "wallpaper" (1.0). */
     private String settingsTab = "general";
     /** The Market's catalog as the server sent it (for the 1.0 «On sale» strip). */
@@ -107,14 +115,39 @@ public class PhoneScreen extends Screen {
     private boolean priceG10;
     private static final long[] BAND_MIN = {0, 0, 1_000, 10_000, 100_000}, BAND_MAX = {Long.MAX_VALUE, 1_000, 10_000, 100_000, Long.MAX_VALUE};
     private static final String[] BAND_LABEL = {"all", "<1k", "1k-10k", "10k-100k", ">100k"};
-    private final java.util.Map<String, Long> priceCache = new java.util.HashMap<>();
-    private long priceCacheDay = Long.MIN_VALUE;
+    // 1.4.0 (O, A1-01): each card priced once per (market day, price revision, catalog), raw and Grade 10 in separate
+    // maps keyed by the card (no "10|" + key string per lookup)
+    private final java.util.Map<Catalog.Card, Long> rawPrices = new java.util.IdentityHashMap<>(), g10Prices = new java.util.IdentityHashMap<>();
+    private long pricesDay = Long.MIN_VALUE;
+    private int pricesRev, pricesCat = -1;
+    /**
+     * 1.4.0 (O, A1-01): the Prices app's filtered + sorted list, rebuilt only when one of its inputs changes (it walked all
+     * 11,767 cards every frame, resolving every name while searching and sorting ~160k comparisons with a price sort), and
+     * the display strings of its rows (built for the visible rows, kept with the list).
+     */
+    private List<Catalog.Card> priceRes = List.of();
+    private String priceResSet, priceResQ;
+    private Rarity.Family priceResRarity;
+    private int priceResBand = -1, priceResSort = -1, priceResRev, priceResCat = -1, priceResGen;
+    private boolean priceResG10, priceResBuilt;
+    private long priceResDay;
+    private String[] rowName = new String[0], rowPrice = new String[0];
+    private int[] rowPw = new int[0];
+    private int rowListW = -1, rowGen;
+    private String rowSuffix;
+    /** 1.4.0 (O, A1-01): the detail chart's 30 daily prices, per (card, market day, price revision, catalog). */
+    private long[] chartV;
+    private String chartCard;
+    private long chartDay = Long.MIN_VALUE;
+    private int chartRev, chartCat = -1;
     // quick sell
     private final CardPickGrid quickSell = new CardPickGrid();
     private double sellArmedAt = -10;
     private int zoneIndex;
     /** 1.1: dormant shop whose "Abandon" button was clicked once (the second click confirms). */
     private java.util.UUID abandonArmed;
+    /** 1.2 (D5): shop whose direct "Upgrade" button was clicked once (the second click pays). */
+    private java.util.UUID upgradeArmed;
     private double listScroll;
 
     // frame and screen for this render frame
@@ -137,6 +170,10 @@ public class PhoneScreen extends Screen {
         apps.add(new AppDef("stats", 0xFF7C4DFF, () -> ItemStack.EMPTY));
         apps.add(new AppDef("loans", 0xFFB8860B, () -> ItemStack.EMPTY));
         apps.add(new AppDef("ranking", 0xFFD4A017, () -> ItemStack.EMPTY)); // 1.1
+        apps.add(new AppDef("tourney", 0xFFE0A030, () -> new ItemStack(Items.GOLDEN_SWORD))); // 1.2
+        apps.add(new AppDef("empire", dev.tcgshop.lategame.empire.client.EmpireApp.COLOR, () -> ItemStack.EMPTY)); // 1.3: late game
+        apps.add(new AppDef("park", dev.tcgshop.lategame.park.client.ParkApp.COLOR, // 1.3 (C7): theme park (only the licence offer until it is bought)
+                () -> new ItemStack(dev.tcgshop.lategame.park.ParkBlocks.ITEMS.get(dev.tcgshop.lategame.park.ParkKind.WHEEL))));
         apps.add(new AppDef("titles", 0xFF8E44AD, () -> new ItemStack(Items.NAME_TAG)));
         apps.add(new AppDef("grade", 0xFF1E8FA8, () -> ItemStack.EMPTY));
         apps.add(new AppDef("league", 0xFFC62828, () -> new ItemStack(TcgBlocks.PLAY_TABLE_ITEM)));
@@ -154,6 +191,11 @@ public class PhoneScreen extends Screen {
         quickSell.accept = st -> dev.masterball.api.card.CardInfo.isCard(st) || dev.tcgshop.shop.CoreResale.unitPrice(st) > 0;
         quickSell.extra = dev.tcgshop.shop.CoreResale::unitPrice;
         quickSell.locked = CardPickGrid::lockedCore;
+        // 1.2 (D5): clicking a locked shop core asks the server why (info-only "core_why", never a sale), which explains the way out in chat (restore it, or
+        // "[Abandon it]" and the core becomes a plain one that sells); the screen closes so the chat is visible
+        quickSell.lockedClick = slot -> {
+            if (CardPickGrid.askWhyLocked(minecraft, slot)) onClose();
+        };
     }
 
     /**
@@ -183,16 +225,78 @@ public class PhoneScreen extends Screen {
         marketPrices = prices;
     }
 
-    private long cachedPrice(Catalog.Card c) {
+    private void checkPrices() {
         long day = PriceService.marketDay();
-        if (day != priceCacheDay) { priceCache.clear(); priceCacheDay = day; }
-        if (priceG10) return priceCache.computeIfAbsent("10|" + c.key(), k -> PriceService.grade10Cd(c.id(), c.rarity()));
-        return priceCache.computeIfAbsent(c.key(), k -> PriceService.priceCd(c.stack()));
+        int rev = PriceService.revision(), cat = Catalog.version();
+        if (day != pricesDay || rev != pricesRev || cat != pricesCat) {
+            rawPrices.clear();
+            g10Prices.clear();
+            pricesDay = day;
+            pricesRev = rev;
+            pricesCat = cat;
+        }
+    }
+
+    /** Today's price of the card (its Grade 10 value with the G10 toggle), cached; call checkPrices() first. */
+    private long cachedPrice(Catalog.Card c) {
+        java.util.Map<Catalog.Card, Long> m = priceG10 ? g10Prices : rawPrices;
+        Long v = m.get(c);
+        if (v == null) {
+            v = priceG10 ? PriceService.grade10Cd(c.id(), c.rarity()) : PriceService.priceCd(c.stack());
+            m.put(c, v);
+        }
+        return v;
+    }
+
+    /** The Prices app's result list (see priceRes). */
+    private List<Catalog.Card> priceResults(List<Catalog.CardSet> sets, String q) {
+        checkPrices();
+        String qn = q.length() >= 2 ? q : ""; // the search applies from 2 characters
+        int gen = qn.isEmpty() ? 0 : dev.tcgshop.client.render.RenderCaches.gen(); // names only matter while searching
+        if (priceResBuilt && priceSet.equals(priceResSet) && priceRarity == priceResRarity && qn.equals(priceResQ) && priceBand == priceResBand
+                && priceSort == priceResSort && priceG10 == priceResG10 && pricesDay == priceResDay && pricesRev == priceResRev
+                && pricesCat == priceResCat && gen == priceResGen)
+            return priceRes;
+        if (!qn.isEmpty()) Catalog.syncNames();
+        List<Catalog.Card> res = new ArrayList<>();
+        int cap = priceBand != 0 || priceSort != 0 ? 20_000 : 600;
+        for (Catalog.CardSet s : sets) {
+            if (!priceSet.isEmpty() && !s.id().equals(priceSet)) continue;
+            for (Catalog.Card c : s.cards()) {
+                if (priceRarity != null && c.rarity().family != priceRarity) continue;
+                if (!qn.isEmpty() && !Catalog.lowerName(c).contains(qn)) continue;
+                if (priceBand != 0) {
+                    long pv = cachedPrice(c);
+                    if (pv < BAND_MIN[priceBand] || pv >= BAND_MAX[priceBand]) continue;
+                }
+                res.add(c);
+                if (res.size() >= cap) break;
+            }
+            if (res.size() >= cap) break;
+        }
+        if (priceSort != 0) {
+            res.sort(java.util.Comparator.comparingLong(this::cachedPrice)); // stable: equal prices keep the catalog order
+            if (priceSort == 2) java.util.Collections.reverse(res);
+        }
+        if (res.size() > 600) res = new ArrayList<>(res.subList(0, 600));
+        priceRes = res;
+        priceResBuilt = true;
+        priceResSet = priceSet;
+        priceResRarity = priceRarity;
+        priceResQ = qn;
+        priceResBand = priceBand;
+        priceResSort = priceSort;
+        priceResG10 = priceG10;
+        priceResDay = pricesDay;
+        priceResRev = pricesRev;
+        priceResCat = pricesCat;
+        priceResGen = gen;
+        rowListW = -1; // the row strings belong to the list
+        return res;
     }
 
     @Override
     protected void init() {
-        Catalog.rebuild();
         String prev = search == null ? "" : search.getValue();
         search = new EditBox(font, 0, 0, 120, 14, Component.translatable("tcgshop.binder.search"));
         search.setHint(Component.translatable("tcgshop.binder.search").withStyle(ChatFormatting.DARK_GRAY));
@@ -225,7 +329,17 @@ public class PhoneScreen extends Screen {
     public void removed() {
         super.removed();
         uiSound(dev.tcgshop.TcgSounds.PHONE_CLOSE, 1f);
+        if (boardsOpen) { // 1.4.0 (O, A3-08)
+            boardsOpen = false;
+            cosPanel.boardsClosed();
+        }
     }
+
+    /**
+     * 1.4.0 (O, A3-08): the League «Backgrounds» tab was drawn in the last frame (boardsOpen) / in this one (boardsSeen).
+     * When it stops being drawn the generated boards (512x512 each, ~20 of them) are released, except the equipped one.
+     */
+    private boolean boardsOpen, boardsSeen;
 
     private void open(App a) {
         if (a == app) return;
@@ -268,6 +382,11 @@ public class PhoneScreen extends Screen {
 
     @Override
     public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
+        if (boardsOpen && !boardsSeen) { // 1.4.0 (O, A3-08): the Backgrounds tab closed
+            boardsOpen = false;
+            cosPanel.boardsClosed();
+        }
+        boardsSeen = false;
         areas.clear();
         market.beginFrame();
         double t = now();
@@ -339,9 +458,23 @@ public class PhoneScreen extends Screen {
                 topBar(ctx, def("stats"), mouseX, mouseY);
                 statsApp.render(ctx, sx + 8, sy + 41, sw - 16, sh - 52, mouseX, mouseY);
             }
+            case TOURNEY -> {
+                topBar(ctx, def("tourney"), mouseX, mouseY);
+                tourneyApp.render(ctx, sx + 8, sy + 41, sw - 16, sh - 52, mouseX, mouseY, (x, y, w, h, r) -> areas.add(new Area(x, y, w, h, r)));
+            }
             case RANKING -> {
                 topBar(ctx, def("ranking"), mouseX, mouseY);
                 rankingApp.render(ctx, sx + 8, sy + 41, sw - 16, sh - 52, mouseX, mouseY);
+            }
+            case EMPIRE -> {
+                topBar(ctx, def("empire"), mouseX, mouseY);
+                // "‹" goes back from a system to the hub first (later areas win the click)
+                areas.add(new Area(sx + 10, sy + 16, 16, 16, () -> { if (!empireApp.back()) open(App.HOME); }));
+                empireApp.render(ctx, sx + 8, sy + 41, sw - 16, sh - 52, mouseX, mouseY, (x, y, w, h, r) -> areas.add(new Area(x, y, w, h, r)));
+            }
+            case PARK -> { // 1.3 (C7)
+                topBar(ctx, def("park"), mouseX, mouseY);
+                parkApp.render(ctx, sx + 8, sy + 41, sw - 16, sh - 52, mouseX, mouseY, (x, y, w, h, r) -> areas.add(new Area(x, y, w, h, r)));
             }
             case LOANS -> {
                 topBar(ctx, def("loans"), mouseX, mouseY);
@@ -408,7 +541,34 @@ public class PhoneScreen extends Screen {
             int ls = Math.max(8, s / 2);
             dev.tcgshop.client.phone.LockIcon.draw(ctx, x + s / 2 - Math.round(ls * 0.4f), y + s / 2 - ls / 2 - lift, ls,
                     dev.tcgshop.phone.PhoneTier.of(dev.tcgshop.client.phone.PhoneClient.appTier(a.key)).color);
+        } else if (a.key.equals("empire") && !dev.tcgshop.lategame.empire.client.EmpireClient.reached()) { // 1.3: before the late game
+            int lift = hover ? 2 : 0, ls = Math.max(7, s * 2 / 5);
+            dev.tcgshop.client.phone.LockIcon.draw(ctx, x + s - ls + 1, y + s - ls - lift + 1, ls, 0xFF9B6BFF);
         }
+    }
+
+    /**
+     * 1.4.0 (O, A1-14): each app's icon stack, built once per phone screen instead of a new ItemStack per icon per frame.
+     * The suppliers are constant for a session (fixed items, the furniture mod's registry), except the Market's, which
+     * follows the first catalog set: it is rebuilt when the catalog changes.
+     */
+    private final java.util.Map<String, ItemStack> iconCache = new java.util.HashMap<>();
+    private int iconCatalog = -1;
+
+    private ItemStack iconOf(AppDef a) {
+        if (a.key.equals("market")) {
+            int v = Catalog.version();
+            if (v != iconCatalog) {
+                iconCache.remove("market");
+                iconCatalog = v;
+            }
+        }
+        ItemStack st = iconCache.get(a.key);
+        if (st == null) {
+            st = a.icon.get();
+            iconCache.put(a.key, st);
+        }
+        return st;
     }
 
     private void appIconBase(GuiGraphics ctx, AppDef a, int x, int y, int s, boolean hover) {
@@ -419,7 +579,7 @@ public class PhoneScreen extends Screen {
         Ui.roundedGradient(ctx, x, y - lift, s, s, r, Ui.brighten(a.color, 60), Ui.darken(a.color, 35));
         Ui.roundedGradient(ctx, x + 1, y + 1 - lift, s - 2, s / 2, r - 1, 0x55FFFFFF, 0x08FFFFFF);
         Ui.roundedOutline(ctx, x, y - lift, s, s, r, withAlpha(0xFFFFFFFF, hover ? 0.7f : 0.22f));
-        ItemStack icon = a.icon.get();
+        ItemStack icon = iconOf(a);
         var m = ctx.pose();
         if (!icon.isEmpty()) {
             float k = s / 16f * 0.72f;
@@ -466,6 +626,19 @@ public class PhoneScreen extends Screen {
             ctx.fill(tx + tw / 2 - 1, ty + tw / 2 + 4, tx + tw / 2 + 1, ty + tw / 2 + 7, 0xFFFFD34D);
             ctx.fill(tx + 1, ty + tw / 2 + 7, tx + tw - 1, ty + tw / 2 + 9, 0xFFB8860B);
             ctx.drawString(font, Component.literal("1").withStyle(ChatFormatting.BOLD), tx + tw / 2 - 2, ty + 2, 0xFF8A6A12, false);
+        } else if (a.key.equals("empire")) { // 1.3: drawn crown with a gem
+            int cw = s * 3 / 5, cx0 = x + (s - cw) / 2, base = y + s * 2 / 3 - lift, ch = Math.max(3, s / 7);
+            ctx.fill(cx0, base - ch, cx0 + cw, base, 0xFFFFD34D);
+            ctx.fill(cx0, base - 1, cx0 + cw, base, 0xFFB8860B);
+            int sp = s / 3;
+            for (int k = 0; k < 3; k++) {
+                int px = cx0 + k * (cw - 1) / 2, top = base - ch - sp + (k == 1 ? -2 : 2);
+                for (int yy = top; yy < base - ch; yy++) {
+                    int half = Math.max(0, (yy - top) / 2);
+                    ctx.fill(px - half, yy, px + half + 1, yy + 1, 0xFFFFE680);
+                }
+            }
+            ctx.fill(x + s / 2 - 1, base - ch + 1, x + s / 2 + 2, base - 1, 0xFF4EE2EC);
         } else if (a.key.equals("loans")) { // drawn coin stack
             int cw = s / 2, cx0 = x + (s - cw) / 2, base = y + s - s / 4 - lift, ch = Math.max(2, s / 10);
             for (int i = 0; i < 4; i++) {
@@ -658,7 +831,7 @@ public class PhoneScreen extends Screen {
 
     private List<ShopClient.ZoneInfo> myZones() {
         List<ShopClient.ZoneInfo> mine = new ArrayList<>();
-        for (ShopClient.ZoneInfo z : ShopClient.zones) if (minecraft != null && minecraft.player != null && z.owner().equals(minecraft.player.getUUID())) mine.add(z);
+        for (ShopClient.ZoneInfo z : ShopClient.zones) if (minecraft != null && minecraft.player != null && z.canManage(minecraft.player.getUUID())) mine.add(z); // 1.2: partners too
         return mine;
     }
 
@@ -718,6 +891,18 @@ public class PhoneScreen extends Screen {
             case "ranking" -> {
                 rankingApp.onEnter();
                 open(App.RANKING);
+            }
+            case "tourney" -> {
+                tourneyApp.onEnter();
+                open(App.TOURNEY);
+            }
+            case "empire" -> { // 1.3: always opens; before the late game it shows the capital still needed
+                empireApp.onEnter();
+                open(App.EMPIRE);
+            }
+            case "park" -> { // 1.3 (C7): theme park
+                parkApp.onEnter();
+                open(App.PARK);
             }
             case "upgrades" -> {
                 listScroll = 0;
@@ -1057,6 +1242,10 @@ public class PhoneScreen extends Screen {
 
     // ------------------------------------------------------------------ market
 
+    /** 1.4.0 (O, A1-11): rail labels of the Market and Prices apps, per language / font generation. */
+    private String[] marketLabels, rarityLabels;
+    private int marketLabelsGen, rarityLabelsGen;
+
     private void marketApp(GuiGraphics ctx, int mouseX, int mouseY, float delta, double t) {
         AppDef a = def("market");
         topBar(ctx, a, mouseX, mouseY);
@@ -1079,12 +1268,16 @@ public class PhoneScreen extends Screen {
                     net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE, true);
         }
         String[] keys = CatalogPanel.CATEGORIES;
-        String[] labels = new String[keys.length];
-        int[] counts = new int[keys.length];
-        for (int i = 0; i < keys.length; i++) {
-            labels[i] = Component.translatable("tcgshop.cat." + keys[i]).getString();
-            counts[i] = market.count(keys[i]);
+        int lgen = dev.tcgshop.client.render.RenderCaches.gen();
+        if (marketLabels == null || marketLabelsGen != lgen) { // 1.4.0 (O, A1-11): translated once per language
+            String[] l = new String[keys.length];
+            for (int i = 0; i < keys.length; i++) l[i] = Component.translatable("tcgshop.cat." + keys[i]).getString();
+            marketLabels = l;
+            marketLabelsGen = lgen;
         }
+        String[] labels = marketLabels;
+        int[] counts = new int[keys.length];
+        for (int i = 0; i < keys.length; i++) counts[i] = market.count(keys[i]); // cached in CatalogPanel
         int rw = rail(ctx, keys, labels, counts, market.category, a.color, mouseX, mouseY, k -> { market.category = k; market.resetScroll(); });
         // 1.0: with an active loan nothing can be bought from the phone (the server refuses it too); «On sale» strip
         int top = sy + 40;
@@ -1122,11 +1315,16 @@ public class PhoneScreen extends Screen {
         // rail: rarities
         Rarity.Family[] rs = new Rarity.Family[Rarity.Family.values().length + 1];
         System.arraycopy(Rarity.Family.values(), 0, rs, 1, rs.length - 1);
-        String[] keys = new String[rs.length], labels = new String[rs.length];
-        for (int i = 0; i < rs.length; i++) {
-            keys[i] = rs[i] == null ? "all" : rs[i].key;
-            labels[i] = rs[i] == null ? Component.translatable("tcgshop.cat.all").getString() : rs[i].displayName().getString();
+        String[] keys = new String[rs.length];
+        for (int i = 0; i < rs.length; i++) keys[i] = rs[i] == null ? "all" : rs[i].key;
+        int lgen = dev.tcgshop.client.render.RenderCaches.gen();
+        if (rarityLabels == null || rarityLabelsGen != lgen) { // 1.4.0 (O, A1-11): translated once per language
+            String[] l = new String[rs.length];
+            for (int i = 0; i < rs.length; i++) l[i] = rs[i] == null ? Component.translatable("tcgshop.cat.all").getString() : rs[i].displayName().getString();
+            rarityLabels = l;
+            rarityLabelsGen = lgen;
         }
+        String[] labels = rarityLabels;
         int rw = rail(ctx, keys, labels, null, priceRarity == null ? "all" : priceRarity.key, a.color, mouseX, mouseY, k -> {
             priceRarity = null;
             for (Rarity.Family r : rs) if (r != null && r.key.equals(k)) priceRarity = r;
@@ -1134,29 +1332,19 @@ public class PhoneScreen extends Screen {
         });
         int px = sx + rw, py = sy + 41, pw = sw - rw - 8, ph = sh - 52;
         int listW = pw * 55 / 100, detX = px + listW + 8, detW = pw - listW - 8;
-        // results list
+        // results list (1.4.0: cached, see priceResults)
         String q = search.getValue().trim().toLowerCase(Locale.ROOT);
-        List<Catalog.Card> res = new ArrayList<>();
-        int cap = priceBand != 0 || priceSort != 0 ? 20_000 : 600;
-        for (Catalog.CardSet s : sets) {
-            if (!priceSet.isEmpty() && !s.id().equals(priceSet)) continue;
-            for (Catalog.Card c : s.cards()) {
-                if (priceRarity != null && c.rarity().family != priceRarity) continue;
-                if (q.length() >= 2 && !c.name().getString().toLowerCase(Locale.ROOT).contains(q)) continue;
-                if (priceBand != 0) {
-                    long pv = cachedPrice(c);
-                    if (pv < BAND_MIN[priceBand] || pv >= BAND_MAX[priceBand]) continue;
-                }
-                res.add(c);
-                if (res.size() >= cap) break;
-            }
-            if (res.size() >= cap) break;
+        List<Catalog.Card> res = priceResults(sets, q);
+        int rgen = dev.tcgshop.client.render.RenderCaches.gen();
+        String suffix = dev.tcgshop.TcgShopConfig.INSTANCE.currencySuffix;
+        if (rowListW != listW || rowGen != rgen || !java.util.Objects.equals(rowSuffix, suffix) || rowName.length != res.size()) {
+            rowListW = listW;
+            rowGen = rgen;
+            rowSuffix = suffix;
+            rowName = new String[res.size()];
+            rowPrice = new String[res.size()];
+            rowPw = new int[res.size()];
         }
-        if (priceSort != 0) {
-            res.sort(java.util.Comparator.comparingLong(this::cachedPrice));
-            if (priceSort == 2) java.util.Collections.reverse(res);
-        }
-        if (res.size() > 600) res = new ArrayList<>(res.subList(0, 600));
         Ui.roundGradient(ctx, px, py, listW, ph, SURF2, SURF);
         Ui.outline(ctx, px, py, listW, ph, LINE);
         // price range chips + sort
@@ -1200,9 +1388,14 @@ public class PhoneScreen extends Screen {
             if (sel) Ui.round(ctx, px + 3, y, listW - 6, rowH - 1, withAlpha(a.color, 0.4f));
             else if (hover) Ui.round(ctx, px + 3, y, listW - 6, rowH - 1, 0x22FFFFFF);
             ctx.fill(px + 6, y + 3, px + 9, y + rowH - 4, c.rarity().color);
-            String price = PriceService.format(cachedPrice(c));
-            int pwid = font.width(price);
-            ctx.drawString(font, Ui.ellipsis(c.name().getString(), listW - 24 - pwid), px + 13, y + 3, 0xFFFFFFFF, false);
+            if (rowPrice[i] == null) { // built once per row while the list, its width and the fonts stay the same
+                rowPrice[i] = PriceService.format(cachedPrice(c));
+                rowPw[i] = font.width(rowPrice[i]);
+                rowName[i] = Ui.ellipsis(c.name().getString(), listW - 24 - rowPw[i]);
+            }
+            String price = rowPrice[i];
+            int pwid = rowPw[i];
+            ctx.drawString(font, rowName[i], px + 13, y + 3, 0xFFFFFFFF, false);
             ctx.drawString(font, price, px + listW - 7 - pwid, y + 3, priceG10 ? 0xFF6BC5FF : Ui.GOLD, false);
             String key = c.key();
             if (y >= top && y + rowH <= top + h + rowH) areas.add(new Area(px + 3, Math.max(y, top), listW - 6, rowH - 1, () -> priceCard = key));
@@ -1241,10 +1434,18 @@ public class PhoneScreen extends Screen {
         int gx = detX + 8, gy = py + ch + 16, gw = detW - 16, gh = Math.max(36, py + ph - gy - 8);
         Ui.round(ctx, gx, gy, gw, gh, 0x55000000);
         long day = PriceService.marketDay();
-        long[] v = new long[30];
+        if (chartV == null || !sel.key().equals(chartCard) || day != chartDay || PriceService.revision() != chartRev || Catalog.version() != chartCat) {
+            long[] cv = new long[30];
+            for (int i = 0; i < 30; i++) cv[i] = PriceService.priceCdOnDay(sel.id(), sel.rarity(), Math.max(0, day - 29 + i));
+            chartV = cv;
+            chartCard = sel.key();
+            chartDay = day;
+            chartRev = PriceService.revision();
+            chartCat = Catalog.version();
+        }
+        long[] v = chartV;
         long min = Long.MAX_VALUE, max = 0;
         for (int i = 0; i < 30; i++) {
-            v[i] = PriceService.priceCdOnDay(sel.id(), sel.rarity(), Math.max(0, day - 29 + i));
             min = Math.min(min, v[i]);
             max = Math.max(max, v[i]);
         }
@@ -1290,7 +1491,9 @@ public class PhoneScreen extends Screen {
         Ui.outline(ctx, x, y, sideW, ph, LINE);
         ctx.fill(x + 1, y + 1, x + sideW - 1, y + 3, a.color);
         ctx.drawString(font, Component.translatable("tcgshop.phone.sell").withStyle(ChatFormatting.BOLD), x + 7, y + 8, 0xFFFFFFFF, false);
-        int ty = paragraph(ctx, Component.translatable("tcgshop.sell.phone_hint"), x + 7, y + 21, sideW - 14, 0xFFB8BED6);
+        // X3: the real quick-sell rate (config rate + this phone's bonus), the same one the card prices above use
+        int ty = paragraph(ctx, Component.translatable("tcgshop.sell.phone_hint",
+                Math.round((dev.tcgshop.shop.CardSales.PHONE_RATE + dev.tcgshop.client.phone.PhoneClient.sellBonus()) * 100)), x + 7, y + 21, sideW - 14, 0xFFB8BED6);
         if (dev.tcgshop.shop.CoreResale.rate() > 0) // 1.1: old shop cores are bought too
             ty = paragraph(ctx, Component.translatable("tcgshop.sell.core_hint", Math.round(dev.tcgshop.shop.CoreResale.rate() * 100)), x + 7, ty + 2, sideW - 14, 0xFFE8C77A);
         // select all / none
@@ -1340,19 +1543,35 @@ public class PhoneScreen extends Screen {
     }
 
     /** Binder tab of the sell app: summary of your collection and access to the Binder Market (bulk sale, favorites, offers). */
+    /** Cached Binder totals of the sell app's Binder tab: {value, cards, duplicates}, plus the key / time they were built at. */
+    private long[] sellBinderStats;
+    private long sellBinderKey, sellBinderAt;
+
     private void sellBinderTab(GuiGraphics ctx, AppDef a, int px, int py, int pw, int ph, int mouseX, int mouseY) {
         Ui.roundGradient(ctx, px, py, pw, ph, SURF2, SURF);
         Ui.outline(ctx, px, py, pw, ph, LINE);
         ctx.fill(px + 1, py + 1, px + pw - 1, py + 3, a.color);
-        long value = 0;
-        int cards = 0, dupes = 0;
-        for (var e : ClientCollection.counts.entrySet()) {
-            var c = dev.tcgshop.client.binder.Catalog.card(e.getKey());
-            if (c == null || e.getValue() <= 0) continue;
-            value += PriceService.priceCd(c.stack()) * e.getValue();
-            cards += e.getValue();
-            if (e.getValue() > 1) dupes += e.getValue() - 1;
+        // 1.2 (X1): the totals are summed again only after a Binder sync or a price change (PriceService.revision), or at
+        // most every 10 s as a safety net, instead of pricing every owned card on every frame
+        long key = ((long) ClientCollection.revision * 31 + System.identityHashCode(ClientCollection.counts)) * 31
+                + PriceService.revision();
+        long now = System.currentTimeMillis();
+        if (sellBinderStats == null || key != sellBinderKey || now - sellBinderAt >= 10_000 || now < sellBinderAt) {
+            long v = 0;
+            int n = 0, d = 0;
+            for (var e : ClientCollection.counts.entrySet()) {
+                var c = dev.tcgshop.client.binder.Catalog.card(e.getKey());
+                if (c == null || e.getValue() <= 0) continue;
+                v += PriceService.priceCd(c.stack()) * e.getValue();
+                n += e.getValue();
+                if (e.getValue() > 1) d += e.getValue() - 1;
+            }
+            sellBinderStats = new long[]{v, n, d};
+            sellBinderKey = key;
+            sellBinderAt = now;
         }
+        long value = sellBinderStats[0];
+        int cards = (int) sellBinderStats[1], dupes = (int) sellBinderStats[2];
         ctx.drawString(font, Component.translatable("tcgshop.sell.binder_title").withStyle(ChatFormatting.BOLD), px + 8, py + 9, 0xFFFFFFFF, false);
         int cw = (pw - 24) / 3, ty = py + 24;
         tile(ctx, px + 8, ty, cw, 34, "tcgshop.sell.b_cards", String.valueOf(cards), 0xFFFFFFFF);
@@ -1377,7 +1596,11 @@ public class PhoneScreen extends Screen {
         if (app == App.STATS) { statsApp.scroll(v); return true; }
         if (app == App.LOANS) { loansApp.scroll(v); return true; }
         if (app == App.RANKING) { rankingApp.scroll(v); return true; }
+        if (app == App.EMPIRE) { empireApp.scroll(v); return true; }
+        if (app == App.PARK) { parkApp.scroll(v); return true; } // 1.3 (C7)
+        if (app == App.TOURNEY) { tourneyApp.scroll(mouseX, v, dev.tcgshop.client.phone.TournamentApp.split(sx + 8, sw - 16)); return true; }
         if (app == App.SELL) { quickSell.scroll(v); return true; }
+        if (app == App.SHOP && shopTab.equals("history")) { historyPanel.scroll(v); return true; } // 1.3.5 (F4)
         if (app == App.GRADE && gradeTab.equals("send")) { gradePanel.scroll(mouseX, mouseY, v); return true; }
         if (app == App.MARKET) market.scroll(v);
         else if (app == App.LEAGUE && hoverDeckList) deckScroll -= v * 30;
@@ -1407,23 +1630,40 @@ public class PhoneScreen extends Screen {
             ctx.drawString(font, "›", selX + selW - 8, barY + 7, 0xFFFFFFFF, true);
             areas.add(new Area(selX, barY + 4, selW, 15, () -> { zoneIndex++; abandonArmed = null; }));
         }
+        if (!z.dormant() && z.ext() != null && z.ext().contains("sz_min")) { // 1.3 (C1): from Iron up the side is chosen (ShopSizes)
+            Component szl = Component.translatable("tcgshop.size.phone_btn", z.size(), z.size());
+            int szw = font.width(szl) + 12, szx = selX - szw - 6;
+            if (szx > sx + 39 + font.width(Component.translatable("tcgshop.phone.shop")) + 6) {
+                Ui.button(ctx, szx, barY + 4, szw, 15, szl, mouseX, mouseY, true, 0xFF2E8A8A);
+                if (Ui.in(mouseX, mouseY, szx, barY + 4, szw, 15))
+                    setTooltipForNextRenderPass(font.split(Component.translatable("tcgshop.size.phone_tip", z.ext().getInt("sz_min"), z.ext().getInt("sz_max")), 220));
+                areas.add(new Area(szx, barY + 4, szw, 15, () -> {
+                    dev.tcgshop.lategame.size.client.ShopSizeScreen scr = dev.tcgshop.lategame.size.client.ShopSizeScreen.of(z, this);
+                    if (scr != null && minecraft != null) minecraft.setScreen(scr);
+                }));
+            }
+        }
         if (z.dormant()) { // 1.1: core removed: only the till and abandoning are possible until it is restored
             dormantPanel(ctx, z, sx + 12, sy + 41, sw - 24, sh - 52, mouseX, mouseY);
             return;
         }
-        String[] tabs = {"summary", "staff", "upgrades", "security", "reputation", "reviews", "events"};
+        String[] tabs = {"summary", "history", "staff", "upgrades", "partners", "security", "reputation", "reviews", "events"}; // 1.2: partners; 1.3.5 (F4): history
         String[] labels = new String[tabs.length];
         int[] counts = new int[tabs.length];
         for (int i = 0; i < tabs.length; i++) {
             labels[i] = Component.translatable("tcgshop.phone.tab." + tabs[i]).getString();
-            counts[i] = tabs[i].equals("reviews") ? z.reviews().size()
+            counts[i] = tabs[i].equals("partners") ? (z.ext().getList("partners", 10).isEmpty() ? -1 : z.ext().getList("partners", 10).size())
+                    : tabs[i].equals("reviews") ? z.reviews().size()
                     : tabs[i].equals("events") ? (z.ext().getCompound("ev").getList("active", 10).isEmpty() ? -1 : z.ext().getCompound("ev").getList("active", 10).size()) : -1;
         }
         int rw = rail(ctx, tabs, labels, counts, shopTab, a.color, mouseX, mouseY, k -> { shopTab = k; listScroll = 0; });
         int px = sx + rw, py = sy + 41, pw = sw - rw - 8, ph = sh - 52;
         switch (shopTab) {
             case "staff" -> staffTab(ctx, z, px, py, pw, mouseX, mouseY);
+            case "history" -> historyPanel.render(ctx, z.id(), px, py, pw, ph, mouseX, mouseY, (x, y, w, h, r) -> areas.add(new Area(x, y, w, h, r)),
+                    this::setTooltipForNextRenderPass); // 1.3.5 (F4): sales history (paged, asked for only while shown)
             case "upgrades" -> upgradesTab(ctx, z, px, py, pw, ph, mouseX, mouseY); // 1.1: cashier and guard upgrades
+            case "partners" -> partnersTab(ctx, z, px, py, pw, ph, mouseX, mouseY); // 1.2: shop partners
             case "security" -> securityTab(ctx, z, px, py, pw);
             case "reputation" -> repTab(ctx, z, px, py, pw, ph);
             case "reviews" -> reviewsTab(ctx, z, px, py, pw, ph);
@@ -1456,17 +1696,59 @@ public class PhoneScreen extends Screen {
         int rows = (tiles.length + cols - 1) / cols, by = Math.min(py + ph - 20, py + rows * (th + gap) + 4);
         // 1.1: open / close button: its own row when there is room, otherwise a third button next to the two withdraws
         boolean ownRow = by + 40 <= py + ph;
-        int bw = ownRow ? (pw - gap) / 2 : (pw - gap * 2) / 3;
+        // 1.2 (D5): the direct upgrade shares the open / close row (half each), or is a fourth button of the single row
+        boolean upgrade = !z.ext().getString("up_next").isEmpty() && !"disabled".equals(z.ext().getString("up_block"));
+        int bw = ownRow ? (pw - gap) / 2 : upgrade ? (pw - gap * 3) / 4 : (pw - gap * 2) / 3;
         // 1.1: the register window (withdraw by percentage / custom amount with an "are you sure?", or deposit)
         boolean has = z.balance() > 0;
         Ui.button(ctx, px, by, bw, 18, Component.translatable("tcgshop.phone.withdraw_btn", PriceService.format(z.balance())), mouseX, mouseY, has, 0xFF2E8A4A);
         Ui.button(ctx, px + bw + gap, by, bw, 18, Component.translatable("tcgshop.phone.deposit_btn"), mouseX, mouseY, true, 0xFF3A6FD8);
         if (has) areas.add(new Area(px, by, bw, 18, () -> openRegister(z, false)));
         areas.add(new Area(px + bw + gap, by, bw, 18, () -> openRegister(z, true)));
-        int tx = ownRow ? px : px + (bw + gap) * 2, ty = ownRow ? by + 22 : by, tbw = ownRow ? pw : bw;
+        int tx = ownRow ? px : px + (bw + gap) * 2, ty = ownRow ? by + 22 : by, tbw = ownRow ? (upgrade ? (pw - gap) / 2 : pw) : bw;
         Ui.button(ctx, tx, ty, tbw, 18, Component.translatable(z.closed() ? "tcgshop.phone.shop_open" : "tcgshop.phone.shop_close"), mouseX, mouseY, true,
                 z.closed() ? 0xFF2E8A4A : 0xFFB83A3A);
         areas.add(new Area(tx, ty, tbw, 18, () -> toggleOpen(z)));
+        if (upgrade) upgradeButton(ctx, z, tx + tbw + gap, ty, ownRow ? pw - tbw - gap : bw, mouseX, mouseY);
+    }
+
+    /**
+     * 1.2 (D5): "Upgrade to <next tier> · $X" (two clicks: the second pays; the server checks again and charges only on
+     * success). Greyed out with the reason in the tooltip when the bigger area would overlap another shop.
+     */
+    private void upgradeButton(GuiGraphics ctx, ShopClient.ZoneInfo z, int x, int y, int w, int mouseX, int mouseY) {
+        net.minecraft.nbt.CompoundTag ex = z.ext();
+        dev.tcgshop.shop.ShopTier to = dev.tcgshop.shop.ShopTier.byKey(ex.getString("up_next"));
+        if (to == null || w < 30) return;
+        String block = ex.getString("up_block");
+        boolean ok = block.isEmpty(), armed = ok && z.id().equals(upgradeArmed);
+        long price = ex.getLong("up_price");
+        Component label = armed ? Component.translatable("tcgshop.core_upgrade.confirm", PriceService.format(price))
+                : Component.translatable("tcgshop.core_upgrade.short", Component.translatable("tcgshop.shop.tier." + to.key), PriceService.format(price));
+        Ui.button(ctx, x, y, w, 18, label, mouseX, mouseY, ok, armed ? 0xFFE0A030 : 0xFF2E8A8A);
+        if (Ui.in(mouseX, mouseY, x, y, w, 18)) {
+            int size = ex.getInt("up_size");
+            List<net.minecraft.util.FormattedCharSequence> tip = new ArrayList<>();
+            tip.addAll(font.split(Component.translatable("tcgshop.core_upgrade.offer", Component.translatable("tcgshop.shop.tier." + to.key),
+                    PriceService.format(price)).withStyle(ChatFormatting.AQUA), 220));
+            tip.addAll(font.split(Component.translatable("tcgshop.core_upgrade.tip_math", PriceService.format(ex.getLong("up_full")),
+                    PriceService.format(ex.getLong("up_credit"))).withStyle(ChatFormatting.GRAY), 220));
+            tip.addAll(font.split(Component.translatable("tcgshop.core_upgrade.button_hover", Component.translatable("tcgshop.shop.tier." + to.key), size, size)
+                    .withStyle(ChatFormatting.GRAY), 220));
+            if (!ok) tip.addAll(font.split(Component.translatable("tcgshop.core_upgrade.block." + block, size, size,
+                    Component.translatable("tcgshop.shop.tier." + z.tierInfo().key)).withStyle(ChatFormatting.RED), 220));
+            setTooltipForNextRenderPass(tip);
+        }
+        if (!ok) return;
+        areas.add(new Area(x, y, w, 18, () -> {
+            if (!z.id().equals(upgradeArmed)) { upgradeArmed = z.id(); return; }
+            upgradeArmed = null;
+            net.minecraft.nbt.CompoundTag d = new net.minecraft.nbt.CompoundTag();
+            d.putUUID("zone", z.id());
+            d.putString("from", z.tierInfo().key); // the tier shown: a second click after the upgrade is refused by the server
+            d.putLong("price", price);
+            dev.tcgshop.client.ClientSocial.act("shop_upgrade", d);
+        }));
     }
 
     /** 1.1: the owner opens or closes the shop (ShopOpenClose.toggle on the server). */
@@ -1489,8 +1771,13 @@ public class PhoneScreen extends Screen {
         Ui.button(ctx, px, by, bw, 18, Component.translatable("tcgshop.phone.withdraw_btn", PriceService.format(z.balance())), mouseX, mouseY, has, 0xFF2E8A4A);
         if (has) areas.add(new Area(px, by, bw, 18, () -> openRegister(z, false)));
         boolean armed = z.id().equals(abandonArmed);
-        Ui.button(ctx, px + bw + gap, by, bw, 18, Component.translatable(armed ? "tcgshop.phone.abandon_confirm" : "tcgshop.phone.abandon"), mouseX, mouseY, true,
+        boolean owner = minecraft != null && minecraft.player != null && z.owner().equals(minecraft.player.getUUID());
+        Ui.button(ctx, px + bw + gap, by, bw, 18, Component.translatable(armed ? "tcgshop.phone.abandon_confirm" : "tcgshop.phone.abandon"), mouseX, mouseY, owner,
                 armed ? 0xFFE03A3A : 0xFF8A2E2E);
+        if (!owner) { // 1.2: a partner can't abandon the shop
+            if (by + 22 + 10 <= py + ph) paragraph(ctx, Component.translatable("tcgshop.partner.abandon_owner_only", z.ownerName()), px, by + 23, pw, 0xFFAAB0C8);
+            return;
+        }
         areas.add(new Area(px + bw + gap, by, bw, 18, () -> {
             if (!z.id().equals(abandonArmed)) { abandonArmed = z.id(); return; }
             abandonArmed = null;
@@ -1508,13 +1795,26 @@ public class PhoneScreen extends Screen {
     }
 
     private void staffTab(GuiGraphics ctx, ShopClient.ZoneInfo z, int px, int py, int pw, int mouseX, int mouseY) {
-        // two cashier posts (day shift) and the guards (always; 1.1: up to three)
+        // 1.2: three crews, each "x / max" with + Hire / - Fire: cashiers (day shift, up to 5), guards (always, up to 5) and
+        // janitors (cleaning). Older servers (no "cashiers" key) keep the two register posts.
         int cw = (pw - 12) / 3;
-        staffCard(ctx, z, px, py, cw, "cashier", z.cashier(), z.cashierName(), ShopServer.CASHIER_HIRE, ShopServer.CASHIER_WAGE,
+        if (z.ext().contains("cashiers")) {
+            CompoundTag ex = z.ext();
+            List<String> cn = new ArrayList<>();
+            for (int i = 0; i < 5; i++) if (ex.contains("cashier_name_" + i)) cn.add(ex.getString("cashier_name_" + i));
+            crewCard(ctx, z, px, py, cw, "cashiers", new ItemStack(TcgBlocks.CASH_REGISTER_ITEM), ex.getInt("cashiers"), Math.max(1, ex.getInt("cashiers_max")), cn,
+                    ShopServer.CASHIER_HIRE, ShopServer.CASHIER_WAGE, "cashier", mouseX, mouseY);
+        } else staffCard(ctx, z, px, py, cw, "cashier", z.cashier(), z.cashierName(), ShopServer.CASHIER_HIRE, ShopServer.CASHIER_WAGE,
                 new ItemStack(TcgBlocks.CASH_REGISTER_ITEM), mouseX, mouseY);
-        staffCard(ctx, z, px + cw + 6, py, cw, "cashier2", z.ext().getBoolean("cashier2"), z.ext().getString("cashier2_name"),
+        guardCard(ctx, z, px + cw + 6, py, cw, mouseX, mouseY);
+        if (z.ext().contains("janitors_max")) {
+            List<String> jn = new ArrayList<>();
+            net.minecraft.nbt.ListTag jl = z.ext().getList("janitor_names", 8);
+            for (int i = 0; i < jl.size(); i++) jn.add(jl.getString(i));
+            crewCard(ctx, z, px + (cw + 6) * 2, py, cw, "janitors", new ItemStack(dev.tcgshop.item.TcgItems.MOP), z.ext().getInt("janitors"),
+                    z.ext().getInt("janitors_max"), jn, z.ext().getLong("janitor_hire"), z.ext().getLong("janitor_wage"), "janitor", mouseX, mouseY);
+        } else staffCard(ctx, z, px + (cw + 6) * 2, py, cw, "cashier2", z.ext().getBoolean("cashier2"), z.ext().getString("cashier2_name"),
                 ShopServer.CASHIER_HIRE, ShopServer.CASHIER_WAGE, new ItemStack(TcgBlocks.CASH_REGISTER_ITEM), mouseX, mouseY);
-        guardCard(ctx, z, px + (cw + 6) * 2, py, cw, mouseX, mouseY);
         boolean day = z.ext().getBoolean("day");
         int y2 = paragraph(ctx, Component.translatable(day ? "tcgshop.phone.shift_day" : "tcgshop.phone.shift_night"), px + 4, py + 90, pw - 8,
                 day ? 0xFF8BE08B : 0xFFFFC266);
@@ -1548,23 +1848,83 @@ public class PhoneScreen extends Screen {
         ctx.drawString(font, title.copy().withStyle(ChatFormatting.BOLD), x + 38, y + 8, 0xFFFFFFFF);
     }
 
-    /** 1.1: the guards card: how many are hired (of 3), their names, + Hire / - Fire (the last hired one). */
+    /**
+     * 1.2: a crew card (cashiers, janitors): how many are hired of the most this shop allows, their names, the hiring price
+     * and wage each, + Hire / - Fire (the last hired one). max 0 = that crew is turned off on this server.
+     */
+    private void crewCard(GuiGraphics ctx, ShopClient.ZoneInfo z, int x, int y, int w, String titleKey, ItemStack icon, int n, int max, List<String> names,
+                          long hire, long wage, String role, int mouseX, int mouseY) {
+        int h = 84;
+        staffCardFrame(ctx, x, y, w, h, n > 0, icon, Component.translatable("tcgshop.role." + titleKey));
+        ctx.drawString(font, Component.translatable("tcgshop.phone.guards_count", n, max), x + 38, y + 20, n > 0 ? 0xFF8BE08B : 0xFF999999, false);
+        StringBuilder sb = new StringBuilder();
+        for (String nm : names) {
+            if (nm.isEmpty()) continue;
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(nm);
+        }
+        Ui.text(ctx, Component.literal(Ui.ellipsis(n == 0 ? Component.translatable(max <= 0 ? "tcgshop.phone.crew_off" : "tcgshop.phone.vacant").getString() : sb.toString(), w - 12)),
+                x + 6, y + 36, w - 12, 10, n > 0 ? 0xFFDDE3F0 : 0xFF999999, false);
+        Ui.text(ctx, Component.literal(Ui.ellipsis(Component.translatable("tcgshop.phone.hire_cost", PriceService.format(hire)).getString(), w - 12)), x + 6, y + 47, w - 12, 10, 0xFFCCCCCC, false);
+        crewWageLine(ctx, z, role, names, wage, x, y, w, mouseX, mouseY);
+        int bw = (w - 20) / 2, by = y + h - 20;
+        boolean canHire = n < max, canFire = n > 0;
+        Ui.button(ctx, x + 8, by, bw, 14, Component.translatable("tcgshop.phone.hire_one"), mouseX, mouseY, canHire, 0xFF3C8A4A);
+        Ui.button(ctx, x + 12 + bw, by, bw, 14, Component.translatable("tcgshop.phone.fire_one"), mouseX, mouseY, canFire, 0xFF7A2020);
+        if (canHire) areas.add(new Area(x + 8, by, bw, 14, () -> ClientPlatform.INSTANCE.send(new StaffPayload(z.id(), role, true))));
+        if (canFire) areas.add(new Area(x + 12 + bw, by, bw, 14, () -> ClientPlatform.INSTANCE.send(new StaffPayload(z.id(), role, false))));
+    }
+
+    /**
+     * 1.2: a crew card's wage line. Without raises: the base wage each. With accepted raises (server "staff_pay", see
+     * StaffRaises.payTag): the crew's real total per day, in gold. Hovering the names / wage lines lists each employee's
+     * wage, permanent raise and morale.
+     */
+    private void crewWageLine(GuiGraphics ctx, ShopClient.ZoneInfo z, String role, List<String> names, long base, int x, int y, int w, int mouseX, int mouseY) {
+        CompoundTag pay = z.ext().getCompound("staff_pay");
+        long total = 0;
+        boolean raised = false;
+        List<Component> lines = new ArrayList<>();
+        for (String nm : names) {
+            if (nm.isEmpty()) continue;
+            CompoundTag c = pay.getCompound(role + ":" + nm); // StaffRaises.key
+            long wg = c.contains("w") ? c.getLong("w") : base;
+            int b = c.getInt("b"), mo = c.contains("mo") ? c.getInt("mo") : 100;
+            total += wg;
+            if (b > 0) raised = true;
+            lines.add(Component.translatable("tcgshop.phone.staff_pay_line", nm, PriceService.format(wg), b, mo)
+                    .withStyle(mo < 40 ? ChatFormatting.RED : b > 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+        }
+        Component wl = raised ? Component.translatable("tcgshop.phone.wage_total", PriceService.format(total))
+                : Component.translatable("tcgshop.phone.wage_each", PriceService.format(base));
+        Ui.text(ctx, Component.literal(Ui.ellipsis(wl.getString(), w - 12)), x + 6, y + 57, w - 12, 10, raised ? 0xFFFFD36B : 0xFFCCCCCC, false);
+        if (!lines.isEmpty() && Ui.in(mouseX, mouseY, x + 4, y + 34, w - 8, 34)) {
+            List<net.minecraft.util.FormattedCharSequence> tip = new ArrayList<>();
+            tip.add(Component.translatable("tcgshop.phone.staff_pay_title").withStyle(ChatFormatting.BOLD).getVisualOrderText());
+            for (Component l : lines) tip.addAll(font.split(l, 240));
+            setTooltipForNextRenderPass(tip);
+        }
+    }
+
+    /** 1.1: the guards card: how many are hired (1.2: of what the shop's tier allows, up to 5), their names, + Hire / - Fire (the last hired one). */
     private void guardCard(GuiGraphics ctx, ShopClient.ZoneInfo z, int x, int y, int w, int mouseX, int mouseY) {
         int h = 84;
         int n = Math.max(z.guard() ? 1 : 0, z.ext().getInt("guards")), max = Math.max(1, z.ext().contains("guards_max") ? z.ext().getInt("guards_max") : 3);
         staffCardFrame(ctx, x, y, w, h, n > 0, new ItemStack(Items.IRON_SWORD), Component.translatable("tcgshop.role.guards"));
         ctx.drawString(font, Component.translatable("tcgshop.phone.guards_count", n, max), x + 38, y + 20, n > 0 ? 0xFF8BE08B : 0xFF999999, false);
         StringBuilder names = new StringBuilder();
+        List<String> guardNames = new ArrayList<>();
         for (int i = 0; i < n; i++) {
             String nm = i == 0 ? z.guardName() : z.ext().getString("guard_name_" + i);
             if (nm.isEmpty()) continue;
+            guardNames.add(nm);
             if (names.length() > 0) names.append(", ");
             names.append(nm);
         }
         Ui.text(ctx, Component.literal(Ui.ellipsis(n == 0 ? Component.translatable("tcgshop.phone.vacant").getString() : names.toString(), w - 12)), x + 6, y + 36, w - 12, 10,
                 n > 0 ? 0xFFDDE3F0 : 0xFF999999, false);
         Ui.text(ctx, Component.literal(Ui.ellipsis(Component.translatable("tcgshop.phone.hire_cost", PriceService.format(ShopServer.GUARD_HIRE)).getString(), w - 12)), x + 6, y + 47, w - 12, 10, 0xFFCCCCCC, false);
-        Ui.text(ctx, Component.literal(Ui.ellipsis(Component.translatable("tcgshop.phone.wage_each", PriceService.format(ShopServer.GUARD_WAGE)).getString(), w - 12)), x + 6, y + 57, w - 12, 10, 0xFFCCCCCC, false);
+        crewWageLine(ctx, z, "guard", guardNames, ShopServer.GUARD_WAGE, x, y, w, mouseX, mouseY);
         int bw = (w - 20) / 2, by = y + h - 20;
         boolean canHire = n < max, canFire = n > 0;
         Ui.button(ctx, x + 8, by, bw, 14, Component.translatable("tcgshop.phone.hire_one"), mouseX, mouseY, canHire, 0xFF3C8A4A);
@@ -1581,6 +1941,7 @@ public class PhoneScreen extends Screen {
 
     private static final ItemStack[] CASHIER_ICONS = {new ItemStack(Items.SUGAR), new ItemStack(Items.LEATHER_BOOTS), new ItemStack(Items.SPYGLASS), new ItemStack(Items.GOLD_INGOT)};
     private static final ItemStack[] GUARD_ICONS = {new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.GOLDEN_APPLE), new ItemStack(Items.ENDER_EYE)};
+    private static final ItemStack[] JANITOR_ICONS = {new ItemStack(Items.FEATHER), new ItemStack(Items.COMPASS)};
 
     /**
      * One clear card per upgrade, for the cashiers (shared by both registers) and the guards (shared by every guard): its
@@ -1590,8 +1951,9 @@ public class PhoneScreen extends Screen {
         int[] cup = z.ext().getIntArray("cup"), gup = z.ext().getIntArray("gup");
         boolean anyCashier = z.cashier() || z.ext().getBoolean("cashier2"), anyGuard = z.guard();
         int cols = pw >= 300 ? 2 : 1, gap = 5, cw = (pw - gap * (cols - 1) - 4) / cols, chh = 54, head = 16;
-        int rowsC = (4 + cols - 1) / cols;
-        int contentH = (head + rowsC * (chh + gap)) * 2 + 6;
+        int rowsC = (4 + cols - 1) / cols, rowsJ = (2 + cols - 1) / cols;
+        boolean janitors = z.ext().contains("jup"); // 1.2 servers
+        int contentH = (head + rowsC * (chh + gap)) * 2 + 6 + (janitors ? head + rowsJ * (chh + gap) + 6 : 0);
         listScroll = Mth.clamp(listScroll, 0, Math.max(0, contentH - ph));
         ctx.enableScissor(px, py, px + pw, py + ph);
         int y = py - (int) listScroll;
@@ -1627,6 +1989,24 @@ public class PhoneScreen extends Screen {
             upgradeCard(ctx, z, cx, cy, cw, chh, py, ph, GUARD_ICONS[i], Component.translatable("tcgshop.guardup.stat." + key),
                     "tcgshop.guardup.effect." + key + ".", lv, max, lv < max ? dev.tcgshop.shop.GuardUpgrades.cost(s, lv + 1) : -1,
                     anyGuard, false, null, false, "guard_up_" + key, wallet, mouseX, mouseY);
+        }
+        if (janitors) { // 1.2: janitors (shared by every janitor of the shop)
+            y += rowsC * (chh + gap) + 6;
+            int[] jup = z.ext().getIntArray("jup");
+            boolean anyJanitor = z.ext().getInt("janitors") > 0;
+            ctx.drawString(font, Component.translatable("tcgshop.phone.up.janitors").withStyle(ChatFormatting.BOLD), px + 2, y + 3, 0xFF7FE0C8, false);
+            if (!anyJanitor) ctx.drawString(font, Component.translatable("tcgshop.phone.up.need_janitor"), px + 4 + font.width(Component.translatable("tcgshop.phone.up.janitors").withStyle(ChatFormatting.BOLD)) + 6, y + 3, 0xFFFF9F6B, false);
+            y += head;
+            dev.tcgshop.shop.JanitorUpgrades.Stat[] js = dev.tcgshop.shop.JanitorUpgrades.Stat.values();
+            for (int i = 0; i < js.length; i++) {
+                var s = js[i];
+                int lv = i < jup.length ? jup[i] : 0, max = dev.tcgshop.shop.JanitorUpgrades.MAX_LEVEL;
+                String key = s.name().toLowerCase(Locale.ROOT);
+                int cx = px + (i % cols) * (cw + gap), cy = y + (i / cols) * (chh + gap);
+                upgradeCard(ctx, z, cx, cy, cw, chh, py, ph, JANITOR_ICONS[i], Component.translatable("tcgshop.janup.stat." + key),
+                        "tcgshop.janup.effect." + key + ".", lv, max, lv < max ? dev.tcgshop.shop.JanitorUpgrades.cost(s, lv + 1) : -1,
+                        anyJanitor, false, null, false, "janitor_up_" + key, wallet, mouseX, mouseY);
+            }
         }
         ctx.disableScissor();
         if (contentH > ph) {
@@ -1686,6 +2066,118 @@ public class PhoneScreen extends Screen {
                     upArmedAt = System.nanoTime() / 1e9;
                 }
             }));
+    }
+
+    /** 1.2: partner waiting for its confirm click (remove) and when it was armed. */
+    private java.util.UUID partnerArmed;
+    private double partnerArmedAt;
+
+    /**
+     * 1.2: the shop's partners. Everyone with access sees the owner and the partners (with an online dot). The owner removes
+     * partners (second click within 3 s confirms) and adds online players from the list below; a partner can leave.
+     */
+    private void partnersTab(GuiGraphics ctx, ShopClient.ZoneInfo z, int px, int py, int pw, int ph, int mouseX, int mouseY) {
+        if (minecraft == null || minecraft.player == null) return;
+        java.util.UUID me = minecraft.player.getUUID();
+        boolean owner = z.owner().equals(me);
+        net.minecraft.nbt.ListTag pl = z.ext().getList("partners", 10);
+        int max = z.ext().contains("partners_max") ? z.ext().getInt("partners_max") : 8;
+        java.util.Set<java.util.UUID> online = new java.util.HashSet<>();
+        List<net.minecraft.client.multiplayer.PlayerInfo> infos = new ArrayList<>();
+        if (minecraft.getConnection() != null) infos.addAll(minecraft.getConnection().getOnlinePlayers());
+        for (var info : infos) online.add(info.getProfile().getId());
+        double now = System.nanoTime() / 1e9;
+        // content height for the scroll: text + owner row + partners + (owner) the candidates
+        java.util.Set<java.util.UUID> partnerIds = new java.util.HashSet<>();
+        for (int i = 0; i < pl.size(); i++) if (pl.getCompound(i).hasUUID("id")) partnerIds.add(pl.getCompound(i).getUUID("id"));
+        List<net.minecraft.client.multiplayer.PlayerInfo> candidates = new ArrayList<>();
+        if (owner) for (var info : infos) {
+            java.util.UUID id = info.getProfile().getId();
+            if (!id.equals(me) && !partnerIds.contains(id)) candidates.add(info);
+        }
+        candidates.sort(java.util.Comparator.comparing(i -> i.getProfile().getName().toLowerCase(Locale.ROOT)));
+        int rowH = 20;
+        int intro = font.split(Component.translatable("tcgshop.phone.partners_hint"), pw - 8).size() * 10
+                + font.split(Component.translatable("tcgshop.phone.partners_owner_only"), pw - 8).size() * 10 + 10;
+        int contentH = 16 + intro + rowH * (1 + Math.max(1, pl.size())) + (owner ? 22 + rowH * Math.max(1, candidates.size()) : 26);
+        listScroll = Mth.clamp(listScroll, 0, Math.max(0, contentH - ph));
+        ctx.enableScissor(px, py, px + pw, py + ph);
+        int y = py - (int) listScroll;
+        ctx.drawString(font, Component.translatable("tcgshop.phone.partners_title", pl.size(), max).withStyle(ChatFormatting.BOLD), px + 2, y + 3, 0xFFFFD34D, false);
+        y += 16;
+        y = paragraph(ctx, Component.translatable("tcgshop.phone.partners_hint"), px + 4, y, pw - 8, 0xFFAAB0C8);
+        y = paragraph(ctx, Component.translatable("tcgshop.phone.partners_owner_only"), px + 4, y + 2, pw - 8, 0xFF9FD8FF) + 8;
+        // the owner
+        partnerRow(ctx, px, y, pw, rowH, z.ownerName(), online.contains(z.owner()), Component.translatable("tcgshop.phone.partner_role_owner"), 0xFFFFD34D);
+        y += rowH;
+        if (pl.isEmpty()) {
+            ctx.drawString(font, Component.translatable("tcgshop.phone.partners_none"), px + 10, y + 6, 0xFF8A8FA8, false);
+            y += rowH;
+        }
+        for (int i = 0; i < pl.size(); i++) {
+            CompoundTag pc = pl.getCompound(i);
+            if (!pc.hasUUID("id")) continue;
+            java.util.UUID id = pc.getUUID("id");
+            boolean self = id.equals(me);
+            partnerRow(ctx, px, y, pw, rowH, pc.getString("name"), online.contains(id),
+                    Component.translatable(self ? "tcgshop.phone.partner_role_you" : "tcgshop.phone.partner_role"), 0xFF7FE0C8);
+            int bw = 70, bx = px + pw - bw - 6, by = y + 3;
+            boolean visible = by >= py && by + 14 <= py + ph;
+            if (owner || self) {
+                boolean armed = id.equals(partnerArmed) && now - partnerArmedAt < 3;
+                Component label = Component.translatable(armed ? "tcgshop.phone.up.confirm" : self ? "tcgshop.phone.partner_leave" : "tcgshop.phone.partner_remove");
+                Ui.button(ctx, bx, by, bw, 14, label, mouseX, mouseY, true, armed ? 0xFFE03A3A : 0xFF7A2020);
+                if (visible) areas.add(new Area(bx, by, bw, 14, () -> {
+                    if (id.equals(partnerArmed) && System.nanoTime() / 1e9 - partnerArmedAt < 3) {
+                        partnerArmed = null;
+                        partnerSend(z, self ? "leave" : "remove", id);
+                    } else {
+                        partnerArmed = id;
+                        partnerArmedAt = System.nanoTime() / 1e9;
+                    }
+                }));
+            }
+            y += rowH;
+        }
+        if (owner) {
+            y += 6;
+            ctx.drawString(font, Component.translatable("tcgshop.phone.partners_add").withStyle(ChatFormatting.BOLD), px + 2, y + 3, 0xFF6BC5FF, false);
+            y += 16;
+            boolean full = pl.size() >= max;
+            if (candidates.isEmpty()) {
+                ctx.drawString(font, Component.translatable("tcgshop.phone.partners_nobody_online"), px + 10, y + 6, 0xFF8A8FA8, false);
+            }
+            for (var info : candidates) {
+                java.util.UUID id = info.getProfile().getId();
+                partnerRow(ctx, px, y, pw, rowH, info.getProfile().getName(), true, Component.empty(), 0xFFB8BCCB);
+                int bw = 70, bx = px + pw - bw - 6, by = y + 3;
+                Ui.button(ctx, bx, by, bw, 14, Component.translatable("tcgshop.phone.partner_add"), mouseX, mouseY, !full, 0xFF3C8A4A);
+                if (!full && by >= py && by + 14 <= py + ph) areas.add(new Area(bx, by, bw, 14, () -> partnerSend(z, "add", id)));
+                y += rowH;
+            }
+        } else if (!z.owner().equals(me)) {
+            paragraph(ctx, Component.translatable("tcgshop.phone.partners_you_are", z.ownerName()), px + 4, y + 6, pw - 8, 0xFF8BE08B);
+        }
+        ctx.disableScissor();
+        if (contentH > ph) {
+            int bh = Math.max(16, ph * ph / contentH), byy = py + (int) ((ph - bh) * (listScroll / Math.max(1, contentH - ph)));
+            Ui.rounded(ctx, px + pw - 2, byy, 2, bh, 1, 0x66FFFFFF);
+        }
+    }
+
+    private void partnerRow(GuiGraphics ctx, int x, int y, int w, int h, String name, boolean online, Component role, int roleColor) {
+        Ui.rounded(ctx, x, y + 1, w, h - 2, 5, SURF2);
+        Ui.rounded(ctx, x + 6, y + h / 2 - 3, 5, 5, 2, online ? 0xFF43C463 : 0xFF555A70);
+        ctx.drawString(font, Ui.ellipsis(name, w / 2), x + 16, y + 6, 0xFFFFFFFF, false);
+        ctx.drawString(font, role, x + 16 + Math.min(font.width(name), w / 2) + 8, y + 6, roleColor, false);
+    }
+
+    private static void partnerSend(ShopClient.ZoneInfo z, String action, java.util.UUID player) {
+        CompoundTag d = new CompoundTag();
+        d.putUUID("zone", z.id());
+        d.putString("a", action);
+        d.putUUID("player", player);
+        dev.tcgshop.client.ClientSocial.act("shop_partner", d);
     }
 
     private static long phoneWallet() {
@@ -1904,19 +2396,21 @@ public class PhoneScreen extends Screen {
         topBar(ctx, a, mouseX, mouseY);
         ctx.drawString(font, Component.translatable("tcgshop.grade.slogan"), sx + sw - 10 - font.width(Component.translatable("tcgshop.grade.slogan")),
                 sy + 20, 0xCCFFFFFF, false);
-        String[] tabs = {"send", "orders", "odds", "info"};
+        String[] tabs = {"send", "restore", "orders", "odds", "info"};
         String[] labels = new String[tabs.length];
         int[] counts = new int[tabs.length];
         for (int i = 0; i < tabs.length; i++) {
             labels[i] = Component.translatable("tcgshop.grade.tab." + tabs[i]).getString();
-            counts[i] = tabs[i].equals("orders") ? dev.tcgshop.client.ClientGrading.orders.size() : tabs[i].equals("send") ? gradePanel.sel.size() : -1;
+            counts[i] = tabs[i].equals("orders") ? dev.tcgshop.client.ClientGrading.orders.size() : tabs[i].equals("send") ? gradePanel.sel.size()
+                    : tabs[i].equals("restore") ? restoreSel.size() : -1;
         }
         int rw = rail(ctx, tabs, labels, counts, gradeTab, a.color, mouseX, mouseY, k -> { gradeTab = k; listScroll = 0; gradePanel.blur(); });
         int px = sx + rw, py = sy + 41, pw = sw - rw - 8, ph = sh - 52;
         switch (gradeTab) {
             case "orders" -> gradeOrders(ctx, px, py, pw, ph, mouseX, mouseY);
-            case "odds" -> gradeOdds(ctx, px, py, pw);
+            case "odds" -> gradeOdds(ctx, px, py, pw, ph);
             case "info" -> gradeInfo(ctx, px, py, pw, ph);
+            case "restore" -> gradeRestore(ctx, px, py, pw, ph, mouseX, mouseY);
             default -> gradeSend(ctx, px, py, pw, ph, mouseX, mouseY, t);
         }
     }
@@ -1924,6 +2418,94 @@ public class PhoneScreen extends Screen {
     /** «Send cards» tab: everything is drawn and handled by GradeSendPanel (client/screen/grade). */
     private void gradeSend(GuiGraphics ctx, int px, int py, int pw, int ph, int mouseX, int mouseY, double t) {
         gradePanel.render(ctx, px, py, pw, ph, mouseX, mouseY, 0f);
+    }
+
+    /** 1.2 Card Restorer: selected inventory slots (partially damaged cards) of the «Restore» tab. */
+    private final java.util.Set<Integer> restoreSel = new java.util.LinkedHashSet<>();
+    /** 1.3: restorer speed picked in the «Restore» tab (0 economy, 1 standard, 2 express; Grading.RESTORE_SPEEDS). */
+    private int restoreSpeed = 1;
+
+    /**
+     * 1.2 «Restore» tab (Card Restorer): partially damaged cards in the inventory (cracked with the Grade-Breaking Pliers).
+     * Click rows to select them; the button sends them for restoration (fee per card, takes in-game time, collected in
+     * «My orders»). The odds are explained at the top.
+     */
+    private void gradeRestore(GuiGraphics ctx, int px, int py, int pw, int ph, int mouseX, int mouseY) {
+        var player = minecraft == null ? null : minecraft.player;
+        if (player == null) return;
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 0; i <= dev.tcgshop.grading.Grading.RESTORE_OFFHAND_SLOT; i++)
+            if (dev.tcgshop.grading.Grading.restoreSlot(i) && dev.tcgshop.grading.Grading.isDamaged(player.getInventory().getItem(i))) slots.add(i);
+        restoreSel.retainAll(slots);
+        int y = paragraph(ctx, Component.translatable("tcgshop.restore.intro", dev.tcgshop.grading.Grading.OLD_YEAR),
+                px + 2, py + 2, pw - 4, 0xFFAAB0C8) + 6;
+        if (slots.isEmpty()) {
+            paragraph(ctx, Component.translatable("tcgshop.restore.empty"), px + 6, y + 4, pw - 12, Ui.MUTED);
+            return;
+        }
+        // 1.3 (C1): speed selector (Economy / Standard / Express): time and fee multiplier from EconomyConfig
+        restoreSpeed = dev.tcgshop.grading.Grading.restoreSpeedClamp(restoreSpeed);
+        int sw3 = (pw - 4) / 3;
+        for (int k = 0; k < 3; k++) {
+            int bx = px + k * (sw3 + 2), speedK = k;
+            boolean on = restoreSpeed == k;
+            String mult = String.format(Locale.ROOT, "x%s", trimMult(dev.tcgshop.grading.Grading.RESTORE_SPEED_FEE[k]));
+            Component lbl = Component.translatable("tcgshop.restore.speed", Component.translatable("tcgshop.grade.service." + dev.tcgshop.grading.Grading.RESTORE_SPEEDS[k]),
+                    dev.tcgshop.client.ClientGrading.duration(dev.tcgshop.lategame.labs.client.LabClient.restoreTicks(dev.tcgshop.grading.Grading.restoreTicks(k))), mult);
+            Ui.round(ctx, bx, y, sw3, 16, on ? 0xF0332349 : SURF2);
+            Ui.outline(ctx, bx, y, sw3, 16, on ? 0xFFB07CFF : LINE);
+            String t = font.plainSubstrByWidth(lbl.getString(), sw3 - 6);
+            ctx.drawString(font, t, bx + (sw3 - font.width(t)) / 2, y + 4, on ? 0xFFFFFFFF : 0xFFB8BED0, false);
+            areas.add(new Area(bx, y, sw3, 16, () -> restoreSpeed = speedK));
+        }
+        y += 20;
+        int[] lab = dev.tcgshop.lategame.labs.client.LabClient.note(); // 1.3 (C3): the player's own Restoration lab
+        if (lab != null) {
+            ctx.drawString(font, font.plainSubstrByWidth(Component.translatable("tcgshop.restore.lab_note", lab[0], lab[1], lab[2]).getString(), pw - 4), px + 2, y, 0xFFB07CFF, false);
+            y += 12;
+        }
+        long fee = 0;
+        for (int slot : restoreSel) fee += dev.tcgshop.grading.Grading.restoreFee(ShopServer.priceOf(
+                dev.tcgshop.grading.Grading.plain(player.getInventory().getItem(slot)), 1.0), restoreSpeed);
+        fee = dev.tcgshop.lategame.labs.client.LabClient.restoreFee(fee);
+        boolean any = !restoreSel.isEmpty();
+        Ui.button(ctx, px, y, pw, 18, any ? Component.translatable("tcgshop.restore.send", restoreSel.size(), PriceService.format(fee),
+                dev.tcgshop.client.ClientGrading.duration(dev.tcgshop.lategame.labs.client.LabClient.restoreTicks(dev.tcgshop.grading.Grading.restoreTicks(restoreSpeed)))) : Component.translatable("tcgshop.restore.pick"),
+                mouseX, mouseY, any, 0xFF8A4FD8);
+        if (any) {
+            List<Integer> sel = new ArrayList<>(restoreSel);
+            List<String> expected = new ArrayList<>();
+            for (int slot : sel) expected.add(dev.masterball.api.card.CardInfo.id(player.getInventory().getItem(slot)).toString());
+            areas.add(new Area(px, y, pw, 18, () -> {
+                ClientPlatform.INSTANCE.send(new dev.tcgshop.network.GradePayloads.Action(dev.tcgshop.network.GradePayloads.RESTORE, restoreSpeed, sel, expected, 0));
+                restoreSel.clear();
+                gradeTab = "orders";
+                listScroll = 0;
+            }));
+        }
+        y += 22;
+        int rowH = 30, listH = py + ph - y;
+        listScroll = Mth.clamp(listScroll, 0, Math.max(0, slots.size() * rowH - listH));
+        ctx.enableScissor(px, y, px + pw, y + listH);
+        for (int i = 0; i < slots.size(); i++) {
+            int slot = slots.get(i), ry = y + i * rowH - (int) listScroll;
+            if (ry + rowH < y || ry > y + listH) continue;
+            ItemStack st = player.getInventory().getItem(slot);
+            boolean on = restoreSel.contains(slot);
+            Ui.roundGradient(ctx, px, ry, pw, rowH - 3, on ? 0xF0332349 : SURF2, SURF);
+            Ui.outline(ctx, px, ry, pw, rowH - 3, on ? 0xFFB07CFF : LINE);
+            int th = rowH - 7, tw = Math.round(th * Draw.CARD_RATIO);
+            Draw.cardFace(ctx, dev.masterball.api.card.CardInfo.texture(dev.masterball.api.card.CardInfo.id(st)), st, px + 4, ry + 2, tw, th, 1f);
+            int tx = px + 8 + tw;
+            ctx.drawString(font, font.plainSubstrByWidth(dev.tcgshop.grading.Grading.plain(st).getHoverName().getString(), pw - tw - 100), tx, ry + 4, 0xFFFFFFFF, false);
+            ctx.drawString(font, Component.translatable("tcgshop.damaged.tooltip", dev.tcgshop.grading.Grading.format(dev.tcgshop.grading.Grading.damagedFrom(st))),
+                    tx, ry + 15, 0xFFFF7A7A, false);
+            String f = PriceService.format(dev.tcgshop.lategame.labs.client.LabClient.restoreFee(dev.tcgshop.grading.Grading.restoreFee(ShopServer.priceOf(dev.tcgshop.grading.Grading.plain(st), 1.0), restoreSpeed)));
+            ctx.drawString(font, f, px + pw - 6 - font.width(f), ry + 9, Ui.GOLD, false);
+            int cy = Math.max(ry, y), ch = Math.min(ry + rowH - 3, y + listH) - cy;
+            if (ch > 0) areas.add(new Area(px, cy, pw, ch, () -> { if (!restoreSel.remove(slot) && restoreSel.size() < dev.tcgshop.grading.Grading.MAX_PER_ORDER) restoreSel.add(slot); }));
+        }
+        ctx.disableScissor();
     }
 
     private void gradeOrders(GuiGraphics ctx, int px, int py, int pw, int ph, int mouseX, int mouseY) {
@@ -1962,7 +2544,7 @@ public class PhoneScreen extends Screen {
             }
             int tx = px + 6 + Math.min(5, o.cards().size()) * 9 + 14;
             ctx.drawString(font, Component.translatable("tcgshop.grade.order", o.id(), o.cards().size()).withStyle(ChatFormatting.BOLD), tx, y + 5, 0xFFFFFFFF, false);
-            ctx.drawString(font, Component.translatable("tcgshop.grade.service." + dev.tcgshop.grading.Grading.Service.of(o.service()).key), tx, y + 16, 0xFFB8D8E8, false);
+            ctx.drawString(font, Component.translatable("tcgshop.grade.service." + dev.tcgshop.grading.Grading.serviceKey(o.service())), tx, y + 16, 0xFFB8D8E8, false);
             float prog = (float) Mth.clamp((now - o.submitted()) / (double) Math.max(1, o.ready() - o.submitted()), 0, 1);
             int barW = pw - (tx - px) - 96;
             Ui.progress(ctx, tx, y + 28, Math.max(30, barW), 6, prog, ready ? 0xFF43C463 : 0xFF1E8FA8);
@@ -1981,27 +2563,52 @@ public class PhoneScreen extends Screen {
         ctx.disableScissor();
     }
 
-    private void gradeOdds(GuiGraphics ctx, int px, int py, int pw) {
+    private void gradeOdds(GuiGraphics ctx, int px, int py, int pw, int ph) {
         ctx.drawString(font, Component.translatable("tcgshop.grade.odds_title").withStyle(ChatFormatting.BOLD), px + 2, py + 2, 0xFFFFFFFF, false);
-        int y = py + 16, labelW = 62, multW = 70, barMax = pw - labelW - multW - 46;
+        // X4: the owner's whole-grade tables (Grading.MODERN_WHOLE / OLD_WHOLE); each whole grade 1-9 covers g.0-g.9
+        double[] modern = dev.tcgshop.grading.Grading.MODERN_WHOLE, old = dev.tcgshop.grading.Grading.OLD_WHOLE;
+        int labelW = 62, multW = 70, oldW = 44, barMax = pw - labelW - multW - oldW - 40;
+        int oldX = px + pw - multW - 8; // right edge of the old-print column
+        Component hModern = Component.translatable("tcgshop.grade.odds_modern"), hOld = Component.translatable("tcgshop.grade.odds_old");
+        ctx.drawString(font, hModern, px + labelW, py + 14, 0xFFB8D8E8, false);
+        ctx.drawString(font, hOld, oldX - font.width(hOld), py + 14, 0xFF9AA0B8, false);
+        int y = py + 25;
         double maxPct = 0;
-        for (var b : dev.tcgshop.grading.Grading.ODDS) maxPct = Math.max(maxPct, b.percent());
-        for (var b : dev.tcgshop.grading.Grading.ODDS) {
-            int col = dev.tcgshop.grading.Grading.color(b.to());
-            String range = b.from() == b.to() ? dev.tcgshop.grading.Grading.format(b.to())
-                    : dev.tcgshop.grading.Grading.format(b.from()) + "–" + dev.tcgshop.grading.Grading.format(b.to());
-            Ui.round(ctx, px, y, pw, 15, 0x33000000);
-            ctx.drawString(font, Component.literal(range).withStyle(ChatFormatting.BOLD), px + 5, y + 4, col, false);
-            int bw = (int) Math.round(barMax * b.percent() / maxPct);
-            ctx.fillGradient(px + labelW, y + 4, px + labelW + Math.max(2, bw), y + 11, Ui.brighten(col, 30), col);
-            String pct = (b.percent() == Math.floor(b.percent()) ? String.valueOf((int) b.percent()) : String.valueOf(b.percent())) + "%";
-            ctx.drawString(font, pct, px + labelW + Math.max(2, bw) + 4, y + 4, 0xFFFFFFFF, false);
-            String mult = String.format(Locale.ROOT, b.from() == b.to() ? "%.0f%%" : "%.0f–%.0f%%", 100 * dev.tcgshop.grading.Grading.multiplier(b.from()),
-                    100 * dev.tcgshop.grading.Grading.multiplier(b.to()));
-            ctx.drawString(font, mult, px + pw - 6 - font.width(mult), y + 4, Ui.GOLD, false);
-            y += 17;
+        for (double v : modern) maxPct = Math.max(maxPct, v);
+        for (int i = 0; i < modern.length; i++) {
+            int whole = 10 - i, from = whole * 10, to = whole >= 10 ? 100 : from + 9;
+            int col = dev.tcgshop.grading.Grading.color(to);
+            String range = from == to ? dev.tcgshop.grading.Grading.format(to)
+                    : dev.tcgshop.grading.Grading.format(from) + "–" + dev.tcgshop.grading.Grading.format(to);
+            Ui.round(ctx, px, y, pw, 14, 0x33000000);
+            ctx.drawString(font, Component.literal(range).withStyle(ChatFormatting.BOLD), px + 5, y + 3, col, false);
+            int bw = (int) Math.round(barMax * modern[i] / Math.max(1e-9, maxPct));
+            ctx.fillGradient(px + labelW, y + 4, px + labelW + Math.max(2, bw), y + 10, Ui.brighten(col, 30), col);
+            ctx.drawString(font, oddsPct(modern[i]), px + labelW + Math.max(2, bw) + 4, y + 3, 0xFFFFFFFF, false);
+            String o = i < old.length ? oddsPct(old[i]) : "—";
+            ctx.drawString(font, o, oldX - font.width(o), y + 3, 0xFF9AA0B8, false);
+            String mult = String.format(Locale.ROOT, from == to ? "%.0f%%" : "%.0f–%.0f%%", 100 * dev.tcgshop.grading.Grading.multiplier(from),
+                    100 * dev.tcgshop.grading.Grading.multiplier(to));
+            ctx.drawString(font, mult, px + pw - 6 - font.width(mult), y + 3, Ui.GOLD, false);
+            y += 15;
         }
-        paragraph(ctx, Component.translatable("tcgshop.grade.odds_note"), px + 2, y + 4, pw - 4, 0xFFAAB0C8);
+        ctx.enableScissor(px, py, px + pw, py + ph);
+        int ny = paragraph(ctx, Component.translatable("tcgshop.grade.odds_note", dev.tcgshop.grading.Grading.OLD_YEAR), px + 2, y + 3, pw - 4, 0xFFAAB0C8);
+        // 1.3 (C1): on Easy / Hard the server's difficulty rolls some cards twice (lategame.difficulty.Difficulty.gradeLuck)
+        var diff = dev.tcgshop.lategame.difficulty.Difficulty.active();
+        if (diff.gradeLuck != 0)
+            paragraph(ctx, Component.translatable("tcgshop.difficulty.grade_note." + diff.key, Math.round(Math.abs(diff.gradeLuck) * 100)), px + 2, ny + 3, pw - 4, 0xFFFFD34D);
+        ctx.disableScissor();
+    }
+
+    /** 1.3: "0.7", "2": a fee multiplier without trailing zeros. */
+    private static String trimMult(double v) {
+        return v == Math.floor(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.2f", v).replaceAll("0+$", "");
+    }
+
+    /** "43%", "0.7%": a table percentage without trailing zeros. */
+    private static String oddsPct(double v) {
+        return (v == Math.floor(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.2f", v).replaceAll("0+$", "")) + "%";
     }
 
 
@@ -2087,7 +2694,10 @@ public class PhoneScreen extends Screen {
             case "rules" -> paragraph(ctx, Component.translatable("tcgshop.ptcg.rules"), px + 4, py + 4, pw - 8, 0xFFDDE3F0);
             case "play" -> leaguePlay(ctx, L, px, py, pw, ph, mouseX, mouseY, t);
             case "coins" -> listScroll = cosPanel.coins(ctx, L, px, py, pw, ph, mouseX, mouseY, t, listScroll, (x, y, w, h, r) -> areas.add(new Area(x, y, w, h, r)));
-            case "boards" -> listScroll = cosPanel.boards(ctx, L, px, py, pw, ph, mouseX, mouseY, t, listScroll, (x, y, w, h, r) -> areas.add(new Area(x, y, w, h, r)));
+            case "boards" -> {
+                boardsSeen = boardsOpen = true;
+                listScroll = cosPanel.boards(ctx, L, px, py, pw, ph, mouseX, mouseY, t, listScroll, (x, y, w, h, r) -> areas.add(new Area(x, y, w, h, r)));
+            }
             case "goals" -> listScroll = cosPanel.goals(ctx, L, px, py, pw, ph, mouseX, mouseY, t, listScroll);
             default -> leagueRank(ctx, L, px, py, pw, ph);
         }

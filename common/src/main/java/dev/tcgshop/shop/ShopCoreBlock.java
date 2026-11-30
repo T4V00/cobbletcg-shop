@@ -18,14 +18,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Shop block: placing it creates a protected shop zone (centered on it) sized by its tier.
  * 1.1: breaking it (only the owner can) makes the shop dormant instead of deleting it: the core drops one item linked to
  * the shop and placing that item restores it, wherever it goes (ShopOpenClose). Sneak + empty hand opens / closes it. Right-clicking it with a higher-tier shop block upgrades the
- * zone in place (keeps everything). One shop per player until they own an Amethyst one, and never more than
+ * zone in place (keeps everything); 1.2: so does paying the difference, without an item (CoreUpgrade, from the status window). One shop per player until they own an Amethyst one, and never more than
  * EconomyConfig.maxShopsPerPlayer in total (1.0).
  */
 public class ShopCoreBlock extends Block {
@@ -56,7 +55,7 @@ public class ShopCoreBlock extends Block {
         if (!mayOpenAnother(player)) {
             player.displayClientMessage(Component.translatable("tcgshop.shop.one_per_player",
                     Component.translatable("tcgshop.shop.tier." + ShopTier.MULTI_SHOP_TIER.key)).withStyle(ChatFormatting.RED), false);
-            player.displayClientMessage(Component.translatable("tcgshop.shop.one_per_player.hint").withStyle(ChatFormatting.GRAY), false);
+            if (!dormantHint(player)) player.displayClientMessage(upgradeHint("tcgshop.shop.one_per_player.hint").withStyle(ChatFormatting.GRAY), false);
             refund(world, pos, player, stack);
             return;
         }
@@ -64,18 +63,21 @@ public class ShopCoreBlock extends Block {
         if (!belowShopCap(player)) {
             player.displayClientMessage(Component.translatable("tcgshop.shop.max_shops", dev.tcgshop.EconomyConfig.INSTANCE.maxShopsPerPlayer)
                     .withStyle(ChatFormatting.RED), false);
-            player.displayClientMessage(Component.translatable("tcgshop.shop.max_shops.hint").withStyle(ChatFormatting.GRAY), false);
+            if (!dormantHint(player)) player.displayClientMessage(upgradeHint("tcgshop.shop.max_shops.hint").withStyle(ChatFormatting.GRAY), false);
             refund(world, pos, player, stack);
             return;
         }
-        AABB box = ShopZones.boxFor(pos, tier);
-        if (zones.overlaps(box)) {
+        // 1.3 (C1): from Iron up the side is chosen (ShopSizes): the largest one that fits next to other shops, then the selector
+        int size = dev.tcgshop.lategame.size.ShopSizes.placementSize(zones, pos, tier);
+        if (size < 0) {
             player.displayClientMessage(Component.translatable("tcgshop.shop.overlap").withStyle(ChatFormatting.RED), false);
             refund(world, pos, player, stack);
             return;
         }
-        zones.add(new ShopZones.Zone(UUID.randomUUID(), player.getUUID(), player.getName().getString(), pos, tier.rank()));
-        player.displayClientMessage(Component.translatable("tcgshop.shop.created", Component.translatable("tcgshop.shop.tier." + tier.key), tier.size, tier.size)
+        ShopZones.Zone created = new ShopZones.Zone(UUID.randomUUID(), player.getUUID(), player.getName().getString(), pos, tier.rank());
+        created.size = size;
+        zones.add(created);
+        player.displayClientMessage(Component.translatable("tcgshop.shop.created", Component.translatable("tcgshop.shop.tier." + tier.key), size, size)
                 .withStyle(ChatFormatting.GREEN), false);
         if (tier.maxDisplays > 0)
             player.displayClientMessage(Component.translatable("tcgshop.shop.stall_hint", tier.maxDisplays, tier.maxCustomers).withStyle(ChatFormatting.GRAY), false);
@@ -84,6 +86,26 @@ public class ShopCoreBlock extends Block {
         dev.tcgshop.onboarding.Onboarding.onShopCreated(player);
         ShopZones.notifyMultiShop(sw.getServer(), player.getUUID(), tier);
         ShopServer.syncZones(sw.getServer());
+        dev.tcgshop.lategame.size.ShopSizes.offer(player, created, true);
+    }
+
+    /** "Upgrade instead" hint: mentions the paid direct upgrade only when EconomyConfig.directCoreUpgrade is on (else "_core"). */
+    private static net.minecraft.network.chat.MutableComponent upgradeHint(String key) {
+        return Component.translatable(dev.tcgshop.EconomyConfig.INSTANCE.directCoreUpgrade ? key : key + "_core");
+    }
+
+    /**
+     * 1.2 (D5): a new shop was refused by the shop limits while the player still has a dormant shop (it counts toward them):
+     * instead of "upgrade the one you have" (a dormant shop has no block to upgrade), say which shop is in the way and
+     * offer restoring it or "[Abandon it]". Returns false when the player has no dormant shop (the normal hint is shown).
+     */
+    static boolean dormantHint(ServerPlayer player) {
+        java.util.List<ShopZones.Zone> dormant = ShopOpenClose.dormantOf(player.getServer(), player.getUUID());
+        if (dormant.isEmpty()) return false;
+        for (ShopZones.Zone d : dormant)
+            player.displayClientMessage(Component.translatable("tcgshop.core_sell.dormant_in_way", Component.translatable("tcgshop.shop.tier." + d.tierInfo().key),
+                    d.size(), d.size(), dev.tcgshop.pricing.PriceService.format(d.balance)).withStyle(ChatFormatting.GRAY).append(" ").append(ShopOpenClose.abandonButton(d)), false);
+        return true;
     }
 
     /** Removes the just-placed core and gives it back (refused placement), keeping its components (1.1: shop link). */
@@ -147,7 +169,7 @@ public class ShopCoreBlock extends Block {
         ShopZones zones = ShopZones.get(sw);
         ShopZones.Zone z = zones.byCore(pos);
         if (z == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!z.owner.equals(sp.getUUID())) {
+        if (!z.canManage(sp.getUUID())) { // 1.2: a partner may upgrade the shop in place too
             sp.displayClientMessage(Component.translatable("tcgshop.shop.protected", z.ownerName).withStyle(ChatFormatting.RED), true);
             return ItemInteractionResult.FAIL;
         }
@@ -157,31 +179,23 @@ public class ShopCoreBlock extends Block {
             return ItemInteractionResult.FAIL;
         }
         ShopTier from = z.tierInfo(), to = target.tier;
-        if (to.rank() <= from.rank()) { // any higher tier works (Paper → Wood → ... → Netherite, or skipping tiers)
+        String why = CoreUpgrade.check(zones, z, to); // 1.2: the same rules as the direct (paid) upgrade
+        if (CoreUpgrade.NOT_HIGHER.equals(why)) { // any higher tier works (Paper → Wood → ... → Netherite, or skipping tiers)
             sp.displayClientMessage(Component.translatable("tcgshop.shop.upgrade_not_higher", Component.translatable("tcgshop.shop.tier." + from.key))
                     .withStyle(ChatFormatting.RED), true);
             return ItemInteractionResult.FAIL;
         }
-        int newSize = Math.max(z.size(), to.size);
-        if (zones.overlapsOther(ShopZones.boxFor(pos, newSize, to.up), z)) {
-            sp.displayClientMessage(Component.translatable("tcgshop.shop.upgrade_overlap", newSize, newSize).withStyle(ChatFormatting.RED), false);
+        if (why != null) {
+            int newSize = CoreUpgrade.newSize(z, to);
+            sp.displayClientMessage((CoreUpgrade.OVERLAP.equals(why) ? Component.translatable("tcgshop.shop.upgrade_overlap", newSize, newSize)
+                    : CoreUpgrade.reasonText(why, z, to)).copy().withStyle(ChatFormatting.RED), false);
             return ItemInteractionResult.FAIL;
         }
-        z.tier = to.rank();
-        z.size = newSize;
-        zones.setDirty();
-        // the zone survives the block swap: onStateReplaced keeps it when the new block is also a shop block
-        world.setBlock(pos, target.defaultBlockState(), Block.UPDATE_ALL);
         if (!sp.isCreative()) {
             stack.shrink(1);
             sp.getInventory().placeItemBackInInventory(new ItemStack(asItem()));
         }
-        world.playSound(null, pos, net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.BLOCKS, 0.8f, 1.1f);
-        sp.displayClientMessage(Component.translatable("tcgshop.shop.upgraded", Component.translatable("tcgshop.shop.tier." + to.key), newSize, newSize)
-                .withStyle(ChatFormatting.GREEN), false);
-        if (to == ShopTier.NETHERITE) dev.tcgshop.advancement.CardAdvancements.grant(sp, "shop_netherite");
-        ShopZones.notifyMultiShop(sw.getServer(), sp.getUUID(), to);
-        ShopServer.syncZones(sw.getServer());
+        CoreUpgrade.apply(sw, zones, z, to, sp); // tier, size, block swap (the zone survives it), sound, message, sync
         return ItemInteractionResult.SUCCESS;
     }
 
@@ -238,8 +252,8 @@ public class ShopCoreBlock extends Block {
         if (world instanceof ServerLevel sw && player instanceof ServerPlayer sp) {
             ShopZones.Zone z = ShopZones.get(sw).byCore(pos);
             if (z != null) {
-                if (z.owner.equals(sp.getUUID()) && sp.isShiftKeyDown()) ShopOpenClose.toggle(sp, z.id); // 1.1: sneak = open / close
-                else if (z.owner.equals(sp.getUUID())) showStatus(sw, sp, z);
+                if (z.canManage(sp.getUUID()) && sp.isShiftKeyDown()) ShopOpenClose.toggle(sp, z.id); // 1.1: sneak = open / close
+                else if (z.canManage(sp.getUUID())) showStatus(sw, sp, z); // 1.2: partners too
                 else ShopServer.describe(sp, z);
             }
         }
@@ -255,12 +269,15 @@ public class ShopCoreBlock extends Block {
     private static void showStatus(ServerLevel sw, ServerPlayer sp, ShopZones.Zone z) {
         if (z.lastCalc < 0 || z.missionProgress == null || sw.getGameTime() - z.lastCalc > 200 || sw.getGameTime() < z.lastCalc)
             ShopLife.preview(sw, z);
+        ShopServer.flushZones(sp); // 1.4.0 (O, A4-07): a zone sync due this tick goes out before the window opens
         if (Net.INSTANCE.canSend(sp, dev.tcgshop.network.UiPayloads.Open.ID)) {
             Net.INSTANCE.send(sp,
                     new dev.tcgshop.network.UiPayloads.Open("shop_status", ShopMissions.statusNbt(sw, z, sp)));
             return;
         }
         ShopServer.describe(sp, z);
+        Component offer = CoreUpgrade.offerLine(ShopZones.get(sw), z); // 1.2 (D5): direct upgrade, clickable
+        if (offer != null) sp.displayClientMessage(offer, false);
         sp.displayClientMessage(Component.translatable("tcgshop.status.chat_line", ShopLife.insideCount(sw, z), ShopMissions.effectiveCapacity(z),
                 ShopMissions.completedCount(z), ShopMissions.COUNT, (int) Math.round(ShopMissions.flow(z) * 100) + "%").withStyle(ChatFormatting.AQUA), false);
         int next = ShopMissions.nextStep(z);

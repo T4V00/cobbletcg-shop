@@ -15,6 +15,8 @@ public final class GradePayloads {
 
     /** COLLECT_ALL (1.1): every ready order at once, revealed together. */
     public static final int SYNC = 0, SUBMIT = 1, COLLECT = 2, COLLECT_ALL = 3;
+    /** RESTORE (1.2): send partially damaged inventory cards to the Card Restorer (slots + expected ids, like SUBMIT). */
+    public static final int RESTORE = 4;
 
     private static List<ItemStack> readStacks(RegistryFriendlyByteBuf buf) {
         int n = buf.readVarInt();

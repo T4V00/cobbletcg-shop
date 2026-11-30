@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "tcgshop:block/park_path_top",
+    "bottom": "tcgshop:block/park_path_side",
+    "side": "tcgshop:block/park_path_side"
+  }
+}

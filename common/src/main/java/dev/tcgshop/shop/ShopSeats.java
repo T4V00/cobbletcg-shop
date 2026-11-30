@@ -108,10 +108,17 @@ public final class ShopSeats {
     public static boolean seatWord(String path) {
         int slash = path.lastIndexOf('/');
         for (String w : path.substring(slash + 1).split("_")) {
-            w = w.replaceAll("\\d+$", "");
+            w = stripDigits(w); // 1.4.0 (O): was w.replaceAll("\\d+$", ""), a regex compile per word
             if (SEAT_WORDS.contains(w) || (w.endsWith("s") && SEAT_WORDS.contains(w.substring(0, w.length() - 1)))) return true;
         }
         return false;
+    }
+
+    /** Trailing ASCII digits removed ("chair2" -> "chair"), exactly like {@code replaceAll("\\d+$", "")} on a block path. */
+    static String stripDigits(String w) {
+        int end = w.length();
+        while (end > 0 && w.charAt(end - 1) >= '0' && w.charAt(end - 1) <= '9') end--;
+        return end == w.length() ? w : w.substring(0, end);
     }
 
     /** Is it a furniture seat (any mod, including this one's)? */
@@ -182,31 +189,55 @@ public final class ShopSeats {
         // the shop's whole real box (also the upper floor, mezzanines and basement): at most every 30 s
         AABB box = z.box();
         int minY = Math.max(w.getMinBuildHeight(), (int) Math.floor(box.minY)), maxY = Math.min(w.getMaxBuildHeight() - 1, (int) Math.ceil(box.maxY) - 1);
+        int x0 = (int) Math.floor(box.minX), x1 = (int) Math.ceil(box.maxX) - 1, z0 = (int) Math.floor(box.minZ), z1 = (int) Math.ceil(box.maxZ) - 1;
         List<Seat> furn = new ArrayList<>(), stairs = new ArrayList<>();
         List<BlockPos> decor = new ArrayList<>();
         List<BlockPos> statues = new ArrayList<>();
         List<BlockPos> tables = new ArrayList<>();
-        for (BlockPos p : BlockPos.betweenClosed((int) Math.floor(box.minX), minY, (int) Math.floor(box.minZ), (int) Math.ceil(box.maxX) - 1, maxY, (int) Math.ceil(box.maxZ) - 1)) {
-            if (!z.contains(p) || !w.hasChunkAt(p)) continue;
-            BlockState s = w.getBlockState(p);
-            if (s.isAir()) continue;
-            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(s.getBlock());
-            boolean vanilla = "minecraft".equals(id.getNamespace());
-            if (s.getBlock() instanceof dev.tcgshop.luxury.StatueBlock) statues.add(p.immutable());
-            if (s.is(TcgBlocks.PLAY_TABLE)) tables.add(p.immutable());
-            if (!vanilla && seatWord(id.getPath())) {
-                BlockPos ip = p.immutable();
-                furn.add(new Seat(ip, ip.getY() + surface(w, ip, s) - THIGH, yawOf(s, ip, z), true));
-                if (CobbleFurniesCompat.isFurnitureBlock(id)) decor.add(ip);
-            } else if (vanilla && s.getBlock() instanceof StairBlock) {
-                if (isBenchStairs(w, p, s)) {
-                    BlockPos ip = p.immutable();
-                    stairs.add(new Seat(ip, ip.getY() + 0.5 - THIGH, yawOf(s, ip, z), false));
+        // 1.4.0 (O, B3): straight through the loaded chunk sections (no per-position contains / chunk lookups; sections with
+        // nothing of interest in their palette are skipped) with the memoized per-state facts. Same box (every cell of it is
+        // inside the zone), unloaded chunks skipped as before, and the hits are put back in the old order (x fastest, then
+        // y, then z) below, so seat ties and the seeded decor shuffle are unchanged.
+        for (int cx = x0 >> 4; cx <= x1 >> 4; cx++)
+            for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
+                net.minecraft.world.level.chunk.LevelChunk ch = w.getChunkSource().getChunkNow(cx, cz);
+                if (ch == null) continue;
+                int ax = Math.max(x0, cx << 4), bx = Math.min(x1, (cx << 4) + 15), az = Math.max(z0, cz << 4), bz = Math.min(z1, (cz << 4) + 15);
+                for (int sy = minY >> 4; sy <= maxY >> 4; sy++) {
+                    int idx = ch.getSectionIndexFromSectionY(sy);
+                    if (idx < 0 || idx >= ch.getSections().length) continue;
+                    net.minecraft.world.level.chunk.LevelChunkSection sec = ch.getSection(idx);
+                    if (sec.hasOnlyAir() || !sec.maybeHas(ShopSeats::scanCandidate)) continue;
+                    int ay = Math.max(minY, sy << 4), by = Math.min(maxY, (sy << 4) + 15);
+                    for (int y = ay; y <= by; y++)
+                        for (int zz = az; zz <= bz; zz++)
+                            for (int x = ax; x <= bx; x++) {
+                                BlockState s = sec.getBlockState(x & 15, y & 15, zz & 15);
+                                DecorScore.StateInfo info = DecorScore.info(s);
+                                if (info.air) continue;
+                                boolean vanilla = info.vanilla;
+                                if (info.statue != null) statues.add(new BlockPos(x, y, zz));
+                                if (info.playTable) tables.add(new BlockPos(x, y, zz));
+                                if (!vanilla && info.seat) {
+                                    BlockPos ip = new BlockPos(x, y, zz);
+                                    furn.add(new Seat(ip, ip.getY() + surface(w, ip, s) - THIGH, yawOf(s, ip, z), true));
+                                    if (info.furnitureBlock) decor.add(ip);
+                                } else if (vanilla && info.stairs) {
+                                    if (isBenchStairs(w, new BlockPos(x, y, zz), s)) {
+                                        BlockPos ip = new BlockPos(x, y, zz);
+                                        stairs.add(new Seat(ip, ip.getY() + 0.5 - THIGH, yawOf(s, ip, z), false));
+                                    }
+                                } else if (!vanilla && (info.furnitureBlock || info.plushBlock || info.ownDecor)) {
+                                    decor.add(new BlockPos(x, y, zz));
+                                }
+                            }
                 }
-            } else if (!vanilla && (CobbleFurniesCompat.isFurnitureBlock(id) || CobbleFurniesCompat.isPlushBlock(id) || ownDecor(id))) {
-                decor.add(p.immutable());
             }
-        }
+        furn.sort(SEAT_ORDER);
+        stairs.sort(SEAT_ORDER);
+        decor.sort(SCAN_ORDER);
+        statues.sort(SCAN_ORDER);
+        tables.sort(SCAN_ORDER);
         // stairs only serve as a bench if the shop has no real seat at all
         c.seats = List.copyOf(furn.isEmpty() ? stairs : furn);
         if (decor.size() > 96) { java.util.Collections.shuffle(decor, new java.util.Random(z.id.hashCode())); decor = decor.subList(0, 96); }
@@ -216,9 +247,22 @@ public final class ShopSeats {
         return c;
     }
 
-    /** This mod's own decoration that is also looked at (statues, posters...). */
-    private static boolean ownDecor(ResourceLocation id) {
-        return dev.tcgshop.TcgShop.MOD_ID.equals(id.getNamespace()) && (id.getPath().contains("statue") || id.getPath().contains("poster"));
+    /** 1.4.0 (O, B3): the order BlockPos.betweenClosed visits positions in (x fastest, then y, then z). */
+    static final Comparator<BlockPos> SCAN_ORDER = (a, b) -> a.getZ() != b.getZ() ? Integer.compare(a.getZ(), b.getZ())
+            : a.getY() != b.getY() ? Integer.compare(a.getY(), b.getY()) : Integer.compare(a.getX(), b.getX());
+    private static final Comparator<Seat> SEAT_ORDER = (a, b) -> SCAN_ORDER.compare(a.pos(), b.pos());
+
+    /** 1.4.0 (O, B3): can a block state be one of the scan's hits (a modded block, or vanilla stairs)? Palette filter. */
+    private static boolean scanCandidate(BlockState s) {
+        DecorScore.StateInfo i = DecorScore.info(s);
+        return !i.air && (!i.vanilla || i.stairs);
+    }
+
+    /** This mod's own decoration that is also looked at (statues, posters...): a statue once, by its base (not its pieces). */
+    static boolean ownDecor(ResourceLocation id) {
+        String path = id.getPath();
+        if (path.equals("statue_part") || path.startsWith("statue_") && path.endsWith("_piece")) return false;
+        return dev.tcgshop.TcgShop.MOD_ID.equals(id.getNamespace()) && (path.contains("statue") || path.contains("poster"));
     }
 
     public static List<Seat> seats(ServerLevel w, ShopZones.Zone z) { return cache(w, z).seats; }

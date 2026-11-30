@@ -1,0 +1,134 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "trim": "tcgshop:block/statue_masterball_gold",
+  "glow": "tcgshop:block/statue_masterball_glow",
+  "particle": "tcgshop:block/statue_masterball"
+ },
+ "elements": [
+  {
+   "from": [
+    12.1382,
+    12.6115,
+    0.0
+   ],
+   "to": [
+    14.1382,
+    14.6115,
+    1.3262
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      12.1382,
+      1.3885,
+      14.1382,
+      3.3885
+     ],
+     "texture": "#trim"
+    },
+    "east": {
+     "uv": [
+      14.6738,
+      1.3885,
+      16.0,
+      3.3885
+     ],
+     "texture": "#trim"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      1.3885,
+      1.3262,
+      3.3885
+     ],
+     "texture": "#trim"
+    },
+    "up": {
+     "uv": [
+      12.1382,
+      0.0,
+      14.1382,
+      1.3262
+     ],
+     "texture": "#trim"
+    },
+    "down": {
+     "uv": [
+      12.1382,
+      14.6738,
+      14.1382,
+      16.0
+     ],
+     "texture": "#trim"
+    }
+   }
+  },
+  {
+   "from": [
+    12.5382,
+    13.0115,
+    0.0
+   ],
+   "to": [
+    13.7382,
+    14.2115,
+    0.9262
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      12.5382,
+      1.7885,
+      13.7382,
+      2.9885
+     ],
+     "texture": "#glow"
+    },
+    "east": {
+     "uv": [
+      15.0738,
+      1.7885,
+      16.0,
+      2.9885
+     ],
+     "texture": "#glow"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      1.7885,
+      0.9262,
+      2.9885
+     ],
+     "texture": "#glow"
+    },
+    "up": {
+     "uv": [
+      12.5382,
+      0.0,
+      13.7382,
+      0.9262
+     ],
+     "texture": "#glow"
+    },
+    "down": {
+     "uv": [
+      12.5382,
+      15.0738,
+      13.7382,
+      16.0
+     ],
+     "texture": "#glow"
+    }
+   },
+   "shade": false,
+   "light_emission": 15,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  }
+ ]
+}

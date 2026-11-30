@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "tcgshop:block/lamp_glass_globe",
+   "y": 0
+  },
+  "facing=east": {
+   "model": "tcgshop:block/lamp_glass_globe",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "tcgshop:block/lamp_glass_globe",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "tcgshop:block/lamp_glass_globe",
+   "y": 270
+  }
+ }
+}

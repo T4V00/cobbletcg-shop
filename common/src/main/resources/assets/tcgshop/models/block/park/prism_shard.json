@@ -1,0 +1,281 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "h": "tcgshop:block/park_holo",
+    "particle": "tcgshop:block/park_holo"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        4,
+        6
+      ],
+      "to": [
+        10,
+        20,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#h",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        6.8,
+        1,
+        6.8
+      ],
+      "to": [
+        9.2,
+        4,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#h",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        6.8,
+        20,
+        6.8
+      ],
+      "to": [
+        9.2,
+        23,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#h",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        7.4,
+        23,
+        7.4
+      ],
+      "to": [
+        8.6,
+        25,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#h",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#h",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        -2,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "translation": [
+        0,
+        -2,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.32,
+        0.32,
+        0.32
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.32,
+        0.32,
+        0.32
+      ]
+    }
+  }
+}

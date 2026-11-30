@@ -208,6 +208,11 @@ public final class PlayTables {
         return !ShopSeats.hasReservation(c.getUUID()) && !inScene(c);
     }
 
+    /** 1.2 (tournaments): no customer scene holds that table and its chairs requirement is met. */
+    public static boolean availableForPlayers(ServerLevel w, BlockPos table) {
+        return w.getBlockState(table).is(TcgBlocks.PLAY_TABLE) && sceneAt(w, table) == null && ready(w, table);
+    }
+
     private static boolean tableFree(ServerLevel w, BlockPos table) {
         return w.getBlockState(table).is(TcgBlocks.PLAY_TABLE) && sceneAt(w, table) == null && !PtcgDuels.tableInUse(table) && ready(w, table);
     }

@@ -107,6 +107,12 @@ public final class RankingApp {
             ctx.drawString(tr, p[1], x + lw - 8 - tr.width(p[1]), ly, 0xFFE4E8F4, false);
             ly += 10;
         }
+        if (d.getInt("franchises") > 0) { // 1.3 (C2): franchises (Empire app)
+            String fr = d.getInt("franchises") + " · " + compact(d.getLong("frDaily")) + "/d";
+            ctx.drawString(tr, Component.translatable("tcgshop.rank.part.franchises"), x + 8, ly, 0xFF9A9FB8, false);
+            ctx.drawString(tr, fr, x + lw - 8 - tr.width(fr), ly, 0xFFFFC266, false);
+            ly += 10;
+        }
         ly += 4;
         if (d.contains("nextName")) {
             long gap = Math.max(0, d.getLong("nextCapital") - d.getLong("capital"));
@@ -157,6 +163,8 @@ public final class RankingApp {
             Component shop = r.contains("npc") && r.getInt("npc") < 10 ? PhoneAppsClient.arg(r.getString("s"))
                     : Component.translatable(real || me ? "tcgshop.rank.shop_player" : "tcgshop.rank.shop_of", PhoneAppsClient.arg(r.getString("s")));
             int nameW = profitX - px - 34;
+            if (r.getBoolean("crown")) name = Component.literal("♛ ").append(name); // 1.3 (C2): bought out Don Cobbledome
+            if (r.getInt("fr") > 0) shop = Component.translatable("tcgshop.rank.shop_franchises", shop, r.getInt("fr")); // 1.3 (C2)
             ctx.drawString(tr, Ui.ellipsis(name.getString(), nameW), px + 30, ry + 2, me ? ME : real ? 0xFF9BD45B : isDon ? GOLD : 0xFFFFFFFF, false);
             var m = ctx.pose();
             m.pushPose();

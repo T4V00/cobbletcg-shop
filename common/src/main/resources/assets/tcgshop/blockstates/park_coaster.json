@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "tcgshop:block/park_coaster"
+    },
+    "facing=west": {
+      "model": "tcgshop:block/park_coaster",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "tcgshop:block/park_coaster",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "tcgshop:block/park_coaster",
+      "y": 270
+    }
+  }
+}

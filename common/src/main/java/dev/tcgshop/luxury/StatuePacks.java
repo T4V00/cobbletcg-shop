@@ -91,9 +91,10 @@ public final class StatuePacks {
                     long now = w.getGameTime();
                     if (last != null && now - last < cooldown && now >= last) continue;
                     Vec3 center = sp.getCenter();
+                    double reach = r + StatueBlock.footprintRadius(st), reach2 = reach * reach; // 1.2: measured from the footprint's edge
                     for (CustomerEntity c : cs) {
                         double dx = c.getX() - center.x, dz = c.getZ() - center.z;
-                        if (dx * dx + dz * dz > r2 || Math.abs(c.getY() - sp.getY()) > 3) continue;
+                        if (dx * dx + dz * dz > reach2 || Math.abs(c.getY() - sp.getY()) > 3) continue;
                         if (!ROLLED.computeIfAbsent(c, k -> new HashSet<>()).add(sp.asLong())) continue; // once per visit
                         if (w.getRandom().nextDouble() >= chance) continue;
                         if (drop(w, z, sp, sb, c)) {
@@ -110,7 +111,7 @@ public final class StatuePacks {
     private static boolean drop(ServerLevel w, ShopZones.Zone z, BlockPos statue, StatueBlock sb, CustomerEntity c) {
         Item pack = randomPack(w.getRandom());
         if (pack == null) return false;
-        Vec3 at = dropSpot(w, z, statue, c);
+        Vec3 at = dropSpot(w, z, statue, StatueBlock.footprintRadius(w.getBlockState(statue)), c);
         ItemEntity e = new ItemEntity(w, at.x, at.y + 0.25, at.z, new ItemStack(pack));
         e.setDeltaMovement((w.getRandom().nextDouble() - 0.5) * 0.08, 0.18, (w.getRandom().nextDouble() - 0.5) * 0.08);
         e.setDefaultPickUpDelay();
@@ -123,13 +124,14 @@ public final class StatuePacks {
         return true;
     }
 
-    /** A free spot next to the statue on the customer's side (or the customer's own position). */
-    private static Vec3 dropSpot(ServerLevel w, ShopZones.Zone z, BlockPos statue, CustomerEntity c) {
+    /** A free spot next to the statue (outside its footprint) on the customer's side (or the customer's own position). */
+    static Vec3 dropSpot(ServerLevel w, ShopZones.Zone z, BlockPos statue, int footprint, CustomerEntity c) {
         Vec3 s = statue.getCenter(), from = c.position();
         Vec3 dir = new Vec3(from.x - s.x, 0, from.z - s.z);
         if (dir.lengthSqr() > 1e-4) {
             dir = dir.normalize();
-            for (double d = 1.2; d <= 2.2; d += 0.5) {
+            double first = 1.2 + footprint * 1.45; // a 5x5 statue reaches 2.5 blocks out (more along the diagonal)
+            for (double d = first; d <= first + 1.0; d += 0.5) {
                 BlockPos q = BlockPos.containing(s.x + dir.x * d, statue.getY(), s.z + dir.z * d);
                 if (z.contains(q) && !w.getBlockState(q).blocksMotion() && !w.getBlockState(q.above()).blocksMotion())
                     return new Vec3(q.getX() + 0.5, q.getY(), q.getZ() + 0.5);

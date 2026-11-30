@@ -421,7 +421,7 @@ public final class PhoneUpgrades {
         ShopZones.Zone best = null;
         double bestD = 96 * 96;
         for (ShopZones.Zone z : ShopZones.get(w).all()) {
-            if (!z.owner.equals(p.getUUID())) continue;
+            if (!z.canManage(p.getUUID())) continue; // 1.2: owner or partner
             double dd = p.distanceToSqr(z.core.getCenter());
             if (dd < bestD) { bestD = dd; best = z; }
         }

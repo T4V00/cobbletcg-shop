@@ -1,0 +1,107 @@
+{
+ "parent": "tcgshop:block/lamp_booster_chandelier",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    1.135,
+    0
+   ],
+   "scale": [
+    0.4348,
+    0.4348,
+    0.4348
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3.454,
+    0
+   ],
+   "scale": [
+    0.1739,
+    0.1739,
+    0.1739
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0.908,
+    0
+   ],
+   "scale": [
+    0.3478,
+    0.3478,
+    0.3478
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    3.181,
+    0
+   ],
+   "scale": [
+    0.2609,
+    0.2609,
+    0.2609
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0.726,
+    0
+   ],
+   "scale": [
+    0.2783,
+    0.2783,
+    0.2783
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    0.726,
+    0
+   ],
+   "scale": [
+    0.2783,
+    0.2783,
+    0.2783
+   ]
+  }
+ }
+}

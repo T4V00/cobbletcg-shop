@@ -51,7 +51,7 @@ import java.util.Set;
  *                          most valuable candidates is used.
  *   9,999 / 10,000 (99.99 %) a card worth LESS than the box:
  *     50 %  (49.995 % overall) graded: card + grade rolled with the normal CobbleGrade odds
- *                              (Grading.roll, age-aware); the pair is only accepted when the GRADED value lands
+ *                              (Grading.roll, print-era table); the pair is only accepted when the GRADED value lands
  *                              in [10 %, 95 %] of the box cost. If no pair is found after GRADED_TRIES attempts, a
  *                              card from the raw pool gets a grade below 5.0 (multiplier 0.40-0.99, so its value
  *                              can only go down and stays under the box cost).
@@ -256,6 +256,8 @@ public class MysteryBoxItem extends Item {
                 return InteractionResultHolder.fail(stack);
             }
             ItemStack shown = d.card().copy(); // offerOrDrop may empty the stack it is given
+            // 1.2: copies the player had BEFORE this one (counted here: the card may not even fit in the inventory)
+            int ownedBefore = CardInfo.isCard(shown) ? dev.tcgshop.collection.CollectionService.ownedCopies(sp, CardInfo.id(shown).toString()) : -1;
             sp.getInventory().placeItemBackInInventory(d.card());
             sp.displayClientMessage(Component.translatable("tcgshop.mystery.got", shown.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE), false);
             if (d.jackpot()) {
@@ -264,7 +266,7 @@ public class MysteryBoxItem extends Item {
                         sp.getDisplayName(), shown.getDisplayName()).withStyle(ChatFormatting.GOLD), false);
             }
             if (Net.INSTANCE.canSend(sp, BoxOpenPayload.ID)) {
-                Net.INSTANCE.send(sp, BoxOpenPayload.mystery(shown, cost, d.jackpot()));
+                Net.INSTANCE.send(sp, BoxOpenPayload.mystery(shown, cost, d.jackpot(), ownedBefore));
             } else {
                 world.playSound(null, user.blockPosition(), d.jackpot() ? TcgSounds.CARD_LEGENDARY : TcgSounds.CARD_RARE,
                         SoundSource.PLAYERS, 1f, 0.8f);

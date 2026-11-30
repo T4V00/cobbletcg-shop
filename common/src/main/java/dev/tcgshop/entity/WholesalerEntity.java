@@ -77,9 +77,7 @@ public class WholesalerEntity extends PathfinderMob implements TcgNpc {
 
     private void rollStock() {
         if (!boxSets.isEmpty()) return;
-        List<String> sets = new ArrayList<>();
-        for (ResourceLocation id : BuiltInRegistries.ITEM.keySet())
-            if (CardInfo.NS.equals(id.getNamespace()) && id.getPath().contains("/sealed_")) sets.add(CardInfo.setId(id));
+        List<String> sets = new ArrayList<>(CardPools.sealedSets()); // 1.4.0 (O, B3): cached registry scan, same order (seeded shuffle below)
         Collections.shuffle(sets, new java.util.Random(getUUID().getLeastSignificantBits()));
         boxSets.addAll(sets.subList(0, Math.min(8, sets.size())));
     }

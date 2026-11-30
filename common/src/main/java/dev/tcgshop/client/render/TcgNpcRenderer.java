@@ -101,17 +101,37 @@ public class TcgNpcRenderer<T extends Mob & TcgNpc> extends HumanoidMobRenderer<
         return NpcSkins.look(npc.roleKey(), npc.npcSkin(), name == null ? null : name.getString());
     }
 
+    /**
+     * 1.4.0 (O, B6): the look of the entity being rendered, computed once in {@link #render} and reused by
+     * getTextureLocation and the backpack layer (both called synchronously from super.render). Null outside render.
+     */
+    @org.jetbrains.annotations.Nullable private Mob lookEntity;
+    @org.jetbrains.annotations.Nullable private NpcSkins.Look look;
+
+    private NpcSkins.Look currentLook(T entity) {
+        NpcSkins.Look l = look;
+        return l != null && lookEntity == entity ? l : lookOf(entity, entity);
+    }
+
     @Override
     public ResourceLocation getTextureLocation(T entity) {
-        return lookOf(entity, entity).texture();
+        return currentLook(entity).texture();
     }
 
     @Override
     public void render(T entity, float yaw, float tickDelta, PoseStack matrices, MultiBufferSource consumers, int light) {
-        this.model = lookOf(entity, entity).slim() ? slim : wide;
+        NpcSkins.Look lk = lookOf(entity, entity);
+        this.model = lk.slim() ? slim : wide;
         // second skin layer: hair volume, caps, jackets, skirts... (the parts are visible by default, but make sure)
         this.model.setAllVisible(true);
-        super.render(entity, yaw, tickDelta, matrices, consumers, light);
+        lookEntity = entity;
+        look = lk;
+        try {
+            super.render(entity, yaw, tickDelta, matrices, consumers, light);
+        } finally {
+            lookEntity = null;
+            look = null;
+        }
         dev.tcgshop.client.ClientSpeech.Speech speech = dev.tcgshop.client.ClientSpeech.get(entity.getId());
         if (speech != null && entityRenderDispatcher.distanceToSqr(entity) < 40 * 40) {
             speechBubble(entity, speech, tickDelta, matrices, consumers);
@@ -206,9 +226,8 @@ public class TcgNpcRenderer<T extends Mob & TcgNpc> extends HumanoidMobRenderer<
         if (bgCol != 0) {
             Matrix4f mb = matrices.last().pose();
             for (int i = 0; i < sp.lines.size(); i++) {
-                StringBuilder pad = new StringBuilder(" ");
-                while (tr.width(pad.toString()) < target - 2) pad.append(' ');
-                tr.drawInBatch(pad.toString(), x0, y0 + padY + i * lineH, 0x01000000, false, mb, consumers, Font.DisplayMode.NORMAL, bgCol, 0xF000F0);
+                String pad = dev.tcgshop.client.ClientSpeech.bubblePad(tr, target); // 1.4.0 (O): memoized per width
+                tr.drawInBatch(pad, x0, y0 + padY + i * lineH, 0x01000000, false, mb, consumers, Font.DisplayMode.NORMAL, bgCol, 0xF000F0);
             }
             String tail = "▼";
             tr.drawInBatch(tail, -tr.width(tail) / 2f, y0 + padY + sp.lines.size() * lineH - 2, (Math.max(8, Math.round(alpha * 255)) << 24) | (bg & 0xFFFFFF),
@@ -242,21 +261,32 @@ public class TcgNpcRenderer<T extends Mob & TcgNpc> extends HumanoidMobRenderer<
     private static void wheel(Font tr, PoseStack matrices, MultiBufferSource consumers, float cx, float cy,
                               float radius, float segW, float segH, float f, int col) {
         if (!dev.tcgshop.client.ClientSettings.INSTANCE.patienceBars) return;
-        int n = 24;
+        int n = WHEEL_SEGMENTS;
         int fill = Math.round(Math.max(0, Math.min(1, f)) * n);
+        // 1.4.0 (O, B6): one scratch matrix and precomputed rotations instead of 24 PoseStack push/pop; the same
+        // operations in the same order as translate / mulPose / translate / scale / translate on the pose
+        Matrix4f base = matrices.last().pose();
         for (int i = 0; i < n; i++) {
-            matrices.pushPose();
-            matrices.translate(cx, cy, 0);
-            matrices.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(i * 360f / n));
-            matrices.translate(0, -radius, 0);
-            matrices.scale(segW / 5f, segH / 10f, 1); // the background of " " is 5 x 10
-            matrices.translate(-1.5f, -4f, 0);         // centered on the circle point
+            WHEEL_SCRATCH.set(base)
+                    .translate(cx, cy, 0)
+                    .rotate(WHEEL_ROT[i])
+                    .translate(0, -radius, 0)
+                    .scale(segW / 5f, segH / 10f, 1) // the background of " " is 5 x 10
+                    .translate(-1.5f, -4f, 0);        // centered on the circle point
             boolean lit = i < fill;
-            tr.drawInBatch(" ", 0, 0, 0x01000000, false, matrices.last().pose(), consumers, Font.DisplayMode.NORMAL,
+            tr.drawInBatch(" ", 0, 0, 0x01000000, false, WHEEL_SCRATCH, consumers, Font.DisplayMode.NORMAL,
                     lit ? col : 0xB0101018, 0xF000F0);
-            matrices.popPose();
         }
     }
+
+    private static final int WHEEL_SEGMENTS = 24;
+    /** Axis.ZP.rotationDegrees(i * 360 / 24) for each segment (the same quaternions the old code built per frame). */
+    private static final org.joml.Quaternionf[] WHEEL_ROT = new org.joml.Quaternionf[WHEEL_SEGMENTS];
+    static {
+        for (int i = 0; i < WHEEL_SEGMENTS; i++) WHEEL_ROT[i] = com.mojang.math.Axis.ZP.rotationDegrees(i * 360f / WHEEL_SEGMENTS);
+    }
+    /** Render thread only (drawInBatch copies the matrix into the vertices before returning). */
+    private static final Matrix4f WHEEL_SCRATCH = new Matrix4f();
 
     /** Background rectangle (same vertex order as the vanilla text background). */
     private static PoseStack.Pose bubbleEntry;
@@ -300,9 +330,11 @@ public class TcgNpcRenderer<T extends Mob & TcgNpc> extends HumanoidMobRenderer<
      */
     private static final class BackpackFeature<T extends Mob & TcgNpc> extends RenderLayer<T, PlayerModel<T>> {
         private final ModelPart bag;
+        @org.jetbrains.annotations.Nullable private final TcgNpcRenderer<T> renderer;
 
         BackpackFeature(RenderLayerParent<T, PlayerModel<T>> context) {
             super(context);
+            this.renderer = context instanceof TcgNpcRenderer<?> r ? castRenderer(r) : null;
             MeshDefinition data = new MeshDefinition();
             data.getRoot().addOrReplaceChild("bag", CubeListBuilder.create()
                     .texOffs(0, 0).addBox(-3.5f, 1.0f, 2.3f, 7, 9, 3)     // bag, just behind the jacket layer (z 2.25)
@@ -316,7 +348,7 @@ public class TcgNpcRenderer<T extends Mob & TcgNpc> extends HumanoidMobRenderer<
         public void render(PoseStack matrices, MultiBufferSource consumers, int light, T entity, float limbAngle,
                            float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
             if (entity.isInvisible() || !entity.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) return;
-            int color = lookOf(entity, entity).backpack();
+            int color = renderer != null ? renderer.currentLook(entity).backpack() : lookOf(entity, entity).backpack();
             if (color < 0) return;
             matrices.pushPose();
             getParentModel().body.translateAndRotate(matrices);
@@ -326,21 +358,60 @@ public class TcgNpcRenderer<T extends Mob & TcgNpc> extends HumanoidMobRenderer<
         }
     }
 
+    @SuppressWarnings("unchecked")
+    private static <T extends Mob & TcgNpc> TcgNpcRenderer<T> castRenderer(TcgNpcRenderer<?> r) {
+        return (TcgNpcRenderer<T>) r;
+    }
+
+    /** 1.4.0 (O, B6): a role / title line and its width. */
+    private record RoleLine(Component line, int width) {}
+
+    /** 1.4.0 (O, B6): role / title lines by "roleKey\n title" (titles rarely change); render thread only. */
+    private static final java.util.Map<String, RoleLine> ROLE_LINES = new java.util.HashMap<>();
+    private static Object roleLinesLanguage, roleLinesFont;
+
+    /** The line, as the old code built it every frame. */
+    static MutableComponent roleLine(String roleKey, @org.jetbrains.annotations.Nullable String title) {
+        MutableComponent line = Component.translatable(roleKey).withStyle(ChatFormatting.GRAY);
+        if (title != null && !title.isEmpty()) line = line.append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY))
+                .append(Titles.display(title).copy().withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+        return line;
+    }
+
+    /**
+     * Memoized role line; dropped when the Language instance changes (a language switch or any resource reload, which
+     * also reloads the font metrics the width depends on) or the font changes.
+     */
+    private static RoleLine roleLineCached(Font tr, String roleKey, @org.jetbrains.annotations.Nullable String title) {
+        Object lang = net.minecraft.locale.Language.getInstance();
+        if (lang != roleLinesLanguage || tr != roleLinesFont || ROLE_LINES.size() > 512) {
+            ROLE_LINES.clear();
+            roleLinesLanguage = lang;
+            roleLinesFont = tr;
+        }
+        String key = roleKey + "\n" + (title == null ? "" : title);
+        RoleLine r = ROLE_LINES.get(key);
+        if (r == null) {
+            Component line = roleLine(roleKey, title);
+            r = new RoleLine(line, tr.width(line));
+            ROLE_LINES.put(key, r);
+        }
+        return r;
+    }
+
     /** Name (vanilla) + role / title line above. */
     @Override
     protected void renderNameTag(T entity, Component text, PoseStack matrices, MultiBufferSource consumers, int light, float tickDelta) {
         super.renderNameTag(entity, text, matrices, consumers, light, tickDelta);
         if (entityRenderDispatcher.distanceToSqr(entity) > 32 * 32) return;
-        MutableComponent line = Component.translatable(entity.roleKey()).withStyle(ChatFormatting.GRAY);
-        String title = entity.npcTitle();
-        if (title != null && !title.isEmpty()) line = line.append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY))
-                .append(Titles.display(title).copy().withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+        Font tr = getFont();
+        RoleLine rl = roleLineCached(tr, entity.roleKey(), entity.npcTitle()); // 1.4.0 (O, B6): built once per role / title
+        Component line = rl.line();
         matrices.pushPose();
         matrices.translate(0, entity.getBbHeight() + 0.77f, 0);
         matrices.mulPose(entityRenderDispatcher.cameraOrientation());
         matrices.scale(0.02f, -0.02f, 0.02f);
-        Font tr = getFont();
-        float x = -tr.width(line) / 2f;
+        float x = -rl.width() / 2f;
         tr.drawInBatch(line, x, 0, 0xFFFFFFFF, false, matrices.last().pose(), consumers, Font.DisplayMode.SEE_THROUGH, 0x40000000, light);
         tr.drawInBatch(line, x, 0, 0xFFFFFFFF, false, matrices.last().pose(), consumers, Font.DisplayMode.NORMAL, 0, light);
         matrices.popPose();

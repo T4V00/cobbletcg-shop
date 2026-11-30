@@ -1,0 +1,103 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "black_iron": "tcgshop:block/lighting/black_iron",
+  "card_light": "tcgshop:block/lighting/card_light",
+  "particle": "tcgshop:block/lighting/black_iron"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    1,
+    14
+   ],
+   "to": [
+    14,
+    15,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#black_iron",
+     "uv": [
+      2,
+      1,
+      14,
+      15
+     ]
+    },
+    "south": {
+     "texture": "#black_iron",
+     "uv": [
+      2,
+      1,
+      14,
+      15
+     ]
+    },
+    "east": {
+     "texture": "#black_iron",
+     "uv": [
+      14,
+      1,
+      16,
+      15
+     ]
+    },
+    "west": {
+     "texture": "#black_iron",
+     "uv": [
+      14,
+      1,
+      16,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#black_iron",
+     "uv": [
+      2,
+      14,
+      14,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#black_iron",
+     "uv": [
+      2,
+      14,
+      14,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    2,
+    13.5
+   ],
+   "to": [
+    13,
+    14,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#card_light",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "shade": false
+  }
+ ]
+}

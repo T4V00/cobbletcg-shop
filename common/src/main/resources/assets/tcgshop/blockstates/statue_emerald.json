@@ -1,18 +1,33 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "tcgshop:block/statue_emerald"
+  "facing=north,legacy=false": {
+   "model": "tcgshop:block/statue/emerald_c0"
   },
-  "facing=east": {
-   "model": "tcgshop:block/statue_emerald",
+  "facing=north,legacy=true": {
+   "model": "tcgshop:block/statue_emerald_legacy"
+  },
+  "facing=east,legacy=false": {
+   "model": "tcgshop:block/statue/emerald_c0",
    "y": 90
   },
-  "facing=south": {
-   "model": "tcgshop:block/statue_emerald",
+  "facing=east,legacy=true": {
+   "model": "tcgshop:block/statue_emerald_legacy",
+   "y": 90
+  },
+  "facing=south,legacy=false": {
+   "model": "tcgshop:block/statue/emerald_c0",
    "y": 180
   },
-  "facing=west": {
-   "model": "tcgshop:block/statue_emerald",
+  "facing=south,legacy=true": {
+   "model": "tcgshop:block/statue_emerald_legacy",
+   "y": 180
+  },
+  "facing=west,legacy=false": {
+   "model": "tcgshop:block/statue/emerald_c0",
+   "y": 270
+  },
+  "facing=west,legacy=true": {
+   "model": "tcgshop:block/statue_emerald_legacy",
    "y": 270
   }
  }

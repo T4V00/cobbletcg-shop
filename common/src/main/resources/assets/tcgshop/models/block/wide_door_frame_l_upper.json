@@ -1,0 +1,106 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "guide": "tcgshop:block/wide_door_guide",
+  "housing": "tcgshop:block/wide_door_housing",
+  "particle": "tcgshop:block/wide_door_roll"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    12,
+    11
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#housing"
+    },
+    "south": {
+     "texture": "#housing"
+    },
+    "east": {
+     "texture": "#guide"
+    },
+    "west": {
+     "texture": "#guide"
+    },
+    "up": {
+     "texture": "#housing"
+    },
+    "down": {
+     "texture": "#guide"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    11,
+    10.5
+   ],
+   "to": [
+    3,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#guide"
+    },
+    "south": {
+     "texture": "#guide"
+    },
+    "east": {
+     "texture": "#guide"
+    },
+    "west": {
+     "texture": "#guide"
+    },
+    "up": {
+     "texture": "#guide"
+    },
+    "down": {
+     "texture": "#guide"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    12.25
+   ],
+   "to": [
+    2.5,
+    12,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#guide"
+    },
+    "south": {
+     "texture": "#guide"
+    },
+    "east": {
+     "texture": "#guide"
+    },
+    "west": {
+     "texture": "#guide"
+    },
+    "up": {
+     "texture": "#guide"
+    },
+    "down": {
+     "texture": "#guide"
+    }
+   }
+  }
+ ]
+}

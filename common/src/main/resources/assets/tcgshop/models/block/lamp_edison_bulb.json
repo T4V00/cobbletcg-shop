@@ -1,0 +1,354 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "black_iron": "tcgshop:block/lighting/black_iron",
+  "brass": "tcgshop:block/lighting/brass",
+  "glow_warm": "tcgshop:block/lighting/glow_warm",
+  "particle": "tcgshop:block/lighting/black_iron"
+ },
+ "elements": [
+  {
+   "from": [
+    6.75,
+    15,
+    6.75
+   ],
+   "to": [
+    9.25,
+    16,
+    9.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#black_iron",
+     "uv": [
+      6.75,
+      0,
+      9.25,
+      1
+     ]
+    },
+    "south": {
+     "texture": "#black_iron",
+     "uv": [
+      6.75,
+      0,
+      9.25,
+      1
+     ]
+    },
+    "east": {
+     "texture": "#black_iron",
+     "uv": [
+      6.75,
+      0,
+      9.25,
+      1
+     ]
+    },
+    "west": {
+     "texture": "#black_iron",
+     "uv": [
+      6.75,
+      0,
+      9.25,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#black_iron",
+     "uv": [
+      6.75,
+      6.75,
+      9.25,
+      9.25
+     ]
+    },
+    "down": {
+     "texture": "#black_iron",
+     "uv": [
+      6.75,
+      6.75,
+      9.25,
+      9.25
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.75,
+    11,
+    7.75
+   ],
+   "to": [
+    8.25,
+    15,
+    8.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#black_iron",
+     "uv": [
+      7.75,
+      1,
+      8.25,
+      5
+     ]
+    },
+    "south": {
+     "texture": "#black_iron",
+     "uv": [
+      7.75,
+      1,
+      8.25,
+      5
+     ]
+    },
+    "east": {
+     "texture": "#black_iron",
+     "uv": [
+      7.75,
+      1,
+      8.25,
+      5
+     ]
+    },
+    "west": {
+     "texture": "#black_iron",
+     "uv": [
+      7.75,
+      1,
+      8.25,
+      5
+     ]
+    },
+    "up": {
+     "texture": "#black_iron",
+     "uv": [
+      7.75,
+      7.75,
+      8.25,
+      8.25
+     ]
+    },
+    "down": {
+     "texture": "#black_iron",
+     "uv": [
+      7.75,
+      7.75,
+      8.25,
+      8.25
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    9,
+    7
+   ],
+   "to": [
+    9,
+    11,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#brass",
+     "uv": [
+      7,
+      5,
+      9,
+      7
+     ]
+    },
+    "south": {
+     "texture": "#brass",
+     "uv": [
+      7,
+      5,
+      9,
+      7
+     ]
+    },
+    "east": {
+     "texture": "#brass",
+     "uv": [
+      7,
+      5,
+      9,
+      7
+     ]
+    },
+    "west": {
+     "texture": "#brass",
+     "uv": [
+      7,
+      5,
+      9,
+      7
+     ]
+    },
+    "up": {
+     "texture": "#brass",
+     "uv": [
+      7,
+      7,
+      9,
+      9
+     ]
+    },
+    "down": {
+     "texture": "#brass",
+     "uv": [
+      7,
+      7,
+      9,
+      9
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.5,
+    4,
+    6.5
+   ],
+   "to": [
+    9.5,
+    9,
+    9.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#glow_warm",
+     "uv": [
+      6.5,
+      7,
+      9.5,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#glow_warm",
+     "uv": [
+      6.5,
+      7,
+      9.5,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#glow_warm",
+     "uv": [
+      6.5,
+      7,
+      9.5,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#glow_warm",
+     "uv": [
+      6.5,
+      7,
+      9.5,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#glow_warm",
+     "uv": [
+      6.5,
+      6.5,
+      9.5,
+      9.5
+     ]
+    },
+    "down": {
+     "texture": "#glow_warm",
+     "uv": [
+      6.5,
+      6.5,
+      9.5,
+      9.5
+     ]
+    }
+   },
+   "shade": false
+  },
+  {
+   "from": [
+    7,
+    3,
+    7
+   ],
+   "to": [
+    9,
+    4,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#glow_warm",
+     "uv": [
+      7,
+      12,
+      9,
+      13
+     ]
+    },
+    "south": {
+     "texture": "#glow_warm",
+     "uv": [
+      7,
+      12,
+      9,
+      13
+     ]
+    },
+    "east": {
+     "texture": "#glow_warm",
+     "uv": [
+      7,
+      12,
+      9,
+      13
+     ]
+    },
+    "west": {
+     "texture": "#glow_warm",
+     "uv": [
+      7,
+      12,
+      9,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#glow_warm",
+     "uv": [
+      7,
+      7,
+      9,
+      9
+     ]
+    },
+    "down": {
+     "texture": "#glow_warm",
+     "uv": [
+      7,
+      7,
+      9,
+      9
+     ]
+    }
+   },
+   "shade": false
+  }
+ ]
+}

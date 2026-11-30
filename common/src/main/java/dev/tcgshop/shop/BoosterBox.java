@@ -130,7 +130,7 @@ public final class BoosterBox {
         protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, net.minecraft.world.phys.BlockHitResult hit) {
             if (world instanceof net.minecraft.server.level.ServerLevel sw && world.getBlockEntity(pos) instanceof BoxEntity be && be.openStart < 0) {
                 ShopZones.Zone z = ShopZones.get(sw).at(pos);
-                if (z != null && !z.owner.equals(player.getUUID())) {
+                if (z != null && !z.canManage(player.getUUID())) {
                     player.displayClientMessage(Component.translatable("tcgshop.box.not_yours").withStyle(ChatFormatting.RED), true);
                     return net.minecraft.world.InteractionResult.FAIL;
                 }

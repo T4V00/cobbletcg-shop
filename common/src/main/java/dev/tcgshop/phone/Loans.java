@@ -695,6 +695,8 @@ public final class Loans extends SavedData {
         d.putBoolean("enabled", c.loansEnabled);
         d.putInt("minTier", c.loanMinTier);
         d.putLong("max", c.loanMaxAmount);
+        d.putDouble("rateMin", c.loanRateMin); // the help text's interest range (1.2 X3)
+        d.putDouble("rateMax", c.loanRateMax);
         d.putDouble("fee", c.loanLateFeePerDay);
         d.putInt("veryLate", c.loanVeryLateDays);
         d.putInt("collectDays", c.loanCollectPerDay > 0 ? c.loanCollectAfterDays : -1); // -1 = never collected by force

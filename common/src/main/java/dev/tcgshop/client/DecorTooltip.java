@@ -31,7 +31,7 @@ public final class DecorTooltip {
         ShopClient.ZoneInfo zone = null;
         if (mc.player != null) {
             for (ShopClient.ZoneInfo z : ShopClient.zones) {
-                if (!z.owner().equals(mc.player.getUUID()) || z.dormant()) continue;
+                if (!z.canManage(mc.player.getUUID()) || z.dormant()) continue;
                 if (zone == null || z.box().contains(mc.player.position())) zone = z;
             }
         }

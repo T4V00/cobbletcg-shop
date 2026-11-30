@@ -1,0 +1,107 @@
+{
+ "parent": "tcgshop:block/lamp_dragon_chandelier",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    1.45,
+    0
+   ],
+   "scale": [
+    0.2778,
+    0.2778,
+    0.2778
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3.58,
+    0
+   ],
+   "scale": [
+    0.1111,
+    0.1111,
+    0.1111
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    1.16,
+    0
+   ],
+   "scale": [
+    0.2222,
+    0.2222,
+    0.2222
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    3.37,
+    0
+   ],
+   "scale": [
+    0.1667,
+    0.1667,
+    0.1667
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0.928,
+    0
+   ],
+   "scale": [
+    0.1778,
+    0.1778,
+    0.1778
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    0.928,
+    0
+   ],
+   "scale": [
+    0.1778,
+    0.1778,
+    0.1778
+   ]
+  }
+ }
+}

@@ -1,6 +1,9 @@
 package dev.tcgshop.luxury;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
@@ -12,12 +15,17 @@ import org.jetbrains.annotations.Nullable;
  * The 7 luxury statue tiers (v0.9): each one 10 times more expensive than the previous, bigger and of better material.
  * Default prices can be changed in config/tcgshop-luxury.json (see {@link LuxuryConfig}).
  * <p>
- * Sizes: models may extend outside the block (from -16 to 32 pixels), but collision stays within each block.
- * Statues taller than one block place invisible {@link StatuePartBlock} blocks ("statue_part") above
- * that fill that space (nothing can be put inside the statue) and break together with the base.
+ * 1.2 sizes (statue overhaul): every tier is clearly bigger than the one before, from a 1x1 trophy 2 blocks tall to a
+ * 5x5 monument 6 blocks tall. The footprint (which blocks of the WxWxH box the statue really fills), the collision
+ * of each block and the particle emitters are generated with the art by tools/gen_statue_assets.py into
+ * {@link StatueShapes}. The base is the bottom centre block; every other block of the footprint is a
+ * {@link StatuePieceBlock} that knows its cell and breaks the whole statue.
+ * <p>
+ * Legacy (pre-1.2) statues keep their old footprint: the base plus 0-2 {@link StatuePartBlock} blocks above
+ * ({@link #legacyParts}), with the old shapes below, until their owner upgrades them (see {@link StatueBlock}).
  */
 public enum StatueTier {
-    // key, default price, name color, parts above, light, rarity
+    // key, default price, name color, legacy parts above, light, rarity, legacy shapes (base, part 1, part 2)
     BRONZE("bronze", 1_000L, 0xCD7F32, 0, 0, Rarity.UNCOMMON,
             Block.box(4.5, 0, 4.5, 11.5, 9, 11.5), null, null),
     SILVER("silver", 10_000L, 0xD4D9E0, 0, 0, Rarity.UNCOMMON,
@@ -43,27 +51,63 @@ public enum StatueTier {
     public final String key;
     public final long defaultPrice;
     public final int color;
-    /** Invisible blocks it occupies above the base (0, 1 or 2). */
-    public final int parts;
+    /** Legacy (pre-1.2) statues: invisible {@link StatuePartBlock} blocks above the base (0, 1 or 2). */
+    public final int legacyParts;
     /** Light level it emits (high tiers glow). */
     public final int light;
     public final Rarity rarity;
-    /** Shapes per orientation: index = clockwise quarter turns from north (N, E, S, W). */
-    private final VoxelShape[] baseShapes, part1Shapes, part2Shapes;
+    /** Legacy shapes per orientation: index = clockwise quarter turns from north (N, E, S, W). */
+    private final VoxelShape[] legacyBaseShapes, legacyPart1Shapes, legacyPart2Shapes;
+    /** 1.2 footprint: radius (0 = 1x1, 1 = 3x3, 2 = 5x5) and height in blocks. */
+    private final int radius, height;
+    /** 1.2 footprint cells facing north: {dx, dy, dz} from the base; cell 0 is the base itself. */
+    private final int[][] cells;
+    /** Collision / outline of every cell, per orientation: [cell][quarter]. */
+    private final VoxelShape[][] cellShapes;
+    /** Particle emitters facing north: {x, y, z (pixels from the base block's corner), kind (StatueShapes.KINDS)}. */
+    private final float[][] emitters;
     /** Price sent by the server (for the client tooltip); -1 = use the local config. */
     public long clientPrice = -1;
 
-    StatueTier(String key, long defaultPrice, int color, int parts, int light, Rarity rarity, VoxelShape baseShape,
+    StatueTier(String key, long defaultPrice, int color, int legacyParts, int light, Rarity rarity, VoxelShape baseShape,
                @Nullable VoxelShape part1, @Nullable VoxelShape part2) {
         this.key = key;
         this.defaultPrice = defaultPrice;
         this.color = color;
-        this.parts = parts;
+        this.legacyParts = legacyParts;
         this.light = light;
         this.rarity = rarity;
-        this.baseShapes = rotations(baseShape);
-        this.part1Shapes = rotations(part1 == null ? Shapes.empty() : part1);
-        this.part2Shapes = rotations(part2 == null ? Shapes.empty() : part2);
+        this.legacyBaseShapes = rotations(baseShape);
+        this.legacyPart1Shapes = rotations(part1 == null ? Shapes.empty() : part1);
+        this.legacyPart2Shapes = rotations(part2 == null ? Shapes.empty() : part2);
+        int i = ordinal();
+        this.radius = StatueShapes.RADIUS[i];
+        this.height = StatueShapes.HEIGHT[i];
+        String[] cs = StatueShapes.CELLS[i].split(";");
+        String[] bs = StatueShapes.BOXES[i].split("\\|", -1);
+        if (bs.length != cs.length) throw new IllegalStateException("StatueShapes: " + key + " has " + cs.length + " cells but " + bs.length + " shapes");
+        this.cells = new int[cs.length][];
+        this.cellShapes = new VoxelShape[cs.length][];
+        for (int c = 0; c < cs.length; c++) {
+            String[] v = cs[c].split(",");
+            cells[c] = new int[]{Integer.parseInt(v[0]), Integer.parseInt(v[1]), Integer.parseInt(v[2])};
+            VoxelShape s = Shapes.empty();
+            String b = bs[c];
+            for (int k = 0; k + 6 <= b.length(); k += 6) // 6 digits per box, in 2 px units
+                s = Shapes.or(s, Block.box(2 * d(b, k), 2 * d(b, k + 1), 2 * d(b, k + 2), 2 * d(b, k + 3), 2 * d(b, k + 4), 2 * d(b, k + 5)));
+            cellShapes[c] = rotations(s.optimize());
+        }
+        String es = StatueShapes.EMITTERS[i];
+        String[] em = es.isEmpty() ? new String[0] : es.split(";");
+        this.emitters = new float[em.length][];
+        for (int e = 0; e < em.length; e++) {
+            String[] v = em[e].split(",");
+            emitters[e] = new float[]{Float.parseFloat(v[0]), Float.parseFloat(v[1]), Float.parseFloat(v[2]), Float.parseFloat(v[3])};
+        }
+    }
+
+    private static int d(String s, int i) {
+        return s.charAt(i) - '0';
     }
 
     /** The 4 orientations of a shape defined facing north (like the model, which the blockstate rotates with y). */
@@ -74,12 +118,12 @@ public enum StatueTier {
             VoxelShape r = Shapes.empty();
             for (AABB b : out[q - 1].toAabbs()) // 90° clockwise around the center: (x, z) -> (1 - z, x)
                 r = Shapes.or(r, Shapes.box(1 - b.maxZ, b.minY, b.minX, 1 - b.minZ, b.maxY, b.maxX));
-            out[q] = r;
+            out[q] = r.optimize();
         }
         return out;
     }
 
-    private static int quarter(Direction facing) {
+    static int quarter(Direction facing) {
         return switch (facing) {
             case EAST -> 1;
             case SOUTH -> 2;
@@ -93,17 +137,63 @@ public enum StatueTier {
 
     public String blockName() { return "statue_" + key; }
 
-    /** Total height in blocks (for the tooltip). */
-    public int heightBlocks() { return 1 + parts; }
+    /** Registry name of the blocks that fill the rest of the 1.2 footprint. */
+    public String pieceName() { return "statue_" + key + "_piece"; }
 
-    /** Shape of the base facing facing. */
-    public VoxelShape baseShape(Direction facing) {
-        return baseShapes[quarter(facing)];
+    /** Total height in blocks of a (1.2) statue. */
+    public int heightBlocks() { return height; }
+
+    /** Footprint radius in blocks: 0 = 1x1, 1 = 3x3, 2 = 5x5. */
+    public int radius() { return radius; }
+
+    /** Footprint width in blocks (1, 3 or 5). */
+    public int width() { return 2 * radius + 1; }
+
+    /** Height of a legacy (pre-1.2) statue: the base plus its parts. */
+    public int legacyHeight() { return 1 + legacyParts; }
+
+    /** Blocks in the 1.2 footprint, the base included (cell 0). */
+    public int cellCount() { return cells.length; }
+
+    /** Offset from the base of a footprint cell, for a statue facing facing. */
+    public BlockPos cellOffset(int cell, Direction facing) {
+        int[] c = cells[cell];
+        int dx = c[0], dz = c[2];
+        for (int q = quarter(facing); q > 0; q--) { // 90° clockwise: (dx, dz) -> (-dz, dx)
+            int t = dx;
+            dx = -dz;
+            dz = t;
+        }
+        return new BlockPos(dx, c[1], dz);
     }
 
-    /** Shape of the part at that level (1 or 2) facing facing. */
-    public VoxelShape partShape(int level, Direction facing) {
-        return (level >= 2 ? part2Shapes : part1Shapes)[quarter(facing)];
+    /** The footprint cell at that offset from the base of a statue facing facing, or -1 if it is not part of the footprint. */
+    public int cellAt(BlockPos offset, Direction facing) {
+        for (int c = 0; c < cells.length; c++) if (cellOffset(c, facing).equals(offset)) return c;
+        return -1;
+    }
+
+    /** Collision / outline of a footprint cell (0 = base) facing facing; empty for an unknown cell. */
+    public VoxelShape cellShape(int cell, Direction facing) {
+        return cell >= 0 && cell < cellShapes.length ? cellShapes[cell][quarter(facing)] : Shapes.empty();
+    }
+
+    /** Particle emitters (pixels from the base block's corner + kind), facing north. */
+    float[][] emitters() { return emitters; }
+
+    /** Shape of a legacy base facing facing. */
+    public VoxelShape legacyBaseShape(Direction facing) {
+        return legacyBaseShapes[quarter(facing)];
+    }
+
+    /** Shape of the legacy part at that level (1 or 2) facing facing. */
+    public VoxelShape legacyPartShape(int level, Direction facing) {
+        return (level >= 2 ? legacyPart2Shapes : legacyPart1Shapes)[quarter(facing)];
+    }
+
+    /** Tooltip line with the size: "WxW base, H blocks tall". */
+    public MutableComponent sizeTip() {
+        return Component.translatable("tcgshop.lux.tip_footprint", width(), width(), heightBlocks());
     }
 
     /** Real price (server): the configured one. This is what gets charged. */

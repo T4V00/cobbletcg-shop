@@ -1,0 +1,119 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "tcgshop:block/hall_marble",
+    "floor": "tcgshop:block/hall_floor",
+    "trim": "tcgshop:block/hall_trim",
+    "marble": "tcgshop:block/hall_marble",
+    "gold": "tcgshop:block/hall_gold",
+    "lamp": "tcgshop:block/hall_lamp",
+    "plinth": "tcgshop:block/hall_plinth",
+    "rope": "tcgshop:block/hall_rope",
+    "brass": "tcgshop:block/hall_brass"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#floor",
+          "uv": [
+            14.4,
+            1.6,
+            16.0,
+            3.2
+          ]
+        },
+        "down": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        },
+        "east": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        3.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "from": [
+        7.45,
+        12.0,
+        0
+      ],
+      "to": [
+        8.55,
+        13.2,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#rope"
+        },
+        "west": {
+          "texture": "#rope"
+        },
+        "up": {
+          "texture": "#rope"
+        },
+        "down": {
+          "texture": "#rope"
+        },
+        "north": {
+          "texture": "#rope"
+        },
+        "south": {
+          "texture": "#rope"
+        }
+      }
+    }
+  ]
+}

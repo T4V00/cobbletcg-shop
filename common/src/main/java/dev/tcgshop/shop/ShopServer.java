@@ -39,6 +39,8 @@ public final class ShopServer {
     // Economy (v3): furniture, employees and phone pay for themselves in a few days of sales; wholesale stock leaves a margin.
     // Default values; the real ones come from config/tcgshop-economy.json (EconomyConfig.apply)
     public static long CASHIER_HIRE = 30_000, CASHIER_WAGE = 4_000, GUARD_HIRE = 45_000, GUARD_WAGE = 6_000;
+    /** 1.2: janitor hiring price and daily wage (EconomyConfig.janitorHire / janitorWage). */
+    public static long JANITOR_HIRE = 25_000, JANITOR_WAGE = 3_000;
     public static final long MYSTERY_PRICE = 25_000;
     private static final Map<String, Long> DEFAULT_FIXED = new java.util.LinkedHashMap<>();
     private static long defaultItemPrice = 5_000, pokedollPrice = 40_000, giantPokedollPrice = 150_000;
@@ -55,15 +57,18 @@ public final class ShopServer {
 
     public static void applyEconomy(dev.tcgshop.EconomyConfig c) {
         defaultFixedPrices(); // captures the default values before overwriting
-        CASHIER_HIRE = c.cashierHire;
-        CASHIER_WAGE = c.cashierWage;
-        GUARD_HIRE = c.guardHire;
-        GUARD_WAGE = c.guardWage;
+        // 1.3 (C1): the difficulty (tcgshop.json) scales staff costs and the fixed item prices (Difficulty.costs; normal = x1)
+        CASHIER_HIRE = dev.tcgshop.lategame.difficulty.Difficulty.cost(c.cashierHire);
+        CASHIER_WAGE = dev.tcgshop.lategame.difficulty.Difficulty.cost(c.cashierWage);
+        GUARD_HIRE = dev.tcgshop.lategame.difficulty.Difficulty.cost(c.guardHire);
+        GUARD_WAGE = dev.tcgshop.lategame.difficulty.Difficulty.cost(c.guardWage);
+        JANITOR_HIRE = dev.tcgshop.lategame.difficulty.Difficulty.cost(c.janitorHire);
+        JANITOR_WAGE = dev.tcgshop.lategame.difficulty.Difficulty.cost(c.janitorWage);
         WHOLESALE_FACTOR = c.wholesalerBuyFactor;
         PHONE_FACTOR = c.phoneBuyFactor;
-        defaultItemPrice = c.defaultItemPrice;
-        pokedollPrice = c.pokedollPrice;
-        giantPokedollPrice = c.giganticPokedollPrice;
+        defaultItemPrice = dev.tcgshop.lategame.difficulty.Difficulty.cost(c.defaultItemPrice);
+        pokedollPrice = dev.tcgshop.lategame.difficulty.Difficulty.cost(c.pokedollPrice);
+        giantPokedollPrice = dev.tcgshop.lategame.difficulty.Difficulty.cost(c.giganticPokedollPrice);
         minPack = c.minPackPrice;
         minBox = c.minBoxPrice;
         minCard = c.minCardPrice;
@@ -73,13 +78,21 @@ public final class ShopServer {
                 dev.tcgshop.TcgShop.LOGGER.warn("tcgshop-economy.json: unknown item {}", e.getKey());
                 continue;
             }
-            FIXED.put(BuiltInRegistries.ITEM.get(id), e.getValue());
+            FIXED.put(BuiltInRegistries.ITEM.get(id), dev.tcgshop.lategame.difficulty.Difficulty.cost(e.getValue()));
         }
     }
 
     private ShopServer() {}
 
     public static void init() {
+        // 1.4.0 (O, A4-07): the coalesced zone syncs go out at the end of each server tick. Registered when the server has
+        // started, so it runs after every TICK_END listener registered during mod init (their syncs leave the same tick)
+        dev.masterball.api.platform.event.ServerEvents.STARTED.register(server -> {
+            if (zoneFlushRegistered) return;
+            zoneFlushRegistered = true;
+            dev.masterball.api.platform.event.ServerEvents.TICK_END.register(ShopServer::flushZones);
+        });
+        dev.masterball.api.platform.event.ServerEvents.STOPPED.register(server -> ZONES_PENDING.clear());
         FIXED.put(TcgBlocks.CARD_STAND_ITEM, 6_000L);
         FIXED.put(TcgBlocks.DISPLAY_CASE_ITEM, 18_000L);
         FIXED.put(TcgBlocks.PACK_SHELF_ITEM, 16_000L);
@@ -108,7 +121,10 @@ public final class ShopServer {
         FIXED.put(TcgItems.DEODORANT_SPRAY, 2_500L);
         FIXED.put(TcgItems.MOP, 600L);
         FIXED.put(TcgItems.REPAIR_KIT, 1_500L);
+        FIXED.put(TcgItems.GRADE_PLIERS, 25_000L); // 1.2: Grade-Breaking Pliers (8 cracks)
         FIXED.putAll(CleanBlocks.PRICES); // 1.1 cleanliness update: wall freshener, wide door, decor objects
+        FIXED.putAll(BlackShelves.PRICES); // 1.2: the Noir shelves (14,000 - 140,000)
+        FIXED.putAll(LightingBlocks.PRICES); // 1.4.0 (F7): the Lighting collection (800 - 65,000)
         FIXED.put(TcgItems.NERD_GLOVES, 3_000L);
         FIXED.put(TcgItems.BOX_GLOVES, 750_000L); // 1.1: buy-only Box-Opening Gloves
         FIXED.put(TcgItems.GENERAL_BINDER, 6_000L);
@@ -174,7 +190,7 @@ public final class ShopServer {
         for (Item it : new Item[]{TcgBlocks.CARD_STAND_ITEM, TcgBlocks.DISPLAY_CASE_ITEM, TcgBlocks.PACK_SHELF_ITEM, TcgBlocks.GONDOLA_ITEM,
                 TcgBlocks.BOX_PALLET_ITEM, TcgBlocks.PEDESTAL_ITEM, TcgBlocks.CARD_WALL_ITEM, TcgBlocks.CASH_REGISTER_ITEM, TcgBlocks.POSTER_ITEM, TcgBlocks.PLAY_TABLE_ITEM,
                 TcgBlocks.THEFT_DETECTOR_ITEM, TcgItems.MANAGER_GOGGLES, TcgItems.TCG_PHONE, TcgItems.DEODORANT_SPRAY, TcgItems.NERD_GLOVES, TcgItems.BOX_GLOVES, TcgItems.GENERAL_BINDER, TcgItems.PERSONAL_BINDER, TcgItems.MOP, TcgItems.REPAIR_KIT,
-                CleanBlocks.WALL_FRESHENER_ITEM})
+                CleanBlocks.WALL_FRESHENER_ITEM, TcgItems.GRADE_PLIERS})
             g.add(new ItemStack(it));
         List<Item> dolls = new ArrayList<>();
         for (ResourceLocation id : BuiltInRegistries.ITEM.keySet())
@@ -215,6 +231,10 @@ public final class ShopServer {
     }
 
     public static void stock(ServerPlayer owner, ShopDisplayBlockEntity be, ItemStack held, int slot) {
+        if (dev.tcgshop.lategame.park.ParkRules.isParkItem(held)) { // 1.3 (C7) park items are never sold in shops
+            dev.tcgshop.lategame.park.ParkRules.tellNotForSale(owner);
+            return;
+        }
         if (slot >= 0 && canMerge(be.getItem(slot), held)) {
             ItemStack cur = be.getItem(slot).copy();
             int add = Math.min(held.getCount(), cur.getMaxStackSize() - cur.getCount());
@@ -267,12 +287,15 @@ public final class ShopServer {
         }
         ItemStack bought = be.removeItem(slot, 1);
         player.getInventory().placeItemBackInInventory(bought);
-        boolean own = z.owner.equals(player.getUUID());
+        boolean own = z.canManage(player.getUUID()); // 1.2: a partner buying is not a sale either
+        // 1.3 (C6): no VIP cashback here: the price goes to a player's shop, so a cashback paid from nowhere would let two
+        // players (or an alt) create money by buying each other's listings
         long earned = bought.is(TcgBlocks.MYSTERY_BOX) && !own ? MysteryBoxItem.ownerEarning(price, world.random) : price;
         z.balance += earned;
         if (!own) {
             z.revenue += earned;
             z.sales++;
+            SalesHistory.log(world.getServer(), z, SalesHistory.SALE, bought, earned, player.getGameProfile().getName(), SalesHistory.CLERK_SELF, "", "direct"); // 1.3.5 (F4)
             CardAdvancements.grant(player, "customer");
             ServerPlayer ownerP = world.getServer().getPlayerList().getPlayer(z.owner);
             if (ownerP != null) {
@@ -291,14 +314,22 @@ public final class ShopServer {
 
     /** Sale to an NPC: removes 1 unit from the display and charges (with the mystery box luck if applicable). */
     public static long sellToNpc(ServerLevel world, ShopZones.Zone z, ShopDisplayBlockEntity be, int slot, long price) {
-        if (z.closed) return 0; // 1.1: no sales while closed (the item stays on the display)
+        if (z.closed) { SalesHistory.clearContext(); return 0; } // 1.1: no sales while closed (the item stays on the display)
         ItemStack bought = be.removeItem(slot, 1);
-        if (bought.isEmpty()) return 0;
+        if (bought.isEmpty()) { SalesHistory.clearContext(); return 0; }
         return payFromNpc(world, z, bought, price, be.getBlockPos());
     }
 
     /** An NPC pays for a product it has already picked up (at the cash register closest to `at`). */
     public static long payFromNpc(ServerLevel world, ShopZones.Zone z, ItemStack bought, long price, BlockPos at) {
+        return payFromNpc(world, z, bought, price, at, true);
+    }
+
+    /**
+     * 1.3: effects = false credits the till without opening a register or playing the sale sound (no block lookups),
+     * for sales settled while the shop's area is unloaded (drone deliveries while the owner is away).
+     */
+    public static long payFromNpc(ServerLevel world, ShopZones.Zone z, ItemStack bought, long price, BlockPos at, boolean effects) {
         long earned = bought.is(TcgBlocks.MYSTERY_BOX) ? MysteryBoxItem.ownerEarning(price, world.random) : price;
         z.balance += earned;
         z.revenue += earned;
@@ -306,9 +337,10 @@ public final class ShopServer {
         z.customers++;
         // 0.9 events: day's revenue (reward caps), event goals, tip and revenueMult (capped per owner)
         long bonus = dev.tcgshop.events.EventManager.onNpcSale(world, z, bought, price, earned);
+        SalesHistory.onNpcSale(world, z, bought, earned + bonus, at, effects); // 1.3.5 (F4): with the buyer / clerk prepared by the caller
         ShopZones.get(world).setDirty();
-        ringRegister(world, at);
-        if (earned >= 10_000) world.playSound(null, at, dev.tcgshop.TcgSounds.SALE_BIG, SoundSource.BLOCKS, 0.9f, 1f); // 1.1: big sale
+        if (effects) ringRegister(world, at);
+        if (effects && earned >= 10_000) world.playSound(null, at, dev.tcgshop.TcgSounds.SALE_BIG, SoundSource.BLOCKS, 0.9f, 1f); // 1.1: big sale
         ServerPlayer ownerP = world.getServer().getPlayerList().getPlayer(z.owner);
         if (ownerP != null) saleAdvancements(ownerP, z);
         return earned + bonus;
@@ -334,13 +366,14 @@ public final class ShopServer {
 
     public static void openDisplay(ServerPlayer player, ShopDisplayBlockEntity be) {
         ShopZones.Zone z = ShopZones.get(player.serverLevel()).at(be.getBlockPos());
-        boolean owner = z != null && z.owner.equals(player.getUUID());
+        boolean owner = ShopZones.canManage(player, z);
         List<ItemStack> items = new ArrayList<>();
         List<Long> prices = new ArrayList<>();
         for (int i = 0; i < be.getContainerSize(); i++) {
             items.add(be.getItem(i).copy());
             prices.add(be.price(i));
         }
+        flushZones(player); // 1.4.0 (O, A4-07): a zone sync due this tick goes out before the window opens
         send(player, new ShopViewPayload(be.getBlockPos(), items, prices, owner, z == null ? "?" : z.ownerName));
     }
 
@@ -350,7 +383,7 @@ public final class ShopServer {
         if (!(world.getBlockEntity(p.pos()) instanceof ShopDisplayBlockEntity be)) return;
         ShopZones.Zone z = ShopZones.get(world).at(p.pos());
         if (z == null || p.slot() < 0 || p.slot() >= be.getContainerSize()) return;
-        boolean owner = z.owner.equals(player.getUUID());
+        boolean owner = z.canManage(player.getUUID());
         switch (p.action()) {
             case ShopActionPayload.BUY -> buyDirect(player, be, p.slot());
             case ShopActionPayload.SET_PRICE -> { if (owner) be.setPrice(p.slot(), p.value()); }
@@ -419,6 +452,7 @@ public final class ShopServer {
         d.putInt("ry", be.lookRot(slot, 1));
         d.putInt("rz", be.lookRot(slot, 2));
         d.putBoolean("home", be.isHome());
+        ShopServer.flushZones(player); // 1.4.0 (O, A4-07): a zone sync due this tick goes out before the window opens
         if (Net.INSTANCE.canSend(player, dev.tcgshop.network.UiPayloads.Open.ID))
             Net.INSTANCE.send(player, new dev.tcgshop.network.UiPayloads.Open("slot", d));
     }
@@ -434,7 +468,7 @@ public final class ShopServer {
         if (be.isHome()) allowed = be.mayEdit(player);
         else {
             ShopZones.Zone z = ShopZones.get(world).at(pos);
-            allowed = z != null && z.owner.equals(player.getUUID());
+            allowed = ShopZones.canManage(player, z);
         }
         if (!allowed) return;
         switch (d.getString("action")) {
@@ -459,23 +493,34 @@ public final class ShopServer {
 
     // ------------------------------------------------------------------ employees
 
-    /** Hire / fire from the phone. role: "cashier" or "guard". */
+    /**
+     * Hire / fire from the phone. role: "cashier" (1.2: hire = the next free cashier post, fire = the last hired one),
+     * "cashier2" (pre-1.2 clients: the second register post), "guard" or "janitor" (1.2). Owner or partner.
+     */
     public static void manageStaff(ServerPlayer player, UUID zoneId, String role, boolean hire) {
         // 1.0 beta 3: guard upgrades from the phone (role "guard_up_<armor|weapon|training|detection>")
         if (role.startsWith("guard_up_")) { GuardUpgrades.buy(player, zoneId, role.substring("guard_up_".length())); return; }
         // 1.1: cashier upgrades from the phone (role "cashier_up_<speed|range|accuracy|haggle>")
         if (role.startsWith("cashier_up_")) { CashierUpgrades.buy(player, zoneId, role.substring("cashier_up_".length())); return; }
+        // 1.2: janitor upgrades from the phone (role "janitor_up_<speed|range>")
+        if (role.startsWith("janitor_up_")) { JanitorUpgrades.buy(player, zoneId, role.substring("janitor_up_".length())); return; }
         ServerLevel world = player.serverLevel();
         ShopZones zones = ShopZones.get(world);
         ShopZones.Zone z = zones.byId(zoneId);
-        if (z == null || !z.owner.equals(player.getUUID())) return;
+        if (!ShopZones.canManage(player, z)) return;
+        if (role.equals("janitor")) { manageJanitor(player, world, zones, z, hire); return; }
         boolean cashier = role.equals("cashier") || role.equals("cashier2");
         boolean second = role.equals("cashier2");
         if (hire) {
-            if (second ? z.cashier2 : cashier && z.cashier) return;
-            // 1.1: up to EconomyConfig.maxGuards guards (3 by default); "hire" adds one more
-            if (!cashier && z.guardCount() >= maxGuards()) {
-                player.displayClientMessage(Component.translatable("tcgshop.staff.guard_max", maxGuards()).withStyle(ChatFormatting.YELLOW), false);
+            if (second && z.cashier2) return;
+            // 1.2: up to cashierCap cashiers (5 at the top tiers); "hire" adds one more
+            if (cashier && z.cashierCount() >= cashierCap(z)) { // also the legacy "cashier2" post
+                player.displayClientMessage(Component.translatable("tcgshop.staff.cashier_max", cashierCap(z)).withStyle(ChatFormatting.YELLOW), false);
+                return;
+            }
+            // 1.1: up to EconomyConfig.maxGuards guards (1.2: 5 by default, fewer at low tiers); "hire" adds one more
+            if (!cashier && z.guardCount() >= guardCap(z)) {
+                player.displayClientMessage(Component.translatable("tcgshop.staff.guard_max", guardCap(z)).withStyle(ChatFormatting.YELLOW), false);
                 return;
             }
             // 1.0: no hiring from the phone while a Wholesaler loan is active (firing is still allowed: it costs nothing)
@@ -488,37 +533,168 @@ public final class ShopServer {
             }
             if (hf < 1) dev.tcgshop.events.EventManager.hireFactor(player, true);
             zones.addCost(player.getUUID(), cost);
-            String name = dev.tcgshop.entity.NpcIdentity.randomName(world.random);
-            int guardSlot = 0;
-            if (second) { z.cashier2 = true; z.cashier2Name = name; }
-            else if (cashier) { z.cashier = true; z.cashierName = name; } else guardSlot = z.addGuard(name);
+            String name = StaffRaises.uniqueName(z, cashier ? StaffRaises.ROLE_CASHIER : StaffRaises.ROLE_GUARD, world.random); // 1.2: one raise record per employee
+            int slot;
+            if (second) { z.cashier2 = true; z.cashier2Name = name; slot = 1; }
+            else if (cashier) slot = z.addCashier(name);
+            else slot = z.addGuard(name);
             if (z.lastWageDay < 0) z.lastWageDay = world.getDayTime() / 24000;
-            if (!cashier) dev.tcgshop.entity.EmployeeEntity.spawnFor(world, z, false, guardSlot);
-            else if (isDayShift(world)) dev.tcgshop.entity.EmployeeEntity.spawnFor(world, z, true, second ? 1 : 0);
+            if (!cashier) dev.tcgshop.entity.EmployeeEntity.spawnFor(world, z, false, slot);
+            else if (onShift(world, z)) dev.tcgshop.entity.EmployeeEntity.spawnFor(world, z, true, slot); // 1.3 (C4b): or a paid night shift
             else player.displayClientMessage(Component.translatable("tcgshop.staff.starts_morning", name).withStyle(ChatFormatting.YELLOW), false);
             player.displayClientMessage(Component.translatable(cashier ? "tcgshop.staff.hired_cashier" : "tcgshop.staff.hired_guard", name).withStyle(ChatFormatting.GREEN), false);
             CardAdvancements.grant(player, cashier ? "hire_cashier" : "hire_guard");
         } else {
             String who;
-            if (cashier) {
-                who = second ? z.cashier2Name : z.cashierName;
-                if (second) z.cashier2 = false; else z.cashier = false;
-                dev.tcgshop.entity.EmployeeEntity.removeFor(world, z, true, second ? 1 : 0);
+            if (cashier) { // 1.2: "fire" lets the last hired cashier go ("cashier2": that post)
+                int slot = second ? 1 : z.lastCashierSlot();
+                if (slot < 0 || !z.hasCashier(slot)) return;
+                boolean shifts = slot < 2 && z.extraCashiers > 0;
+                who = z.removeCashier(slot);
+                dev.tcgshop.entity.EmployeeEntity.removeFor(world, z, true, shifts ? -1 : slot); // an extra cashier took the post: respawned at once
+                if (shifts && onShift(world, z) && !z.closed) spawnMissingCashiers(world, z);
             } else { // 1.1: "fire" lets the last hired guard go
                 if (!z.guard) return;
                 int last = z.guardCount() - 1;
                 who = z.removeGuard(last);
                 dev.tcgshop.entity.EmployeeEntity.removeFor(world, z, false, last);
             }
+            StaffRaises.forget(world.getServer(), z, cashier ? StaffRaises.ROLE_CASHIER : StaffRaises.ROLE_GUARD, who); // 1.2: no raise inherited by the next hire
             player.displayClientMessage(Component.translatable("tcgshop.staff.fired", who).withStyle(ChatFormatting.YELLOW), false);
         }
         zones.setDirty();
         syncZones(world.getServer());
     }
 
-    /** 1.1: most guards a shop can hire (EconomyConfig.maxGuards, 1-3). */
+    /** 1.2: janitors: hire one more (up to janitorCap) or let the last hired one go. */
+    private static void manageJanitor(ServerPlayer player, ServerLevel world, ShopZones zones, ShopZones.Zone z, boolean hire) {
+        if (hire) {
+            int cap = janitorCap(z);
+            if (z.janitorCount() >= cap) {
+                player.displayClientMessage(Component.translatable(cap <= 0 ? "tcgshop.staff.janitor_off" : "tcgshop.staff.janitor_max", cap).withStyle(ChatFormatting.YELLOW), false);
+                return;
+            }
+            if (dev.tcgshop.phone.Loans.blocksPurchase(player, "tcgshop.loan.notice.blocked_staff")) return;
+            double hf = dev.tcgshop.events.EventManager.hireFactor(player, false);
+            long cost = Math.round(JANITOR_HIRE * hf);
+            if (!CobbleDollarsBridge.tryCharge(player, cost)) {
+                player.displayClientMessage(Component.translatable("tcgshop.shop.no_money", PriceService.format(cost)).withStyle(ChatFormatting.RED), false);
+                return;
+            }
+            if (hf < 1) dev.tcgshop.events.EventManager.hireFactor(player, true);
+            zones.addCost(player.getUUID(), cost);
+            String name = StaffRaises.uniqueName(z, StaffRaises.ROLE_JANITOR, world.random);
+            z.janitors.add(name);
+            if (z.lastWageDay < 0) z.lastWageDay = world.getDayTime() / 24000;
+            dev.tcgshop.entity.JanitorEntity.spawnFor(world, z, z.janitors.size() - 1);
+            player.displayClientMessage(Component.translatable("tcgshop.staff.hired_janitor", name).withStyle(ChatFormatting.GREEN), false);
+        } else {
+            if (z.janitors.isEmpty()) return;
+            int last = z.janitors.size() - 1;
+            String who = z.janitors.remove(last);
+            dev.tcgshop.entity.JanitorEntity.removeFor(world, z, last);
+            StaffRaises.forget(world.getServer(), z, StaffRaises.ROLE_JANITOR, who);
+            player.displayClientMessage(Component.translatable("tcgshop.staff.fired", who).withStyle(ChatFormatting.YELLOW), false);
+        }
+        zones.setDirty();
+        syncZones(world.getServer());
+    }
+
+    /** 1.1: most guards a shop can hire (EconomyConfig.maxGuards, 1-5). */
     public static int maxGuards() {
-        return Math.max(1, Math.min(3, dev.tcgshop.EconomyConfig.INSTANCE.maxGuards));
+        return Math.max(1, Math.min(5, dev.tcgshop.EconomyConfig.INSTANCE.maxGuards));
+    }
+
+    /** 1.2: guards this shop's tier allows (3 below Gold, 4 at Gold and Lapis, 5 from Diamond), within maxGuards. */
+    public static int guardCap(ShopZones.Zone z) {
+        ShopTier t = z.tierInfo();
+        int tier = t.atLeast(ShopTier.DIAMOND) ? 5 : t.atLeast(ShopTier.GOLD) ? 4 : 3;
+        return Math.min(maxGuards(), tier);
+    }
+
+    /** 1.2: cashiers this shop's tier allows (2 below Iron, 3 at Iron and Gold, 4 at Lapis, 5 from Diamond), within maxCashiers. */
+    public static int cashierCap(ShopZones.Zone z) {
+        ShopTier t = z.tierInfo();
+        int tier = t.atLeast(ShopTier.DIAMOND) ? 5 : t.atLeast(ShopTier.LAPIS) ? 4 : t.atLeast(ShopTier.IRON) ? 3 : 2;
+        return Math.max(1, Math.min(Math.max(1, Math.min(5, dev.tcgshop.EconomyConfig.INSTANCE.maxCashiers)), tier));
+    }
+
+    /** 1.2: janitors this shop's tier allows (1 below Stone, 2 from Stone to Iron, 3 at Gold, 4 at Lapis, 5 from Diamond), within maxJanitors (0 = off). */
+    public static int janitorCap(ShopZones.Zone z) {
+        ShopTier t = z.tierInfo();
+        int tier = t.atLeast(ShopTier.DIAMOND) ? 5 : t.atLeast(ShopTier.LAPIS) ? 4 : t.atLeast(ShopTier.GOLD) ? 3 : t.atLeast(ShopTier.STONE) ? 2 : 1;
+        return Math.min(Math.max(0, Math.min(5, dev.tcgshop.EconomyConfig.INSTANCE.maxJanitors)), tier);
+    }
+
+    /** 1.2: spawns every hired cashier post that has nobody at it (day shift, loaded shop). */
+    public static void spawnMissingCashiers(ServerLevel world, ShopZones.Zone z) {
+        if (!world.hasChunkAt(z.core)) return;
+        for (int slot = 0; slot < 5; slot++) {
+            if (!z.hasCashier(slot)) continue;
+            final int sl = slot;
+            boolean present = !world.getEntitiesOfClass(dev.tcgshop.entity.EmployeeEntity.class, z.box().inflate(16),
+                    e -> z.id.equals(e.zoneId()) && !e.isGuard() && e.slot() == sl).isEmpty();
+            if (!present) dev.tcgshop.entity.EmployeeEntity.spawnFor(world, z, true, slot);
+        }
+    }
+
+    // ------------------------------------------------------------------ 1.2: partners
+
+    /**
+     * 1.2: partner management from the phone (UiPayloads.Act "shop_partner"): a = "add" (owner only; "player" = the uuid of
+     * an online player), "remove" (owner only; "player"), "leave" (a partner quits). Partners manage the shop like the owner;
+     * owner-only: this partner list, abandoning the dormant shop and restoring it / breaking its core.
+     */
+    public static void partnerAction(ServerPlayer player, CompoundTag d) {
+        if (!d.hasUUID("zone")) return;
+        UUID zid = d.getUUID("zone");
+        ShopZones.Zone z = null;
+        for (ServerLevel w : player.getServer().getAllLevels()) {
+            z = ShopZones.get(w).byIdAny(zid);
+            if (z != null) break;
+        }
+        if (z == null) return;
+        String a = d.getString("a");
+        UUID target = d.hasUUID("player") ? d.getUUID("player") : null;
+        switch (a) {
+            case "add" -> {
+                if (!z.owner.equals(player.getUUID()) || target == null) { ownerOnly(player); return; }
+                ServerPlayer tp = player.getServer().getPlayerList().getPlayer(target);
+                if (tp == null || target.equals(z.owner)) return;
+                if (z.partners.containsKey(target)) return;
+                int max = dev.tcgshop.EconomyConfig.INSTANCE.maxPartners;
+                if (z.partners.size() >= max) {
+                    player.displayClientMessage(Component.translatable(max <= 0 ? "tcgshop.partner.off" : "tcgshop.partner.max", max).withStyle(ChatFormatting.YELLOW), false);
+                    return;
+                }
+                z.partners.put(target, tp.getGameProfile().getName());
+                player.displayClientMessage(Component.translatable("tcgshop.partner.added", tp.getDisplayName()).withStyle(ChatFormatting.GREEN), false);
+                tp.displayClientMessage(Component.translatable("tcgshop.partner.you_added", player.getDisplayName(), z.ownerName).withStyle(ChatFormatting.GREEN), false);
+                dev.tcgshop.phone.PhoneMessages.send(player.getServer(), target, "tcgshop.msg.sender.system",
+                        Component.translatable("tcgshop.partner.you_added", player.getDisplayName(), z.ownerName), false);
+            }
+            case "remove" -> {
+                if (!z.owner.equals(player.getUUID()) || target == null) { ownerOnly(player); return; }
+                String name = z.partners.remove(target);
+                if (name == null) return;
+                player.displayClientMessage(Component.translatable("tcgshop.partner.removed", name).withStyle(ChatFormatting.YELLOW), false);
+                ServerPlayer tp = player.getServer().getPlayerList().getPlayer(target);
+                if (tp != null) tp.displayClientMessage(Component.translatable("tcgshop.partner.you_removed", z.ownerName).withStyle(ChatFormatting.YELLOW), false);
+            }
+            case "leave" -> {
+                if (z.partners.remove(player.getUUID()) == null) return;
+                player.displayClientMessage(Component.translatable("tcgshop.partner.left", z.ownerName).withStyle(ChatFormatting.YELLOW), false);
+                ServerPlayer op = player.getServer().getPlayerList().getPlayer(z.owner);
+                if (op != null) op.displayClientMessage(Component.translatable("tcgshop.partner.left_owner", player.getDisplayName()).withStyle(ChatFormatting.YELLOW), false);
+            }
+            default -> { return; }
+        }
+        ShopZones.markDirty(player.getServer(), z);
+        syncZones(player.getServer());
+    }
+
+    private static void ownerOnly(ServerPlayer player) {
+        player.displayClientMessage(Component.translatable("tcgshop.partner.owner_only").withStyle(ChatFormatting.RED), true);
     }
 
     /** Cashiers' shift: from 6:00 to 18:30 (at night they go home). */
@@ -526,39 +702,40 @@ public final class ShopServer {
         return Math.floorMod(world.getDayTime(), 24000L) < 12500;
     }
 
-    /** Is anyone taking payments? A cashier on shift, or the owner next to one of the shop's cash registers. */
+    /** 1.3 (C4b): do this shop's cashiers work now? The day shift, or a night shift paid for tonight (lategame.staff.NightShift). */
+    public static boolean onShift(ServerLevel world, ShopZones.Zone z) {
+        return isDayShift(world) || dev.tcgshop.lategame.staff.StaffHub.nightShift(world, z);
+    }
+
+    /** Is anyone taking payments? A cashier on shift, or the owner (1.2: or a partner) next to one of the shop's cash registers. */
     public static boolean cashierOnDuty(ServerLevel world, ShopZones.Zone z) {
         // 0.9 events: with the register broken (registerDown) the CASHIER can't take payments; the owner next to a register can
-        if ((z.cashier || z.cashier2) && isDayShift(world) && !dev.tcgshop.events.EventManager.mods(z).registerDown) return true;
-        ServerPlayer owner = world.getServer().getPlayerList().getPlayer(z.owner);
-        if (owner == null || owner.serverLevel() != world || !z.contains(owner.blockPosition())) return false;
-        for (BlockPos p : BlockPos.withinManhattan(owner.blockPosition(), 5, 2, 5))
-            if (world.getBlockState(p).is(TcgBlocks.CASH_REGISTER)) return true;
+        if ((z.cashier || z.cashier2) && onShift(world, z) && !dev.tcgshop.events.EventManager.mods(z).registerDown) return true; // 1.3 (C4b): night shift
+        // 1.3 (C4b): the general manager takes payments at the register while it runs the shop (day and night)
+        if (!dev.tcgshop.events.EventManager.mods(z).registerDown && dev.tcgshop.lategame.staff.StaffHub.managerOnDuty(world, z)) return true;
+        for (ServerPlayer owner : ShopZones.onlineManagers(world.getServer(), z)) {
+            if (owner.serverLevel() != world || !z.contains(owner.blockPosition())) continue;
+            for (BlockPos p : BlockPos.withinManhattan(owner.blockPosition(), 5, 2, 5))
+                if (world.getBlockState(p).is(TcgBlocks.CASH_REGISTER)) return true;
+        }
         return false;
     }
 
     /** Every few seconds: cashiers come in at dawn and leave at dusk; the owner is notified. */
     public static void shiftTick(ServerLevel world) {
-        boolean day = isDayShift(world);
         ShopZones zones = ShopZones.get(world);
         for (ShopZones.Zone z : zones.all()) {
+            boolean day = onShift(world, z); // 1.3 (C4b): a paid night shift keeps the cashiers past dusk
             // 1.1: a hired guard who is missing (e.g. discarded while the shop was dormant) comes back, so wages are never
             // paid for a guard who isn't there
             if (z.guard && !z.closed) respawnMissingGuard(world, z);
+            if (z.janitorCount() > 0 && entitiesLoaded(world, z)) dev.tcgshop.entity.JanitorEntity.spawnMissing(world, z); // 1.2 janitors
             // 1.1: closed shop: no shifts (its cashiers go home on their own, EmployeeEntity.tick)
             if ((!z.cashier && !z.cashier2) || z.closed) { z.shiftSeen = null; continue; }
-            if (day) {
-                for (int slot = 0; slot < 2; slot++) {
-                    if (slot == 0 ? !z.cashier : !z.cashier2) continue;
-                    final int sl = slot;
-                    boolean present = !world.getEntitiesOfClass(dev.tcgshop.entity.EmployeeEntity.class, z.box().inflate(16),
-                            e -> z.id.equals(e.zoneId()) && !e.isGuard() && e.slot() == sl).isEmpty();
-                    if (!present && world.hasChunkAt(z.core)) dev.tcgshop.entity.EmployeeEntity.spawnFor(world, z, true, slot);
-                }
-            }
+            if (day) spawnMissingCashiers(world, z); // 1.2: every cashier post (up to 5)
             if (z.shiftSeen != null && z.shiftSeen != day) {
-                ServerPlayer owner = world.getServer().getPlayerList().getPlayer(z.owner);
-                if (owner != null) owner.displayClientMessage(Component.translatable(day ? "tcgshop.staff.shift_start" : "tcgshop.staff.shift_end").withStyle(day ? ChatFormatting.GREEN : ChatFormatting.GOLD), false);
+                for (ServerPlayer owner : ShopZones.onlineManagers(world.getServer(), z)) // 1.2: partners too
+                    owner.displayClientMessage(Component.translatable(day ? "tcgshop.staff.shift_start" : "tcgshop.staff.shift_end").withStyle(day ? ChatFormatting.GREEN : ChatFormatting.GOLD), false);
                 syncZones(world.getServer());
             }
             z.shiftSeen = day;
@@ -570,6 +747,12 @@ public final class ShopServer {
      * has its entities loaded, so a guard that is merely not loaded yet is never doubled.
      */
     public static void respawnMissingGuard(ServerLevel world, ShopZones.Zone z) {
+        if (!entitiesLoaded(world, z)) return;
+        dev.tcgshop.entity.EmployeeEntity.spawnMissingGuards(world, z); // 1.1: every hired guard slot
+    }
+
+    /** Are the entities of every chunk around the shop (zone + 16) loaded? (so a staff member not loaded yet is never doubled) */
+    public static boolean entitiesLoaded(ServerLevel world, ShopZones.Zone z) {
         net.minecraft.world.phys.AABB area = z.box().inflate(16);
         int x0 = net.minecraft.core.SectionPos.blockToSectionCoord(net.minecraft.util.Mth.floor(area.minX));
         int x1 = net.minecraft.core.SectionPos.blockToSectionCoord(net.minecraft.util.Mth.floor(area.maxX));
@@ -577,8 +760,8 @@ public final class ShopServer {
         int z1 = net.minecraft.core.SectionPos.blockToSectionCoord(net.minecraft.util.Mth.floor(area.maxZ));
         for (int cx = x0; cx <= x1; cx++)
             for (int cz = z0; cz <= z1; cz++)
-                if (!world.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(cx, cz))) return;
-        dev.tcgshop.entity.EmployeeEntity.spawnMissingGuards(world, z); // 1.1: every hired guard slot
+                if (!world.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(cx, cz))) return false;
+        return true;
     }
 
     /** Wages: once per Minecraft day they're paid from the shop's register (if there's no money, the employee leaves). */
@@ -587,20 +770,27 @@ public final class ShopServer {
         long day = world.getDayTime() / 24000;
         boolean changed = false;
         for (ShopZones.Zone z : zones.all()) {
-            if ((!z.cashier && !z.cashier2 && !z.guard) || z.lastWageDay < 0 || z.lastWageDay >= day) continue;
+            if ((!z.cashier && !z.cashier2 && !z.guard && z.janitors.isEmpty()) || z.lastWageDay < 0 || z.lastWageDay >= day) continue;
             z.lastWageDay = day;
+            StaffRaises.expireOverdue(world.getServer(), z, day, world.random); // 1.2: requests expire on closed / unpaid days too
             if (z.closed) { changed = true; continue; } // 1.1: closed days are not paid (and nobody quits over them)
             long wage = dailyWages(z);
-            ServerPlayer owner = world.getServer().getPlayerList().getPlayer(z.owner);
+            java.util.List<ServerPlayer> managers = ShopZones.onlineManagers(world.getServer(), z); // 1.2: owner and partners
             if (z.balance >= wage) {
                 z.balance -= wage;
                 z.wagesPaid += wage;
-                if (owner != null) owner.displayClientMessage(Component.translatable("tcgshop.staff.wages_paid", PriceService.format(wage)).withStyle(ChatFormatting.GRAY), false);
+                for (ServerPlayer owner : managers) owner.displayClientMessage(Component.translatable("tcgshop.staff.wages_paid", PriceService.format(wage)).withStyle(ChatFormatting.GRAY), false);
+                StaffRaises.daily(world.getServer(), z, day, world.random); // 1.2: morale, expired requests, maybe a raise request
             } else {
-                if (z.cashier2) { z.cashier2 = false; dev.tcgshop.entity.EmployeeEntity.removeFor(world, z, true, 1); }
-                else if (z.guard) { int last = z.guardCount() - 1; z.removeGuard(last); dev.tcgshop.entity.EmployeeEntity.removeFor(world, z, false, last); }
-                else if (z.cashier) { z.cashier = false; dev.tcgshop.entity.EmployeeEntity.removeFor(world, z, true, 0); }
-                if (owner != null) owner.displayClientMessage(Component.translatable("tcgshop.staff.quit_unpaid").withStyle(ChatFormatting.RED), false);
+                // 1.2: the last hired cashier beyond the first, then the last guard, then the last janitor, then the first cashier
+                String goneRole = null, gone = null;
+                if (z.cashierCount() > 1) { int last = z.lastCashierSlot(); gone = z.removeCashier(last); goneRole = StaffRaises.ROLE_CASHIER; dev.tcgshop.entity.EmployeeEntity.removeFor(world, z, true, last); }
+                else if (z.guard) { int last = z.guardCount() - 1; gone = z.removeGuard(last); goneRole = StaffRaises.ROLE_GUARD; dev.tcgshop.entity.EmployeeEntity.removeFor(world, z, false, last); }
+                else if (!z.janitors.isEmpty()) { int last = z.janitors.size() - 1; gone = z.janitors.remove(last); goneRole = StaffRaises.ROLE_JANITOR; dev.tcgshop.entity.JanitorEntity.removeFor(world, z, last); }
+                else if (z.cashier2) { z.cashier2 = false; gone = z.cashier2Name; goneRole = StaffRaises.ROLE_CASHIER; dev.tcgshop.entity.EmployeeEntity.removeFor(world, z, true, 1); }
+                else if (z.cashier) { z.cashier = false; gone = z.cashierName; goneRole = StaffRaises.ROLE_CASHIER; dev.tcgshop.entity.EmployeeEntity.removeFor(world, z, true, 0); }
+                if (goneRole != null) StaffRaises.forget(world.getServer(), z, goneRole, gone); // 1.2: their raise record goes with them
+                for (ServerPlayer owner : managers) owner.displayClientMessage(Component.translatable("tcgshop.staff.quit_unpaid").withStyle(ChatFormatting.RED), false);
             }
             changed = true;
         }
@@ -616,7 +806,7 @@ public final class ShopServer {
         ShopZones zones = ShopZones.get(player.serverLevel());
         player.displayClientMessage(Component.translatable("tcgshop.shop.describe", z.ownerName, Component.translatable("tcgshop.shop.tier." + z.tierInfo().key),
                 z.size(), z.size()).withStyle(ChatFormatting.GOLD), false);
-        if (z.owner.equals(player.getUUID())) {
+        if (z.canManage(player.getUUID())) {
             long profit = zones.revenue(player.getUUID()) - zones.costs(player.getUUID());
             player.displayClientMessage(Component.translatable("tcgshop.shop.stats", PriceService.format(z.revenue), z.sales, PriceService.format(z.balance),
                     Component.literal(PriceService.format(profit)).withStyle(profit >= 0 ? ChatFormatting.GREEN : ChatFormatting.RED)).withStyle(ChatFormatting.GRAY), false);
@@ -625,7 +815,7 @@ public final class ShopServer {
     }
 
     public static void useRegister(ServerPlayer player, ShopZones.Zone z) {
-        if (!z.owner.equals(player.getUUID())) {
+        if (!z.canManage(player.getUUID())) {
             player.displayClientMessage(Component.translatable("tcgshop.shop.register_of", z.ownerName).withStyle(ChatFormatting.GRAY), true);
             return;
         }
@@ -635,6 +825,7 @@ public final class ShopServer {
             syncZones(player);
             CompoundTag d = new CompoundTag();
             d.putUUID("zone", z.id);
+            ShopServer.flushZones(player); // 1.4.0 (O, A4-07): a zone sync due this tick goes out before the window opens
             Net.INSTANCE.send(player, new dev.tcgshop.network.UiPayloads.Open("register", d));
             return;
         }
@@ -650,7 +841,7 @@ public final class ShopServer {
      * never takes more than is there), or a fixed amount when pct is 0; never more than the balance.
      */
     public static void withdraw(ServerPlayer player, ShopZones.Zone z, int pct, long amount) {
-        if (!z.owner.equals(player.getUUID())) return;
+        if (!z.canManage(player.getUUID())) return;
         long take = pct > 0 ? (pct >= 100 ? z.balance : Math.round(z.balance * Math.min(100, pct) / 100.0)) : amount;
         take = Math.max(0, Math.min(z.balance, take));
         collect(player, z, z.balance - take);
@@ -658,7 +849,7 @@ public final class ShopServer {
 
     /** 1.1: puts money from the owner's CobbleDollars into the register (e.g. to cover wages). Not counted as revenue. */
     public static void deposit(ServerPlayer player, ShopZones.Zone z, long amount) {
-        if (!z.owner.equals(player.getUUID())) return;
+        if (!z.canManage(player.getUUID())) return;
         if (z.dormant) {
             player.displayClientMessage(Component.translatable("tcgshop.register.dormant_no_deposit").withStyle(ChatFormatting.RED), true);
             return;
@@ -681,12 +872,12 @@ public final class ShopServer {
 
     /** One day's wages for the whole staff (for "withdraw leaving wages"). */
     public static long dailyWages(ShopZones.Zone z) {
-        return (z.cashier ? CASHIER_WAGE : 0) + (z.cashier2 ? CASHIER_WAGE : 0) + GUARD_WAGE * z.guardCount(); // 1.1: each guard is paid
+        return StaffRaises.dailyWages(z); // 1.1/1.2: each one is paid, with the raises they were given (StaffRaises)
     }
 
     /** Withdraws the register's money to your CobbleDollars account; keep = what is left inside (e.g. for wages). */
     public static void collect(ServerPlayer player, ShopZones.Zone z, long keep) {
-        if (!z.owner.equals(player.getUUID())) return;
+        if (!z.canManage(player.getUUID())) return;
         long amount = z.balance - Math.max(0, keep);
         if (amount <= 0) {
             player.displayClientMessage(Component.translatable("tcgshop.shop.nothing_to_collect").withStyle(ChatFormatting.GRAY), true);
@@ -727,6 +918,7 @@ public final class ShopServer {
         List<Long> prices = new ArrayList<>();
         for (ItemStack st : goods) prices.add(storePrice(st, f)); // 1.0: with the store sale event (Discounts)
         dev.tcgshop.phone.PhoneUpgrades.sync(player, source, dev.tcgshop.phone.PhoneUpgrades.locks(goods, source), refreshOnly);
+        flushZones(player); // 1.4.0 (O, A4-07): a zone sync due this tick goes out before the store opens
         send(player, new StoreOpenPayload(source, goods, prices));
     }
 
@@ -752,6 +944,10 @@ public final class ShopServer {
         if (evf < 1) dev.tcgshop.events.EventManager.purchaseFactor(player, p.source(), true); // uses up the event discount
         for (int i = 0; i < qty; i++) player.getInventory().placeItemBackInInventory(item.copyWithCount(1));
         ShopZones.get(player.serverLevel()).addCost(player.getUUID(), total);
+        ShopZones.Zone here = ShopZones.get(player.serverLevel()).at(player.blockPosition()); // 1.3.5 (F4): stock bought standing in your shop
+        if (here != null && here.canManage(player.getUUID()))
+            SalesHistory.log(player.getServer(), here, SalesHistory.BUY, item.copyWithCount(qty), total, "", SalesHistory.managerKind(here, player),
+                    player.getGameProfile().getName(), "supplier");
         player.displayClientMessage(Component.translatable("tcgshop.store.bought", qty, item.getHoverName(),
                 Component.literal(PriceService.format(total)).withStyle(ChatFormatting.GOLD)), false);
         player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6f, 1.2f);
@@ -761,18 +957,47 @@ public final class ShopServer {
 
     // ------------------------------------------------------------------ zone sync
 
+    /**
+     * 1.4.0 (O, A4-07/A6-04): players owed a zone sync by {@link #syncZones(MinecraftServer)} this tick. Every sale, deal
+     * or staff change used to rebuild and send every online player's zones at once (several times a tick in a busy shop);
+     * now they are sent once, at the end of the same server tick ({@link #flushZones(MinecraftServer)}), with the data as
+     * it is then. A player's own {@link #syncZones(ServerPlayer)} and {@link #flushZones(ServerPlayer)} (called before a
+     * window opens) send theirs right away, so a window never arrives before the zones it may read.
+     */
+    private static final java.util.Set<UUID> ZONES_PENDING = new java.util.LinkedHashSet<>();
+    private static boolean zoneFlushRegistered;
+
+    /** Every online player's zones are sent at the end of this server tick (once, however many calls). */
     public static void syncZones(MinecraftServer server) {
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) syncZones(p);
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) ZONES_PENDING.add(p.getUUID());
+    }
+
+    /** 1.4.0 (O, A4-07): sends this player's zone sync now if one is due this tick (before a window opens). */
+    public static void flushZones(ServerPlayer player) {
+        if (ZONES_PENDING.contains(player.getUUID())) syncZones(player);
+    }
+
+    /** 1.4.0 (O, A4-07): end of the server tick: the zone syncs due, in the player list's order (as the old loop sent them). */
+    private static void flushZones(MinecraftServer server) {
+        if (ZONES_PENDING.isEmpty()) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) if (ZONES_PENDING.contains(p.getUUID())) syncZones(p);
+        ZONES_PENDING.clear(); // players who left meanwhile
+    }
+
+    /** 1.4.0 (O, A4-07): is a zone sync due for this player this tick? (selftest) */
+    public static boolean zonesPending(ServerPlayer player) {
+        return ZONES_PENDING.contains(player.getUUID());
     }
 
     public static void syncZones(ServerPlayer player) {
+        ZONES_PENDING.remove(player.getUUID()); // this sync carries everything a pending one would
         ShopZones zones = ShopZones.get(player.serverLevel());
         CompoundTag root = new CompoundTag();
         ListTag list = new ListTag();
         for (ShopZones.Zone z : zones.all()) list.add(zoneSync(player, z));
         // 1.1: the owner's dormant shops (core removed), from every dimension, for the phone (till, abandon)
         for (ServerLevel w : player.getServer().getAllLevels())
-            for (ShopZones.Zone z : ShopZones.get(w).dormant()) if (z.owner.equals(player.getUUID())) list.add(zoneSync(player, z));
+            for (ShopZones.Zone z : ShopZones.get(w).dormant()) if (z.canManage(player.getUUID())) list.add(zoneSync(player, z)); // 1.2: partners too
         root.put("zones", list);
         root.putLong("myCosts", zones.costs(player.getUUID()));
         root.putLong("myRevenue", zones.revenue(player.getUUID()));
@@ -794,7 +1019,7 @@ public final class ShopServer {
         // 1.1: open / closed is public (visitors' goggles show it); dormant only reaches the owner (see syncZones)
         if (z.closed) c.putBoolean("closed", true);
         if (z.dormant) c.putBoolean("dormant", true);
-        if (z.owner.equals(player.getUUID())) { // details only for the owner
+        if (z.canManage(player.getUUID())) { // details only for the owner and partners (1.2)
             c.putBoolean("cashier", z.cashier);
             c.putBoolean("guard", z.guard);
             c.putString("cashier_name", z.cashierName);
@@ -805,8 +1030,41 @@ public final class ShopServer {
             ex.putBoolean("day", isDayShift(player.serverLevel()));
             // 1.1 staff update: guards (count, names), upgrade levels, theft risk and the goggles' bars
             ex.putInt("guards", z.guardCount());
-            ex.putInt("guards_max", maxGuards());
-            for (int i = 0; i < 3; i++) ex.putString("guard_name_" + i, z.guardNameOf(i));
+            ex.putInt("guards_max", guardCap(z)); // 1.2: what this shop's tier allows
+            for (int i = 0; i < 5; i++) ex.putString("guard_name_" + i, z.guardNameOf(i));
+            // 1.2: cashiers (up to 5), janitors and partners
+            ex.putInt("cashiers", z.cashierCount());
+            ex.putInt("cashiers_max", cashierCap(z));
+            for (int i = 0; i < 5; i++) if (z.hasCashier(i)) ex.putString("cashier_name_" + i, z.cashierNameOf(i));
+            ex.putInt("janitors", z.janitorCount());
+            ex.putInt("janitors_max", janitorCap(z));
+            ListTag jn = new ListTag();
+            for (String n : z.janitors) jn.add(net.minecraft.nbt.StringTag.valueOf(n));
+            ex.put("janitor_names", jn);
+            ex.putIntArray("jup", JanitorUpgrades.levels(player.getServer(), z.id).clone());
+            ex.putLong("janitor_hire", JANITOR_HIRE);
+            ex.putLong("janitor_wage", JANITOR_WAGE);
+            ex.putLong("daily_wages", dailyWages(z)); // 1.2: with the raises (StaffRaises)
+            ex.put("staff_pay", StaffRaises.payTag(z)); // 1.2: each employee's wage, raise and morale (phone staff app)
+            ListTag pl = new ListTag();
+            if (ShopZones.Zone.partnersOn()) z.partners.forEach((u, n) -> { // off: stored partners are suspended
+                CompoundTag pc = new CompoundTag();
+                pc.putUUID("id", u);
+                pc.putString("name", n);
+                pl.add(pc);
+            });
+            ex.put("partners", pl);
+            ex.putInt("partners_max", dev.tcgshop.EconomyConfig.INSTANCE.maxPartners);
+            ex.putBoolean("is_owner", z.owner.equals(player.getUUID()));
+            if (!z.dormant) { // 1.2 (D5): the phone's direct upgrade button (next tier, price, why not)
+                ShopOpenClose.Found uf = ShopOpenClose.find(player.getServer(), z.id);
+                if (uf != null) {
+                    CoreUpgrade.putInfo(ex, uf.zones(), z);
+                    dev.tcgshop.lategame.size.ShopSizes.putInfo(ex, uf.world(), uf.zones(), z); // 1.3 (C1): the phone's size selector
+                    dev.tcgshop.lategame.hall.CustomersHall.putInfo(ex, uf.world(), z); // 1.4.0 (H): halls N/max + arrivals today (Manager Glasses)
+                }
+            }
+
             ex.putIntArray("gup", GuardUpgrades.levels(player.getServer(), z.id).clone());
             ex.putIntArray("cup", CashierUpgrades.levels(player.getServer(), z.id).clone());
             ex.putInt("theft", (int) Math.round(ShopLife.theftChance(player.getServer(), z) * 1000));

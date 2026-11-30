@@ -350,9 +350,7 @@ public class ScalperEntity extends Monster implements TcgNpc, dev.tcgshop.compat
     }
 
     private void makeOffer(ServerPlayer p) {
-        List<Item> sealed = new ArrayList<>();
-        for (ResourceLocation id : BuiltInRegistries.ITEM.keySet())
-            if (CardInfo.NS.equals(id.getNamespace()) && id.getPath().contains("/sealed_") && !dev.tcgshop.shop.PackLock.locked(id)) sealed.add(BuiltInRegistries.ITEM.get(id));
+        List<Item> sealed = CardPools.unlockedSealedItems(); // 1.4.0 (O, B3): cached registry scan, lock applied live
         if (sealed.isEmpty()) return;
         Item pick = sealed.get(random.nextInt(sealed.size()));
         offerPack = BuiltInRegistries.ITEM.getKey(pick);

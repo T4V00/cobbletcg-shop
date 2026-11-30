@@ -84,6 +84,11 @@ public class ShopZones extends SavedData {
         /** 1.1 (cleanliness update): grime from foot traffic (0-100) and the droppings on the floor (block positions). See Cleanliness. */
         public int grime;
         public final java.util.Set<Long> poops = new java.util.LinkedHashSet<>();
+        /**
+         * 1.2 (lucky mop): the droppings that appeared naturally (customers / Pokemon, Cleanliness.tick; ext "poops_n"). Only
+         * these can pop out a pack when a player mops them; droppings placed by commands, events or tests never roll.
+         */
+        public final java.util.Set<Long> naturalPoops = new java.util.HashSet<>();
         /** 1.1: graffiti on the shop's walls (block positions, GraffitiBlock) and floor-mess incidents seen on the last tick (not saved). */
         public final java.util.Set<Long> graffiti = new java.util.LinkedHashSet<>();
         public int floorDirt;
@@ -150,20 +155,107 @@ public class ShopZones extends SavedData {
         public int extraGuards;
         /** 1.1: market value of the stock on the shop's displays, last seen by ShopLife (ext "stock_v"; for the Ranking capital). */
         public long stockValue;
-        public final String[] extraGuardNames = {"", ""};
+        /** 1.2: guard slots 1-4 (index 0-3; 1.1 saves used the first two only). */
+        public final String[] extraGuardNames = {"", "", "", ""};
+        /** 1.2 (staff caps): cashiers hired beyond the two registers' posts (0-3, ext "cashiers_extra"; slots 2-4) and their names. */
+        public int extraCashiers;
+        public final String[] extraCashierNames = {"", "", ""};
+        /** 1.2: janitors hired (ext "janitor_names", one entry per janitor, slot = index). See JanitorEntity. */
+        public final java.util.List<String> janitors = new java.util.ArrayList<>();
+        /**
+         * 1.2: shop partners (ext "partners"): player uuid -> last known name. A partner manages the shop exactly like the
+         * owner ({@link #canManage}) except the owner-only actions: adding / removing partners, abandoning the dormant shop,
+         * restoring it with its core item and breaking / picking up the core (see ShopServer.partnerAction).
+         */
+        public final java.util.LinkedHashMap<UUID, String> partners = new java.util.LinkedHashMap<>();
+        /**
+         * 1.2 (raise requests): per-employee record (seniority, permanent raise, morale, declines, pending request), keyed by
+         * StaffRaises.key(role, name); ext "staff_mood", only written when not empty. See StaffRaises.
+         */
+        public final java.util.LinkedHashMap<String, StaffRaises.Mood> staffMood = new java.util.LinkedHashMap<>();
 
-        /** Guards hired (0-3). */
-        public int guardCount() { return guard ? 1 + Math.max(0, Math.min(2, extraGuards)) : 0; }
+        /** 1.2: the owner or one of the shop's partners (the single permission check of the mod). */
+        public boolean canManage(@Nullable UUID player) {
+            return player != null && (owner.equals(player) || isPartner(player));
+        }
+
+        public boolean isPartner(@Nullable UUID player) { return player != null && partnersOn() && partners.containsKey(player); }
+
+        /** 1.2: stored partners count only while partners are on (maxPartners > 0); turning them off suspends their rights. */
+        public static boolean partnersOn() { return dev.tcgshop.EconomyConfig.INSTANCE.maxPartners > 0; }
+
+        /** Guards hired (0-5). */
+        public int guardCount() { return guard ? 1 + Math.max(0, Math.min(extraGuardNames.length, extraGuards)) : 0; }
+
+        /** 1.2: is the cashier post `slot` (0-4) filled? Slots 0-1 are the classic {@link #cashier} / {@link #cashier2}. */
+        public boolean hasCashier(int slot) {
+            return slot == 0 ? cashier : slot == 1 ? cashier2 : slot >= 2 && slot - 2 < Math.min(extraCashierNames.length, extraCashiers);
+        }
+
+        /** 1.2: cashiers hired (0-5). */
+        public int cashierCount() {
+            return (cashier ? 1 : 0) + (cashier2 ? 1 : 0) + Math.max(0, Math.min(extraCashierNames.length, extraCashiers));
+        }
+
+        /** 1.2: name of the cashier in `slot` (0-4). */
+        public String cashierNameOf(int slot) {
+            return slot <= 0 ? cashierName : slot == 1 ? cashier2Name : slot - 2 < extraCashierNames.length ? extraCashierNames[slot - 2] : "";
+        }
+
+        /** 1.2: highest cashier slot that is filled (-1 = none). */
+        public int lastCashierSlot() {
+            for (int s = 1 + extraCashierNames.length; s >= 0; s--) if (hasCashier(s)) return s;
+            return -1;
+        }
+
+        /**
+         * 1.2: hires one more cashier: the first free register post (0, 1), then the extra posts 2-4 (only once both
+         * registers are staffed, so extra cashiers always imply cashier + cashier2). Returns its slot or -1 when full.
+         */
+        public int addCashier(String name) {
+            if (!cashier) { cashier = true; cashierName = name; return 0; }
+            if (!cashier2) { cashier2 = true; cashier2Name = name; return 1; }
+            if (extraCashiers >= extraCashierNames.length) return -1;
+            extraCashierNames[extraCashiers] = name;
+            return 2 + extraCashiers++;
+        }
+
+        /**
+         * 1.2: removes the cashier of `slot`. Extra cashiers move down to fill the gap (the entities are respawned by the
+         * shift tick). Returns the removed cashier's name ("" = nobody there).
+         */
+        public String removeCashier(int slot) {
+            if (!hasCashier(slot)) return "";
+            String who = cashierNameOf(slot);
+            if (slot >= 2) {
+                int i = slot - 2;
+                for (int k = i; k < extraCashierNames.length - 1; k++) extraCashierNames[k] = extraCashierNames[k + 1];
+                extraCashierNames[extraCashierNames.length - 1] = "";
+                extraCashiers--;
+                return who;
+            }
+            if (extraCashiers > 0) { // the last extra cashier takes over the register post
+                String moved = extraCashierNames[extraCashiers - 1];
+                extraCashierNames[--extraCashiers] = "";
+                if (slot == 0) cashierName = moved; else cashier2Name = moved;
+                return who;
+            }
+            if (slot == 0) cashier = false; else cashier2 = false;
+            return who;
+        }
+
+        /** 1.2: janitors hired. */
+        public int janitorCount() { return janitors.size(); }
 
         /** Name of the guard in `slot` (0-2). */
         public String guardNameOf(int slot) {
             return slot <= 0 ? guardName : slot - 1 < extraGuardNames.length ? extraGuardNames[slot - 1] : "";
         }
 
-        /** Hires one more guard (the next free slot). Returns its slot, or -1 when there are already 3. */
+        /** Hires one more guard (the next free slot). Returns its slot, or -1 when there are already 5. */
         public int addGuard(String name) {
             if (!guard) { guard = true; guardName = name; extraGuards = 0; return 0; }
-            if (extraGuards >= 2) return -1;
+            if (extraGuards >= extraGuardNames.length) return -1;
             extraGuardNames[extraGuards] = name;
             return 1 + extraGuards++;
         }
@@ -184,7 +276,7 @@ public class ShopZones extends SavedData {
             guard = !left.isEmpty();
             guardName = guard ? left.get(0) : guardName;
             extraGuards = Math.max(0, left.size() - 1);
-            for (int i = 0; i < 2; i++) extraGuardNames[i] = i + 1 < left.size() ? left.get(i + 1) : "";
+            for (int i = 0; i < extraGuardNames.length; i++) extraGuardNames[i] = i + 1 < left.size() ? left.get(i + 1) : "";
             return who;
         }
 
@@ -358,12 +450,36 @@ public class ShopZones extends SavedData {
             if (frozenAt >= 0) x.putLong("frozen_at", frozenAt);
             if (extraGuards > 0) { // 1.1: only written when set, so shops with one guard save as before
                 x.putInt("guards_extra", extraGuards);
-                x.putString("guard_name_1", extraGuardNames[0]);
-                x.putString("guard_name_2", extraGuardNames[1]);
+                for (int i = 0; i < extraGuardNames.length; i++) x.putString("guard_name_" + (i + 1), extraGuardNames[i]);
+            }
+            if (extraCashiers > 0) { // 1.2: only written when set, so shops with up to two cashiers save as before
+                x.putInt("cashiers_extra", extraCashiers);
+                for (int i = 0; i < extraCashierNames.length; i++) x.putString("cashier_name_" + (i + 2), extraCashierNames[i]);
+            }
+            if (!janitors.isEmpty()) { // 1.2 janitors
+                ListTag jl = new ListTag();
+                for (String n : janitors) jl.add(net.minecraft.nbt.StringTag.valueOf(n));
+                x.put("janitor_names", jl);
+            }
+            if (!partners.isEmpty()) { // 1.2 partners
+                ListTag pl = new ListTag();
+                partners.forEach((u, n) -> {
+                    CompoundTag pc = new CompoundTag();
+                    pc.putUUID("id", u);
+                    pc.putString("name", n == null ? "" : n);
+                    pl.add(pc);
+                });
+                x.put("partners", pl);
+            }
+            if (!staffMood.isEmpty()) { // 1.2 raise requests: only written when set
+                CompoundTag sm = new CompoundTag();
+                staffMood.forEach((k, m) -> sm.put(k, m.write()));
+                x.put("staff_mood", sm);
             }
             if (grime > 0) x.putInt("grime", grime); // 1.1 cleanliness: only written when set
             if (stockValue > 0) x.putLong("stock_v", stockValue); // 1.1 Ranking: only written when set
             if (!poops.isEmpty()) x.putLongArray("poops", poops.stream().mapToLong(Long::longValue).toArray());
+            if (!naturalPoops.isEmpty()) x.putLongArray("poops_n", naturalPoops.stream().filter(poops::contains).mapToLong(Long::longValue).toArray());
             if (!graffiti.isEmpty()) x.putLongArray("graffiti", graffiti.stream().mapToLong(Long::longValue).toArray());
             c.put("ext", x);
             return c;
@@ -429,11 +545,23 @@ public class ShopZones extends SavedData {
             z.closed = x.getBoolean("closed") || z.dormant;
             z.frozenAt = x.contains("frozen_at") ? x.getLong("frozen_at") : -1;
             z.stockValue = Math.max(0, x.getLong("stock_v"));
-            z.extraGuards = z.guard ? Math.max(0, Math.min(2, x.getInt("guards_extra"))) : 0; // 1.1: absent = one guard at most
-            z.extraGuardNames[0] = x.getString("guard_name_1");
-            z.extraGuardNames[1] = x.getString("guard_name_2");
+            z.extraGuards = z.guard ? Math.max(0, Math.min(z.extraGuardNames.length, x.getInt("guards_extra"))) : 0; // 1.1: absent = one guard at most
+            for (int i = 0; i < z.extraGuardNames.length; i++) z.extraGuardNames[i] = x.getString("guard_name_" + (i + 1));
+            // 1.2: extra cashiers only exist with both register posts filled
+            z.extraCashiers = z.cashier && z.cashier2 ? Math.max(0, Math.min(z.extraCashierNames.length, x.getInt("cashiers_extra"))) : 0;
+            for (int i = 0; i < z.extraCashierNames.length; i++) z.extraCashierNames[i] = x.getString("cashier_name_" + (i + 2));
+            ListTag jl = x.getList("janitor_names", net.minecraft.nbt.Tag.TAG_STRING);
+            for (int i = 0; i < jl.size() && i < 5; i++) z.janitors.add(jl.getString(i));
+            ListTag pl = x.getList("partners", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            for (int i = 0; i < pl.size(); i++) {
+                CompoundTag pc = pl.getCompound(i);
+                if (pc.hasUUID("id") && !pc.getUUID("id").equals(z.owner)) z.partners.put(pc.getUUID("id"), pc.getString("name"));
+            }
+            CompoundTag sm = x.getCompound("staff_mood"); // 1.2 raise requests: absent = no records yet
+            for (String k : sm.getAllKeys()) z.staffMood.put(k, StaffRaises.Mood.read(sm.getCompound(k)));
             z.grime = Math.max(0, Math.min(100, x.getInt("grime"))); // 1.1 cleanliness: absent = clean
             for (long l : x.getLongArray("poops")) z.poops.add(l);
+            for (long l : x.getLongArray("poops_n")) if (z.poops.contains(l)) z.naturalPoops.add(l); // 1.2: absent = none natural
             for (long l : x.getLongArray("graffiti")) z.graffiti.add(l);
             return z;
         }
@@ -573,6 +701,7 @@ public class ShopZones extends SavedData {
         dormant.remove(z);
         if (!z.core.equals(core)) { // moved: the droppings / graffiti of the old site are not in this shop any more
             z.poops.clear();
+            z.naturalPoops.clear();
             z.graffiti.clear();
             z.floorDirt = 0;
         }
@@ -588,6 +717,51 @@ public class ShopZones extends SavedData {
      * false on a dedicated server). Lets common code mirror server decisions on the client.
      */
     public static java.util.function.BiPredicate<net.minecraft.world.entity.player.Player, BlockPos> CLIENT_OWNS = (p, pos) -> false;
+
+    /** 1.2: may this player manage the shop (owner or partner)? False for a null player or zone. */
+    public static boolean canManage(@Nullable net.minecraft.world.entity.player.Player player, @Nullable Zone z) {
+        return player != null && z != null && z.canManage(player.getUUID());
+    }
+
+    /**
+     * 1.2: the closest online owner / partner of z in `world` within `range` blocks of its core (null = nobody). The shop
+     * "runs" (customers, droppings...) while any of them is around, not only the owner.
+     */
+    @Nullable
+    public static net.minecraft.server.level.ServerPlayer presentManager(ServerLevel world, Zone z, double range) {
+        net.minecraft.server.level.ServerPlayer best = null;
+        double bd = range * range;
+        net.minecraft.server.level.ServerPlayer o = world.getServer().getPlayerList().getPlayer(z.owner);
+        if (o != null && o.serverLevel() == world && o.distanceToSqr(z.core.getCenter()) <= bd) { best = o; bd = o.distanceToSqr(z.core.getCenter()); }
+        if (Zone.partnersOn()) for (UUID u : z.partners.keySet()) {
+            net.minecraft.server.level.ServerPlayer p = world.getServer().getPlayerList().getPlayer(u);
+            if (p == null || p.serverLevel() != world) continue;
+            double d = p.distanceToSqr(z.core.getCenter());
+            if (d <= bd) { bd = d; best = p; }
+        }
+        return best;
+    }
+
+    /** 1.2: every online owner / partner of z (any dimension), owner first. */
+    public static java.util.List<net.minecraft.server.level.ServerPlayer> onlineManagers(net.minecraft.server.MinecraftServer server, Zone z) {
+        java.util.List<net.minecraft.server.level.ServerPlayer> out = new ArrayList<>();
+        net.minecraft.server.level.ServerPlayer o = server.getPlayerList().getPlayer(z.owner);
+        if (o != null) out.add(o);
+        if (Zone.partnersOn()) for (UUID u : z.partners.keySet()) {
+            net.minecraft.server.level.ServerPlayer p = server.getPlayerList().getPlayer(u);
+            if (p != null) out.add(p);
+        }
+        return out;
+    }
+
+    /** 1.2: every shop (active and dormant, any dimension) this player is a partner of (not owner). */
+    public static List<Zone> partnerOf(net.minecraft.server.MinecraftServer server, UUID player) {
+        List<Zone> out = new ArrayList<>();
+        for (ServerLevel w : server.getAllLevels())
+            for (Zone z : get(w).allAndDormant()) if (z.isPartner(player)) out.add(z);
+        return out;
+    }
+
 
     @Nullable
     public Zone at(BlockPos pos) {

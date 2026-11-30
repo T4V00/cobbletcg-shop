@@ -121,7 +121,7 @@ public final class MessagesApp {
         Ui.button(ctx, x + 8 + bw, by, bw, 15, Component.translatable("tcgshop.msg.read_all"), mouseX, mouseY, anyUnread, 0xFF3A6FD8);
         if (anyUnread) sink.add(x + 8 + bw, by, bw, 15, PhoneAppsClient::readAll);
         boolean anyRead = false;
-        for (PhoneAppsClient.Msg m : PhoneAppsClient.inbox) if (m.read() && !(m.loanOffer() && m.offerState().isEmpty())) { anyRead = true; break; }
+        for (PhoneAppsClient.Msg m : PhoneAppsClient.inbox) if (m.read() && !m.pendingAnswer()) { anyRead = true; break; }
         Ui.button(ctx, x + 12 + bw * 2, by, bw, 15, Component.translatable("tcgshop.msg.clear"), mouseX, mouseY, anyRead, 0xFF7A2A3A);
         if (anyRead) sink.add(x + 12 + bw * 2, by, bw, 15, () -> { PhoneAppsClient.clearRead(); selected = -1; });
         // rows
@@ -148,8 +148,8 @@ public final class MessagesApp {
             Component from = m.from().copy().withStyle(ChatFormatting.BOLD);
             ctx.drawString(tr, Component.literal(Ui.ellipsis(from.getString(), w - 30 - ww)).withStyle(ChatFormatting.BOLD), x + 16, ry + 4,
                     m.gold() ? Ui.GOLD : m.read() ? 0xFFCCD2E6 : 0xFFFFFFFF, false);
-            String snippet = m.loanOffer() ? offerLine(m).getString() : m.body().getString();
-            ctx.drawString(tr, Ui.ellipsis(snippet.replace('\n', ' '), w - 24), x + 16, ry + 16, m.loanOffer() ? 0xFFFFE9A8 : 0xFF9A9FB8, false);
+            String snippet = m.loanOffer() ? offerLine(m).getString() : m.raiseRequest() ? raiseLine(m).getString() : m.body().getString();
+            ctx.drawString(tr, Ui.ellipsis(snippet.replace('\n', ' '), w - 24), x + 16, ry + 16, m.loanOffer() ? 0xFFFFE9A8 : m.raiseRequest() ? 0xFFB8E8FF : 0xFF9A9FB8, false);
             final long id = m.id();
             if (ry + rowH > top && ry < top + lh) sink.add(x + 3, Math.max(ry, top), w - 6, Math.min(rowH - 2, top + lh - Math.max(ry, top)), () -> open(id));
         }
@@ -187,6 +187,7 @@ public final class MessagesApp {
             ty += 10;
         }
         if (m.loanOffer()) ty = offerBox(ctx, m, x + 8, ty + 6, w - 16, mouseX, mouseY, sink);
+        if (m.raiseRequest()) ty = raiseBox(ctx, m, x + 8, ty + 6, w - 16, mouseX, mouseY, sink);
         ctx.disableScissor();
         // buttons
         String reply = m.replyTo();
@@ -199,12 +200,65 @@ public final class MessagesApp {
         Ui.button(ctx, x + w - 8 - bw, by, bw, 16, Component.translatable(armed ? "tcgshop.msg.delete_confirm" : "tcgshop.msg.delete"),
                 mouseX, mouseY, true, armed ? 0xFFB02020 : 0xFF7A2A3A);
         sink.add(x + w - 8 - bw, by, bw, 16, () -> {
-            boolean pendingOffer = m.loanOffer() && m.offerState().isEmpty();
+            boolean pendingOffer = m.pendingAnswer();
             if (pendingOffer && now() - armedDelete >= 3) { armedDelete = now(); return; } // deleting a live offer: confirm
             armedDelete = -10;
             PhoneAppsClient.delete(m.id());
             selected = -1;
         });
+    }
+
+    /** 1.2: list snippet of a raise request: "Ana asks for +5%" or its outcome. */
+    private static Component raiseLine(PhoneAppsClient.Msg m) {
+        String st = m.raiseState();
+        return st.isEmpty() ? Component.translatable("tcgshop.raise.snippet", m.extra().getString("name"), m.extra().getInt("pct"))
+                : Component.translatable("tcgshop.raise.state." + st, m.extra().getString("name"));
+    }
+
+    /**
+     * 1.2: raise request details (role, seniority, morale, current and new wage) with Accept / Decline / Counter-offer (half
+     * the raise; the success chance comes from the reader's charisma). Returns the y below it.
+     */
+    private int raiseBox(GuiGraphics ctx, PhoneAppsClient.Msg m, int x, int y, int w, int mouseX, int mouseY, UpgradesPanel.Sink sink) {
+        Font tr = tr();
+        var e = m.extra();
+        String st = m.raiseState();
+        int h = 66 + (st.isEmpty() ? 22 : 0);
+        Ui.rounded(ctx, x, y, w, h, 6, 0x55102A3A);
+        Ui.roundedOutline(ctx, x, y, w, h, 6, 0xFF4FB4FF);
+        int morale = e.getInt("morale");
+        String[][] rows = {
+                {"tcgshop.raise.row.who", e.getString("name") + " - " + Component.translatable("tcgshop.raise.role." + e.getString("role")).getString()},
+                {"tcgshop.raise.row.days", Component.translatable("tcgshop.msg.offer.days", e.getInt("days")).getString()},
+                {"tcgshop.raise.row.morale", morale + "%"},
+                {"tcgshop.raise.row.wage", PriceService.format(e.getLong("old")) + " > " + PriceService.format(e.getLong("new")) + " (+" + e.getInt("pct") + "%)"},
+                {"tcgshop.raise.row.counter", PriceService.format(e.getLong("cnew")) + " (+" + e.getInt("cpct") + "%, " + e.getInt("cch") + "%)"}};
+        int ry = y + 5;
+        for (String[] r : rows) {
+            Component label = Component.translatable(r[0]);
+            ctx.drawString(tr, label, x + 8, ry, 0xFFB8D0E0, false);
+            String v = Ui.ellipsis(r[1], Math.max(20, w - 20 - tr.width(label)));
+            int color = r[0].endsWith("morale") ? (morale >= 60 ? 0xFF6BE07B : morale >= 30 ? 0xFFFFD34D : 0xFFFF7A6B) : Ui.GOLD;
+            ctx.drawString(tr, v, x + w - 8 - tr.width(v), ry, color, false);
+            ry += 11;
+        }
+        Component status = st.isEmpty() ? Component.translatable("tcgshop.raise.expires", e.getLong("exp") + 1)
+                : e.contains("by") ? Component.translatable("tcgshop.raise.state_by." + st, e.getString("by"), e.getInt("fin"))
+                : Component.translatable("tcgshop.raise.state." + st, e.getString("name"));
+        ctx.drawString(tr, Ui.ellipsis(status.getString(), w - 16), x + 8, ry + 2,
+                st.isEmpty() ? 0xFFAAB0C8 : st.equals("accepted") || st.equals("countered") ? 0xFF6BE07B : 0xFFFF9F6B, false);
+        if (st.isEmpty()) {
+            int bw = (w - 24) / 3, bby = y + h - 20;
+            Ui.button(ctx, x + 8, bby, bw, 16, Component.translatable("tcgshop.raise.accept"), mouseX, mouseY, true, 0xFF2E8A4A);
+            sink.add(x + 8, bby, bw, 16, () -> PhoneAppsClient.answerRaise(m.id(), "accept"));
+            Ui.button(ctx, x + 12 + bw, bby, bw, 16, Component.translatable("tcgshop.raise.counter"), mouseX, mouseY, true, 0xFF8A4FD0);
+            sink.add(x + 12 + bw, bby, bw, 16, () -> PhoneAppsClient.answerRaise(m.id(), "counter"));
+            Ui.button(ctx, x + 16 + bw * 2, bby, bw, 16, Component.translatable("tcgshop.raise.decline"), mouseX, mouseY, true, 0xFF7A2A3A);
+            sink.add(x + 16 + bw * 2, bby, bw, 16, () -> PhoneAppsClient.answerRaise(m.id(), "decline"));
+            if (Ui.in(mouseX, mouseY, x + 12 + bw, bby, bw, 16))
+                ctx.renderTooltip(tr, tr.split(Component.translatable("tcgshop.raise.counter_tip", e.getInt("cpct"), e.getInt("cch")), 200), mouseX, mouseY);
+        }
+        return y + h + 4;
     }
 
     /** Loan offer details and its Accept / Decline buttons. Returns the y below it. */

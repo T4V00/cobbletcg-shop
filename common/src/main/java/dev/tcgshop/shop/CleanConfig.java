@@ -77,6 +77,30 @@ public class CleanConfig {
     /** A puff also erases the nearest graffiti of its shop within this many blocks. */
     public int sprayGraffitiRange = 10;
 
+    // ---- 1.2: smelly customers
+    /** Ticks between two sweeps that freshen every smelly customer inside the shop (60 = 3 s). */
+    public int customerDeodorizeInterval = 60;
+    /** Freshener charges one sweep uses when it freshened at least one customer (taken from the fullest can; 0 = free). */
+    public int freshenerCustomerCharge = 1;
+    /** Seconds the handheld deodorant spray keeps freshening every smelly customer in the shop after one use (0 = only the spray cone). */
+    public int sprayCloudSeconds = 30;
+    /** 1.2 lucky mop: chance that a dropping that appeared naturally pops out a cheap booster pack when a player mops it away. */
+    public double luckyMopChance = 0.01;
+
+    // ---- 1.3.5 (F2): the cleaning robot (CleaningRobot)
+    /** Furniture Seller / phone Furniture app price of the cleaning robot (the same everywhere: no seller or delivery factor). */
+    public long robotPrice = 50_000_000L;
+    /** Real-life seconds between two cleanings (wall clock: unaffected by /tick, lag or the game's day speed). */
+    public int robotIntervalSeconds = 600;
+
+    // ---- 1.3.5 (F5): the Pokemon repeller (PokemonRepeller)
+    /** false = every repeller stays idle (wild Pokemon are left alone). */
+    public boolean repellerEnabled = true;
+    /** Furniture Seller / phone Furniture app price of the Pokemon repeller (the same everywhere). */
+    public long repellerPrice = 50_000_000L;
+    /** Blocks around the shop's zone (every direction) that the repeller also keeps free of wild Pokemon. */
+    public int repellerMargin = 16;
+
     private void sanitize() {
         smellWeight = clampD(smellWeight, 0, 2);
         grimeWeight = clampD(grimeWeight, 0, 2);
@@ -98,6 +122,14 @@ public class CleanConfig {
         graffitiChance = clampD(graffitiChance, 0, 1);
         graffitiMax = Math.max(0, Math.min(16, graffitiMax));
         sprayGraffitiRange = Math.max(0, Math.min(32, sprayGraffitiRange));
+        customerDeodorizeInterval = Math.max(20, Math.min(1200, customerDeodorizeInterval));
+        freshenerCustomerCharge = Math.max(0, Math.min(10, freshenerCustomerCharge));
+        sprayCloudSeconds = Math.max(0, Math.min(600, sprayCloudSeconds));
+        luckyMopChance = clampD(luckyMopChance, 0, 1);
+        robotPrice = Math.max(1L, Math.min(1_000_000_000_000L, robotPrice));
+        robotIntervalSeconds = Math.max(30, Math.min(86_400, robotIntervalSeconds));
+        repellerPrice = Math.max(1L, Math.min(1_000_000_000_000L, repellerPrice));
+        repellerMargin = Math.max(0, Math.min(64, repellerMargin));
         _help = new LinkedHashMap<>();
         _help.put("apply", "Edit this file and run /tcgshop reload (operator) or restart. Item prices: config/tcgshop-economy.json itemPrices "
                 + "(tcgshop:wall_freshener, tcgshop:wide_door, tcgshop:potted_palm...).");
@@ -114,6 +146,26 @@ public class CleanConfig {
         _help.put("spray*", "Wall air freshener: every sprayInterval ticks it removes spraySmell smell and sprayGrime grime and erases the nearest graffiti "
                 + "within sprayGraffitiRange blocks, using one charge (240 per can; refill with the deodorant spray). Only works inside a shop; "
                 + "at most sprayMaxPerShop per shop.");
+        _help.put("customerDeodorizeInterval/freshenerCustomerCharge/sprayCloudSeconds", "1.2: every customerDeodorizeInterval ticks (60 = 3 s) "
+                + "every smelly customer inside the shop is freshened when the shop has a wall freshener with charges (one sweep that freshens "
+                + "someone uses freshenerCustomerCharge charges of the fullest can) or while the deodorant spray's cloud lasts (sprayCloudSeconds "
+                + "after each use of the spray inside the shop, no extra uses).");
+        _help.put("luckyMopChance", "1.2: chance (0.01 = 1 %) that a dropping that appeared on its own (customers, Pokemon) pops out a booster pack "
+                + "from the cheapest sets when a player cleans it with the mop. Janitors never get it; droppings from commands or events never roll. 0 = off.");
+        _help.put("robotPrice/robotIntervalSeconds", "1.3.5: the Cleaning Robot (tcgshop:cleaning_robot), sold by the Furniture Seller and the "
+                + "phone's Furniture app for robotPrice (default 50,000,000; same price at both, a fixed itemPrices entry overrides it). Placed inside "
+                + "a shop its placer owns or is a partner of, every robotIntervalSeconds REAL seconds (default 600 = 10 minutes, 30 - 86400; wall clock, "
+                + "/tick and lag don't change it) it cleans EVERYTHING dirty in that shop within 3 seconds: droppings, graffiti, floor-mess incidents, "
+                + "grime and bad smell (and freshens smelly customers), wherever they are in the zone. One robot per shop: extra ones stay idle. "
+                + "The Manager Goggles show its countdown (above the robot and in the goggles panel). The next run time is saved with the robot.");
+        _help.put("repellerEnabled/repellerPrice/repellerMargin", "1.3.5: the Pokemon Repeller (tcgshop:pokemon_repeller), sold by the Furniture "
+                + "Seller and the phone's Furniture app for repellerPrice (default 50,000,000; same price at both, a fixed itemPrices entry overrides it). "
+                + "Placed inside a shop its placer owns or is a partner of, it keeps WILD Cobblemon Pokemon out of the shop and repellerMargin blocks "
+                + "around it (default 16, 0 - 64, every direction): they are sent walking away, the ones stuck inside the shop for 8 s (or in the area "
+                + "for 30 s) are despawned with a puff (no drops), and wild ones that spawn in the area are removed at once. It never touches owned, "
+                + "sent-out or battling Pokemon, ones in a battle, ridden / leashed ones, anything with a name tag or nickname, or the mod's own "
+                + "Pokemon (event Pokemon, mascots, ranch residents). One per shop: extra ones stay idle. Without Cobblemon installed it has nothing "
+                + "to do. repellerEnabled false = every repeller stays idle.");
     }
 
     private static double clampD(double v, double lo, double hi) {

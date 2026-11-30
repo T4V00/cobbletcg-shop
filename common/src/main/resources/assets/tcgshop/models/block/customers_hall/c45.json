@@ -1,0 +1,49 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "tcgshop:block/hall_marble",
+    "floor": "tcgshop:block/hall_floor",
+    "trim": "tcgshop:block/hall_trim",
+    "marble": "tcgshop:block/hall_marble",
+    "gold": "tcgshop:block/hall_gold",
+    "lamp": "tcgshop:block/hall_lamp",
+    "plinth": "tcgshop:block/hall_plinth",
+    "rope": "tcgshop:block/hall_rope",
+    "brass": "tcgshop:block/hall_brass"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#floor",
+          "uv": [
+            8.0,
+            8.0,
+            9.6,
+            9.6
+          ]
+        },
+        "down": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

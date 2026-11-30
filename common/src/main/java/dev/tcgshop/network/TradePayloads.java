@@ -32,10 +32,17 @@ public final class TradePayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
-    /** C→S: confirm (true) or cancel the trade (false). */
-    public record Answer(boolean confirm) implements CustomPacketPayload {
+    /**
+     * C→S: confirm (true) or cancel the trade (false). 1.2: a confirm carries the two cards the player saw (mine, theirs);
+     * the server only confirms if the table still holds exactly those (no swap while the summary was open).
+     */
+    public record Answer(boolean confirm, ItemStack mine, ItemStack theirs) implements CustomPacketPayload {
         public static final Type<Answer> ID = id("trade_answer");
-        public static final StreamCodec<RegistryFriendlyByteBuf, Answer> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Answer::confirm, Answer::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, Answer> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Answer::confirm,
+                ItemStack.OPTIONAL_STREAM_CODEC, Answer::mine, ItemStack.OPTIONAL_STREAM_CODEC, Answer::theirs, Answer::new);
+
+        public static Answer cancel() { return new Answer(false, ItemStack.EMPTY, ItemStack.EMPTY); }
+
         @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 

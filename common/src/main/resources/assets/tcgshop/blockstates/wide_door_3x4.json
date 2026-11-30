@@ -1,0 +1,772 @@
+{
+ "variants": {
+  "col=0,facing=north,moving=false,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r0",
+   "y": 0
+  },
+  "col=0,facing=north,moving=true,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_frame_l_lower",
+   "y": 0
+  },
+  "col=0,facing=north,moving=false,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_l_lower",
+   "y": 0
+  },
+  "col=0,facing=north,moving=true,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_l_lower",
+   "y": 0
+  },
+  "col=0,facing=north,moving=false,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r1",
+   "y": 0
+  },
+  "col=0,facing=north,moving=true,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 0
+  },
+  "col=0,facing=north,moving=false,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 0
+  },
+  "col=0,facing=north,moving=true,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 0
+  },
+  "col=0,facing=north,moving=false,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r2",
+   "y": 0
+  },
+  "col=0,facing=north,moving=true,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 0
+  },
+  "col=0,facing=north,moving=false,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 0
+  },
+  "col=0,facing=north,moving=true,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 0
+  },
+  "col=0,facing=north,moving=false,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r3",
+   "y": 0
+  },
+  "col=0,facing=north,moving=true,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_frame_l_upper",
+   "y": 0
+  },
+  "col=0,facing=north,moving=false,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_l_upper",
+   "y": 0
+  },
+  "col=0,facing=north,moving=true,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_l_upper",
+   "y": 0
+  },
+  "col=1,facing=north,moving=false,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r0",
+   "y": 0
+  },
+  "col=1,facing=north,moving=true,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_frame_m_lower",
+   "y": 0
+  },
+  "col=1,facing=north,moving=false,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_m_lower",
+   "y": 0
+  },
+  "col=1,facing=north,moving=true,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_m_lower",
+   "y": 0
+  },
+  "col=1,facing=north,moving=false,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r1",
+   "y": 0
+  },
+  "col=1,facing=north,moving=true,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 0
+  },
+  "col=1,facing=north,moving=false,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 0
+  },
+  "col=1,facing=north,moving=true,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 0
+  },
+  "col=1,facing=north,moving=false,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r2",
+   "y": 0
+  },
+  "col=1,facing=north,moving=true,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 0
+  },
+  "col=1,facing=north,moving=false,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 0
+  },
+  "col=1,facing=north,moving=true,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 0
+  },
+  "col=1,facing=north,moving=false,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r3",
+   "y": 0
+  },
+  "col=1,facing=north,moving=true,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_frame_m_upper",
+   "y": 0
+  },
+  "col=1,facing=north,moving=false,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_m_upper",
+   "y": 0
+  },
+  "col=1,facing=north,moving=true,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_m_upper",
+   "y": 0
+  },
+  "col=2,facing=north,moving=false,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r0",
+   "y": 0
+  },
+  "col=2,facing=north,moving=true,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_frame_r_lower",
+   "y": 0
+  },
+  "col=2,facing=north,moving=false,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_r_lower",
+   "y": 0
+  },
+  "col=2,facing=north,moving=true,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_r_lower",
+   "y": 0
+  },
+  "col=2,facing=north,moving=false,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r1",
+   "y": 0
+  },
+  "col=2,facing=north,moving=true,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 0
+  },
+  "col=2,facing=north,moving=false,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 0
+  },
+  "col=2,facing=north,moving=true,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 0
+  },
+  "col=2,facing=north,moving=false,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r2",
+   "y": 0
+  },
+  "col=2,facing=north,moving=true,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 0
+  },
+  "col=2,facing=north,moving=false,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 0
+  },
+  "col=2,facing=north,moving=true,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 0
+  },
+  "col=2,facing=north,moving=false,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r3",
+   "y": 0
+  },
+  "col=2,facing=north,moving=true,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_frame_r_upper",
+   "y": 0
+  },
+  "col=2,facing=north,moving=false,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_r_upper",
+   "y": 0
+  },
+  "col=2,facing=north,moving=true,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_r_upper",
+   "y": 0
+  },
+  "col=0,facing=east,moving=false,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r0",
+   "y": 90
+  },
+  "col=0,facing=east,moving=true,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_frame_l_lower",
+   "y": 90
+  },
+  "col=0,facing=east,moving=false,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_l_lower",
+   "y": 90
+  },
+  "col=0,facing=east,moving=true,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_l_lower",
+   "y": 90
+  },
+  "col=0,facing=east,moving=false,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r1",
+   "y": 90
+  },
+  "col=0,facing=east,moving=true,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 90
+  },
+  "col=0,facing=east,moving=false,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 90
+  },
+  "col=0,facing=east,moving=true,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 90
+  },
+  "col=0,facing=east,moving=false,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r2",
+   "y": 90
+  },
+  "col=0,facing=east,moving=true,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 90
+  },
+  "col=0,facing=east,moving=false,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 90
+  },
+  "col=0,facing=east,moving=true,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 90
+  },
+  "col=0,facing=east,moving=false,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r3",
+   "y": 90
+  },
+  "col=0,facing=east,moving=true,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_frame_l_upper",
+   "y": 90
+  },
+  "col=0,facing=east,moving=false,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_l_upper",
+   "y": 90
+  },
+  "col=0,facing=east,moving=true,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_l_upper",
+   "y": 90
+  },
+  "col=1,facing=east,moving=false,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r0",
+   "y": 90
+  },
+  "col=1,facing=east,moving=true,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_frame_m_lower",
+   "y": 90
+  },
+  "col=1,facing=east,moving=false,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_m_lower",
+   "y": 90
+  },
+  "col=1,facing=east,moving=true,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_m_lower",
+   "y": 90
+  },
+  "col=1,facing=east,moving=false,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r1",
+   "y": 90
+  },
+  "col=1,facing=east,moving=true,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 90
+  },
+  "col=1,facing=east,moving=false,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 90
+  },
+  "col=1,facing=east,moving=true,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 90
+  },
+  "col=1,facing=east,moving=false,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r2",
+   "y": 90
+  },
+  "col=1,facing=east,moving=true,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 90
+  },
+  "col=1,facing=east,moving=false,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 90
+  },
+  "col=1,facing=east,moving=true,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 90
+  },
+  "col=1,facing=east,moving=false,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r3",
+   "y": 90
+  },
+  "col=1,facing=east,moving=true,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_frame_m_upper",
+   "y": 90
+  },
+  "col=1,facing=east,moving=false,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_m_upper",
+   "y": 90
+  },
+  "col=1,facing=east,moving=true,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_m_upper",
+   "y": 90
+  },
+  "col=2,facing=east,moving=false,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r0",
+   "y": 90
+  },
+  "col=2,facing=east,moving=true,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_frame_r_lower",
+   "y": 90
+  },
+  "col=2,facing=east,moving=false,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_r_lower",
+   "y": 90
+  },
+  "col=2,facing=east,moving=true,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_r_lower",
+   "y": 90
+  },
+  "col=2,facing=east,moving=false,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r1",
+   "y": 90
+  },
+  "col=2,facing=east,moving=true,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 90
+  },
+  "col=2,facing=east,moving=false,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 90
+  },
+  "col=2,facing=east,moving=true,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 90
+  },
+  "col=2,facing=east,moving=false,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r2",
+   "y": 90
+  },
+  "col=2,facing=east,moving=true,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 90
+  },
+  "col=2,facing=east,moving=false,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 90
+  },
+  "col=2,facing=east,moving=true,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 90
+  },
+  "col=2,facing=east,moving=false,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r3",
+   "y": 90
+  },
+  "col=2,facing=east,moving=true,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_frame_r_upper",
+   "y": 90
+  },
+  "col=2,facing=east,moving=false,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_r_upper",
+   "y": 90
+  },
+  "col=2,facing=east,moving=true,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_r_upper",
+   "y": 90
+  },
+  "col=0,facing=south,moving=false,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r0",
+   "y": 180
+  },
+  "col=0,facing=south,moving=true,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_frame_l_lower",
+   "y": 180
+  },
+  "col=0,facing=south,moving=false,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_l_lower",
+   "y": 180
+  },
+  "col=0,facing=south,moving=true,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_l_lower",
+   "y": 180
+  },
+  "col=0,facing=south,moving=false,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r1",
+   "y": 180
+  },
+  "col=0,facing=south,moving=true,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 180
+  },
+  "col=0,facing=south,moving=false,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 180
+  },
+  "col=0,facing=south,moving=true,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 180
+  },
+  "col=0,facing=south,moving=false,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r2",
+   "y": 180
+  },
+  "col=0,facing=south,moving=true,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 180
+  },
+  "col=0,facing=south,moving=false,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 180
+  },
+  "col=0,facing=south,moving=true,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 180
+  },
+  "col=0,facing=south,moving=false,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r3",
+   "y": 180
+  },
+  "col=0,facing=south,moving=true,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_frame_l_upper",
+   "y": 180
+  },
+  "col=0,facing=south,moving=false,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_l_upper",
+   "y": 180
+  },
+  "col=0,facing=south,moving=true,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_l_upper",
+   "y": 180
+  },
+  "col=1,facing=south,moving=false,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r0",
+   "y": 180
+  },
+  "col=1,facing=south,moving=true,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_frame_m_lower",
+   "y": 180
+  },
+  "col=1,facing=south,moving=false,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_m_lower",
+   "y": 180
+  },
+  "col=1,facing=south,moving=true,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_m_lower",
+   "y": 180
+  },
+  "col=1,facing=south,moving=false,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r1",
+   "y": 180
+  },
+  "col=1,facing=south,moving=true,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 180
+  },
+  "col=1,facing=south,moving=false,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 180
+  },
+  "col=1,facing=south,moving=true,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 180
+  },
+  "col=1,facing=south,moving=false,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r2",
+   "y": 180
+  },
+  "col=1,facing=south,moving=true,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 180
+  },
+  "col=1,facing=south,moving=false,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 180
+  },
+  "col=1,facing=south,moving=true,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 180
+  },
+  "col=1,facing=south,moving=false,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r3",
+   "y": 180
+  },
+  "col=1,facing=south,moving=true,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_frame_m_upper",
+   "y": 180
+  },
+  "col=1,facing=south,moving=false,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_m_upper",
+   "y": 180
+  },
+  "col=1,facing=south,moving=true,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_m_upper",
+   "y": 180
+  },
+  "col=2,facing=south,moving=false,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r0",
+   "y": 180
+  },
+  "col=2,facing=south,moving=true,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_frame_r_lower",
+   "y": 180
+  },
+  "col=2,facing=south,moving=false,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_r_lower",
+   "y": 180
+  },
+  "col=2,facing=south,moving=true,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_r_lower",
+   "y": 180
+  },
+  "col=2,facing=south,moving=false,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r1",
+   "y": 180
+  },
+  "col=2,facing=south,moving=true,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 180
+  },
+  "col=2,facing=south,moving=false,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 180
+  },
+  "col=2,facing=south,moving=true,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 180
+  },
+  "col=2,facing=south,moving=false,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r2",
+   "y": 180
+  },
+  "col=2,facing=south,moving=true,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 180
+  },
+  "col=2,facing=south,moving=false,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 180
+  },
+  "col=2,facing=south,moving=true,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 180
+  },
+  "col=2,facing=south,moving=false,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r3",
+   "y": 180
+  },
+  "col=2,facing=south,moving=true,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_frame_r_upper",
+   "y": 180
+  },
+  "col=2,facing=south,moving=false,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_r_upper",
+   "y": 180
+  },
+  "col=2,facing=south,moving=true,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_r_upper",
+   "y": 180
+  },
+  "col=0,facing=west,moving=false,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r0",
+   "y": 270
+  },
+  "col=0,facing=west,moving=true,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_frame_l_lower",
+   "y": 270
+  },
+  "col=0,facing=west,moving=false,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_l_lower",
+   "y": 270
+  },
+  "col=0,facing=west,moving=true,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_l_lower",
+   "y": 270
+  },
+  "col=0,facing=west,moving=false,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r1",
+   "y": 270
+  },
+  "col=0,facing=west,moving=true,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 270
+  },
+  "col=0,facing=west,moving=false,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 270
+  },
+  "col=0,facing=west,moving=true,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 270
+  },
+  "col=0,facing=west,moving=false,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r2",
+   "y": 270
+  },
+  "col=0,facing=west,moving=true,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 270
+  },
+  "col=0,facing=west,moving=false,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 270
+  },
+  "col=0,facing=west,moving=true,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_l_mid",
+   "y": 270
+  },
+  "col=0,facing=west,moving=false,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_3x4_c0_r3",
+   "y": 270
+  },
+  "col=0,facing=west,moving=true,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_frame_l_upper",
+   "y": 270
+  },
+  "col=0,facing=west,moving=false,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_l_upper",
+   "y": 270
+  },
+  "col=0,facing=west,moving=true,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_l_upper",
+   "y": 270
+  },
+  "col=1,facing=west,moving=false,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r0",
+   "y": 270
+  },
+  "col=1,facing=west,moving=true,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_frame_m_lower",
+   "y": 270
+  },
+  "col=1,facing=west,moving=false,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_m_lower",
+   "y": 270
+  },
+  "col=1,facing=west,moving=true,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_m_lower",
+   "y": 270
+  },
+  "col=1,facing=west,moving=false,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r1",
+   "y": 270
+  },
+  "col=1,facing=west,moving=true,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 270
+  },
+  "col=1,facing=west,moving=false,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 270
+  },
+  "col=1,facing=west,moving=true,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 270
+  },
+  "col=1,facing=west,moving=false,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r2",
+   "y": 270
+  },
+  "col=1,facing=west,moving=true,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 270
+  },
+  "col=1,facing=west,moving=false,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 270
+  },
+  "col=1,facing=west,moving=true,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_m_mid",
+   "y": 270
+  },
+  "col=1,facing=west,moving=false,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_3x4_c1_r3",
+   "y": 270
+  },
+  "col=1,facing=west,moving=true,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_frame_m_upper",
+   "y": 270
+  },
+  "col=1,facing=west,moving=false,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_m_upper",
+   "y": 270
+  },
+  "col=1,facing=west,moving=true,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_m_upper",
+   "y": 270
+  },
+  "col=2,facing=west,moving=false,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r0",
+   "y": 270
+  },
+  "col=2,facing=west,moving=true,open=false,row=0": {
+   "model": "tcgshop:block/wide_door_frame_r_lower",
+   "y": 270
+  },
+  "col=2,facing=west,moving=false,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_r_lower",
+   "y": 270
+  },
+  "col=2,facing=west,moving=true,open=true,row=0": {
+   "model": "tcgshop:block/wide_door_frame_r_lower",
+   "y": 270
+  },
+  "col=2,facing=west,moving=false,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r1",
+   "y": 270
+  },
+  "col=2,facing=west,moving=true,open=false,row=1": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 270
+  },
+  "col=2,facing=west,moving=false,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 270
+  },
+  "col=2,facing=west,moving=true,open=true,row=1": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 270
+  },
+  "col=2,facing=west,moving=false,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r2",
+   "y": 270
+  },
+  "col=2,facing=west,moving=true,open=false,row=2": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 270
+  },
+  "col=2,facing=west,moving=false,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 270
+  },
+  "col=2,facing=west,moving=true,open=true,row=2": {
+   "model": "tcgshop:block/wide_door_frame_r_mid",
+   "y": 270
+  },
+  "col=2,facing=west,moving=false,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_3x4_c2_r3",
+   "y": 270
+  },
+  "col=2,facing=west,moving=true,open=false,row=3": {
+   "model": "tcgshop:block/wide_door_frame_r_upper",
+   "y": 270
+  },
+  "col=2,facing=west,moving=false,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_r_upper",
+   "y": 270
+  },
+  "col=2,facing=west,moving=true,open=true,row=3": {
+   "model": "tcgshop:block/wide_door_frame_r_upper",
+   "y": 270
+  }
+ }
+}

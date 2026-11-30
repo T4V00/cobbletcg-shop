@@ -108,6 +108,11 @@ public class ModOptionsScreen extends Screen {
             gc.packOpeningAnimation = v;
             TcgShopConfig.save();
         }, null));
+        general.add(onOff("tcgshop.settings.allow_watch", cs.allowPackSpectators, v -> { // 1.2: pack-opening spectators
+            cs.allowPackSpectators = v;
+            if (minecraft != null && minecraft.player != null && dev.masterball.api.platform.ClientPlatform.INSTANCE.canSend(dev.tcgshop.network.PackWatchPayloads.Act.ID))
+                dev.masterball.api.platform.ClientPlatform.INSTANCE.send(new dev.tcgshop.network.PackWatchPayloads.Act(dev.tcgshop.network.PackWatchPayloads.PREF, 0, 0, 0, v));
+        }, "tcgshop.settings.allow_watch.tip"));
         general.add(onOff("tcgshop.settings.tooltip_price", gc.showPriceInTooltip, v -> {
             gc.showPriceInTooltip = v;
             TcgShopConfig.save();

@@ -164,6 +164,11 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     private int charmMask, charmCount;
     /** 1.1: already went back for one more item because of a luxury statue (only once per visit). */
     private boolean extraBuy;
+    /**
+     * 1.2: the "one more item" roll (luxury statue) is made when it picks the product, before checkout: after paying it
+     * either goes back for that item or heads straight for the exit (no lingering, no chair). Not saved.
+     */
+    private boolean extraBuyPlanned;
     /** 1.0: the biggest tip a customer leaves voluntarily at checkout (on top of the price). */
     private static final long CHECKOUT_TIP_CAP = 25_000;
     /** Haggling customer's lines when YOU sell to them (tcgshop.haggle.buy.<cat>.<n>, tools/gen_lang_haggle_rep.py). */
@@ -221,6 +226,12 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         }
     }
 
+    /** 1.2: never plans a path over the register, shop furniture or a counter top (CustomerNavigation). */
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level world) {
+        return new CustomerNavigation(this, world);
+    }
+
     /** Register queue tickets (first come, first paid). */
     private static final java.util.concurrent.atomic.AtomicLong QUEUE_TICKETS = new java.util.concurrent.atomic.AtomicLong();
     private long queueTicket;
@@ -229,8 +240,15 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     /** Door it enters through (and leaves through); null if the shop has no doors. */
     @Nullable
     private BlockPos entryDoor;
+    /** 1.2: leaving, but every passable way out of the shop is shut (closed shutters): despawns once unseen. */
+    private boolean shutIn;
     @Nullable
     private Vec3 entryOutside;
+    /** 1.4.0 (H): appeared on a Customer's Hall: first steps off it toward the shop (not saved: a reload just skips it). */
+    @Nullable
+    private Vec3 hallStep;
+    /** 1.4.0 (H): game time after which the hall step is given up (can't get there). */
+    private long hallStepUntil;
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 16.0).add(Attributes.MOVEMENT_SPEED, 0.27)
@@ -278,16 +296,83 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     public boolean isSmelly() { return entityData.get(SMELLY); }
 
     /** You sprayed deodorant on them: they stop smelling bad. */
-    public void sprayed(Player by) {
+    public void sprayed(Player by) { deodorize(by, true); }
+
+    /**
+     * 1.2: stops smelling bad (the spray cone, the spray's cloud or a wall freshener's sweep, Cleanliness.deodorizeTick).
+     * by = the player who sprayed it (advancement), null for the shop's own sweep; thank = says its thank-you line.
+     */
+    public void deodorize(@Nullable Player by, boolean thank) {
         if (!isSmelly()) return;
         entityData.set(SMELLY, false);
         if (level() instanceof ServerLevel sw) sw.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 1.6, getZ(), 8, 0.3, 0.4, 0.3, 0);
-        NpcLines.sayNear(this, "spray_thanks");
+        if (thank) NpcLines.sayNear(this, "spray_thanks");
         if (by instanceof ServerPlayer sp) CardAdvancements.grant(sp, "spray_customer");
     }
 
+    /** Selftest only (1.2): makes it smell bad. */
+    public void debugSmelly() { entityData.set(SMELLY, true); }
+
     public boolean isFleeingThief() { return type() == Type.THIEF && state == State.FLEE && !loot.isEmpty(); }
     public boolean isDetected() { return detected; }
+
+    // ------------------------------------------------------------------ 1.3 (C4b) late-game staff (lategame.staff.StaffHub)
+
+    /** 1.3 (C4b): this seller's card is a fake; a card expert already looked at it; a night owl (night shift). Not saved: on reload they leave. */
+    private boolean counterfeit, fakeChecked, nightOwl;
+
+    /** 1.3 (C4b): a seller (still in the shop, not leaving) offering a counterfeit card. */
+    public boolean isCounterfeitSeller() { return counterfeit && type() == Type.SELLER && state != State.LEAVE; }
+    public boolean fakeChecked() { return fakeChecked; }
+    public void markFakeChecked() { fakeChecked = true; }
+    public boolean nightOwl() { return nightOwl; }
+    /** 1.3 (C4b): the price a seller asks right now. */
+    public long askingPrice() { return dealPrice; }
+
+    /** 1.3 (C4b): market value of what a seller brings if it is one single ungraded card, else -1. */
+    public long singleCardOffer() {
+        if (dealMode != DealOpenPayload.SELL || dealItem.isEmpty() || !CardInfo.isCard(dealItem) || dealItem.getCount() != 1) return -1;
+        if (dev.tcgshop.grading.Grading.isGraded(dealItem) || dev.tcgshop.grading.Grading.isDamaged(dealItem)) return -1;
+        return ShopServer.priceOf(dealItem, 1.0);
+    }
+
+    /**
+     * 1.3 (C4b): turns this seller's card into a fake (marked when you buy it) and its prices into a bargain: x mult, never
+     * under the normal sell floor.
+     */
+    public void makeCounterfeit(double mult) {
+        long market = singleCardOffer();
+        if (market < 0) return;
+        counterfeit = true;
+        long floor = sellFloor(market);
+        dealPrice = Math.max(floor, Math.round(dealPrice * mult));
+        floorPrice = Math.min(dealPrice, Math.max(floor, Math.round(floorPrice * mult)));
+    }
+
+    /** 1.3 (C4b): a card expert exposed it: the deal (if open) is closed and it leaves without a review. */
+    public void exposeCounterfeit(ServerLevel world, ShopZones.Zone z, Component line) {
+        if (state == State.WAIT_DEAL) closeDeal(null, line, OUT_UNKNOWN, 0);
+        reviewed = true; // a caught counterfeiter writes no review and counts as no customer
+        counterfeit = false;
+        leave(world, z, null);
+        emote(EMOTE_ANGRY);
+    }
+
+    /** 1.3 (C4b): a night owl (night shift): looks at more products and tips more often. */
+    public void makeNightOwl(int extraBrowses) {
+        nightOwl = true;
+        browsesLeft += Math.max(0, extraBrowses);
+        if (entityData.get(EV_ROLE).isEmpty() && fixedId() < 0) entityData.set(EV_ROLE, "tcgshop.role.night_owl");
+    }
+
+    /** 1.3 (C4b): the general manager runs the shop and does not haggle: a deal customer shops like a regular one. */
+    public void shopLikeRegular() {
+        Type t = type();
+        if (t != Type.SELLER && t != Type.HAGGLER && t != Type.TRADER) return;
+        entityData.set(TYPE, Type.REGULAR.ordinal());
+        dealItem = ItemStack.EMPTY;
+        counterfeit = false;
+    }
 
     /** 1.0 beta 3: unique customer id (0-9) or -1. */
     public int fixedId() { return entityData.get(FIXED); }
@@ -383,7 +468,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         }
         c.setCustomNameVisible(true);
         c.exit = exit;
-        c.browsesLeft = 1 + world.random.nextInt(type == Type.WHALE ? 4 : 3);
+        c.browsesLeft = 1 + world.random.nextInt(type == Type.WHALE ? 4 : 3) + (type == Type.WHALE ? dev.tcgshop.lategame.peak.ShopPeak.vipBrowses(world.getServer(), z) : 0); // 1.3 (C4a): VIP lounge
         c.moveTo(pos.x, pos.y, pos.z, world.random.nextFloat() * 360, 0);
         if (spec != null) {
             c.visitor = spec;
@@ -396,6 +481,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         if (type != Type.WHALE && spec == null && world.random.nextFloat() < 0.12f) c.entityData.set(SMELLY, true);
         boolean fixed = spec == null && FixedCustomers.valid(fixedId) && FixedCustomers.def(fixedId).type() == type;
         if (fixed) c.applyFixed(world, fixedId); // 1.0 beta 3: unique customer
+        dev.tcgshop.lategame.staff.StaffHub.onCustomerSpawn(world, z, c, spec != null || fixed); // 1.3 (C4b): night owls, manager, counterfeiters
         int tier = 0;
         if (type == Type.THIEF && spec == null) { // 1.0 beta 3: thief tier by the shop's popularity (the known thief is a pro)
             tier = fixed && fixedId == FixedCustomers.THIEF ? ThiefTiers.PRO : ThiefTiers.roll(world, z);
@@ -427,13 +513,12 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         }
         if (r < 0.08f) {
             List<String> sets = new ArrayList<>();
-            for (ResourceLocation id : BuiltInRegistries.ITEM.keySet())
-                if (CardInfo.NS.equals(id.getNamespace()) && id.getPath().contains("/sealed_") && !dev.tcgshop.shop.PackLock.locked(id)) sets.add(CardInfo.setId(id));
+            List<ResourceLocation> ids = CardPools.sealedIds(); // 1.4.0 (O, B3): cached registry scan, lock applied live
+            List<String> setIds = CardPools.sealedSets();
+            for (int i = 0; i < ids.size(); i++) if (!dev.tcgshop.shop.PackLock.locked(ids.get(i))) sets.add(setIds.get(i));
             if (!sets.isEmpty()) dealItem = BoosterBox.of(sets.get(random.nextInt(sets.size())));
         } else if (r < 0.3f) {
-            List<Item> sealed = new ArrayList<>();
-            for (ResourceLocation id : BuiltInRegistries.ITEM.keySet())
-                if (CardInfo.NS.equals(id.getNamespace()) && id.getPath().contains("/sealed_") && !dev.tcgshop.shop.PackLock.locked(id)) sealed.add(BuiltInRegistries.ITEM.get(id));
+            List<Item> sealed = CardPools.unlockedSealedItems(); // 1.4.0 (O, B3): cached registry scan, lock applied live
             if (!sealed.isEmpty()) dealItem = new ItemStack(sealed.get(random.nextInt(sealed.size())));
         }
         if (dealItem.isEmpty()) {
@@ -467,7 +552,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
             floorPrice = Math.max(floorPrice, market);
         }
         int[] pat = {3, 4, 3, 5, 2, 3};
-        maxPatience = patience = Math.max(1, (int) Math.round((pat[persona] + random.nextInt(2)) * EconomyConfig.INSTANCE.merchantPatience * eventPatience(world)));
+        maxPatience = patience = Math.max(1, (int) Math.round((pat[persona] + random.nextInt(2)) * EconomyConfig.INSTANCE.merchantPatience * dev.tcgshop.lategame.difficulty.Difficulty.active().patience * eventPatience(world)));
         dealMode = DealOpenPayload.SELL;
         reasonKey = 0;
     }
@@ -490,9 +575,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     }
 
     private static List<Item> allCards() {
-        List<Item> cards = new ArrayList<>();
-        for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) if (CardInfo.isCard(id)) cards.add(BuiltInRegistries.ITEM.get(id));
-        return cards;
+        return CardPools.cards(); // 1.4.0 (O, B3): built once from the registry (read-only; callers only pick from it)
     }
 
     /** Collector: picks a card from your displays and offers one of theirs of similar value in exchange. */
@@ -583,6 +666,15 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
                     // 0.9 events: gave up because an event blocks the door: no "full" review and no capacity penalty
                     if (gate == dev.tcgshop.shop.ShopLife.GATE_BLOCKED_GIVE_UP) { leave(world, z, null); return; }
                 }
+                if (hallStep != null) { // 1.4.0 (H): off the hall first, so arrivals never stand stuck on its tiles
+                    if (distanceToSqr(hallStep) < 1.3 * 1.3 || world.getGameTime() > hallStepUntil) {
+                        hallStep = null;
+                        getNavigation().stop();
+                    } else {
+                        if (getNavigation().isDone() || tickCount % 40 == 0) getNavigation().moveTo(hallStep.x, hallStep.y, hallStep.z, 0.8);
+                        return;
+                    }
+                }
                 if (!entered && entryOutside != null && distanceToSqr(entryOutside) > 2.2 * 2.2) {
                     // walks from afar to the shop door (navigation opens it when passing)
                     if (getNavigation().isDone() || tickCount % 40 == 0) getNavigation().moveTo(entryOutside.x, entryOutside.y, entryOutside.z, 0.85);
@@ -598,7 +690,8 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
                 if (entered && browsedOnce && furnLooks < 2 && type() != Type.THIEF && random.nextFloat() < 0.25f && startLook(world, z)) return;
                 if (!pickTarget(world, z)) {
                     // 0.9.5: has looked at everything: sometimes sits on a chair for a while before leaving
-                    if (trySit(world, z, boughtAny)) return;
+                    // (1.2: only if it bought nothing: someone who already paid heads straight out)
+                    if (!boughtAny && trySit(world, z, false)) return;
                     leave(world, z, "nothing");
                     return;
                 }
@@ -622,7 +715,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
             }
             case CHECKOUT -> checkoutTick(world, z);
             case WAIT_DEAL -> {
-                ServerPlayer owner = world.getServer().getPlayerList().getPlayer(z.owner);
+                ServerPlayer owner = ShopZones.presentManager(world, z, 96); // 1.2: the owner or a partner who is around
                 if (owner != null && owner.serverLevel() == world) {
                     double d = distanceToSqr(owner);
                     if (d > 3.5 * 3.5 && d < 32 * 32 && getNavigation().isDone()) getNavigation().moveTo(owner, 0.8);
@@ -636,7 +729,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
                     reviewKey = "ignored";
                     z.unattended++;
                     ShopZones.get(world).setDirty();
-                    if (owner != null) closeDeal(owner, NpcLines.random(random, "deal_timeout"), OUT_TIMEOUT, 0);
+                    closeDeal(owner, NpcLines.random(random, "deal_timeout"), OUT_TIMEOUT, 0); // 1.2: every manager, owner may be null
                     leave(world, z, "deal_timeout");
                 }
             }
@@ -647,6 +740,21 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
             case LEAVE -> {
                 if (exit == null) exit = position();
                 if (!reviewed && !z.contains(blockPosition())) finishVisit(world, z);
+                // 1.2: the shutter it came in through closed behind it (redstone off): leaves through another passable door,
+                // or, if every way out is shut, is let go once nobody sees it (instead of standing at the wall for 2 minutes)
+                if (tickCount % 40 == 0 && entryDoor != null && z.contains(blockPosition())) {
+                    shutIn = false;
+                    if (!dev.tcgshop.shop.ShopLife.passableDoor(world, entryDoor)) {
+                        // 1.4.0 (O, B3): one door search (rerouteExit + altDoor used to search twice for the same door)
+                        BlockPos altDoor = dev.tcgshop.shop.ShopLife.altDoor(world, z, entryDoor);
+                        Vec3 alt = altDoor == null ? null : dev.tcgshop.shop.ShopLife.exitVia(world, z, altDoor);
+                        if (alt != null) {
+                            entryDoor = altDoor;
+                            exit = alt;
+                            getNavigation().stop();
+                        } else shutIn = true;
+                    }
+                }
                 // walks away from the shop: on reaching a point, keeps going farther
                 if (distanceToSqr(exit) < 2.5 * 2.5) {
                     Vec3 away = position().subtract(z.core.getCenter()).multiply(1, 0, 1);
@@ -660,7 +768,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
                 net.minecraft.world.entity.player.Player near = world.getNearestPlayer(this, 48);
                 boolean unseen = near == null || distanceToSqr(near) > 40 * 40 || (distanceToSqr(near) > 20 * 20 && !near.hasLineOfSight(this));
                 boolean far = !z.contains(blockPosition()) && distanceToSqr(z.core.getCenter()) > half * half;
-                if ((far && unseen) || timer < -2400) {
+                if ((far && unseen) || (shutIn && unseen && timer < -200) || timer < -2400) {
                     if (!reviewed) finishVisit(world, z);
                     if (!unseen) world.sendParticles(ParticleTypes.POOF, getX(), getY() + 1, getZ(), 8, 0.3, 0.5, 0.3, 0.02);
                     discard();
@@ -688,18 +796,66 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
 
     private static void forDisplays(ServerLevel world, ShopZones.Zone z, SlotVisitor v) {
         dev.tcgshop.events.Mods mods = dev.tcgshop.events.EventManager.mods(z);
+        for (ShopDisplayBlockEntity d : displaysOf(world, z)) {
+            if (d.isRemoved() || d.isHome()) continue;
+            // 0.9 events: displays or slots out of action (burned, broken, product on the floor...)
+            for (int i = 0; i < d.getContainerSize(); i++) if (!d.getItem(i).isEmpty() && !mods.isDisplayDisabled(d.getBlockPos(), i)) v.visit(d, i);
+        }
+    }
+
+    /**
+     * 1.4.0 (O, B3): a shop's display block entities (inside the zone, in the order the chunk walk meets them), kept
+     * between customer decisions instead of walking every block entity of up to 49 chunks on every browse step. The
+     * list is rebuilt whenever it could differ from a fresh walk: a display placed or removed anywhere
+     * ({@link #displaysChanged}), the zone box changed, or any of its chunks was (re)loaded, unloaded or gained / lost a
+     * block entity. Slot contents, home flags and event-disabled slots are always read live.
+     */
+    private record DisplayIndex(ServerLevel level, net.minecraft.world.phys.AABB box, int gen, java.lang.ref.WeakReference<?>[] chunks, int[] beCounts,
+                                List<ShopDisplayBlockEntity> displays) {}
+
+    private static final java.util.Map<UUID, DisplayIndex> DISPLAY_INDEX = new java.util.HashMap<>();
+    private static int displayGen;
+
+    /** 1.4.0 (O, B3): a shop display was placed or removed (ShopDisplayBlock): every shop's display list is rebuilt. */
+    public static void displaysChanged() {
+        displayGen++;
+        DISPLAY_INDEX.clear();
+    }
+
+    private static List<ShopDisplayBlockEntity> displaysOf(ServerLevel world, ShopZones.Zone z) {
+        net.minecraft.world.phys.AABB box = z.box();
         int half = z.size() / 2;
         int cx0 = (z.core.getX() - half) >> 4, cx1 = (z.core.getX() + half) >> 4, cz0 = (z.core.getZ() - half) >> 4, cz1 = (z.core.getZ() + half) >> 4;
+        int w = cx1 - cx0 + 1, n = w * (cz1 - cz0 + 1);
+        DisplayIndex di = DISPLAY_INDEX.get(z.id);
+        boolean ok = di != null && di.level() == world && di.gen() == displayGen && di.box().equals(box) && di.chunks().length == n;
+        if (ok) {
+            for (int cx = cx0; cx <= cx1 && ok; cx++)
+                for (int cz = cz0; cz <= cz1; cz++) {
+                    int k = (cx - cx0) * (cz1 - cz0 + 1) + (cz - cz0);
+                    LevelChunk ch = world.getChunkSource().getChunkNow(cx, cz);
+                    if (ch != (di.chunks()[k] == null ? null : di.chunks()[k].get()) || (ch != null && ch.getBlockEntities().size() != di.beCounts()[k])) { ok = false; break; }
+                }
+        }
+        if (ok) return di.displays();
+        // (chunks held weakly: an unloaded chunk is never kept in memory by this list)
+        java.lang.ref.WeakReference<?>[] chunks = new java.lang.ref.WeakReference<?>[n];
+        int[] counts = new int[n];
+        List<ShopDisplayBlockEntity> out = new ArrayList<>();
         for (int cx = cx0; cx <= cx1; cx++)
             for (int cz = cz0; cz <= cz1; cz++) {
+                int k = (cx - cx0) * (cz1 - cz0 + 1) + (cz - cz0);
                 LevelChunk ch = world.getChunkSource().getChunkNow(cx, cz);
                 if (ch == null) continue;
-                for (BlockEntity be : ch.getBlockEntities().values()) {
-                    if (!(be instanceof ShopDisplayBlockEntity d) || d.isHome() || !z.contains(be.getBlockPos())) continue;
-                    // 0.9 events: displays or slots out of action (burned, broken, product on the floor...)
-                    for (int i = 0; i < d.getContainerSize(); i++) if (!d.getItem(i).isEmpty() && !mods.isDisplayDisabled(d.getBlockPos(), i)) v.visit(d, i);
-                }
+                chunks[k] = new java.lang.ref.WeakReference<>(ch);
+                counts[k] = ch.getBlockEntities().size();
+                for (BlockEntity be : ch.getBlockEntities().values())
+                    if (be instanceof ShopDisplayBlockEntity d && z.contains(be.getBlockPos())) out.add(d);
             }
+        if (DISPLAY_INDEX.size() > 256) DISPLAY_INDEX.clear();
+        List<ShopDisplayBlockEntity> list = List.copyOf(out);
+        DISPLAY_INDEX.put(z.id, new DisplayIndex(world, box, displayGen, chunks, counts, list));
+        return list;
     }
 
     /** Picks a displayed product (collectors and thieves prefer expensive items). */
@@ -761,7 +917,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
             if (fixedId() == 6) dealPrice = Math.max(10, Math.round(dealPrice * 0.7)); // 1.0 beta 3: Chad opens with an insulting lowball
             if (visitor != null && visitor.priceCap > 0) ceilPrice = Math.max(dealPrice, Math.min(ceilPrice, Math.round(market * Math.max(visitor.priceCap, 1.0))));
             int[] pat = {3, 4, 3, 5, 2, 3};
-            maxPatience = patience = Math.max(1, (int) Math.round((pat[persona] + random.nextInt(2)) * EconomyConfig.INSTANCE.merchantPatience * mods.patienceMult));
+            maxPatience = patience = Math.max(1, (int) Math.round((pat[persona] + random.nextInt(2)) * EconomyConfig.INSTANCE.merchantPatience * dev.tcgshop.lategame.difficulty.Difficulty.active().patience * mods.patienceMult));
             thinks = 0;
             dealMode = DealOpenPayload.BUY;
             askPrice = Math.max(0, price); // 1.0: if its offer is above your price, the difference is a tip
@@ -779,7 +935,8 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         double p = switch (type()) {
             case REGULAR -> Math.max(0.05, Math.min(0.9, 1.45 - adjBuy)) * rep * markup;
             case PICKY -> adjBuy <= 0.92 ? 0.8 : 0;
-            case WHALE -> (adjBuy <= 1.9 ? 0.92 : 0.1) * markup;
+            case WHALE -> (adjBuy <= 1.9 * dev.tcgshop.lategame.peak.ShopPeak.vipCeiling(world.getServer(), z)
+                    * dev.tcgshop.lategame.life.LifeHub.whaleCeiling(world.getServer(), z) ? 0.92 : 0.1) * markup; // 1.3 (C4a): VIP lounge; (C6): private island
             default -> 0;
         };
         if (returning) p = Math.min(0.95, p + 0.15);
@@ -838,6 +995,10 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
             if (fixedId() >= 0) sayOwn("buy", null); // 1.0 beta 3: its own line
             else NpcLines.sayNear(this, overpay && random.nextFloat() < 0.7f ? "overpay_happy" : type() == Type.WHALE ? "whale" : "buy");
             playSound(SoundEvents.VILLAGER_YES, 0.8f, 1.1f);
+            // 1.2: a luxury statue in the shop: decided now whether it will go back for one more thing after paying
+            int statue = dev.tcgshop.shop.DecorScore.zoneStatue(z);
+            extraBuyPlanned = statue > 0 && !extraBuy && visitor == null && fixedId() < 0 && type() != Type.THIEF
+                    && random.nextDouble() < EconomyConfig.INSTANCE.statueExtraBuyChance + 0.03 * statue;
             register = nearestRegister(world, z);
             if (register == null) {
                 if (ShopServer.needsCashier(bought) && !ShopServer.cashierOnDuty(world, z)) { // without a register there's nobody to take payment
@@ -890,7 +1051,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     /** How many are ahead at the same register. */
     private int queueIndex(ServerLevel world, ShopZones.Zone z) {
         final BlockPos reg = register;
-        return world.getEntitiesOfClass(CustomerEntity.class, z.box().inflate(8),
+        return ZoneCrowd.customers(this, world, z, z.box().inflate(8), // 1.4.0 (O, B3): a count: one snapshot per shop and tick
                 c -> c != this && c.isAlive() && c.state == State.CHECKOUT && reg.equals(c.register) && c.queueTicket < queueTicket).size();
     }
 
@@ -903,7 +1064,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     private void checkoutTick(ServerLevel world, ShopZones.Zone z) {
         if (register == null || !world.getBlockState(register).is(TcgBlocks.CASH_REGISTER)) { pay(world, z); return; }
         int idx = queueIndex(world, z);
-        BlockPos spotPos = dev.tcgshop.shop.RegisterSpots.queueSpot(world, register, idx);
+        BlockPos spotPos = dev.tcgshop.shop.RegisterSpots.queueSpotCached(world, register, idx); // 1.4.0 (O, B3): the line is kept 5 s
         double dx = spotPos.getX() + 0.5 - getX(), dz = spotPos.getZ() + 0.5 - getZ();
         boolean there = dx * dx + dz * dz < 0.7 * 0.7;
         if (!there) {
@@ -922,7 +1083,10 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         boolean needsStaff = ShopServer.needsCashier(bought);
         double rx = register.getX() + 0.5 - getX(), rz = register.getZ() + 0.5 - getZ();
         queuePos = idx;
-        atCounter = idx == 0 && (dx * dx + dz * dz < 1.5 * 1.5 || rx * rx + rz * rz < 2.4 * 2.4);
+        // 1.2: pays from its spot or from anywhere within ~1.5 blocks (horizontal) of the register, standing on the floor
+        // (never on top of the register or the counter: feet no higher than the register's own block)
+        atCounter = idx == 0 && onGround() && getY() < register.getY() + 0.5 && !onCounter(world, z)
+                && (dx * dx + dz * dz < 1.0 || rx * rx + rz * rz <= CHECKOUT_REACH * CHECKOUT_REACH);
         if (atCounter) {
             if (needsStaff && !staffed) {
                 serviceTicks = 0; // waits for someone to come to the register (you or a cashier)
@@ -943,9 +1107,20 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
 
     /** 1.1: service time multiplier of the shop's cashiers (Speed upgrade); 1 when only the owner is at the register. */
     private static double cashierSpeed(ServerLevel world, ShopZones.Zone z) {
-        if (!(z.cashier || z.cashier2) || !ShopServer.isDayShift(world)) return 1.0;
-        return dev.tcgshop.shop.CashierUpgrades.serviceMult(dev.tcgshop.shop.CashierUpgrades.levels(world.getServer(), z.id));
+        if (!(z.cashier || z.cashier2) || !ShopServer.onShift(world, z)) return 1.0; // 1.3 (C4b): or a paid night shift
+        return dev.tcgshop.shop.CashierUpgrades.serviceMult(dev.tcgshop.shop.CashierUpgrades.levels(world.getServer(), z.id))
+                * dev.tcgshop.lategame.peak.ShopPeak.cashierService(world.getServer(), z); // 1.3 (C4a): master cashier
     }
+
+    /** 1.2: is it standing on the register, shop furniture or a counter top (RegisterSpots.noStand)? */
+    public boolean onCounter(ServerLevel world, ShopZones.Zone z) {
+        BlockPos b = blockPosition();
+        return dev.tcgshop.shop.RegisterSpots.noStand(world, new BlockPos.MutableBlockPos(), b.getX(), b.getY(), b.getZ(),
+                dev.tcgshop.shop.RegisterSpots.registers(world, z));
+    }
+
+    /** 1.2: how far (horizontal, from the register's center) a customer can pay from: one block of gap and a bit. */
+    public static final double CHECKOUT_REACH = 1.6;
 
     /** 1.1: last spot in the register queue (0 = first) and whether it is standing at the counter (not saved). */
     private int queuePos;
@@ -1006,6 +1181,8 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         ItemStack sold = be.getItem(targetSlot).copyWithCount(1);
         dev.tcgshop.events.EventManager.saleTipBudget = Math.max(0, dev.tcgshop.shop.TipLedger.cap(Long.MAX_VALUE) - tip);
         try {
+            dev.tcgshop.shop.SalesHistory.prepare(getName().getString(), ShopServer.isDayShift(world) ? dev.tcgshop.shop.SalesHistory.CLERK_CASHIER
+                    : dev.tcgshop.shop.SalesHistory.CLERK_NIGHT, cashier.getName().getString(), "haggle"); // 1.3.5 (F4)
             ShopServer.sellToNpc(world, z, be, targetSlot, price);
         } finally {
             dev.tcgshop.events.EventManager.saleTipBudget = Long.MAX_VALUE;
@@ -1026,8 +1203,8 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         if (owner != null) {
             owner.displayClientMessage(Component.translatable("tcgshop.cashup.haggle_closed", cashier.getDisplayName(), getDisplayName(), sold.getDisplayName(),
                     Component.literal(PriceService.format(price)).withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.GREEN), false);
-            if (!dealNotified) closeDeal(owner, Component.translatable("tcgshop.cashup.haggle_closed_window", cashier.getDisplayName()), OUT_DEAL, price);
         }
+        if (!dealNotified) closeDeal(owner, Component.translatable("tcgshop.cashup.haggle_closed_window", cashier.getDisplayName()), OUT_DEAL, price); // 1.2: every manager
         dealNotified = true;
         dealItem = ItemStack.EMPTY;
         leave(world, z, null);
@@ -1040,7 +1217,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         if (state != State.CHECKOUT || bought.isEmpty()) return false;
         ServerLevel world = owner.serverLevel();
         ShopZones.Zone z = ShopZones.get(world).byId(zoneId);
-        if (z == null || !z.owner.equals(owner.getUUID())) return false;
+        if (z == null || !z.canManage(owner.getUUID())) return false; // 1.2: owner or partner
         mood += timer > waitMax / 2 ? 1 : 0; // served quickly: a bit happier
         if ("queue_slow".equals(reviewKey) || "no_cashier".equals(reviewKey)) reviewKey = "fair";
         owner.level().playSound(null, blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.NEUTRAL, 0.7f, 1.6f);
@@ -1096,6 +1273,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     }
 
     private void returnBought(ServerLevel world) {
+        extraBuyPlanned = false; // 1.2: the purchase that rolled it is gone
         if (bought.isEmpty()) return;
         ShopDisplayBlockEntity be = targetDisplay(world);
         boolean placed = false;
@@ -1112,10 +1290,9 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     @Nullable
     private BlockPos nearestRegister(ServerLevel world, ShopZones.Zone z) {
         int half = z.size() / 2;
-        for (BlockPos p : BlockPos.withinManhattan(blockPosition(), half + 2, 4, half + 2)) {
-            if (z.contains(p) && world.getBlockState(p).is(TcgBlocks.CASH_REGISTER)) return p.immutable();
-        }
-        return null;
+        // 1.4.0 (O, B3): the closest one in withinManhattan's order, from the cached register list
+        List<BlockPos> regs = dev.tcgshop.shop.RegisterSpots.registersNear(world, z, blockPosition(), half + 2, 4);
+        return regs.isEmpty() ? null : regs.get(0);
     }
 
     /** Pays for what it's holding: the money goes into the shop's register. */
@@ -1126,6 +1303,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         dev.tcgshop.events.EventManager.lastPerkTip = 0;
         long earned;
         try {
+            dev.tcgshop.shop.SalesHistory.prepare(getName().getString(), null, "", "register"); // 1.3.5 (F4): the clerk comes from the register's staff
             earned = ShopServer.payFromNpc(world, z, bought, payPrice, register != null ? register : blockPosition());
         } finally {
             dev.tcgshop.events.EventManager.saleTipBudget = Long.MAX_VALUE;
@@ -1136,6 +1314,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
             z.balance += tip;
             z.revenue += tip;
             dev.tcgshop.shop.TipLedger.record(world.getServer(), z.owner, tip, world.getDayTime() / 24000);
+            dev.tcgshop.shop.SalesHistory.addTip(world.getServer(), z, tip); // 1.3.5 (F4): the tip belongs to that sale's line
             ShopZones.get(world).setDirty();
             if (FixedCustomers.has(fixedId(), "tip")) { // 1.0 beta 3: Don Aurelio / Nana Rosa tip with their own words
                 NpcLines.speak(this, FixedCustomers.line(random, fixedId(), "tip", PriceService.format(tip)));
@@ -1154,10 +1333,10 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         register = null;
         boughtAny = true;
         ShopServer.syncZones(world.getServer());
-        // 1.1: a luxury statue in the shop: now and then the buyer is in the mood for one more thing
-        int statue = dev.tcgshop.shop.DecorScore.zoneStatue(z);
-        if (statue > 0 && !extraBuy && visitor == null && fixedId() < 0 && type() != Type.THIEF
-                && random.nextDouble() < EconomyConfig.INSTANCE.statueExtraBuyChance + 0.03 * statue) {
+        // 1.1: a luxury statue in the shop: now and then the buyer is in the mood for one more thing (1.2: rolled when it
+        // picked the product, so paying never starts a new decision)
+        if (extraBuyPlanned && !extraBuy) {
+            extraBuyPlanned = false;
             extraBuy = true;
             browsesLeft = Math.max(browsesLeft, 1);
             setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
@@ -1173,7 +1352,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
             state = State.ENTER;
             return;
         }
-        if (trySit(world, z, true)) return; // 0.9.5: sometimes sits down to admire its purchase before leaving
+        // 1.2: paid: straight to the exit (it used to sit down for a while to admire its purchase first)
         leave(world, z, null);
     }
 
@@ -1195,10 +1374,13 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         int rep = Math.max(0, Math.min(100, dev.tcgshop.shop.ShopLife.effectiveRep(z)));
         double chance = 0.04 + 0.06 * rep / 100.0 + (bargain ? 0.04 : 0) + (returning ? 0.04 : 0) + (type() == Type.WHALE ? 0.05 : 0)
                 + dev.tcgshop.shop.TipLedger.chanceBonusAt(z); // 1.0: luck of THIS shop, not the owner's best one
-        if ((z.cashier || z.cashier2) && ShopServer.isDayShift(world)) // 1.1: careful cashiers (Accuracy upgrade)
-            chance += dev.tcgshop.shop.CashierUpgrades.tipBonus(dev.tcgshop.shop.CashierUpgrades.levels(world.getServer(), z.id));
+        if ((z.cashier || z.cashier2) && ShopServer.onShift(world, z)) // 1.1: careful cashiers (Accuracy upgrade); 1.3 (C4b): night shift
+            chance += dev.tcgshop.shop.CashierUpgrades.tipBonus(dev.tcgshop.shop.CashierUpgrades.levels(world.getServer(), z.id))
+                    + dev.tcgshop.lategame.peak.ShopPeak.cashierTip(world.getServer(), z); // 1.3 (C4a): master cashier
+        if (type() == Type.WHALE) chance += dev.tcgshop.lategame.peak.ShopPeak.vipTip(world.getServer(), z); // 1.3 (C4a): VIP lounge
+        if (nightOwl) chance += dev.tcgshop.lategame.staff.StaffHub.nightOwlTip(); // 1.3 (C4b): night shift
         if (random.nextDouble() >= chance) return 0;
-        double pct = type() == Type.WHALE ? 0.10 + random.nextDouble() * 0.15 : 0.05 + random.nextDouble() * 0.10;
+        double pct = type() == Type.WHALE ? 0.10 + random.nextDouble() * 0.15 + dev.tcgshop.lategame.peak.ShopPeak.vipTipPct(world.getServer(), z) : 0.05 + random.nextDouble() * 0.10;
         return dev.tcgshop.shop.TipLedger.cap(Math.max(1, Math.min(CHECKOUT_TIP_CAP, Math.round(payPrice * pct))));
     }
 
@@ -1222,7 +1404,10 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         loot = be.removeItem(targetSlot, 1);
         if (loot.isEmpty()) { state = State.ENTER; return; }
         haul.clear();
-        if (ThiefTiers.maxItems(tier) > 1) grabMore(world, z, ThiefTiers.maxItems(tier) - 1, tier);
+        // 1.3 (C4a): an armoured vault only holds back armed robbers and heist crews
+        boolean vault = armed && dev.tcgshop.lategame.peak.ShopPeak.vault(world.getServer(), z);
+        int extraItems = ThiefTiers.maxItems(tier) - 1;
+        if (extraItems > 0) grabMore(world, z, extraItems, tier, vault);
         int items = 1 + haul.size();
         long value = ShopServer.priceOf(loot, 1.0) * Math.max(1, loot.getCount());
         for (Stolen s : haul) value += ShopServer.priceOf(s.stack(), 1.0) * Math.max(1, s.stack().getCount());
@@ -1249,7 +1434,12 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
             }
         }
         // the guard sees every pickpocket; skilled thieves may slip by unless its detection is upgraded
-        if (guard && random.nextDouble() < GuardUpgrades.spotChance(GuardUpgrades.levels(world.getServer(), z.id), tier)) detected = true;
+        if (guard && random.nextDouble() < dev.tcgshop.lategame.peak.ShopPeak.spotChance(world.getServer(), z, GuardUpgrades.spotChance(GuardUpgrades.levels(world.getServer(), z.id), tier)))
+            detected = true; // 1.3 (C4a): an ex-cop guard sees everything, cameras help
+        if (!detected && dev.tcgshop.lategame.peak.ShopPeak.lasers(world.getServer(), z)) { // 1.3 (C4a): the laser grid trips the alarm
+            detected = true;
+            world.playSound(null, blockPosition(), SoundEvents.NOTE_BLOCK_PLING.value(), net.minecraft.sounds.SoundSource.BLOCKS, 1.2f, 2.0f);
+        }
         if (armed) detected = true; // a robbery is anything but quiet
         if (detected) {
             dev.tcgshop.shop.ShopSeats.alarm(z.id, world.getGameTime()); // 0.9.5: with the alarm, those seated stand up
@@ -1270,11 +1460,12 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         Component what = haul.isEmpty() ? loot.getDisplayName() : Component.translatable("tcgshop.thief.loot_more", loot.getDisplayName(), haul.size());
         notifyOwner(world, z, Component.translatable(detected ? "tcgshop.thief.alarm" : "tcgshop.thief.stole", getDisplayName(), what)
                 .withStyle(ChatFormatting.RED));
-        ServerPlayer owner = world.getServer().getPlayerList().getPlayer(z.owner);
-        if (owner != null && !guard) owner.displayClientMessage(Component.translatable(CobblemonBattles.available() ? "tcgshop.thief.chase_hint_battle" : "tcgshop.thief.chase_hint")
-                .withStyle(ChatFormatting.YELLOW), false);
-        else if (owner != null && !detected && tier > 0) // a skilled thief the guard didn't notice
-            owner.displayClientMessage(Component.translatable("tcgshop.thief.unseen", z.guardName).withStyle(ChatFormatting.GOLD), false);
+        for (ServerPlayer owner : ShopZones.onlineManagers(world.getServer(), z)) { // 1.2: partners too
+            if (!guard) owner.displayClientMessage(Component.translatable(CobblemonBattles.available() ? "tcgshop.thief.chase_hint_battle" : "tcgshop.thief.chase_hint")
+                    .withStyle(ChatFormatting.YELLOW), false);
+            else if (!detected && tier > 0) // a skilled thief the guard didn't notice
+                owner.displayClientMessage(Component.translatable("tcgshop.thief.unseen", z.guardName).withStyle(ChatFormatting.GOLD), false);
+        }
     }
 
     /** Shouts of an armed robber / heist crew when it strikes (tcgshop.robbery|heist.shout.<n>). */
@@ -1282,9 +1473,11 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
 
     /**
      * Takes up to `extra` more items from the shop's displays: the priciest ones for pros and robbers, random ones for
-     * shoplifters, and every last one (whole stacks) for a heist.
+     * shoplifters, and every last one (whole stacks) for a heist. 1.3 (C4a): with an armoured vault (only passed for
+     * armed thieves) a robber takes vaultExtraItems of its extra items and a heist crew the whole stacks of only that
+     * share of the filled display slots (the priciest ones), both rounded down.
      */
-    private void grabMore(ServerLevel world, ShopZones.Zone z, int extra, int tier) {
+    private void grabMore(ServerLevel world, ShopZones.Zone z, int extra, int tier, boolean vault) {
         record Cand(ShopDisplayBlockEntity d, int slot, long price) {}
         List<Cand> cands = new ArrayList<>();
         forDisplays(world, z, (d, i) -> cands.add(new Cand(d, i, ShopServer.priceOf(d.getItem(i), 1.0))));
@@ -1292,8 +1485,10 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         if (tier == ThiefTiers.SHOPLIFTER) java.util.Collections.shuffle(cands, new java.util.Random(random.nextLong()));
         else cands.sort((a, b) -> Long.compare(b.price(), a.price()));
         boolean all = tier == ThiefTiers.HEIST;
+        int limit = all ? Integer.MAX_VALUE : extra;
+        if (vault) limit = dev.tcgshop.lategame.peak.ShopPeak.vaultLimit(all ? cands.size() : extra);
         for (Cand c : cands) {
-            if (!all && haul.size() >= extra) break;
+            if (haul.size() >= limit) break;
             ItemStack st = c.d().getItem(c.slot());
             if (st.isEmpty()) continue;
             ItemStack took = c.d().removeItem(c.slot(), all ? st.getCount() : 1);
@@ -1316,7 +1511,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     private void fleeTick(ServerLevel world, ShopZones.Zone z) {
         if (isArmedThief()) { armedFleeTick(world, z); return; }
         EmployeeEntity guard = guardOf(world, z);
-        ServerPlayer owner = world.getServer().getPlayerList().getPlayer(z.owner);
+        ServerPlayer owner = chaser(world, z); // 1.2: the closest owner / partner, not only the owner
         double escape = Math.pow(z.size() / 2.0 + 8, 2);
         int tier = thiefTier();
         if (guard != null) {
@@ -1368,7 +1563,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
      * for 10 seconds (or the owner left / is far away for good).
      */
     private void armedFleeTick(ServerLevel world, ShopZones.Zone z) {
-        ServerPlayer owner = world.getServer().getPlayerList().getPlayer(z.owner);
+        ServerPlayer owner = chaser(world, z); // 1.2: the closest owner / partner, not only the owner
         net.minecraft.world.entity.LivingEntity foe = pickFoe(world, z, owner);
         if (foe != null) {
             if (getNavigation().isDone() || tickCount % 10 == 0) getNavigation().moveTo(foe, 1.25);
@@ -1401,7 +1596,20 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         if (lostTicks > 200) escapeWithLoot(world, z);
     }
 
-    /** Who an armed thief fights: the closest guard of the shop, the owner or whoever hit it, if close enough. */
+    /** 1.2: the online owner / partner of z in this world closest to this thief (null = none of them is in this world). */
+    @Nullable
+    private ServerPlayer chaser(ServerLevel world, ShopZones.Zone z) {
+        ServerPlayer best = null;
+        double bd = Double.MAX_VALUE;
+        for (ServerPlayer p : ShopZones.onlineManagers(world.getServer(), z)) {
+            if (p.serverLevel() != world) continue;
+            double d = distanceToSqr(p);
+            if (d < bd) { bd = d; best = p; }
+        }
+        return best;
+    }
+
+    /** Who an armed thief fights: the closest guard of the shop, the owner (1.2: or partner) or whoever hit it, if close enough. */
     @Nullable
     private net.minecraft.world.entity.LivingEntity pickFoe(ServerLevel world, ShopZones.Zone z, @Nullable ServerPlayer owner) {
         net.minecraft.world.entity.LivingEntity best = null;
@@ -1446,6 +1654,8 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         ServerPlayer owner = world.getServer().getPlayerList().getPlayer(z.owner);
         int items = loot.isEmpty() ? 0 : 1 + haul.size();
         long value = carriedValue();
+        long insured = items > 0 ? dev.tcgshop.lategame.peak.ShopPeak.onTheftLoss(world, z, value) : 0; // 1.3 (C4a): theft insurance
+        if (items > 0) dev.tcgshop.lategame.compete.CompeteHub.onThiefEscaped(world, z, Math.max(0, value - insured)); // 1.3 (C5): the gang's stash (uninsured part)
         if (fixedId() == FixedCustomers.THIEF) sayOwn("escape", null);
         else if (isArmedThief()) NpcLines.speak(this, Component.translatable("tcgshop.robbery.escape." + random.nextInt(ROBBERY_LINES)));
         else NpcLines.sayNear(this, "thief_escape");
@@ -1468,7 +1678,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     public boolean tryDetain(ServerLevel world, ShopZones.Zone z, EmployeeEntity guard) {
         if (loot.isEmpty() || isArmedThief()) return false;
         int tier = thiefTier();
-        if (slipsLeft > 0 && random.nextDouble() < GuardUpgrades.slipChance(GuardUpgrades.levels(world.getServer(), z.id), tier)) {
+        if (slipsLeft > 0 && random.nextDouble() < dev.tcgshop.lategame.peak.ShopPeak.slipChance(world.getServer(), z, GuardUpgrades.slipChance(GuardUpgrades.levels(world.getServer(), z.id), tier))) {
             slipsLeft--;
             addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 4, 1, false, false));
             removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
@@ -1486,6 +1696,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         if (loot.isEmpty()) return;
         returnLoot(world, z);
         z.detained++;
+        dev.tcgshop.lategame.compete.CompeteHub.onThiefCaught(world, z); // 1.3 (C5): the gang loses strength
         ShopZones.get(world).setDirty();
         if (guard != null) guard.announce(Component.translatable("tcgshop.thief.caught", getDisplayName(), Component.translatable("tcgshop.thief.loot_back")));
         if (fixedId() == FixedCustomers.THIEF) sayOwn("caught", null);
@@ -1582,9 +1793,9 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         if (tip > 0) NpcLines.speak(this, NpcLines.random(random, "tip_offer", PriceService.format(tip))); // 1.0: offers above your price
         else if (FixedCustomers.has(fixedId(), "deal")) sayOwn("deal", null); // 1.0 beta 3: unique customer's own pitch
         else NpcLines.sayNear(this, line);
-        ServerPlayer owner = world.getServer().getPlayerList().getPlayer(z.owner);
-        if (owner != null && owner.distanceToSqr(this) < 64 * 64)
-            owner.displayClientMessage(Component.translatable("tcgshop.deal.waiting", getDisplayName()).withStyle(ChatFormatting.YELLOW), true);
+        for (ServerPlayer owner : ShopZones.onlineManagers(world.getServer(), z)) // 1.2: partners too
+            if (owner.level() == world && owner.distanceToSqr(this) < 64 * 64)
+                owner.displayClientMessage(Component.translatable("tcgshop.deal.waiting", getDisplayName()).withStyle(ChatFormatting.YELLOW), true);
     }
 
     private void leave(ServerLevel world, ShopZones.Zone z, String line) {
@@ -1592,9 +1803,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         standUp(world); // 0.9.5: if it was seated (or going to sit), it stands up and releases the chair
         // if it leaves mid-deal without closing it (item gone, gets tired, gets scared...), notify the window
         if (state == State.WAIT_DEAL && !dealNotified && z != null) {
-            ServerPlayer owner = world.getServer().getPlayerList().getPlayer(z.owner);
-            if (owner != null) closeDeal(owner, Component.translatable("tcgshop.deal.gone"), OUT_UNKNOWN, 0);
-            dealNotified = true;
+            closeDeal(null, Component.translatable("tcgshop.deal.gone"), OUT_UNKNOWN, 0); // 1.2: every online owner / partner
         }
         if (line != null && random.nextFloat() < 0.5f) NpcLines.sayNear(this, line);
         entityData.set(WANTS, false);
@@ -1686,8 +1895,8 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     }
 
     private void notifyOwner(ServerLevel world, ShopZones.Zone z, Component msg) {
-        ServerPlayer owner = world.getServer().getPlayerList().getPlayer(z.owner);
-        if (owner != null && owner.distanceToSqr(this) < 96 * 96) owner.displayClientMessage(msg, true);
+        for (ServerPlayer owner : ShopZones.onlineManagers(world.getServer(), z)) // 1.2: partners too
+            if (owner.level() == world && owner.distanceToSqr(this) < 96 * 96) owner.displayClientMessage(msg, true);
     }
 
     // ------------------------------------------------------------------ interaction, deals and battle
@@ -1709,8 +1918,8 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
             } else NpcLines.say(this, sp, "thief_talk");
             return InteractionResult.SUCCESS;
         }
-        if (state == State.CHECKOUT && z != null && z.owner.equals(sp.getUUID()) && serveByOwner(sp)) return InteractionResult.SUCCESS;
-        if (state == State.WAIT_DEAL && z != null && z.owner.equals(sp.getUUID()) && !dealItem.isEmpty()) {
+        if (state == State.CHECKOUT && z != null && z.canManage(sp.getUUID()) && serveByOwner(sp)) return InteractionResult.SUCCESS;
+        if (state == State.WAIT_DEAL && z != null && z.canManage(sp.getUUID()) && !dealItem.isEmpty()) {
             ownerTalkedAt = level().getGameTime(); // 1.1: the owner is dealing with it (cashiers keep out)
             long market = ShopServer.priceOf(dealItem, 1.0);
             Component line = switch (dealMode) {
@@ -1743,7 +1952,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     public void respond(ServerPlayer owner, int action, long counter) {
         ServerLevel world = owner.serverLevel();
         ShopZones.Zone z = ShopZones.get(world).byId(zoneId);
-        if (state != State.WAIT_DEAL || z == null || !z.owner.equals(owner.getUUID()) || dealItem.isEmpty()) {
+        if (state != State.WAIT_DEAL || z == null || !z.canManage(owner.getUUID()) || dealItem.isEmpty()) {
             // the deal no longer exists (it left, the item was sold...): close the window instead of leaving it waiting
             sendClosed(owner, Component.translatable("tcgshop.deal.gone"), OUT_UNKNOWN, 0);
             return;
@@ -2158,10 +2367,18 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
                 dealOdds(owner)));
     }
 
-    /** Closes the deal window on the client showing the last line. */
-    private void closeDeal(ServerPlayer owner, Component line, int outcome, long finalPrice) {
+    /**
+     * Closes the deal window on the client showing the last line. 1.2: also on every other online owner / partner of the
+     * shop (any of them may have the window open; a client without it open ignores the close). owner may be null.
+     */
+    private void closeDeal(@Nullable ServerPlayer owner, Component line, int outcome, long finalPrice) {
         dealNotified = true;
-        sendClosed(owner, line, outcome, finalPrice);
+        if (owner != null) sendClosed(owner, line, outcome, finalPrice);
+        if (!(level() instanceof ServerLevel world) || zoneId == null) return;
+        ShopZones.Zone z = ShopZones.get(world).byId(zoneId);
+        if (z == null) return;
+        for (ServerPlayer m : ShopZones.onlineManagers(world.getServer(), z))
+            if (m != owner) sendClosed(m, line, outcome, finalPrice);
     }
 
     /** Sends the close to a player without marking the deal as closed (e.g. to someone answering a deal that isn't theirs). */
@@ -2176,7 +2393,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     private void acceptDeal(ServerPlayer owner) {
         ServerLevel world = owner.serverLevel();
         ShopZones.Zone z = ShopZones.get(world).byId(zoneId);
-        if (state != State.WAIT_DEAL || z == null || !z.owner.equals(owner.getUUID()) || dealItem.isEmpty()) return;
+        if (state != State.WAIT_DEAL || z == null || !z.canManage(owner.getUUID()) || dealItem.isEmpty()) return;
         long market = ShopServer.priceOf(dealItem, 1.0);
         long tip = currentTip(); // 1.0: BUY deal above your asking price
         switch (dealMode) {
@@ -2195,8 +2412,11 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
                     updateDeal(owner, NpcLines.random(random, "neg_no_money"));
                     return;
                 }
-                give(owner, dealItem.copy());
+                give(owner, counterfeit ? dev.tcgshop.lategame.staff.Counterfeits.mark(dealItem, getName().getString()) : dealItem.copy()); // 1.3 (C4b)
                 ShopZones.get(world).addCost(owner.getUUID(), dealPrice);
+                dev.tcgshop.shop.SalesHistory.log(world.getServer(), z, dev.tcgshop.shop.SalesHistory.BUY, dealItem.copyWithCount(Math.max(1, dealItem.getCount())), dealPrice,
+                        getName().getString(), dev.tcgshop.shop.SalesHistory.managerKind(z, owner), owner.getGameProfile().getName(), "seller"); // 1.3.5 (F4)
+                if (counterfeit) dev.tcgshop.lategame.staff.StaffHub.onCounterfeitBought(world, z, owner, dealItem, dealPrice, getName().getString());
                 if (dealPrice < market) CardAdvancements.grant(owner, "deal_bargain");
             }
             case DealOpenPayload.TRADE -> { // you trade your displayed card for theirs
@@ -2226,6 +2446,8 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
                 if (askPrice > 0 && dealPrice > askPrice + tip) dealPrice = askPrice + tip;
                 dev.tcgshop.events.EventManager.saleTipBudget = Math.max(0, dev.tcgshop.shop.TipLedger.cap(Long.MAX_VALUE) - tip);
                 try {
+                    dev.tcgshop.shop.SalesHistory.prepare(getName().getString(), dev.tcgshop.shop.SalesHistory.managerKind(z, owner),
+                            owner.getGameProfile().getName(), "deal"); // 1.3.5 (F4)
                     ShopServer.sellToNpc(world, z, be, targetSlot, dealPrice);
                 } finally {
                     dev.tcgshop.events.EventManager.saleTipBudget = Long.MAX_VALUE;
@@ -2285,7 +2507,7 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
             ShopZones.Zone z = ShopZones.get(world).byId(zoneId);
             if (z != null) { // 1.0 beta 3: same path as any escape (lines, extra items, reports)
                 ShopZones.get(world).setDirty();
-                if (!z.owner.equals(player.getUUID()) && !loot.isEmpty())
+                if (!z.canManage(player.getUUID()) && !loot.isEmpty())
                     player.displayClientMessage(Component.translatable("tcgshop.thief.escaped", getDisplayName(), loot.getDisplayName()).withStyle(ChatFormatting.RED), false);
                 escapeWithLoot(world, z);
                 return;
@@ -2299,6 +2521,9 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
     /** Normal customers can't be hit (they complain); thieves can. */
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        // 1.2 (D9): a hostile mob's hit (stray arrow, explosion, melee) is ignored before any reaction below, so it never
+        // makes a seated customer stand up and leave (LivingEntityNpcMixin only cancels LivingEntity#hurt, after this override)
+        if (NpcProtection.blocksDamage(this, source)) return false;
         // 0.9.5: if something hits it (player, creature, arrow...) while seated or going to sit, it jumps up and leaves
         if (level() instanceof ServerLevel sw && (state == State.SIT || state == State.SIT_GO) && amount > 0
                 && (source.getEntity() != null || source.getDirectEntity() != null)) {
@@ -2567,6 +2792,18 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
         return super.save(nbt);
     }
 
+    /** 1.4.0 (H): appeared on a Customer's Hall: walk to `to` (just off the hall, toward the shop) before shopping. */
+    public void stepOffHall(Vec3 to) {
+        hallStep = to;
+        hallStepUntil = level().getGameTime() + 20 * 6;
+    }
+
+    /** 1.4.0 (H): selftest: where it is stepping off the hall to (null = not / no more). */
+    @Nullable
+    public Vec3 hallStep() {
+        return hallStep;
+    }
+
     /** 0.9 events: its door is blocked and another is open: enters through that one (ShopLife.queueGate). */
     public void redirectDoor(BlockPos door, Vec3 outside) {
         entryDoor = door;
@@ -2641,6 +2878,9 @@ public class CustomerEntity extends PathfinderMob implements TcgNpc, CobblemonBa
 
     /** Selftest only: is it still waiting in the register queue? */
     public boolean debugInQueue() { return state == State.CHECKOUT && !bought.isEmpty(); }
+
+    /** Selftest only (1.2): is it on its way out of the shop? */
+    public boolean debugLeaving() { return state == State.LEAVE; }
 
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {

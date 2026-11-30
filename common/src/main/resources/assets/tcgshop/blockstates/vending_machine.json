@@ -1,0 +1,154 @@
+{
+  "variants": {
+    "facing=north,half=lower,looks=0": {
+      "model": "tcgshop:block/vending/l0_lower"
+    },
+    "facing=north,half=lower,looks=1": {
+      "model": "tcgshop:block/vending/l1_lower"
+    },
+    "facing=north,half=lower,looks=2": {
+      "model": "tcgshop:block/vending/l2_lower"
+    },
+    "facing=north,half=lower,looks=3": {
+      "model": "tcgshop:block/vending/l3_lower"
+    },
+    "facing=north,half=lower,looks=4": {
+      "model": "tcgshop:block/vending/l4_lower"
+    },
+    "facing=north,half=upper,looks=0": {
+      "model": "tcgshop:block/vending/l0_upper"
+    },
+    "facing=north,half=upper,looks=1": {
+      "model": "tcgshop:block/vending/l1_upper"
+    },
+    "facing=north,half=upper,looks=2": {
+      "model": "tcgshop:block/vending/l2_upper"
+    },
+    "facing=north,half=upper,looks=3": {
+      "model": "tcgshop:block/vending/l3_upper"
+    },
+    "facing=north,half=upper,looks=4": {
+      "model": "tcgshop:block/vending/l4_upper"
+    },
+    "facing=east,half=lower,looks=0": {
+      "model": "tcgshop:block/vending/l0_lower",
+      "y": 90
+    },
+    "facing=east,half=lower,looks=1": {
+      "model": "tcgshop:block/vending/l1_lower",
+      "y": 90
+    },
+    "facing=east,half=lower,looks=2": {
+      "model": "tcgshop:block/vending/l2_lower",
+      "y": 90
+    },
+    "facing=east,half=lower,looks=3": {
+      "model": "tcgshop:block/vending/l3_lower",
+      "y": 90
+    },
+    "facing=east,half=lower,looks=4": {
+      "model": "tcgshop:block/vending/l4_lower",
+      "y": 90
+    },
+    "facing=east,half=upper,looks=0": {
+      "model": "tcgshop:block/vending/l0_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,looks=1": {
+      "model": "tcgshop:block/vending/l1_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,looks=2": {
+      "model": "tcgshop:block/vending/l2_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,looks=3": {
+      "model": "tcgshop:block/vending/l3_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,looks=4": {
+      "model": "tcgshop:block/vending/l4_upper",
+      "y": 90
+    },
+    "facing=south,half=lower,looks=0": {
+      "model": "tcgshop:block/vending/l0_lower",
+      "y": 180
+    },
+    "facing=south,half=lower,looks=1": {
+      "model": "tcgshop:block/vending/l1_lower",
+      "y": 180
+    },
+    "facing=south,half=lower,looks=2": {
+      "model": "tcgshop:block/vending/l2_lower",
+      "y": 180
+    },
+    "facing=south,half=lower,looks=3": {
+      "model": "tcgshop:block/vending/l3_lower",
+      "y": 180
+    },
+    "facing=south,half=lower,looks=4": {
+      "model": "tcgshop:block/vending/l4_lower",
+      "y": 180
+    },
+    "facing=south,half=upper,looks=0": {
+      "model": "tcgshop:block/vending/l0_upper",
+      "y": 180
+    },
+    "facing=south,half=upper,looks=1": {
+      "model": "tcgshop:block/vending/l1_upper",
+      "y": 180
+    },
+    "facing=south,half=upper,looks=2": {
+      "model": "tcgshop:block/vending/l2_upper",
+      "y": 180
+    },
+    "facing=south,half=upper,looks=3": {
+      "model": "tcgshop:block/vending/l3_upper",
+      "y": 180
+    },
+    "facing=south,half=upper,looks=4": {
+      "model": "tcgshop:block/vending/l4_upper",
+      "y": 180
+    },
+    "facing=west,half=lower,looks=0": {
+      "model": "tcgshop:block/vending/l0_lower",
+      "y": 270
+    },
+    "facing=west,half=lower,looks=1": {
+      "model": "tcgshop:block/vending/l1_lower",
+      "y": 270
+    },
+    "facing=west,half=lower,looks=2": {
+      "model": "tcgshop:block/vending/l2_lower",
+      "y": 270
+    },
+    "facing=west,half=lower,looks=3": {
+      "model": "tcgshop:block/vending/l3_lower",
+      "y": 270
+    },
+    "facing=west,half=lower,looks=4": {
+      "model": "tcgshop:block/vending/l4_lower",
+      "y": 270
+    },
+    "facing=west,half=upper,looks=0": {
+      "model": "tcgshop:block/vending/l0_upper",
+      "y": 270
+    },
+    "facing=west,half=upper,looks=1": {
+      "model": "tcgshop:block/vending/l1_upper",
+      "y": 270
+    },
+    "facing=west,half=upper,looks=2": {
+      "model": "tcgshop:block/vending/l2_upper",
+      "y": 270
+    },
+    "facing=west,half=upper,looks=3": {
+      "model": "tcgshop:block/vending/l3_upper",
+      "y": 270
+    },
+    "facing=west,half=upper,looks=4": {
+      "model": "tcgshop:block/vending/l4_upper",
+      "y": 270
+    }
+  }
+}

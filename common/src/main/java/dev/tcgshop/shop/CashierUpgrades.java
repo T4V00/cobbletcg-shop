@@ -109,7 +109,7 @@ public final class CashierUpgrades {
         ServerLevel world = player.serverLevel();
         ShopZones zones = ShopZones.get(world);
         ShopZones.Zone z = zones.byId(zoneId);
-        if (z == null || !z.owner.equals(player.getUUID())) return;
+        if (!ShopZones.canManage(player, z)) return; // 1.2: owner or partner
         Stat s = parse(statKey);
         if (s == null) return;
         if (!z.cashier && !z.cashier2) {

@@ -350,7 +350,7 @@ public final class IncidentEffect implements EventEffect {
         release(inst, rec);
         if (done(d) && lighting >= 0 && !actorHoldsLight(inst, def)) inst.setLightingOverride(-1);
         reapplyLocks(inst, def); // whatever another piece (of this or another effect) still locks goes back in place
-        if (kind == IncidentKind.PACKAGE && player != null && player.getUUID().equals(z.owner)) openPackage(w, z, player, new Random(inst.uid * 31 + pos.asLong()));
+        if (kind == IncidentKind.PACKAGE && player != null && z.canManage(player.getUUID())) openPackage(w, z, player, new Random(inst.uid * 31 + pos.asLong()));
         ShopZones.get(w).setDirty();
         if (allIncidentsDone(inst, def)) EventManager.resolve(inst.uid, how);
         else {

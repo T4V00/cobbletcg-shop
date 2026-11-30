@@ -78,7 +78,15 @@ public class PersonalBinderScreen extends Screen {
         this.unlocked = new HashSet<>(unlocked);
     }
 
+    /**
+     * 1.4.0 (O, A1-16): the binder data resolved once per render pass. renderBackground, render and renderDrawerButtons each
+     * called data(), and every call scanned the inventory and the Accessories slots (reflection) twice. Input handlers
+     * still resolve it fresh; between frames it is never reused, so a server sync shows on the next frame as before.
+     */
+    private PersonalBinderData frameData;
+
     private PersonalBinderData data() {
+        if (frameData != null) return frameData;
         if (minecraft == null || minecraft.player == null) return PersonalBinderData.DEFAULT;
         ItemStack st = dev.tcgshop.binder.PersonalBinders.ownedOrUnbound(minecraft.player, hand);
         return st.isEmpty() ? PersonalBinderData.DEFAULT : st.getOrDefault(TcgItems.PERSONAL_BINDER_DATA, PersonalBinderData.DEFAULT);
@@ -86,7 +94,7 @@ public class PersonalBinderScreen extends Screen {
 
     @Override
     protected void init() {
-        Catalog.rebuild();
+        StyleBake.clear(); // 1.4.0 (O, A1-02): new size / GUI scale: the baked cover and background are redone
         drawerW = 128;
         drawerX = 8;
         drawerY = 30;
@@ -123,6 +131,22 @@ public class PersonalBinderScreen extends Screen {
 
     @Override
     public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
+        frameData = null;
+        frameData = data();
+        try {
+            renderFrame(ctx, mouseX, mouseY, delta);
+        } finally {
+            frameData = null;
+        }
+    }
+
+    @Override
+    public void removed() {
+        StyleBake.clear(); // 1.4.0 (O, A1-02): free the baked textures with the screen
+        super.removed();
+    }
+
+    private void renderFrame(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
         int realX = mouseX, realY = mouseY;
         if (zoom.isOpen()) { mouseX = -10000; mouseY = -10000; } // no hover or tooltips underneath the zoomed view
         ClientCollection.tick();
@@ -351,15 +375,29 @@ public class PersonalBinderScreen extends Screen {
 
     // ------------------------------------------------------------------ drawer
 
+    /** 1.2 (X1): the drawer's list and what it was built from (it is read twice per frame). */
+    private List<Catalog.Card> drawerCache;
+    private String drawerKey;
+
     private List<Catalog.Card> drawerCards() {
-        List<Catalog.Card> list = new ArrayList<>();
         String q = search.getValue().trim().toLowerCase(Locale.ROOT);
+        // rebuilt only when the tab, the search, the collection sync or the language changed: walking the whole catalog
+        // (and resolving every card name while searching) on every frame made the drawer lag with big collections
+        Catalog.syncNames();
+        String key = wishTab + "|" + q + "|" + ClientCollection.revision + "|" + System.identityHashCode(ClientCollection.counts) + "|"
+                + System.identityHashCode(ClientCollection.wishlist) + "|" + Catalog.version() + "|"
+                + net.minecraft.client.Minecraft.getInstance().getLanguageManager().getSelected();
+        if (drawerCache != null && key.equals(drawerKey)) return drawerCache;
+        List<Catalog.Card> list = new ArrayList<>();
+        drawerKey = key;
+        drawerCache = list;
         for (Catalog.CardSet s : Catalog.sets())
             for (Catalog.Card c : s.cards()) {
                 boolean in = wishTab ? ClientCollection.wishlist.contains(c.key()) : ClientCollection.count(c.key()) > 0;
-                if (in && (q.isEmpty() || c.name().getString().toLowerCase(Locale.ROOT).contains(q))) list.add(c);
+                if (in && (q.isEmpty() || Catalog.lowerName(c).contains(q))) list.add(c);
             }
-        return list;
+        drawerCache = java.util.Collections.unmodifiableList(list);
+        return drawerCache;
     }
 
     private int drawerTop() { return drawerY + 40; }
@@ -423,13 +461,21 @@ public class PersonalBinderScreen extends Screen {
         int rows = (cards.size() + cols - 1) / cols;
         drawerScroll = Mth.clamp(drawerScroll, 0, Math.max(0, rows * (ch + 3) - h));
         ctx.enableScissor(drawerX + 2, top, drawerX + drawerW - 2, top + h);
+        // 1.4.0 (O, A1-04): all the visible faces first (one flush, no flush per face), then the overlays; drawer cards
+        // never overlap, so the pixels are the same as drawing each card whole
+        ctx.flush();
+        for (int i = 0; i < cards.size(); i++) {
+            int x = drawerX + 6 + (i % cols) * (cw + 2), y = top + (i / cols) * (ch + 3) - (int) drawerScroll;
+            if (y + ch < top || y > top + h) continue;
+            Catalog.Card c = cards.get(i);
+            Draw.cardFaceNoFlush(ctx, c.texture(), c.stack(), x, y, cw, ch, 1f);
+        }
         for (int i = 0; i < cards.size(); i++) {
             int x = drawerX + 6 + (i % cols) * (cw + 2), y = top + (i / cols) * (ch + 3) - (int) drawerScroll;
             if (y + ch < top || y > top + h) continue;
             Catalog.Card c = cards.get(i);
             boolean hover = Ui.in(mouseX, mouseY, x, y, cw, ch) && Ui.in(mouseX, mouseY, drawerX, top, drawerW, h);
             int n = ClientCollection.count(c.key());
-            Draw.cardFace(ctx, c.texture(), c.stack(), x, y, cw, ch, 1f);
             if (n == 0) ctx.fill(x, y, x + cw, y + ch, 0xB0101018);
             Ui.outline(ctx, x, y, cw, ch, hover ? 0xFFFFFFFF : 0xFF000000);
             if (n > 1) ctx.drawString(font, "x" + n, x + cw - font.width("x" + n) - 1, y + ch - 8, 0xFFFFFFFF, true);
@@ -479,13 +525,21 @@ public class PersonalBinderScreen extends Screen {
             int sx = x + 8 + (i % cols) * (sw + 6), sy = y + 44 + (i / cols) * (sh + 16);
             boolean open = unlocked.contains(s.kind() + "=" + s.id());
             boolean hover = Ui.in(mouseX, mouseY, sx, sy, sw, sh);
-            ctx.enableScissor(sx, sy, sx + sw, sy + sh);
-            switch (s.kind()) {
-                case "background" -> StylePainter.background(ctx, s.id(), sx, sy, sw, sh, t);
-                case "pattern" -> StylePainter.cover(ctx, d.palette(), s.id(), sx, sy, sw, sh, t);
-                default -> StylePainter.cover(ctx, s.id(), "none", sx, sy, sw, sh, t);
+            // 1.4.0 (O, A1-02): static previews come from a baked texture of exactly this rectangle (no scissor needed)
+            boolean baked = switch (s.kind()) {
+                case "background" -> StyleBake.staticBackground(s.id()) && StyleBake.background(ctx, s.id(), sx, sy, sw, sh);
+                case "pattern" -> StyleBake.staticPattern(s.id()) && StyleBake.cover(ctx, d.palette(), s.id(), sx, sy, sw, sh);
+                default -> false;
+            };
+            if (!baked) {
+                ctx.enableScissor(sx, sy, sx + sw, sy + sh);
+                switch (s.kind()) {
+                    case "background" -> StylePainter.background(ctx, s.id(), sx, sy, sw, sh, t);
+                    case "pattern" -> StylePainter.cover(ctx, d.palette(), s.id(), sx, sy, sw, sh, t);
+                    default -> StylePainter.cover(ctx, s.id(), "none", sx, sy, sw, sh, t);
+                }
+                ctx.disableScissor();
             }
-            ctx.disableScissor();
             if (!open) {
                 ctx.fill(sx, sy, sx + sw, sy + sh, 0xB0000000);
                 Ui.outline(ctx, sx + sw / 2 - 4, sy + sh / 2 - 9, 8, 7, 0xFFCCCCCC);

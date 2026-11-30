@@ -80,4 +80,80 @@ public final class CoreResale {
         ShopOpenClose.Found f = ShopOpenClose.find(server, id);
         return f != null && f.zone().dormant ? f.zone().owner : null;
     }
+
+    // ------------------------------------------------------------------ 1.2 (D5): stale links
+
+    /** Drops a core's shop link (and its glint): it becomes a plain core of the same tier. */
+    public static void unlink(ItemStack st) {
+        st.remove(TcgBlocks.SHOP_LINK);
+        st.remove(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+    }
+
+    /**
+     * Server: does this core carry a link that no longer points at a dormant shop (the shop was abandoned, restored with
+     * another copy of the key, or deleted)? Such a core works like a plain one everywhere.
+     */
+    public static boolean staleLink(MinecraftServer server, ItemStack st) {
+        return linkedZone(st) != null && dormantOwner(server, st) == null;
+    }
+
+    /** Server: turns every stale linked core in this container (a player's inventory) into a plain core; returns how many stacks changed. */
+    public static int unlinkStale(MinecraftServer server, net.minecraft.world.Container inv) {
+        if (server == null || inv == null) return 0;
+        int n = 0;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack st = inv.getItem(i);
+            if (!staleLink(server, st)) continue;
+            unlink(st);
+            inv.setChanged();
+            n++;
+        }
+        return n;
+    }
+
+    /**
+     * Server: every place a player keeps items at hand: the inventory (all slots, armour and offhand included), the item on
+     * the cursor of an open menu, the ender chest and the container of the open menu (a chest, a backpack...). Stale keys
+     * in any of them become plain cores, so the sell grids never keep one locked as "unknown". Returns how many stacks
+     * changed. Containers that are not open stay as they are until the core is taken out (then this catches it).
+     */
+    public static int unlinkStale(MinecraftServer server, net.minecraft.server.level.ServerPlayer player) {
+        if (server == null || player == null) return 0;
+        int n = unlinkStale(server, player.getInventory()) + unlinkStale(server, player.getEnderChestInventory());
+        net.minecraft.world.inventory.AbstractContainerMenu menu = player.containerMenu;
+        if (menu != null) {
+            ItemStack carried = menu.getCarried();
+            if (staleLink(server, carried)) { unlink(carried); n++; }
+            if (menu != player.inventoryMenu) {
+                java.util.Set<net.minecraft.world.Container> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+                seen.add(player.getInventory());
+                seen.add(player.getEnderChestInventory());
+                for (net.minecraft.world.inventory.Slot slot : menu.slots) {
+                    if (seen.contains(slot.container)) continue;
+                    ItemStack st = slot.getItem();
+                    if (!staleLink(server, st)) continue;
+                    unlink(st);
+                    slot.setChanged();
+                    n++;
+                }
+            }
+            if (n > 0) menu.broadcastChanges();
+        }
+        return n;
+    }
+
+    /**
+     * Why a core can't be picked in a sell grid, as a lang key, or null if it can (shared by the client grids and the
+     * selftest). knownZone answers "is that shop known here, and is it dormant?": TRUE = a known dormant shop (the key is
+     * locked), FALSE = a known active shop (stale link: sells as a plain core), null = unknown (someone else's dormant
+     * shop, or one not synced to this client: locked, the server unlinks stale keys in inventories within 2 s).
+     */
+    @Nullable
+    public static String gridLockReason(ItemStack st, java.util.function.Function<UUID, Boolean> knownZone) {
+        UUID id = linkedZone(st);
+        if (id == null) return null;
+        Boolean dormant = knownZone.apply(id);
+        if (dormant == null) return "tcgshop.sell.core_unknown_tip";
+        return dormant ? "tcgshop.sell.core_locked_tip" : null;
+    }
 }

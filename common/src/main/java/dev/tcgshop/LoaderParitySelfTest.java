@@ -69,8 +69,14 @@ public final class LoaderParitySelfTest {
         requireMerged(net.minecraft.server.level.ServerPlayer.class, "keepBinders", missing);
         requireMerged(net.minecraft.server.PlayerAdvancements.class, "announce", missing);
         if (!dev.tcgshop.mixin.MobEntityAccessor.class.isAssignableFrom(net.minecraft.world.entity.Mob.class)) missing.append(" MobEntityAccessor");
+        // 1.2 (D9): hostile mobs ignore the mod's NPCs (MobTargetMixin, MobTargetOverrideMixin, LivingEntityNpcMixin)
+        requireMerged(net.minecraft.world.entity.Mob.class, "protectNpcs", missing);
+        requireMerged(net.minecraft.world.entity.monster.EnderMan.class, "protectNpcsOverride", missing);
+        requireMerged(net.minecraft.world.entity.monster.ZombifiedPiglin.class, "protectNpcsOverride", missing);
+        requireMerged(net.minecraft.world.entity.LivingEntity.class, "npcNotAttackable", missing);
+        requireMerged(net.minecraft.world.entity.LivingEntity.class, "npcNoMobDamage", missing);
         if (!missing.isEmpty()) throw new IllegalStateException("mixins not applied:" + missing);
-        TcgShop.LOGGER.info("[selftest] loader_parity: server mixins applied (ServerPlayer.die, PlayerAdvancements.award, Mob accessor)");
+        TcgShop.LOGGER.info("[selftest] loader_parity: server mixins applied (ServerPlayer.die, PlayerAdvancements.award, Mob accessor, NPC protection: Mob/EnderMan/ZombifiedPiglin.setTarget, LivingEntity.canAttack/hurt)");
     }
 
     private static void requireMerged(Class<?> target, String handlerSuffix, StringBuilder missing) {

@@ -81,7 +81,7 @@ public final class GuardUpgrades {
                             ServerPlayer p = ctx.getSource().getPlayerOrException();
                             try {
                                 ShopZones.Zone z = ShopZones.get(p.serverLevel()).byId(UUID.fromString(StringArgumentType.getString(ctx, "zone")));
-                                if (z != null && z.owner.equals(p.getUUID())) showMenu(p, z);
+                                if (ShopZones.canManage(p, z)) showMenu(p, z);
                             } catch (IllegalArgumentException ignored) {
                             }
                             return 1;
@@ -165,7 +165,7 @@ public final class GuardUpgrades {
         ServerLevel world = player.serverLevel();
         ShopZones zones = ShopZones.get(world);
         ShopZones.Zone z = zones.byId(zoneId);
-        if (z == null || !z.owner.equals(player.getUUID())) return;
+        if (!ShopZones.canManage(player, z)) return; // 1.2: owner or partner
         // "guard_up_menu" from the phone: just shows the upgrade menu in chat
         if ("menu".equalsIgnoreCase(statKey == null ? "" : statKey.trim())) {
             if (z.guard) showMenu(player, z);

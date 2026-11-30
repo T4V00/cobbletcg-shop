@@ -1,0 +1,74 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "glow": "tcgshop:block/statue_amethyst_glow",
+  "particle": "tcgshop:block/statue_amethyst"
+ },
+ "elements": [
+  {
+   "from": [
+    15.8415,
+    11.55,
+    14.3534
+   ],
+   "to": [
+    16.0,
+    12.45,
+    15.2534
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      3.55,
+      0.1585,
+      4.45
+     ],
+     "texture": "#glow"
+    },
+    "south": {
+     "uv": [
+      15.8415,
+      3.55,
+      16.0,
+      4.45
+     ],
+     "texture": "#glow"
+    },
+    "west": {
+     "uv": [
+      14.3534,
+      3.55,
+      15.2534,
+      4.45
+     ],
+     "texture": "#glow"
+    },
+    "up": {
+     "uv": [
+      15.8415,
+      14.3534,
+      16.0,
+      15.2534
+     ],
+     "texture": "#glow"
+    },
+    "down": {
+     "uv": [
+      15.8415,
+      0.7466,
+      16.0,
+      1.6466
+     ],
+     "texture": "#glow"
+    }
+   },
+   "shade": false,
+   "light_emission": 15,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  }
+ ]
+}

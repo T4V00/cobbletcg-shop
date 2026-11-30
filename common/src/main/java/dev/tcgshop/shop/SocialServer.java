@@ -152,7 +152,14 @@ public final class SocialServer {
         }
     }
 
+    /** 1.2: are those two players friends (phone Friends app)? Used by the pack-opening spectators. */
+    public static boolean areFriends(MinecraftServer server, UUID a, UUID b) {
+        Set<UUID> f = Data.get(server).friends.get(a);
+        return f != null && f.contains(b);
+    }
+
     private static void send(ServerPlayer p, String kind, CompoundTag data) {
+        ShopServer.flushZones(p); // 1.4.0 (O, A4-07): a zone sync due this tick goes out before the window opens
         if (Net.INSTANCE.canSend(p, UiPayloads.Open.ID)) Net.INSTANCE.send(p, new UiPayloads.Open(kind, data));
     }
 
@@ -187,7 +194,8 @@ public final class SocialServer {
         o.put("online", online);
         o.putBoolean("binder", CollectionService.ownedBinder(p) != null);
         o.putDouble("rate", CardSales.PHONE_RATE);
-        CollectionService.sync(p);
+        if (update) CollectionService.sync(p);
+        else CollectionService.syncFull(p); // 1.4.0 (O, A6-02): opening the market gets the whole collection (when anything changed)
         send(p, update ? "binder_market_update" : "binder_market", o);
     }
 
@@ -263,6 +271,9 @@ public final class SocialServer {
         Component deny = Component.translatable("tcgshop.bm2.deny").withStyle(ChatFormatting.RED).withStyle(s -> s
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/tcgshop offer deny " + o.id)));
         to.displayClientMessage(Component.translatable("tcgshop.bm2.offer_got", p.getDisplayName(), qty, cardName, PriceService.format(price)).withStyle(ChatFormatting.GOLD), false);
+        int have = CollectionService.ownedCopies(to, id); // 1.2: do you already own the card you are offered?
+        to.displayClientMessage(Component.literal("   ").append(have > 0 ? Component.translatable("tcgshop.owned.line_have", have).withStyle(ChatFormatting.GREEN)
+                : Component.translatable("tcgshop.owned.line_missing").withStyle(ChatFormatting.RED)), false);
         to.displayClientMessage(Component.literal("   ").append(accept).append("   ").append(deny), false);
         to.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.8f, 1.4f);
     }
@@ -445,7 +456,7 @@ public final class SocialServer {
         ListTag zl = new ListTag();
         ServerLevel world = p.serverLevel();
         for (ShopZones.Zone z : ShopZones.get(world).all()) {
-            if (!z.owner.equals(p.getUUID())) continue;
+            if (!z.canManage(p.getUUID())) continue; // 1.2: partners manage the displays too
             CompoundTag zc = new CompoundTag();
             zc.putInt("tier", z.tier);
             zc.putLong("core", z.core.asLong());
@@ -491,7 +502,7 @@ public final class SocialServer {
             case "price" -> {
                 BlockPos pos = BlockPos.of(a.getLong("pos"));
                 ShopZones.Zone z = zones.at(pos);
-                if (z == null || !z.owner.equals(p.getUUID()) || !(world.getBlockEntity(pos) instanceof ShopDisplayBlockEntity d) || d.isHome()) break;
+                if (z == null || !z.canManage(p.getUUID()) || !(world.getBlockEntity(pos) instanceof ShopDisplayBlockEntity d) || d.isHome()) break;
                 int i = a.getInt("i");
                 if (i < 0 || i >= d.getContainerSize() || d.getItem(i).isEmpty()) break;
                 d.setPrice(i, a.getLong("price"));
@@ -499,7 +510,7 @@ public final class SocialServer {
             case "all_market" -> {
                 double f = Math.max(0.1, Math.min(10, a.getDouble("f")));
                 for (ShopZones.Zone z : zones.all()) {
-                    if (!z.owner.equals(p.getUUID())) continue;
+                    if (!z.canManage(p.getUUID())) continue;
                     int half = z.size() / 2;
                     for (int cx = (z.core.getX() - half) >> 4; cx <= (z.core.getX() + half) >> 4; cx++)
                         for (int cz = (z.core.getZ() - half) >> 4; cz <= (z.core.getZ() + half) >> 4; cz++) {

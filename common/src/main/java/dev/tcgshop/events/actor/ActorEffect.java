@@ -277,6 +277,10 @@ public final class ActorEffect implements EventEffect {
             if (doors.isEmpty() && z.events.lastRecompute < 0) doors = ShopLife.shopDoors(w, z);
             List<BlockPos> ok = new ArrayList<>();
             for (BlockPos p : doors) if (w.getBlockState(p).getBlock() instanceof DoorBlock && !EventManager.mods(z).isDoorClosed(p)) ok.add(p);
+            // 1.2: prefer doors NPCs can walk through (a closed storefront shutter is redstone-only)
+            List<BlockPos> passable = new ArrayList<>();
+            for (BlockPos p : ok) if (ShopLife.passableDoor(w, p)) passable.add(p);
+            if (!passable.isEmpty()) ok = passable;
             if (!ok.isEmpty()) {
                 door = ok.get(ctx.rng.nextInt(ok.size()));
                 out = outward(w, z, door);

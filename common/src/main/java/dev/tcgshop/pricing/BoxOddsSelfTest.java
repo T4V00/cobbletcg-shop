@@ -31,7 +31,7 @@ import net.minecraft.world.item.ItemStack;
  * sealed price far above what their cards are worth (vintage boxes, collector sets): those never pay for themselves,
  * whatever the pull odds. So the targets are checked where the pull odds actually decide the outcome:
  * <ul>
- *   <li>every set: P(profit) at most {@link #MAX_SET} (target about 25 %);</li>
+ *   <li>every set: P(profit) at most {@link #MAX_SET} (1.1 target about 25 %; about 45 % since the 1.2 hit odds);</li>
  *   <li>"content-priced" sets, whose box price is anchored to its contents (36 packs at the pricing reference value are
  *       worth at least {@link #ANCHOR_MIN} of the box price): median P(profit) between {@link #MEDIAN_MIN} and
  *       {@link #MEDIAN_MAX} and mean value/price between {@link #RATIO_MIN} and {@link #RATIO_MAX} (so a future table
@@ -51,8 +51,13 @@ public final class BoxOddsSelfTest {
      * value/price of 0.6+ is not reachable together with the 25 % cap: the content-priced modern sets are hit-driven
      * (a few Special Illustration / Hyper / god pulls carry the box), so their P(profit) already reaches ~20-27 % at a
      * value/price of only 0.55-0.63.
+     * <p>
+     * 1.2 (API 0.3.1 pull odds: Special Illustration 1 %, Hyper 1 % and god packs 1 % per pack, pricing tables unchanged):
+     * content-priced median P(profit) ~25 %, p90 ~44 %, worst set ~44 % (ani30, the only one whose mean value beats its
+     * price, x1.18), mean value/price ~0.79; across all 68 sets the median stays ~0.5 % (vintage / collector boxes still
+     * never pay). God packs now carry ~30-47 % of the value of the content-priced modern sets. Bounds widened to match.
      */
-    public static final double MEDIAN_MIN = 0.04, MEDIAN_MAX = 0.16, MAX_SET = 0.28, RATIO_MIN = 0.38, RATIO_MAX = 0.75;
+    public static final double MEDIAN_MIN = 0.04, MEDIAN_MAX = 0.35, MAX_SET = 0.55, RATIO_MIN = 0.38, RATIO_MAX = 1.0;
 
     private BoxOddsSelfTest() {}
 

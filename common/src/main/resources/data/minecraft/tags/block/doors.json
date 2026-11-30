@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "tcgshop:wide_door",
+    "tcgshop:wide_door_3x4",
+    "tcgshop:wide_door_3x5",
+    "tcgshop:wide_door_5x5",
+    "tcgshop:wide_door_5x6"
+  ]
+}

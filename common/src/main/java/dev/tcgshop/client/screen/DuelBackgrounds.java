@@ -71,6 +71,27 @@ public final class DuelBackgrounds {
         return tid;
     }
 
+    /**
+     * 1.4.0 (O, A3-08): frees every generated board except {@code keep} (the equipped one): its texture (1 MB of VRAM plus
+     * the 1 MB pixel copy DynamicTexture keeps) and any board still being painted. Called when the cosmetics Backgrounds
+     * tab closes; a board is painted again in the background the next time it is shown, exactly as on its first view.
+     */
+    public static void releaseExcept(@Nullable String keep) {
+        var tm = Minecraft.getInstance().getTextureManager();
+        for (var it = READY.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            if (e.getKey().equals(keep)) continue;
+            tm.release(e.getValue());
+            it.remove();
+        }
+        for (var it = PENDING.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            if (e.getKey().equals(keep)) continue;
+            e.getValue().cancel(false); // a queued job is skipped; a running one finishes and is dropped
+            it.remove();
+        }
+    }
+
     /** Draws the tiled background covering (x, y, w, h), with slow scrolling. tile = on-screen size of the tile. */
     public static boolean draw(GuiGraphics ctx, String id, int x, int y, int w, int h, int tile, double t, float alpha) {
         ResourceLocation tex = texture(id);

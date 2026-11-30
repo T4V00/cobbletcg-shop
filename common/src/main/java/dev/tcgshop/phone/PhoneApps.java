@@ -30,8 +30,12 @@ public final class PhoneApps {
                 Loans.sync(sp);
             });
         });
-        PlayerEvents.LEAVE.register(player -> PhoneMessages.forget(player.getUUID()));
+        PlayerEvents.LEAVE.register(player -> {
+            PhoneMessages.forget(player.getUUID());
+            dev.tcgshop.shop.SalesHistory.forget(player.getUUID()); // 1.3.5 (F4)
+        });
         Ranking.register(); // 1.1: Ranking app (capital refresh every minute, climb notices)
+        dev.tcgshop.social.Tournaments.register(); // 1.2: Tournaments app (config/tcgshop-social.json, escrow, bracket)
         ServerEvents.STOPPED.register(server -> PhoneMessages.clearRuntime());
     }
 
@@ -41,8 +45,13 @@ public final class PhoneApps {
         if (a.equals("messages") || a.startsWith("msg_")) PhoneMessages.handle(p, d);
         else if (a.equals("loans") || a.startsWith("loan_")) Loans.handle(p, d);
         else if (a.equals("stats")) PhoneStats.send(p);
+        else if (a.equals("sales_history")) dev.tcgshop.shop.SalesHistory.request(p, d); // 1.3.5 (F4): Shop app > History (one page)
         else if (a.equals("box_open")) dev.tcgshop.pack.BoxGloves.handle(p, d); // 1.1: Box-Opening Gloves answer
         else if (a.equals("ranking")) Ranking.request(p); // 1.1: Ranking app (rate-limited)
+        else if (a.startsWith("tour_")) dev.tcgshop.social.Tournaments.handle(p, d); // 1.2: Tournaments app
+        else if (a.startsWith("raise_")) dev.tcgshop.shop.StaffRaises.handle(p, d); // 1.2: staff raise requests (Messages app)
+        else if (a.equals("empire") || a.startsWith("emp_")) dev.tcgshop.lategame.empire.Empire.handle(p, d); // 1.3: Empire app (late game)
+        else if (a.equals("park") || a.startsWith("park_")) dev.tcgshop.lategame.park.ParkNet.handle(p, d); // 1.3 (C7): Park app (theme park)
     }
 
     private static void tick(MinecraftServer server) {

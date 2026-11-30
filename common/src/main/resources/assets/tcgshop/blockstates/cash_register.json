@@ -1,18 +1,33 @@
 {
  "variants": {
-  "facing=north": {
+  "facing=north,gold=false": {
    "model": "tcgshop:block/cash_register"
   },
-  "facing=east": {
+  "facing=east,gold=false": {
    "model": "tcgshop:block/cash_register",
    "y": 90
   },
-  "facing=south": {
+  "facing=south,gold=false": {
    "model": "tcgshop:block/cash_register",
    "y": 180
   },
-  "facing=west": {
+  "facing=west,gold=false": {
    "model": "tcgshop:block/cash_register",
+   "y": 270
+  },
+  "facing=north,gold=true": {
+   "model": "tcgshop:block/cash_register_gold"
+  },
+  "facing=east,gold=true": {
+   "model": "tcgshop:block/cash_register_gold",
+   "y": 90
+  },
+  "facing=south,gold=true": {
+   "model": "tcgshop:block/cash_register_gold",
+   "y": 180
+  },
+  "facing=west,gold=true": {
+   "model": "tcgshop:block/cash_register_gold",
    "y": 270
   }
  }

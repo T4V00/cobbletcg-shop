@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tcgshop:block/customers_hall/c0"
+    },
+    "facing=east": {
+      "model": "tcgshop:block/customers_hall/c0",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tcgshop:block/customers_hall/c0",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tcgshop:block/customers_hall/c0",
+      "y": 270
+    }
+  }
+}

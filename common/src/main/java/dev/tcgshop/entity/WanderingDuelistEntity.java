@@ -358,6 +358,7 @@ public class WanderingDuelistEntity extends PathfinderMob implements TcgNpc {
         d.putLong("cash", cash);
         d.putLong("take", Math.min(cash, cap));
         d.putLong("min", WanderingDuelists.minStake());
+        dev.tcgshop.shop.ShopServer.flushZones(sp); // 1.4.0 (O, A4-07): a zone sync due this tick goes out before the window opens
         if (Net.INSTANCE.canSend(sp, dev.tcgshop.network.UiPayloads.Open.ID)) {
             Net.INSTANCE.send(sp, new dev.tcgshop.network.UiPayloads.Open("duelist", d));
             return;

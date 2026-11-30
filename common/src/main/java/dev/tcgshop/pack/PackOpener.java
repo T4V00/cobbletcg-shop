@@ -85,6 +85,7 @@ public final class PackOpener {
         }
         PENDING.put(player.getUUID(), group);
         reply(player, new GroupReadyPayload(rippedIds, tiers, best));
+        PackSpectators.onGroupReady(player, rippedIds, tiers); // 1.2: spectators (visual copy only)
     }
 
     /** Opens a pack (sealed or already ripped) and leaves its cards pending. null on failure. */
@@ -134,7 +135,11 @@ public final class PackOpener {
             if (pk.cards.isEmpty()) continue;
             opened++;
             col.packsOpened++;
-            if (pk.tier == 3) { col.godPacks++; CardAdvancements.grant(player, "god_pack"); }
+            if (pk.tier == 3) {
+                col.godPacks++;
+                CardAdvancements.grant(player, "god_pack");
+                dev.tcgshop.lategame.celebrate.Celebrations.onGodPack(player); // 1.3 (C4a): automatic celebration
+            }
             if (pk.tier >= 2) CardAdvancements.grant(player, "semigod_pack");
             if (bad) {
                 col.packsRuined++;
@@ -164,9 +169,10 @@ public final class PackOpener {
         if (col.packsOpened >= 1000) CardAdvancements.grant(player, "packs_1000");
         if (opened > 0) dev.tcgshop.onboarding.Onboarding.onPackOpened(player); // 1.0: one-time starting money on the first pack
         reply(player, new GroupRevealPayload(cards, prices, ruined, toBinder));
+        PackSpectators.onGroupReveal(player, cards, prices, ruined); // 1.2: spectators get copies to draw, never the cards
     }
 
-    /** 1.1: result of {@link #openDirect}: packs and cards opened, their value, the 3 best pulls and god packs. */
+    /** 1.1: result of {@link #openDirect}: packs and cards opened, their value, the best pulls (up to 10, best first) and god packs. */
     public record DirectResult(int packs, int cards, long value, List<ItemStack> best, List<Long> bestPrices, int godPacks, boolean toBinder) {}
 
     /**
@@ -203,7 +209,12 @@ public final class PackOpener {
             }
             opened++;
             col.packsOpened++;
-            if (tier == 3) { col.godPacks++; god++; CardAdvancements.grant(player, "god_pack"); }
+            if (tier == 3) {
+                col.godPacks++;
+                god++;
+                CardAdvancements.grant(player, "god_pack");
+                dev.tcgshop.lategame.celebrate.Celebrations.onGodPack(player); // 1.3 (C4a): automatic celebration
+            }
             if (tier >= 2) CardAdvancements.grant(player, "semigod_pack");
             for (ItemStack st : cards) {
                 if (toBinder) toStore.add(st.copy());
@@ -235,7 +246,7 @@ public final class PackOpener {
         idx.sort((a, b) -> Long.compare(allPrices.get(b), allPrices.get(a)));
         List<ItemStack> best = new ArrayList<>();
         List<Long> bestPrices = new ArrayList<>();
-        for (int i = 0; i < Math.min(3, idx.size()); i++) {
+        for (int i = 0; i < Math.min(PackSpectators.DIRECT_BEST, idx.size()); i++) { // 1.2: top 10 (chat shows 3, spectators all)
             best.add(all.get(idx.get(i)).copy());
             bestPrices.add(allPrices.get(idx.get(i)));
         }

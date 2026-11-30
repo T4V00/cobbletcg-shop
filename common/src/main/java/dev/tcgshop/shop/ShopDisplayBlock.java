@@ -138,7 +138,7 @@ public class ShopDisplayBlock extends BaseEntityBlock implements ShopFurniture {
         ShopZones.Zone own = zones.at(clicked);
         for (int p = 0; p < kind.parts(); p++) {
             ShopZones.Zone z = zones.at(kind.partPos(master, facing, p));
-            if (z != null && !z.owner.equals(player.getUUID())) return Component.translatable("tcgshop.shop.protected", z.ownerName);
+            if (z != null && !z.canManage(player.getUUID())) return Component.translatable("tcgshop.shop.protected", z.ownerName);
             if (!home && (z == null || own == null || !z.id.equals(own.id)))
                 return Component.translatable("tcgshop.display.must_fit", kind.w, kind.h, kind.d);
         }
@@ -259,8 +259,12 @@ public class ShopDisplayBlock extends BaseEntityBlock implements ShopFurniture {
             player.displayClientMessage(why.copy().withStyle(ChatFormatting.RED), true);
             return Put.FAIL;
         }
-        if (!z.owner.equals(player.getUUID())) return Put.PASS;
+        if (!z.canManage(player.getUUID())) return Put.PASS;
         if (slot >= 0 && !be.getItem(slot).isEmpty() && !ShopServer.canMerge(be.getItem(slot), stack)) return Put.PASS; // buy / edit what's there
+        if (dev.tcgshop.lategame.park.ParkRules.isParkItem(stack)) { // 1.3 (C7) park items are never sold in shops
+            dev.tcgshop.lategame.park.ParkRules.tellNotForSale(player);
+            return Put.FAIL;
+        }
         if (dev.tcgshop.entity.CollectorTheft.refuseHot(player, stack)) return Put.FAIL; // 1.0 beta 3: a hunted card is not put up for sale
         ShopServer.stock(player, be, stack, slot);
         return Put.DONE;
@@ -282,7 +286,7 @@ public class ShopDisplayBlock extends BaseEntityBlock implements ShopFurniture {
         if (player.isCreative() && player.hasPermissions(2)) return true;
         if (home) return be.mayEdit(player);
         ShopZones.Zone z = ShopZones.get(world).at(be.getBlockPos());
-        return z != null ? z.owner.equals(player.getUUID()) : player.getUUID().equals(be.owner);
+        return z != null ? z.canManage(player.getUUID()) : player.getUUID().equals(be.owner);
     }
 
     /** Shop display whose master is in no zone: message for its owner, or null for anyone else. */
@@ -292,7 +296,7 @@ public class ShopDisplayBlock extends BaseEntityBlock implements ShopFurniture {
         Direction facing = state.getValue(FACING);
         for (int p = 1; p < kind.parts(); p++) {
             ShopZones.Zone z = zones.at(kind.partPos(master, facing, p));
-            if (z != null && z.owner.equals(player.getUUID())) return Component.translatable("tcgshop.display.sticks_out");
+            if (z != null && z.canManage(player.getUUID())) return Component.translatable("tcgshop.display.sticks_out");
         }
         return player.getUUID().equals(be.owner) ? Component.translatable("tcgshop.display.no_shop") : null;
     }
@@ -332,7 +336,7 @@ public class ShopDisplayBlock extends BaseEntityBlock implements ShopFurniture {
             return InteractionResult.CONSUME;
         }
         ShopZones.Zone z = ShopZones.get(sw).at(master);
-        boolean owner = z != null && z.owner.equals(sp.getUUID());
+        boolean owner = ShopZones.canManage(sp, z); // 1.2: owner or partner
         if (owner && sp.isShiftKeyDown()) ShopServer.openDisplay(sp, be);
         else if (owner && slot >= 0 && !be.getItem(slot).isEmpty()) ShopServer.openSlot(sp, be, slot); // take or edit that card
         else if (slot >= 0 && !be.getItem(slot).isEmpty()) ShopServer.buyDirect(sp, be, slot);
@@ -355,8 +359,17 @@ public class ShopDisplayBlock extends BaseEntityBlock implements ShopFurniture {
         return super.playerWillDestroy(world, pos, state, player);
     }
 
+    // 1.4.0 (O, B3): customers keep a per-shop list of the displays (CustomerEntity.forDisplays); a display placed or
+    // removed drops it
+    @Override
+    protected void onPlace(BlockState state, Level world, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, world, pos, old, moved);
+        if (!world.isClientSide && !old.is(state.getBlock())) dev.tcgshop.entity.CustomerEntity.displaysChanged();
+    }
+
     @Override
     protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
+        if (!world.isClientSide && !state.is(newState.getBlock())) dev.tcgshop.entity.CustomerEntity.displaysChanged();
         if (state.is(newState.getBlock())) {
             super.onRemove(state, world, pos, newState, moved);
             return;

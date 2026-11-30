@@ -22,5 +22,8 @@
   "collection.complete": { "subtitle": "subtitles.tcgshop.collection.complete", "sounds": [ { "name": "minecraft:ui.toast.challenge_complete", "type": "event", "pitch": 1.1, "volume": 0.8 } ] },
   "box.open_all":   { "subtitle": "subtitles.tcgshop.box.open_all", "sounds": [ { "name": "minecraft:item.bundle.drop_contents", "type": "event", "pitch": 0.8 }, { "name": "minecraft:item.armor.equip_leather", "type": "event", "pitch": 0.7 } ] },
   "casino.chip":    { "subtitle": "subtitles.tcgshop.casino.chip", "sounds": [ { "name": "minecraft:block.chain.place", "type": "event", "pitch": 1.8, "volume": 0.5 }, { "name": "minecraft:block.stone_button.click_on", "type": "event", "pitch": 1.9, "volume": 0.4 } ] },
-  "casino.win":     { "subtitle": "subtitles.tcgshop.casino.win", "sounds": [ { "name": "minecraft:block.amethyst_block.chime", "type": "event", "pitch": 1.5 }, { "name": "minecraft:entity.experience_orb.pickup", "type": "event", "pitch": 1.2 } ] }
+  "casino.win":     { "subtitle": "subtitles.tcgshop.casino.win", "sounds": [ { "name": "minecraft:block.amethyst_block.chime", "type": "event", "pitch": 1.5 }, { "name": "minecraft:entity.experience_orb.pickup", "type": "event", "pitch": 1.2 } ] },
+  "door.shutter_open":  { "subtitle": "subtitles.tcgshop.door.shutter_open", "sounds": [ { "name": "minecraft:block.grindstone.use", "type": "event", "pitch": 1.1 } ] },
+  "door.shutter_close": { "subtitle": "subtitles.tcgshop.door.shutter_close", "sounds": [ { "name": "minecraft:block.piston.contract", "type": "event", "pitch": 0.55 } ] },
+  "door.shutter_stop":  { "subtitle": "subtitles.tcgshop.door.shutter_stop", "sounds": [ { "name": "minecraft:block.iron_trapdoor.close", "type": "event" } ] }
 }

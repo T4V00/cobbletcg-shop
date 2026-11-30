@@ -34,7 +34,7 @@ side = "BOTH"
 [[dependencies.tcgshop]]
 modId = "masterball"
 type = "required"
-versionRange = "[0.3.0,)"
+versionRange = "[0.4.0,)"
 ordering = "AFTER"
 side = "BOTH"
 

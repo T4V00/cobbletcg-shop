@@ -1,0 +1,68 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "trim": "tcgshop:block/statue_masterball_gold",
+  "particle": "tcgshop:block/statue_masterball"
+ },
+ "elements": [
+  {
+   "from": [
+    1.4294,
+    14.7493,
+    1.3231
+   ],
+   "to": [
+    3.4294,
+    16.0,
+    3.3231
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      12.5706,
+      0.0,
+      14.5706,
+      1.2507
+     ],
+     "texture": "#trim"
+    },
+    "south": {
+     "uv": [
+      1.4294,
+      0.0,
+      3.4294,
+      1.2507
+     ],
+     "texture": "#trim"
+    },
+    "east": {
+     "uv": [
+      12.6769,
+      0.0,
+      14.6769,
+      1.2507
+     ],
+     "texture": "#trim"
+    },
+    "west": {
+     "uv": [
+      1.3231,
+      0.0,
+      3.3231,
+      1.2507
+     ],
+     "texture": "#trim"
+    },
+    "down": {
+     "uv": [
+      1.4294,
+      12.6769,
+      3.4294,
+      14.6769
+     ],
+     "texture": "#trim"
+    }
+   }
+  }
+ ]
+}

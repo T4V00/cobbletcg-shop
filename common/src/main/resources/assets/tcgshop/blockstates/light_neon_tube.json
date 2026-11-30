@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "tcgshop:block/light_neon_tube",
+   "y": 0
+  },
+  "facing=east": {
+   "model": "tcgshop:block/light_neon_tube",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "tcgshop:block/light_neon_tube",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "tcgshop:block/light_neon_tube",
+   "y": 270
+  }
+ }
+}

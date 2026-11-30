@@ -28,6 +28,15 @@ public final class League extends SavedData {
         /** Unlocked ("coin:id" / "board:id") and equipped cosmetics. */
         public final java.util.Set<String> unlocked = new java.util.LinkedHashSet<>();
         public String coin = "gold", board = "classic";
+        /**
+         * 1.3: daily counters by real day (UTC epoch day, PtcgDuels.realDay): PvP house bonus wins paid that day and the
+         * opponent of each one; house prizes (wins against the AI) paid that day.
+         */
+        public long bonusDay = -1;
+        public int bonusWins;
+        public final List<UUID> bonusOpponents = new ArrayList<>();
+        public long prizeDay = -1;
+        public int prizePaid;
 
         /** End of a match for this player (any mode): streak and counter. */
         public void finished(boolean won, boolean ranked) {
@@ -127,6 +136,14 @@ public final class League extends SavedData {
             for (int i = 0; i < u.size(); i++) e.unlocked.add(u.getString(i));
             if (c.contains("coin")) e.coin = c.getString("coin");
             if (c.contains("board")) e.board = c.getString("board");
+            // 1.3 daily counters (absent before; "bonus_day" of early 1.3 builds counted Minecraft days and is ignored)
+            if (c.contains("bonus_rday")) {
+                e.bonusDay = c.getLong("bonus_rday");
+                e.bonusWins = c.getInt("bonus_wins");
+                ListTag bo = c.getList("bonus_opps", Tag.TAG_STRING);
+                for (int i = 0; i < bo.size(); i++) try { e.bonusOpponents.add(UUID.fromString(bo.getString(i))); } catch (IllegalArgumentException ignored) {}
+            }
+            if (c.contains("prize_rday")) { e.prizeDay = c.getLong("prize_rday"); e.prizePaid = c.getInt("prize_paid"); }
             lg.players.put(id, e);
         }
         return lg;
@@ -154,6 +171,13 @@ public final class League extends SavedData {
             c.put("unlocked", u);
             c.putString("coin", e.coin);
             c.putString("board", e.board);
+            c.putLong("bonus_rday", e.bonusDay);
+            c.putInt("bonus_wins", e.bonusWins);
+            ListTag bo = new ListTag();
+            for (UUID o : e.bonusOpponents) bo.add(StringTag.valueOf(o.toString()));
+            c.put("bonus_opps", bo);
+            c.putLong("prize_rday", e.prizeDay);
+            c.putInt("prize_paid", e.prizePaid);
             p.put(k.toString(), c);
         });
         nbt.put("players", p);

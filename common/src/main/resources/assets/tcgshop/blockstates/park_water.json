@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "tcgshop:block/park_water"
+    },
+    "facing=west": {
+      "model": "tcgshop:block/park_water",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "tcgshop:block/park_water",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "tcgshop:block/park_water",
+      "y": 270
+    }
+  }
+}

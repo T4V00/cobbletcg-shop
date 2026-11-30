@@ -1,0 +1,1369 @@
+{
+ "variants": {
+  "cell=1,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c1"
+  },
+  "cell=1,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c1",
+   "y": 90
+  },
+  "cell=1,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c1",
+   "y": 180
+  },
+  "cell=1,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c1",
+   "y": 270
+  },
+  "cell=2,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c2"
+  },
+  "cell=2,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c2",
+   "y": 90
+  },
+  "cell=2,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c2",
+   "y": 180
+  },
+  "cell=2,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c2",
+   "y": 270
+  },
+  "cell=3,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c3"
+  },
+  "cell=3,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c3",
+   "y": 90
+  },
+  "cell=3,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c3",
+   "y": 180
+  },
+  "cell=3,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c3",
+   "y": 270
+  },
+  "cell=4,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c4"
+  },
+  "cell=4,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c4",
+   "y": 90
+  },
+  "cell=4,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c4",
+   "y": 180
+  },
+  "cell=4,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c4",
+   "y": 270
+  },
+  "cell=5,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c5"
+  },
+  "cell=5,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c5",
+   "y": 90
+  },
+  "cell=5,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c5",
+   "y": 180
+  },
+  "cell=5,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c5",
+   "y": 270
+  },
+  "cell=6,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c6"
+  },
+  "cell=6,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c6",
+   "y": 90
+  },
+  "cell=6,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c6",
+   "y": 180
+  },
+  "cell=6,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c6",
+   "y": 270
+  },
+  "cell=7,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c7"
+  },
+  "cell=7,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c7",
+   "y": 90
+  },
+  "cell=7,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c7",
+   "y": 180
+  },
+  "cell=7,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c7",
+   "y": 270
+  },
+  "cell=8,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c8"
+  },
+  "cell=8,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c8",
+   "y": 90
+  },
+  "cell=8,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c8",
+   "y": 180
+  },
+  "cell=8,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c8",
+   "y": 270
+  },
+  "cell=9,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c9"
+  },
+  "cell=9,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c9",
+   "y": 90
+  },
+  "cell=9,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c9",
+   "y": 180
+  },
+  "cell=9,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c9",
+   "y": 270
+  },
+  "cell=10,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c10"
+  },
+  "cell=10,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c10",
+   "y": 90
+  },
+  "cell=10,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c10",
+   "y": 180
+  },
+  "cell=10,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c10",
+   "y": 270
+  },
+  "cell=11,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c11"
+  },
+  "cell=11,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c11",
+   "y": 90
+  },
+  "cell=11,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c11",
+   "y": 180
+  },
+  "cell=11,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c11",
+   "y": 270
+  },
+  "cell=12,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c12"
+  },
+  "cell=12,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c12",
+   "y": 90
+  },
+  "cell=12,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c12",
+   "y": 180
+  },
+  "cell=12,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c12",
+   "y": 270
+  },
+  "cell=13,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c13"
+  },
+  "cell=13,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c13",
+   "y": 90
+  },
+  "cell=13,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c13",
+   "y": 180
+  },
+  "cell=13,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c13",
+   "y": 270
+  },
+  "cell=14,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c14"
+  },
+  "cell=14,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c14",
+   "y": 90
+  },
+  "cell=14,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c14",
+   "y": 180
+  },
+  "cell=14,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c14",
+   "y": 270
+  },
+  "cell=15,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c15"
+  },
+  "cell=15,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c15",
+   "y": 90
+  },
+  "cell=15,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c15",
+   "y": 180
+  },
+  "cell=15,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c15",
+   "y": 270
+  },
+  "cell=16,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c16"
+  },
+  "cell=16,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c16",
+   "y": 90
+  },
+  "cell=16,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c16",
+   "y": 180
+  },
+  "cell=16,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c16",
+   "y": 270
+  },
+  "cell=17,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c17"
+  },
+  "cell=17,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c17",
+   "y": 90
+  },
+  "cell=17,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c17",
+   "y": 180
+  },
+  "cell=17,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c17",
+   "y": 270
+  },
+  "cell=18,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c18"
+  },
+  "cell=18,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c18",
+   "y": 90
+  },
+  "cell=18,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c18",
+   "y": 180
+  },
+  "cell=18,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c18",
+   "y": 270
+  },
+  "cell=19,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c19"
+  },
+  "cell=19,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c19",
+   "y": 90
+  },
+  "cell=19,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c19",
+   "y": 180
+  },
+  "cell=19,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c19",
+   "y": 270
+  },
+  "cell=20,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c20"
+  },
+  "cell=20,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c20",
+   "y": 90
+  },
+  "cell=20,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c20",
+   "y": 180
+  },
+  "cell=20,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c20",
+   "y": 270
+  },
+  "cell=21,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c21"
+  },
+  "cell=21,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c21",
+   "y": 90
+  },
+  "cell=21,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c21",
+   "y": 180
+  },
+  "cell=21,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c21",
+   "y": 270
+  },
+  "cell=22,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c22"
+  },
+  "cell=22,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c22",
+   "y": 90
+  },
+  "cell=22,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c22",
+   "y": 180
+  },
+  "cell=22,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c22",
+   "y": 270
+  },
+  "cell=23,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c23"
+  },
+  "cell=23,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c23",
+   "y": 90
+  },
+  "cell=23,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c23",
+   "y": 180
+  },
+  "cell=23,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c23",
+   "y": 270
+  },
+  "cell=24,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c24"
+  },
+  "cell=24,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c24",
+   "y": 90
+  },
+  "cell=24,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c24",
+   "y": 180
+  },
+  "cell=24,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c24",
+   "y": 270
+  },
+  "cell=25,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c25"
+  },
+  "cell=25,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c25",
+   "y": 90
+  },
+  "cell=25,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c25",
+   "y": 180
+  },
+  "cell=25,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c25",
+   "y": 270
+  },
+  "cell=26,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c26"
+  },
+  "cell=26,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c26",
+   "y": 90
+  },
+  "cell=26,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c26",
+   "y": 180
+  },
+  "cell=26,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c26",
+   "y": 270
+  },
+  "cell=27,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c27"
+  },
+  "cell=27,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c27",
+   "y": 90
+  },
+  "cell=27,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c27",
+   "y": 180
+  },
+  "cell=27,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c27",
+   "y": 270
+  },
+  "cell=28,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c28"
+  },
+  "cell=28,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c28",
+   "y": 90
+  },
+  "cell=28,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c28",
+   "y": 180
+  },
+  "cell=28,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c28",
+   "y": 270
+  },
+  "cell=29,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c29"
+  },
+  "cell=29,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c29",
+   "y": 90
+  },
+  "cell=29,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c29",
+   "y": 180
+  },
+  "cell=29,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c29",
+   "y": 270
+  },
+  "cell=30,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c30"
+  },
+  "cell=30,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c30",
+   "y": 90
+  },
+  "cell=30,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c30",
+   "y": 180
+  },
+  "cell=30,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c30",
+   "y": 270
+  },
+  "cell=31,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c31"
+  },
+  "cell=31,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c31",
+   "y": 90
+  },
+  "cell=31,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c31",
+   "y": 180
+  },
+  "cell=31,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c31",
+   "y": 270
+  },
+  "cell=32,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c32"
+  },
+  "cell=32,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c32",
+   "y": 90
+  },
+  "cell=32,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c32",
+   "y": 180
+  },
+  "cell=32,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c32",
+   "y": 270
+  },
+  "cell=33,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c33"
+  },
+  "cell=33,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c33",
+   "y": 90
+  },
+  "cell=33,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c33",
+   "y": 180
+  },
+  "cell=33,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c33",
+   "y": 270
+  },
+  "cell=34,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c34"
+  },
+  "cell=34,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c34",
+   "y": 90
+  },
+  "cell=34,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c34",
+   "y": 180
+  },
+  "cell=34,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c34",
+   "y": 270
+  },
+  "cell=35,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c35"
+  },
+  "cell=35,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c35",
+   "y": 90
+  },
+  "cell=35,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c35",
+   "y": 180
+  },
+  "cell=35,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c35",
+   "y": 270
+  },
+  "cell=36,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c36"
+  },
+  "cell=36,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c36",
+   "y": 90
+  },
+  "cell=36,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c36",
+   "y": 180
+  },
+  "cell=36,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c36",
+   "y": 270
+  },
+  "cell=37,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c37"
+  },
+  "cell=37,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c37",
+   "y": 90
+  },
+  "cell=37,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c37",
+   "y": 180
+  },
+  "cell=37,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c37",
+   "y": 270
+  },
+  "cell=38,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c38"
+  },
+  "cell=38,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c38",
+   "y": 90
+  },
+  "cell=38,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c38",
+   "y": 180
+  },
+  "cell=38,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c38",
+   "y": 270
+  },
+  "cell=39,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c39"
+  },
+  "cell=39,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c39",
+   "y": 90
+  },
+  "cell=39,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c39",
+   "y": 180
+  },
+  "cell=39,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c39",
+   "y": 270
+  },
+  "cell=40,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c40"
+  },
+  "cell=40,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c40",
+   "y": 90
+  },
+  "cell=40,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c40",
+   "y": 180
+  },
+  "cell=40,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c40",
+   "y": 270
+  },
+  "cell=41,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c41"
+  },
+  "cell=41,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c41",
+   "y": 90
+  },
+  "cell=41,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c41",
+   "y": 180
+  },
+  "cell=41,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c41",
+   "y": 270
+  },
+  "cell=42,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c42"
+  },
+  "cell=42,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c42",
+   "y": 90
+  },
+  "cell=42,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c42",
+   "y": 180
+  },
+  "cell=42,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c42",
+   "y": 270
+  },
+  "cell=43,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c43"
+  },
+  "cell=43,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c43",
+   "y": 90
+  },
+  "cell=43,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c43",
+   "y": 180
+  },
+  "cell=43,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c43",
+   "y": 270
+  },
+  "cell=44,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c44"
+  },
+  "cell=44,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c44",
+   "y": 90
+  },
+  "cell=44,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c44",
+   "y": 180
+  },
+  "cell=44,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c44",
+   "y": 270
+  },
+  "cell=45,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c45"
+  },
+  "cell=45,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c45",
+   "y": 90
+  },
+  "cell=45,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c45",
+   "y": 180
+  },
+  "cell=45,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c45",
+   "y": 270
+  },
+  "cell=46,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c46"
+  },
+  "cell=46,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c46",
+   "y": 90
+  },
+  "cell=46,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c46",
+   "y": 180
+  },
+  "cell=46,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c46",
+   "y": 270
+  },
+  "cell=47,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c47"
+  },
+  "cell=47,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c47",
+   "y": 90
+  },
+  "cell=47,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c47",
+   "y": 180
+  },
+  "cell=47,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c47",
+   "y": 270
+  },
+  "cell=48,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c48"
+  },
+  "cell=48,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c48",
+   "y": 90
+  },
+  "cell=48,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c48",
+   "y": 180
+  },
+  "cell=48,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c48",
+   "y": 270
+  },
+  "cell=49,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c49"
+  },
+  "cell=49,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c49",
+   "y": 90
+  },
+  "cell=49,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c49",
+   "y": 180
+  },
+  "cell=49,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c49",
+   "y": 270
+  },
+  "cell=50,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c50"
+  },
+  "cell=50,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c50",
+   "y": 90
+  },
+  "cell=50,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c50",
+   "y": 180
+  },
+  "cell=50,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c50",
+   "y": 270
+  },
+  "cell=51,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c51"
+  },
+  "cell=51,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c51",
+   "y": 90
+  },
+  "cell=51,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c51",
+   "y": 180
+  },
+  "cell=51,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c51",
+   "y": 270
+  },
+  "cell=52,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c52"
+  },
+  "cell=52,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c52",
+   "y": 90
+  },
+  "cell=52,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c52",
+   "y": 180
+  },
+  "cell=52,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c52",
+   "y": 270
+  },
+  "cell=53,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c53"
+  },
+  "cell=53,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c53",
+   "y": 90
+  },
+  "cell=53,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c53",
+   "y": 180
+  },
+  "cell=53,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c53",
+   "y": 270
+  },
+  "cell=54,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c54"
+  },
+  "cell=54,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c54",
+   "y": 90
+  },
+  "cell=54,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c54",
+   "y": 180
+  },
+  "cell=54,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c54",
+   "y": 270
+  },
+  "cell=55,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c55"
+  },
+  "cell=55,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c55",
+   "y": 90
+  },
+  "cell=55,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c55",
+   "y": 180
+  },
+  "cell=55,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c55",
+   "y": 270
+  },
+  "cell=56,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c56"
+  },
+  "cell=56,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c56",
+   "y": 90
+  },
+  "cell=56,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c56",
+   "y": 180
+  },
+  "cell=56,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c56",
+   "y": 270
+  },
+  "cell=57,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c57"
+  },
+  "cell=57,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c57",
+   "y": 90
+  },
+  "cell=57,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c57",
+   "y": 180
+  },
+  "cell=57,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c57",
+   "y": 270
+  },
+  "cell=58,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c58"
+  },
+  "cell=58,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c58",
+   "y": 90
+  },
+  "cell=58,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c58",
+   "y": 180
+  },
+  "cell=58,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c58",
+   "y": 270
+  },
+  "cell=59,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c59"
+  },
+  "cell=59,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c59",
+   "y": 90
+  },
+  "cell=59,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c59",
+   "y": 180
+  },
+  "cell=59,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c59",
+   "y": 270
+  },
+  "cell=60,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c60"
+  },
+  "cell=60,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c60",
+   "y": 90
+  },
+  "cell=60,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c60",
+   "y": 180
+  },
+  "cell=60,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c60",
+   "y": 270
+  },
+  "cell=61,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c61"
+  },
+  "cell=61,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c61",
+   "y": 90
+  },
+  "cell=61,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c61",
+   "y": 180
+  },
+  "cell=61,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c61",
+   "y": 270
+  },
+  "cell=62,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c62"
+  },
+  "cell=62,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c62",
+   "y": 90
+  },
+  "cell=62,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c62",
+   "y": 180
+  },
+  "cell=62,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c62",
+   "y": 270
+  },
+  "cell=63,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c63"
+  },
+  "cell=63,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c63",
+   "y": 90
+  },
+  "cell=63,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c63",
+   "y": 180
+  },
+  "cell=63,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c63",
+   "y": 270
+  },
+  "cell=64,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c64"
+  },
+  "cell=64,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c64",
+   "y": 90
+  },
+  "cell=64,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c64",
+   "y": 180
+  },
+  "cell=64,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c64",
+   "y": 270
+  },
+  "cell=65,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c65"
+  },
+  "cell=65,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c65",
+   "y": 90
+  },
+  "cell=65,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c65",
+   "y": 180
+  },
+  "cell=65,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c65",
+   "y": 270
+  },
+  "cell=66,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c66"
+  },
+  "cell=66,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c66",
+   "y": 90
+  },
+  "cell=66,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c66",
+   "y": 180
+  },
+  "cell=66,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c66",
+   "y": 270
+  },
+  "cell=67,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c67"
+  },
+  "cell=67,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c67",
+   "y": 90
+  },
+  "cell=67,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c67",
+   "y": 180
+  },
+  "cell=67,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c67",
+   "y": 270
+  },
+  "cell=68,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c68"
+  },
+  "cell=68,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c68",
+   "y": 90
+  },
+  "cell=68,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c68",
+   "y": 180
+  },
+  "cell=68,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c68",
+   "y": 270
+  },
+  "cell=69,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c69"
+  },
+  "cell=69,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c69",
+   "y": 90
+  },
+  "cell=69,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c69",
+   "y": 180
+  },
+  "cell=69,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c69",
+   "y": 270
+  },
+  "cell=70,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c70"
+  },
+  "cell=70,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c70",
+   "y": 90
+  },
+  "cell=70,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c70",
+   "y": 180
+  },
+  "cell=70,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c70",
+   "y": 270
+  },
+  "cell=71,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c71"
+  },
+  "cell=71,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c71",
+   "y": 90
+  },
+  "cell=71,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c71",
+   "y": 180
+  },
+  "cell=71,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c71",
+   "y": 270
+  },
+  "cell=72,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c72"
+  },
+  "cell=72,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c72",
+   "y": 90
+  },
+  "cell=72,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c72",
+   "y": 180
+  },
+  "cell=72,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c72",
+   "y": 270
+  },
+  "cell=73,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c73"
+  },
+  "cell=73,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c73",
+   "y": 90
+  },
+  "cell=73,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c73",
+   "y": 180
+  },
+  "cell=73,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c73",
+   "y": 270
+  },
+  "cell=74,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c74"
+  },
+  "cell=74,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c74",
+   "y": 90
+  },
+  "cell=74,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c74",
+   "y": 180
+  },
+  "cell=74,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c74",
+   "y": 270
+  },
+  "cell=75,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c75"
+  },
+  "cell=75,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c75",
+   "y": 90
+  },
+  "cell=75,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c75",
+   "y": 180
+  },
+  "cell=75,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c75",
+   "y": 270
+  },
+  "cell=76,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c76"
+  },
+  "cell=76,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c76",
+   "y": 90
+  },
+  "cell=76,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c76",
+   "y": 180
+  },
+  "cell=76,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c76",
+   "y": 270
+  },
+  "cell=77,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c77"
+  },
+  "cell=77,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c77",
+   "y": 90
+  },
+  "cell=77,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c77",
+   "y": 180
+  },
+  "cell=77,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c77",
+   "y": 270
+  },
+  "cell=78,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c78"
+  },
+  "cell=78,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c78",
+   "y": 90
+  },
+  "cell=78,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c78",
+   "y": 180
+  },
+  "cell=78,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c78",
+   "y": 270
+  },
+  "cell=79,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c79"
+  },
+  "cell=79,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c79",
+   "y": 90
+  },
+  "cell=79,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c79",
+   "y": 180
+  },
+  "cell=79,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c79",
+   "y": 270
+  },
+  "cell=80,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c80"
+  },
+  "cell=80,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c80",
+   "y": 90
+  },
+  "cell=80,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c80",
+   "y": 180
+  },
+  "cell=80,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c80",
+   "y": 270
+  },
+  "cell=81,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c81"
+  },
+  "cell=81,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c81",
+   "y": 90
+  },
+  "cell=81,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c81",
+   "y": 180
+  },
+  "cell=81,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c81",
+   "y": 270
+  },
+  "cell=82,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c82"
+  },
+  "cell=82,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c82",
+   "y": 90
+  },
+  "cell=82,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c82",
+   "y": 180
+  },
+  "cell=82,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c82",
+   "y": 270
+  },
+  "cell=83,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c83"
+  },
+  "cell=83,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c83",
+   "y": 90
+  },
+  "cell=83,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c83",
+   "y": 180
+  },
+  "cell=83,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c83",
+   "y": 270
+  },
+  "cell=84,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c84"
+  },
+  "cell=84,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c84",
+   "y": 90
+  },
+  "cell=84,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c84",
+   "y": 180
+  },
+  "cell=84,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c84",
+   "y": 270
+  },
+  "cell=85,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c85"
+  },
+  "cell=85,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c85",
+   "y": 90
+  },
+  "cell=85,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c85",
+   "y": 180
+  },
+  "cell=85,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c85",
+   "y": 270
+  },
+  "cell=86,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c86"
+  },
+  "cell=86,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c86",
+   "y": 90
+  },
+  "cell=86,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c86",
+   "y": 180
+  },
+  "cell=86,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c86",
+   "y": 270
+  },
+  "cell=87,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c87"
+  },
+  "cell=87,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c87",
+   "y": 90
+  },
+  "cell=87,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c87",
+   "y": 180
+  },
+  "cell=87,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c87",
+   "y": 270
+  },
+  "cell=88,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c88"
+  },
+  "cell=88,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c88",
+   "y": 90
+  },
+  "cell=88,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c88",
+   "y": 180
+  },
+  "cell=88,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c88",
+   "y": 270
+  },
+  "cell=89,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c89"
+  },
+  "cell=89,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c89",
+   "y": 90
+  },
+  "cell=89,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c89",
+   "y": 180
+  },
+  "cell=89,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c89",
+   "y": 270
+  },
+  "cell=90,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c90"
+  },
+  "cell=90,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c90",
+   "y": 90
+  },
+  "cell=90,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c90",
+   "y": 180
+  },
+  "cell=90,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c90",
+   "y": 270
+  },
+  "cell=91,facing=north": {
+   "model": "tcgshop:block/statue/masterball_c91"
+  },
+  "cell=91,facing=east": {
+   "model": "tcgshop:block/statue/masterball_c91",
+   "y": 90
+  },
+  "cell=91,facing=south": {
+   "model": "tcgshop:block/statue/masterball_c91",
+   "y": 180
+  },
+  "cell=91,facing=west": {
+   "model": "tcgshop:block/statue/masterball_c91",
+   "y": 270
+  }
+ }
+}

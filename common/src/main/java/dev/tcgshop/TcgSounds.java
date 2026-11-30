@@ -35,6 +35,10 @@ public final class TcgSounds {
     public static final SoundEvent BOX_OPEN_ALL = register("box.open_all");
     public static final SoundEvent CASINO_CHIP = register("casino.chip");
     public static final SoundEvent CASINO_WIN = register("casino.win");
+    // 1.2 (C4): storefront shutters rolling up / down and the clank when the roll ends
+    public static final SoundEvent SHUTTER_OPEN = register("door.shutter_open");
+    public static final SoundEvent SHUTTER_CLOSE = register("door.shutter_close");
+    public static final SoundEvent SHUTTER_STOP = register("door.shutter_stop");
 
     private TcgSounds() {}
 

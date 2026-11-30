@@ -26,6 +26,9 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_version}"
     modImplementation files(rootProject.apiFabricJar)
+    // optional ScalperTCG migration add-on (../masterball-api/legacy-fabric), dev runs only: ./gradlew :fabric:runServer -PwithMigration
+    // (the "masterball_api" selftest then also runs its self-check). Never bundled or required.
+    if (project.hasProperty('withMigration')) modLocalRuntime files(rootProject.apiLegacyFabricJar)
 }
 
 // GraalVM bundled as jar resources (graal/), shared with the NeoForge project
@@ -41,9 +44,9 @@ tasks.register('installToInstance', Copy) {
     dependsOn remapJar
     doFirst {
         // previous builds of this mod and of the API (otherwise Fabric sees two mods with the same id)
-        delete fileTree("${playDir}/mods") { include 'masterball-traders-*.jar', 'cobbletcg-shop-*.jar' }
+        delete fileTree("${playDir}/mods") { include 'masterball-traders-*.jar', 'cobbletcg-shop-*.jar'; exclude 'masterball-traders-scalpertcg-migration-*.jar' }
         if (file("${playDir}/mods").listFiles().any { it.name.startsWith('cobbletcg-') && !it.name.startsWith('cobbletcg-shop') })
-            logger.warn('WARNING: ScalperTCG (cobbletcg-*.jar) is still in mods/ and is incompatible with MasterBall Traders API: remove it.')
+            logger.warn('WARNING: ScalperTCG (cobbletcg-*.jar) is still in mods/: MasterBall Traders API replaces it, remove it (the optional ScalperTCG migration add-on only converts old worlds once it is gone).')
     }
     from remapJar.archiveFile
     from rootProject.apiFabricJar

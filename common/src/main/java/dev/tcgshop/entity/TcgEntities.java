@@ -74,6 +74,27 @@ public final class TcgEntities {
             EntityType.Builder.of(EngineerEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
                     .build("engineer"));
 
+    // 1.2: the janitor (shop staff, entity/JanitorEntity)
+    public static final EntityType<JanitorEntity> JANITOR = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "janitor"),
+            EntityType.Builder.of(JanitorEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .build("janitor"));
+
+    // 1.3 (C4b): the general manager and the card expert (lategame.staff.LateStaffEntity) and delivery drones in flight
+    public static final EntityType<dev.tcgshop.lategame.staff.LateStaffEntity> LATE_STAFF = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "late_staff"),
+            EntityType.Builder.of(dev.tcgshop.lategame.staff.LateStaffEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .build("late_staff"));
+    public static final EntityType<dev.tcgshop.lategame.staff.DroneEntity> DRONE = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "delivery_drone"),
+            EntityType.Builder.<dev.tcgshop.lategame.staff.DroneEntity>of(dev.tcgshop.lategame.staff.DroneEntity::new, MobCategory.MISC).sized(0.8f, 0.4f)
+                    .clientTrackingRange(8).updateInterval(1).fireImmune().noSave().build("delivery_drone"));
+    // 1.3 (C7): the theme park's tourists, ride operators, mechanics and mascots (lategame.park.ParkNpcEntity; never saved)
+    public static final EntityType<dev.tcgshop.lategame.park.ParkNpcEntity> PARK_NPC = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "park_npc"),
+            EntityType.Builder.of(dev.tcgshop.lategame.park.ParkNpcEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("park_npc"));
+
     private TcgEntities() {}
 
     public static void init() {
@@ -96,6 +117,9 @@ public final class TcgEntities {
         Platform.INSTANCE.entityAttributes(WANDERING_DUELIST, WanderingDuelistEntity.createAttributes());
         Platform.INSTANCE.entityAttributes(MAYOR, MayorEntity.createAttributes());
         Platform.INSTANCE.entityAttributes(ENGINEER, EngineerEntity.createAttributes());
+        Platform.INSTANCE.entityAttributes(JANITOR, JanitorEntity.createAttributes()); // 1.2
+        Platform.INSTANCE.entityAttributes(LATE_STAFF, dev.tcgshop.lategame.staff.LateStaffEntity.createAttributes()); // 1.3 (C4b)
+        Platform.INSTANCE.entityAttributes(PARK_NPC, dev.tcgshop.lategame.park.ParkNpcEntity.createAttributes()); // 1.3 (C7)
         ServerEvents.LEVEL_TICK_END.register(EngineerEntity::spawner); // 1.1: CREATive Engineer visits (Create installed only)
         // Furniture seller: visits players who have a shop (phase 10500 of every half day)
         ServerEvents.LEVEL_TICK_END.register(FurnitureSellerEntity::spawner);
@@ -104,13 +128,8 @@ public final class TcgEntities {
         ServerEvents.LEVEL_TICK_END.register(TcgEntities::shopCollectorSpawner);
         // 1.1: from Stone tier, Scalpers walk into open shops to sell overpriced packs while the owner is inside
         ServerEvents.LEVEL_TICK_END.register(ScalperEntity::shopVisitSpawner);
-        // regular Minecraft monsters also go after Scalpers (and they fight back)
-        ServerEvents.ENTITY_LOAD.register((entity, world) -> {
-            if (entity instanceof Monster h && !(h instanceof ScalperEntity) && !(h instanceof net.minecraft.world.entity.NeutralMob)
-                    && !(h instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin) && !(h instanceof net.minecraft.world.entity.monster.warden.Warden))
-                ((dev.tcgshop.mixin.MobEntityAccessor) h).tcgshop$targetSelector()
-                        .addGoal(3, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(h, ScalperEntity.class, true));
-        });
+        // 1.2 (D9): monsters no longer get a target goal for Scalpers (before 1.2 every vanilla monster hunted them, and the
+        // fights spread to the other NPCs around); foreign mobs can never target or hurt any tcgshop NPC (NpcProtection)
     }
 
     /**
@@ -231,7 +250,8 @@ public final class TcgEntities {
         if (!world.getEntitiesOfClass(BeggarEntity.class, p.getBoundingBox().inflate(96), e -> true).isEmpty()) return;
         net.minecraft.world.phys.Vec3 center = p.position();
         for (dev.tcgshop.shop.ShopZones.Zone z : dev.tcgshop.shop.ShopZones.get(world).all())
-            if (z.owner.equals(p.getUUID()) && z.core.getCenter().distanceToSqr(p.position()) < 96 * 96) { center = z.core.getCenter(); break; }
+            if (z.canManage(p.getUUID()) && z.core.getCenter().distanceToSqr(p.position()) < 96 * 96) // 1.2: partners too
+                { center = z.core.getCenter(); break; }
         var pos = groundNear(world, center, 8, 20);
         if (pos == null) return;
         BeggarEntity b = BEGGAR.create(world);

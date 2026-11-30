@@ -14,7 +14,7 @@ The Java side (client/render/NpcSkins) finds the files by probing <role>_<f|m>_0
 below can change freely. The backpack rule must match NpcSkins.backpack(): customers with n % 5 == 2 and scalpers
 with n % 2 == 0 carry one, color index = (n * 3 + (male ? 1 : 0)) % 8.
 
-Usage: python tools/gen_npc_skins.py [--preview <png>]   (the preview is a contact sheet of front/back views)
+Usage: python tools/gen_npc_skins.py [--only <role>] [--preview <png>]   (the preview is a contact sheet of front/back views)
 """
 import random
 import struct
@@ -40,6 +40,13 @@ COUNTS = {
     "scalper": 10,
     "mayor": 6,      # 1.1: the Mayor (taxes)
     "engineer": 8,   # 1.1: the CREATive Engineer
+    "janitor": 8,    # 1.2: shop janitor (staff)
+    "manager": 8,    # 1.3 (C4b): general manager (late-game staff)
+    "card_expert": 8,  # 1.3 (C4b): card expert (late-game staff)
+    "tourist": 16,       # 1.3 (C7): theme park tourists
+    "park_operator": 8,  # 1.3 (C7): ride operators
+    "park_mechanic": 8,  # 1.3 (C7): park mechanics
+    "park_mascot": 6,    # 1.3 (C7): costumed park mascots
 }
 BACKPACK_COLORS = 8
 
@@ -1417,10 +1424,248 @@ def engineer(n, female):
     return s
 
 
+def janitor(n, female):
+    """1.2: the shop janitor. Work coverall (teal / slate / olive) with a zip and chest pocket, reflective band, rubber
+    gloves, rubber boots, a name tag; a cap, a bandana or a hair net. Original pixel art from code."""
+    rng = random.Random(f"janitor-{n}-{female}")
+    s = Skin(female, rng)
+    look = base_look(rng, female, n * 5 + 3, age=rng.choice(("young", "adult", "adult", "old")))
+    paint_head(s, look)
+    suit = (hexc("2F7F86"), hexc("4A5A70"), hexc("5E6B3A"), hexc("3A6FA0"))[n % 4]
+    top_base(s, look, "long", suit, shade(suit, -25))
+    bottom(s, look, "cargo", shade(suit, -8), hexc("E0B020") if n % 3 == 0 else hexc("2A2A30"), "boots")
+    s.fill("body", "base", "front", shade(suit, -30), 1, x0=3, x1=3, y0=0, y1=10)  # zip
+    s.fill("body", "base", "front", shade(suit, 15), 1, x0=5, x1=6, y0=2, y1=3)  # chest pocket
+    s.put("body", "base", "front", 1, 2, WHITE)  # name tag
+    s.put("body", "base", "front", 2, 2, WHITE)
+    band = hexc("E8E070")  # reflective band round the waist and the shins
+    s.rows("body", "base", 8, 8, band, 1)
+    for l in LEGS:
+        s.rows(l, "base", 8, 8, band, 1)
+    gloves(s, hexc("F2C230") if n % 2 == 0 else hexc("3AA0D8"))
+    hat = n % 3
+    if hat == 0:
+        cap(s, shade(suit, -20), logo=band)
+    elif hat == 1:
+        headband(s, hexc("C84A3A") if female else hexc("2A2A30"))
+    if female and rng.random() < 0.35:
+        earrings(s, SILVER)
+    return s
+
+
+def manager(n, female):
+    """1.3 (C4b): the general manager. A sharp charcoal / navy / burgundy suit with the shop's gold lapel pin, a crisp
+    shirt with a tie or an open collar, a gold name badge, polished shoes, a watch; neat hair, sometimes glasses."""
+    rng = random.Random(f"manager-{n}-{female}")
+    s = Skin(female, rng)
+    look = base_look(rng, female, n * 7 + 2, age=rng.choice(("adult", "adult", "old")))
+    if female:
+        look["hair_style"] = rng.choice(("bun", "bob", "ponytail", "long", "short"))
+    else:
+        look["hair_style"] = rng.choice(("side_part", "slick", "short", "buzz", "curtains"))
+        if rng.random() < 0.3:
+            look["facial"] = rng.choice(("beard", "mustache"))
+    look["smile"] = True
+    paint_head(s, look)
+    suit = (hexc("2B2E36"), hexc("1E2A48"), hexc("4A1E2A"), hexc("2F3A30"))[n % 4]
+    shirt = (WHITE, hexc("DCE8F6"), hexc("F4E9D8"))[n % 3]
+    top_base(s, look, "long", shirt)
+    if n % 3 != 2:
+        tie(s, (hexc("C9962A"), hexc("6A3FB8"), hexc("B0262E"))[n % 3])
+    bottom(s, look, "chinos", shade(suit, -6), BLACK, "dress")
+    outer(s, look, "blazer", suit, shade(suit, -25))
+    s.put("body", "over", "front", 1, 2, GOLD)  # lapel pin
+    s.fill("body", "over", "front", hexc("F2D27A"), 1, x0=5, x1=6, y0=3, y1=3)  # gold name badge
+    s.put("body", "over", "front", 3, 7, shade(suit, 30))  # jacket buttons
+    s.put("body", "over", "front", 3, 9, shade(suit, 30))
+    watch(s, GOLD if n % 2 == 0 else SILVER)
+    if n % 4 == 1:
+        glasses(s, BLACK)
+    elif n % 4 == 3:
+        glasses(s, GOLD)
+    if female and rng.random() < 0.5:
+        earrings(s, GOLD)
+    return s
+
+
+def card_expert(n, female):
+    """1.3 (C4b): the card expert. A tweed / olive / plum waistcoat over a rolled-sleeve shirt, a jeweller's loupe
+    (one magnifying lens over an eye), white cotton gloves for handling cards, a card-shaped badge on the chest,
+    a bow tie or a scarf, sometimes a flat cap."""
+    rng = random.Random(f"card_expert-{n}-{female}")
+    s = Skin(female, rng)
+    look = base_look(rng, female, n * 11 + 5, age=rng.choice(("young", "adult", "old", "old")))
+    paint_head(s, look)
+    vest = (hexc("6B5A3A"), hexc("4E5A32"), hexc("5A2E4A"), hexc("3A4A5E"))[n % 4]
+    shirt = (hexc("F2EEE4"), hexc("E4ECF4"), hexc("EFE2E2"))[n % 3]
+    top_base(s, look, "tee" if n % 2 else "long", shirt)
+    bottom(s, look, "chinos", (hexc("4A3A2A"), hexc("2A2A30"), hexc("3A4232"))[n % 3], hexc("5A3A22"), "dress")
+    outer(s, look, "vest", vest)
+    # tweed flecks on the waistcoat
+    for x, y in ((0, 2), (2, 5), (1, 8), (6, 1), (5, 6), (7, 9)):
+        s.put("body", "over", "front", x, y, shade(vest, 22))
+    # card-shaped badge: a tiny holo card on the chest
+    s.put("body", "over", "front", 5, 3, hexc("F2C14E"))
+    s.put("body", "over", "front", 6, 3, hexc("C98BFF"))
+    s.put("body", "over", "front", 5, 4, hexc("4EE2EC"))
+    s.put("body", "over", "front", 6, 4, hexc("F2C14E"))
+    if n % 2 == 0:
+        bow(s, (hexc("B0262E"), hexc("1E5AA8"), hexc("2E7D32"), hexc("C9962A"))[n % 4])
+    else:
+        scarf(s, shade(vest, -20), shade(vest, 10))
+    gloves(s, WHITE)  # cotton handling gloves
+    # jeweller's loupe over the right eye: a brass ring around a glassy lens on the hat layer
+    s.put("head", "over", "front", 2, 4, hexc("C9962A"))
+    s.put("head", "over", "front", 1, 4, hexc("8A6A2A"))
+    s.put("head", "over", "front", 2, 3, hexc("C9962A"))
+    s.put("head", "over", "front", 2, 5, hexc("8A6A2A"))
+    s.put("head", "over", "front", 1, 3, (170, 220, 240, 150))
+    if n % 3 == 1:
+        flat_cap(s, shade(vest, -15))
+    if female and rng.random() < 0.4:
+        earrings(s, SILVER)
+    return s
+
+
+def tourist(n, female):
+    """1.3 (C7): a theme park tourist. Holiday clothes: a loud floral shirt or a souvenir tee with a little Ferris-wheel
+    print, shorts or a summer skirt, sneakers; souvenir park ears (two round ears on a headband), a bucket hat or a cap;
+    sometimes sunglasses, a camera on a strap across the chest or a bright wristband."""
+    rng = random.Random(f"tourist-{n}-{female}")
+    s = Skin(female, rng)
+    look = base_look(rng, female, n * 13 + 1)
+    paint_head(s, look)
+    c = rng.choice(CLOTH)
+    flower = rng.choice((hexc("FF6FA8"), hexc("FFD34D"), hexc("FFFFFF"), hexc("8FE0FF")))
+    top_base(s, look, ("tee", "polo", "tee", "tank")[n % 4], c)
+    if n % 3 == 0:  # floral holiday print
+        for f in ("front", "back"):
+            for (x, y) in ((1, 2), (5, 1), (3, 5), (6, 6), (1, 8), (4, 9), (6, 10)):
+                s.put("body", "base", f, x, y, flower)
+                s.put("body", "base", f, x + 1, y, shade(flower, -30))
+    elif n % 3 == 1:  # souvenir tee: a little Ferris wheel
+        ring = hexc("F6F6F6") if lum(c) < 140 else hexc("3A2A5A")
+        for (x, y) in ((3, 2), (4, 2), (2, 3), (5, 3), (2, 4), (5, 4), (3, 5), (4, 5), (3, 6), (4, 6)):
+            s.put("body", "base", "front", x, y, ring)
+        s.put("body", "base", "front", 3, 3, hexc("FFD34D"))
+    if female and n % 2 == 0:
+        bottom(s, look, "skirt_knee", rng.choice(CLOTH), rng.choice(SHOES), "sneakers")
+    else:
+        bottom(s, look, "shorts", rng.choice((hexc("C9B48A"), hexc("3A6FD8"), hexc("4A6FA5"), hexc("8D6E63"))), rng.choice(SHOES), "sneakers")
+    hat = n % 4
+    if hat == 0:  # souvenir park ears on a headband
+        band = rng.choice((hexc("1E1E24"), hexc("D9467A"), hexc("6A3FB8")))
+        headband(s, band)
+        for (x, y) in ((0, 0), (1, 0), (6, 0), (7, 0), (0, 1), (7, 1)):
+            s.put("head", "over", "front", x, y, band)
+    elif hat == 1:
+        bucket_hat(s, rng.choice((hexc("F2E2B0"), hexc("8FE0FF"), hexc("FFB0C8"))))
+    elif hat == 2:
+        cap(s, rng.choice(CLOTH), logo=hexc("FFD34D"))
+    if n % 5 == 1:
+        sunglasses(s)
+    if n % 4 == 3:  # camera on a strap across the chest
+        for i in range(8):
+            s.put("body", "over", "front", i, min(11, i + 1), hexc("2A2A30"))
+        s.fill("body", "over", "front", hexc("3A3A44"), 0, x0=5, x1=7, y0=7, y1=8)
+        s.put("body", "over", "front", 6, 7, hexc("8FD0FF"))
+    if n % 6 == 2:
+        s.rows("rarm", "base", 9, 9, rng.choice((hexc("FF6FA8"), hexc("4EE2EC"), hexc("FFD34D"))), 0)
+    return s
+
+
+def park_operator(n, female):
+    """1.3 (C7): a ride operator. The park's uniform: a purple-and-white striped polo with a purple collar and a gold
+    name badge, navy trousers, white sneakers, a radio on the belt and a purple cap with a gold logo."""
+    rng = random.Random(f"park_operator-{n}-{female}")
+    s = Skin(female, rng)
+    look = base_look(rng, female, n * 9 + 4, age=rng.choice(("young", "young", "adult")))
+    look["smile"] = True
+    paint_head(s, look)
+    purple = (hexc("6A3FB8"), hexc("7A3FC8"), hexc("5A2FA0"))[n % 3]
+    top_base(s, look, "striped", WHITE, purple)
+    s.fill("body", "base", "front", purple, 0, y0=0, y1=0, x0=1, x1=6)
+    s.put("body", "base", "front", 1, 3, GOLD)
+    s.put("body", "base", "front", 2, 3, GOLD)
+    bottom(s, look, "chinos", hexc("1F2A48"), WHITE, "sneakers")
+    s.fill("body", "base", "front", hexc("2A2A30"), 0, x0=6, x1=7, y0=8, y1=9)
+    s.put("body", "base", "front", 7, 7, hexc("2A2A30"))
+    cap(s, purple, logo=GOLD)
+    if female and rng.random() < 0.4:
+        earrings(s, GOLD)
+    return s
+
+
+def park_mechanic(n, female):
+    """1.3 (C7): a park mechanic. High-visibility orange (or navy) overalls with reflective bands, a tool belt with a
+    wrench, work gloves and boots, a yellow hard hat or a cap."""
+    rng = random.Random(f"park_mechanic-{n}-{female}")
+    s = Skin(female, rng)
+    look = base_look(rng, female, n * 3 + 8, age=rng.choice(("young", "adult", "adult", "old")))
+    paint_head(s, look)
+    suit = (hexc("E8722A"), hexc("D8641E"), hexc("3A5A8A"))[n % 3]
+    top_base(s, look, "long", suit)
+    bottom(s, look, "cargo", shade(suit, -6), hexc("4A3420"), "boots")
+    band = hexc("E8F070")
+    s.rows("body", "base", 5, 5, band, 0)
+    for leg in LEGS:
+        s.rows(leg, "base", 7, 7, band, 0)
+    s.rows("body", "base", 8, 8, hexc("4A3420"), 1)
+    s.put("body", "base", "front", 1, 9, hexc("C9D2DE"))
+    s.put("body", "base", "front", 1, 10, hexc("C9D2DE"))
+    gloves(s, hexc("8A6A40"))
+    if n % 2 == 0:  # hard hat: a yellow dome on the hat layer
+        for f in ("front", "back", "right", "left"):
+            s.fill("head", "over", f, hexc("F2C230"), 1, y0=0, y1=1)
+        s.fill("head", "over", "top", hexc("F2C230"), 1)
+        s.fill("head", "over", "front", shade(hexc("F2C230"), -25), 0, y0=2, y1=2)
+    else:
+        cap(s, shade(suit, -20), logo=band)
+    return s
+
+
+def park_mascot(n, female):
+    """1.3 (C7): a costumed park mascot (an original character suit): a plush body in one bright colour with a lighter
+    belly, large shiny eyes, rosy cheeks and a wide smile, round ears on the hat layer, white mittens and big feet; some
+    wear a booster-pack tabard."""
+    rng = random.Random(f"park_mascot-{n}-{female}")
+    s = Skin(female, rng)
+    fur = (hexc("FF8FB8"), hexc("6FC8FF"), hexc("FFD34D"), hexc("9B7BFF"), hexc("7BE07B"), hexc("FF9F5B"))[n % 6]
+    belly = hexc("FFF4E8")
+    for part in ("head", "body", "rarm", "larm", "rleg", "lleg"):
+        s.cube(part, "base", fur, 2)
+    s.fill("body", "base", "front", belly, 1, x0=2, x1=5, y0=2, y1=10)
+    for (x, y) in ((1, 3), (2, 3), (1, 4), (2, 4), (5, 3), (6, 3), (5, 4), (6, 4)):
+        s.put("head", "base", "front", x, y, hexc("1E1E28"))
+    s.put("head", "base", "front", 1, 3, WHITE)
+    s.put("head", "base", "front", 5, 3, WHITE)
+    s.put("head", "base", "front", 0, 5, hexc("FF5A7A"))
+    s.put("head", "base", "front", 7, 5, hexc("FF5A7A"))
+    for x in range(2, 6):
+        s.put("head", "base", "front", x, 6, hexc("7A2A3A"))
+    s.put("head", "base", "front", 1, 5, hexc("7A2A3A"))
+    s.put("head", "base", "front", 6, 5, hexc("7A2A3A"))
+    for (x, y) in ((0, 0), (1, 0), (6, 0), (7, 0), (0, 1), (7, 1)):
+        s.put("head", "over", "front", x, y, shade(fur, -15))
+    s.put("head", "over", "front", 1, 1, hexc("FFB0C8"))
+    s.put("head", "over", "front", 6, 1, hexc("FFB0C8"))
+    for arm in ARMS:
+        s.rows(arm, "base", 9, 11, WHITE, 1)
+    for leg in LEGS:
+        s.rows(leg, "base", 10, 11, shade(fur, -35), 1)
+    if n % 2 == 0:
+        s.fill("body", "over", "front", hexc("D9467A"), 1, x0=1, x1=6, y0=1, y1=10)
+        s.fill("body", "over", "front", hexc("C9D2DE"), 0, x0=1, x1=6, y0=1, y1=1)
+        for (x, y) in ((3, 5), (4, 5), (3, 6), (4, 6)):
+            s.put("body", "over", "front", x, y, hexc("FFD34D"))
+    return s
+
+
 ROLE_PAINTERS = {
     "customer": customer, "cashier": cashier, "guard": guard, "wholesaler": wholesaler, "beggar": beggar,
     "black_market": black_market, "furniture_seller": furniture_seller, "trader": trader, "scalper": scalper,
-    "mayor": mayor, "engineer": engineer,
+    "mayor": mayor, "engineer": engineer, "janitor": janitor, "manager": manager, "card_expert": card_expert,
+    "tourist": tourist, "park_operator": park_operator, "park_mechanic": park_mechanic, "park_mascot": park_mascot,
 }
 
 
@@ -1811,6 +2056,17 @@ def preview(skins, path, cols=16, scale=3):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    if "--only" in sys.argv:  # 1.2: (re)generate one role only, leaving every other file untouched
+        role = sys.argv[sys.argv.index("--only") + 1]
+        for sex in ("f", "m"):
+            for n in range(COUNTS[role]):
+                ROLE_PAINTERS[role](n, sex == "f").save(OUT / f"{role}_{sex}_{n}.png")
+        print(f"{COUNTS[role] * 2} {role} skins -> {OUT}")
+        if "--preview" in sys.argv:
+            p = sys.argv[sys.argv.index("--preview") + 1]
+            preview([ROLE_PAINTERS[role](n, sex == "f") for sex in ("f", "m") for n in range(COUNTS[role])], p)
+            print("preview ->", p)
+        return
     # remove stale procedural skins (counts may shrink)
     for old in OUT.glob("*.png"):
         old.unlink()

@@ -24,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Deodorant spray: a cloud of air freshener in front of you. Inside your shop it lowers the bad smell and, if you spray a
  * customer who smells bad, they stop smelling (and thank you for it... more or less). Comes with 72 uses.
+ * 1.2: used inside a shop, its cloud also freshens every smelly customer in the shop every 3 s for a while.
  */
 public class DeodorantSprayItem extends Item {
     public static final int SMELL_REMOVED = 20;
@@ -55,6 +56,13 @@ public class DeodorantSprayItem extends Item {
                 Vec3 to = c.position().add(0, 1, 0).subtract(eye);
                 if (to.normalize().dot(look) > 0.75) c.sprayed(user);
             }
+            // 1.2: inside a shop the spray leaves a cloud that freshens EVERY smelly customer in it every 3 s for a while
+            // (CleanConfig.sprayCloudSeconds; no extra uses), starting right now
+            if (z != null && !z.dormant) {
+                dev.tcgshop.shop.Cleanliness.sprayCloud(sw, z);
+                int n = dev.tcgshop.shop.Cleanliness.deodorizeTick(sw, z);
+                if (n > 0) user.displayClientMessage(Component.translatable("tcgshop.smell.cloud_customers", n).withStyle(ChatFormatting.AQUA), true);
+            }
             stack.hurtAndBreak(1, user, hand == InteractionHand.MAIN_HAND ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
         }
         return InteractionResultHolder.sidedSuccess(stack, world.isClientSide);
@@ -63,6 +71,7 @@ public class DeodorantSprayItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
         tooltip.add(Component.translatable("item.tcgshop.deodorant_spray.tip").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.tcgshop.deodorant_spray.cloud").withStyle(ChatFormatting.GRAY)); // 1.2
         // remaining uses (72 by default: triple the previous amount)
         int max = stack.getMaxDamage();
         if (max > 0) tooltip.add(Component.translatable("item.tcgshop.deodorant_spray.uses", max - stack.getDamageValue(), max).withStyle(ChatFormatting.DARK_AQUA));

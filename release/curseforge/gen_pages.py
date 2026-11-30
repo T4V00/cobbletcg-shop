@@ -163,7 +163,7 @@ def mod_page(loader):
     s.append(h2('🧰', 'Requirements', CYAN))
     s.append('<table style="width: 100%;"><tbody>'
              '<tr><td style="background-color: #3a2a55;"><strong></strong></td><td style="background-color: #3a2a55;"><strong>Mod</strong></td><td style="background-color: #3a2a55;"><strong>Notes</strong></td></tr>'
-             f'<tr><td>✅ <strong>Required</strong></td><td>{api_link} 0.3.0+</td><td>Cards, packs, rarities and card art.</td></tr>'
+             f'<tr><td>✅ <strong>Required</strong></td><td>{api_link} 0.3.1+</td><td>Cards, packs, rarities and card art.</td></tr>'
              + dollars +
              f'<tr><td>✅ <strong>Required</strong></td><td>{req_loader}</td><td>Minecraft 1.21.1 · Java 21</td></tr>'
              f'<tr><td>⭐ Recommended</td><td><a href="{CF}cobblemon">Cobblemon</a></td><td>Pokémon battles, the Mayor\'s team, event Pokémon and more.</td></tr>'

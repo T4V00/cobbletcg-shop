@@ -66,6 +66,9 @@ public final class GradingService extends SavedData {
                 // 0.9: CobbleGrade is a phone app with a minimum level; collecting existing orders stays free
                 if (dev.tcgshop.phone.PhoneUpgrades.requireApp(p, "grade") && !dev.tcgshop.phone.Loans.blocksPhonePurchase(p)) submit(p, Grading.Service.of(a.service()), a);
             }
+            case GradePayloads.RESTORE -> { // 1.2: Card Restorer (same app, same orders list)
+                if (dev.tcgshop.phone.PhoneUpgrades.requireApp(p, "grade") && !dev.tcgshop.phone.Loans.blocksPhonePurchase(p)) restore(p, a);
+            }
             case GradePayloads.COLLECT -> collect(p, a.order());
             case GradePayloads.COLLECT_ALL -> collectAll(p);
             default -> {}
@@ -78,12 +81,15 @@ public final class GradingService extends SavedData {
         Set<Integer> unique = new HashSet<>();
         List<Integer> valid = new ArrayList<>();
         long fee = 0;
+        int fakes = 0;
+        dev.tcgshop.collection.BinderSlots.View view = new dev.tcgshop.collection.BinderSlots.View(p); // 1.4.0 (O): one Binder snapshot
         for (int i = 0; i < slots.size(); i++) {
             int slot = slots.get(i);
             if (!unique.add(slot)) continue;
             if (slot < 0 || (slot >= 36 && !dev.tcgshop.collection.BinderSlots.isBinder(slot))) continue;
-            ItemStack st = dev.tcgshop.collection.BinderSlots.peek(p, slot);
-            if (!CardInfo.isCard(st) || Grading.isGraded(st)) continue;
+            ItemStack st = view.peek(slot);
+            if (!CardInfo.isCard(st) || Grading.isGraded(st) || Grading.isDamaged(st)) continue; // 1.2: damaged cards go to the Card Restorer
+            if (dev.tcgshop.lategame.staff.Counterfeits.is(st)) { fakes++; continue; } // 1.3 (C4b): graders refuse counterfeits
             // the card in the slot must be the one the player confirmed: if the Binder was reordered (another card came in
             // or left) or the slot changed while the packet was in flight, it is skipped instead of grading another card
             String want = a.expectedAt(i);
@@ -92,6 +98,7 @@ public final class GradingService extends SavedData {
             fee += service.fee(ShopServer.priceOf(st.copyWithCount(1), 1.0));
             if (valid.size() >= Grading.MAX_PER_ORDER) break;
         }
+        if (fakes > 0) p.displayClientMessage(Component.translatable("tcgshop.fake.grade_refused", fakes).withStyle(ChatFormatting.RED), false); // 1.3 (C4b)
         if (valid.isEmpty()) {
             p.displayClientMessage(Component.translatable("tcgshop.grade.none_selected").withStyle(ChatFormatting.RED), true);
             return;
@@ -103,6 +110,7 @@ public final class GradingService extends SavedData {
             return;
         }
         if (evf < 1) dev.tcgshop.events.EventManager.gradingFeeFactor(p, true);
+        dev.tcgshop.lategame.life.LifeHub.cashback(p, fee); // 1.3 (C6): VIP membership cashback
         GradingService s = get(p.getServer());
         Order o = new Order();
         o.id = s.nextId++;
@@ -113,8 +121,9 @@ public final class GradingService extends SavedData {
         // so taking one out does not shift the index of the others
         List<Integer> order = new ArrayList<>(valid);
         order.sort((x, y) -> Integer.compare(y, x));
+        dev.tcgshop.collection.BinderSlots.View takeView = new dev.tcgshop.collection.BinderSlots.View(p); // fresh: money code ran since the checks
         for (int slot : order) {
-            ItemStack one = dev.tcgshop.collection.BinderSlots.take(p, slot, 1);
+            ItemStack one = takeView.take(slot, 1);
             if (!one.isEmpty()) o.cards.add(one);
         }
         dev.tcgshop.collection.BinderSlots.sync(p);
@@ -124,6 +133,65 @@ public final class GradingService extends SavedData {
         p.displayClientMessage(Component.translatable("tcgshop.grade.sent", o.cards.size(), Component.translatable("tcgshop.grade.service." + service.key),
                 Component.literal(PriceService.format(fee)).withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.AQUA), false);
         CardAdvancements.grant(p, "grade_send");
+    }
+
+    /**
+     * 1.2 Card Restorer: sends partially damaged cards (main inventory slots 0-35 and the off hand, slot 40) to be restored. Fee per card =
+     * Grading.restoreFee(value of the undamaged card, speed); the order takes Grading.restoreTicks(speed) and is collected like any
+     * grading order (rollRestored decides the new grade, and it gets a brand-new certificate).
+     * 1.3: the action's service field is the speed (0 economy, 1 standard, 2 express).
+     */
+    private static void restore(ServerPlayer p, GradePayloads.Action a) {
+        Set<Integer> unique = new HashSet<>();
+        List<Integer> valid = new ArrayList<>();
+        long fee = 0;
+        int speed = Grading.restoreSpeedClamp(a.service());
+        for (int i = 0; i < a.slots().size(); i++) {
+            int slot = a.slots().get(i);
+            if (!unique.add(slot) || !Grading.restoreSlot(slot)) continue;
+            ItemStack st = p.getInventory().getItem(slot);
+            if (!CardInfo.isCard(st) || !Grading.isDamaged(st)) continue;
+            String want = a.expectedAt(i);
+            if (!want.isEmpty() && !want.equals(CardInfo.id(st).toString())) continue;
+            valid.add(slot);
+            fee += restoreFee(st, speed);
+            if (valid.size() >= Grading.MAX_PER_ORDER) break;
+        }
+        fee = dev.tcgshop.lategame.labs.RestorationLab.fee(p, fee); // 1.3 (C3): the player's own Restoration lab
+        if (valid.isEmpty()) {
+            p.displayClientMessage(Component.translatable("tcgshop.restore.none_selected").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        if (!CobbleDollarsBridge.tryCharge(p, fee)) {
+            p.displayClientMessage(Component.translatable("tcgshop.shop.no_money", PriceService.format(fee)).withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        dev.tcgshop.lategame.life.LifeHub.cashback(p, fee); // 1.3 (C6): VIP membership cashback
+        GradingService s = get(p.getServer());
+        Order o = new Order();
+        o.id = s.nextId++;
+        o.service = Grading.restoreServiceOf(speed);
+        o.submitted = now(p.getServer());
+        o.ready = o.submitted + dev.tcgshop.lategame.labs.RestorationLab.ticks(p, Grading.restoreTicks(speed)); // 1.3 (C3): lab speed
+        for (int slot : valid) {
+            ItemStack one = p.getInventory().getItem(slot).split(1);
+            if (!one.isEmpty()) o.cards.add(one);
+        }
+        s.orders.computeIfAbsent(p.getUUID(), k -> new ArrayList<>()).add(o);
+        s.setDirty();
+        p.level().playSound(null, p.blockPosition(), SoundEvents.BOOK_PUT, SoundSource.PLAYERS, 1f, 0.9f);
+        p.displayClientMessage(Component.translatable("tcgshop.restore.sent_speed", o.cards.size(), Component.translatable("tcgshop.grade.service." + Grading.RESTORE_SPEEDS[speed]),
+                Component.literal(PriceService.format(fee)).withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.AQUA), false);
+    }
+
+    /** Restorer fee of one damaged card (from the value of the same card undamaged and ungraded), Standard speed. */
+    public static long restoreFee(ItemStack damaged) {
+        return Grading.restoreFee(ShopServer.priceOf(Grading.plain(damaged), 1.0));
+    }
+
+    /** 1.3: restorer fee of one damaged card at that speed (0 economy, 1 standard, 2 express). */
+    public static long restoreFee(ItemStack damaged, int speed) {
+        return Grading.restoreFee(ShopServer.priceOf(Grading.plain(damaged), 1.0), speed);
     }
 
     private static void collect(ServerPlayer p, int id) {
@@ -176,7 +244,21 @@ public final class GradingService extends SavedData {
         for (ItemStack card : o.cards) {
             // We pass each card's ID so Grading applies the extreme
             // penalty to prints from 2017 and earlier.
-            int g = Grading.roll(p.getRandom(), CardInfo.id(card));
+            boolean restoring = Grading.isRestore(o.service) && Grading.isDamaged(card);
+            int g = restoring
+                    ? Grading.rollRestored(p.getRandom(), CardInfo.id(card), Grading.damagedFrom(card)) // 1.2 Card Restorer
+                    : Grading.roll(p.getRandom(), CardInfo.id(card));
+            // 1.3 (C1) difficulty: Easy may roll a second time and keep the better grade, Hard the worse (restorations
+            // still never go below the cracked grade, since rollRestored already applies that floor to both rolls)
+            double luck = dev.tcgshop.lategame.difficulty.Difficulty.active().gradeLuck;
+            if (luck != 0 && p.getRandom().nextDouble() < Math.abs(luck)) {
+                int g2 = restoring
+                        ? Grading.rollRestored(p.getRandom(), CardInfo.id(card), Grading.damagedFrom(card))
+                        : Grading.roll(p.getRandom(), CardInfo.id(card));
+                g = luck > 0 ? Math.max(g, g2) : Math.min(g, g2);
+            }
+            // 1.3 (C3): the player's own Restoration lab may roll a restoration again and keep the better grade
+            if (restoring) g = dev.tcgshop.lategame.labs.RestorationLab.secondRoll(p, card, Grading.damagedFrom(card), g);
             ItemStack out = Grading.apply(card, g, s.nextCert++);
             before += PriceService.priceCd(card);
             after += PriceService.priceCd(out);

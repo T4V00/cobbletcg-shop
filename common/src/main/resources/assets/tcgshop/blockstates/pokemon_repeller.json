@@ -1,0 +1,36 @@
+{
+ "variants": {
+  "active=false,facing=north": {
+   "model": "tcgshop:block/pokemon_repeller",
+   "y": 0
+  },
+  "active=true,facing=north": {
+   "model": "tcgshop:block/pokemon_repeller_on",
+   "y": 0
+  },
+  "active=false,facing=east": {
+   "model": "tcgshop:block/pokemon_repeller",
+   "y": 90
+  },
+  "active=true,facing=east": {
+   "model": "tcgshop:block/pokemon_repeller_on",
+   "y": 90
+  },
+  "active=false,facing=south": {
+   "model": "tcgshop:block/pokemon_repeller",
+   "y": 180
+  },
+  "active=true,facing=south": {
+   "model": "tcgshop:block/pokemon_repeller_on",
+   "y": 180
+  },
+  "active=false,facing=west": {
+   "model": "tcgshop:block/pokemon_repeller",
+   "y": 270
+  },
+  "active=true,facing=west": {
+   "model": "tcgshop:block/pokemon_repeller_on",
+   "y": 270
+  }
+ }
+}

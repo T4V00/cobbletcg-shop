@@ -1,0 +1,148 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "black_iron": "tcgshop:block/lighting/black_iron",
+  "led": "tcgshop:block/lighting/led",
+  "particle": "tcgshop:block/lighting/black_iron"
+ },
+ "elements": [
+  {
+   "from": [
+    6.5,
+    0,
+    0
+   ],
+   "to": [
+    9.5,
+    0.5,
+    6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#black_iron",
+     "uv": [
+      6.5,
+      15.5,
+      9.5,
+      16.0
+     ]
+    },
+    "south": {
+     "texture": "#black_iron",
+     "uv": [
+      6.5,
+      15.5,
+      9.5,
+      16.0
+     ]
+    },
+    "east": {
+     "texture": "#black_iron",
+     "uv": [
+      0,
+      15.5,
+      6,
+      16.0
+     ]
+    },
+    "west": {
+     "texture": "#black_iron",
+     "uv": [
+      0,
+      15.5,
+      6,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#black_iron",
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      6
+     ]
+    },
+    "down": {
+     "texture": "#black_iron",
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    0.5,
+    0
+   ],
+   "to": [
+    9,
+    1,
+    6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#led",
+     "uv": [
+      7,
+      15,
+      9,
+      15.5
+     ]
+    },
+    "south": {
+     "texture": "#led",
+     "uv": [
+      7,
+      15,
+      9,
+      15.5
+     ]
+    },
+    "east": {
+     "texture": "#led",
+     "uv": [
+      0,
+      15,
+      6,
+      15.5
+     ]
+    },
+    "west": {
+     "texture": "#led",
+     "uv": [
+      0,
+      15,
+      6,
+      15.5
+     ]
+    },
+    "up": {
+     "texture": "#led",
+     "uv": [
+      7,
+      0,
+      9,
+      6
+     ]
+    },
+    "down": {
+     "texture": "#led",
+     "uv": [
+      7,
+      0,
+      9,
+      6
+     ]
+    }
+   },
+   "shade": false
+  }
+ ]
+}

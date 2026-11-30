@@ -39,7 +39,10 @@ public class TcgShop {
         TcgEntities.init();
         dev.tcgshop.shop.TcgBlocks.init();
         dev.tcgshop.shop.CleanBlocks.init(); // 1.1 cleanliness update: droppings, wall freshener, wide door, decor (config/tcgshop-clean.json)
+        dev.tcgshop.shop.BlackShelves.init(); // 1.2: the 20 Noir shelves' decoration points
+        dev.tcgshop.shop.LightingBlocks.init(); // 1.4.0 (F7): the 40 Lighting pieces (registered on class load) and their decoration points
         dev.tcgshop.luxury.LuxuryBlocks.register();
+        dev.tcgshop.lategame.LateGame.init(); // 1.3 (C1): shop sizes, Customer's Hall, late game + Empire app (config/tcgshop-lategame.json)
         dev.tcgshop.world.WorldLoot.register(); // 1.0 beta 3: trash cans + Bankrupt Card Shop (config/tcgshop-worldloot.json)
         dev.tcgshop.casino.CasinoBlocks.init(); // 1.0 beta 3 casino machines + scratch tickets (before ShopServer.init: fixed prices)
         dev.tcgshop.shop.ShopServer.init();
@@ -55,6 +58,9 @@ public class TcgShop {
         Net.INSTANCE.s2c(GroupReadyPayload.ID, GroupReadyPayload.CODEC);
         Net.INSTANCE.s2c(GroupRevealPayload.ID, GroupRevealPayload.CODEC);
         Net.INSTANCE.s2c(CollectionSyncPayload.ID, CollectionSyncPayload.CODEC);
+        Net.INSTANCE.s2c(dev.tcgshop.network.OwnedCountsPayload.ID, dev.tcgshop.network.OwnedCountsPayload.CODEC); // 1.2: owned badges
+        Net.INSTANCE.s2c(dev.tcgshop.network.CollectionDeltaPayload.ID, dev.tcgshop.network.CollectionDeltaPayload.CODEC); // 1.4.0 (O, A6-02): sync deltas
+        Net.INSTANCE.s2c(dev.tcgshop.network.OwnedCountsDeltaPayload.ID, dev.tcgshop.network.OwnedCountsDeltaPayload.CODEC);
         Net.INSTANCE.s2c(OpenBinderPayload.ID, OpenBinderPayload.CODEC);
         Net.INSTANCE.s2c(FactPayload.ID, FactPayload.CODEC);
         Net.INSTANCE.s2c(ScalperOfferPayload.ID, ScalperOfferPayload.CODEC);
@@ -94,7 +100,7 @@ public class TcgShop {
                     java.util.UUID zid = p.data().getUUID("zone");
                     for (var w : pl.getServer().getAllLevels()) {
                         var z = dev.tcgshop.shop.ShopZones.get(w).byIdAny(zid); // 1.1: a dormant shop's till too
-                        if (z != null && z.owner.equals(pl.getUUID())) {
+                        if (z != null && z.canManage(pl.getUUID())) { // 1.2: owner or partner
                             dev.tcgshop.shop.ShopServer.collect(pl, z, p.data().getBoolean("keep") ? dev.tcgshop.shop.ShopServer.dailyWages(z) * 3 : 0);
                             break;
                         }
@@ -105,7 +111,7 @@ public class TcgShop {
                     java.util.UUID zid = p.data().getUUID("zone");
                     for (var w : pl.getServer().getAllLevels()) {
                         var z = dev.tcgshop.shop.ShopZones.get(w).byIdAny(zid); // a dormant shop's till too (withdraw only)
-                        if (z != null && z.owner.equals(pl.getUUID())) {
+                        if (z != null && z.canManage(pl.getUUID())) { // 1.2: owner or partner
                             if (p.kind().equals("shop_withdraw")) dev.tcgshop.shop.ShopServer.withdraw(pl, z, p.data().getInt("pct"), p.data().getLong("amount"));
                             else dev.tcgshop.shop.ShopServer.deposit(pl, z, p.data().getLong("amount"));
                             break;
@@ -115,6 +121,12 @@ public class TcgShop {
                 case "shop_open_toggle" -> { // 1.1: owner opens / closes a shop (phone, status window)
                     if (p.data().hasUUID("zone")) dev.tcgshop.shop.ShopOpenClose.toggle(pl, p.data().getUUID("zone"));
                 }
+                case "shop_partner" -> dev.tcgshop.shop.ShopServer.partnerAction(pl, p.data()); // 1.2: add / remove / leave partners
+                case "shop_upgrade" -> { // 1.2 (D5): direct paid upgrade to the next tier (status window / phone, after a confirm click)
+                    // carries the tier the player saw ("from"): a duplicated request after the upgrade is refused, never charged twice
+                    if (p.data().hasUUID("zone")) dev.tcgshop.shop.CoreUpgrade.direct(pl, p.data().getUUID("zone"), p.data().getString("from"), p.data().getLong("price"));
+                }
+                case "core_why" -> dev.tcgshop.shop.CardSales.explainCore(pl, p.data().getInt("slot")); // 1.2 (D5): info only, a locked core clicked in a sell grid
                 case "shop_abandon" -> { // 1.1: owner gives up a dormant shop (phone, after a confirm click)
                     if (p.data().hasUUID("zone")) dev.tcgshop.shop.ShopOpenClose.abandon(pl, p.data().getUUID("zone"));
                 }
@@ -140,7 +152,7 @@ public class TcgShop {
                     if (pl.level().getEntity(p.data().getInt("id")) instanceof dev.tcgshop.entity.BlackMarketEntity m && p.data().hasUUID("mon"))
                         m.trade(pl, p.data().getUUID("mon"));
                 }
-                default -> {}
+                default -> dev.tcgshop.lategame.LateGame.handleUi(pl, p.kind(), p.data()); // 1.3: late-game windows (shop size selector...)
             }
         }));
         Net.INSTANCE.c2s(StaffPayload.ID, StaffPayload.CODEC);
@@ -192,8 +204,9 @@ public class TcgShop {
         Net.INSTANCE.receive(dev.tcgshop.network.TradePayloads.Select.ID, (p, player) -> player.server.execute(() ->
                 dev.tcgshop.trade.TradeManager.select(player, p.slot())));
         Net.INSTANCE.receive(dev.tcgshop.network.TradePayloads.Answer.ID, (p, player) -> player.server.execute(() ->
-                dev.tcgshop.trade.TradeManager.answer(player, p.confirm())));
+                dev.tcgshop.trade.TradeManager.answer(player, p.confirm(), p.mine(), p.theirs())));
         ServerEvents.TICK_END.register(dev.tcgshop.trade.TradeManager::tick);
+        ServerEvents.TICK_END.register(dev.tcgshop.shop.SalesHistory::tick); // 1.3.5 (F4): drop the history of shops that no longer exist
         PlayerEvents.LEAVE.register(player -> dev.tcgshop.trade.TradeManager.disconnect(player));
         Net.INSTANCE.c2s(StoreBuyPayload.ID, StoreBuyPayload.CODEC);
         // furniture shop (CobbleFurnies / plushies): Furniture Seller, Wholesaler and phone
@@ -252,6 +265,7 @@ public class TcgShop {
             }
         }));
         PlayerEvents.LEAVE.register(player -> PackOpener.onDisconnect(player));
+        dev.tcgshop.pack.PackSpectators.register(); // 1.2: pack-opening spectators (config/tcgshop-social.json)
         PlayerEvents.LEAVE.register(player -> dev.tcgshop.shop.SocialServer.snapshot(player));
         dev.tcgshop.phone.PhoneUpgrades.register(); // 0.9: phone upgrades (network, migration on join, config/tcgshop-phone.json)
         dev.tcgshop.binder.BinderKeep.register(); // 1.1: the mod's binders never drop on death (given back on respawn)
@@ -272,6 +286,12 @@ public class TcgShop {
                 dev.tcgshop.collection.Titles.broadcast(player.server);
                 dev.tcgshop.shop.ShopServer.syncZones(player);
                 dev.tcgshop.onboarding.Onboarding.onJoin(player);
+                dev.tcgshop.collection.CollectionService.syncOwned(player); // 1.2: "owned / missing" badges right from the start
+                try { // 1.3.5: sets already complete but never paid (older saves, missed checks) pay now; never twice
+                    CardAdvancements.rewardCompletedSets(player);
+                } catch (RuntimeException e) {
+                    LOGGER.warn("Set completion reward check failed for {}", player.getName().getString(), e);
+                }
                 if (TcgShopConfig.lastError != null && player.hasPermissions(2))
                     player.displayClientMessage(Component.literal("[MasterBall Traders Co.] config/tcgshop.json has an error; the default values are being used: " + TcgShopConfig.lastError).withStyle(ChatFormatting.RED), false);
             });
@@ -338,8 +358,12 @@ public class TcgShop {
                                 net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "target").getUUID()); return 1; })));
         d.register(Commands.literal("tcgshop")
                 .then(Commands.literal("tutorial").executes(ctx -> dev.tcgshop.onboarding.Onboarding.replay(ctx.getSource().getPlayerOrException())))
+                .then(dev.tcgshop.social.Tournaments.node()) // 1.2: /tcgshop tourney join|leave|play (chat buttons)
+                .then(dev.tcgshop.pack.PackSpectators.node()) // 1.2: /tcgshop watch <player>|stop (chat button)
+                .then(dev.tcgshop.shop.CoreUpgrade.node()) // 1.2 (D5): /tcgshop shopcore upgrade|abandon (chat buttons)
                 .then(dev.tcgshop.command.CardCommands.node())
                 .then(dev.tcgshop.events.EventCommands.node())
+                .then(dev.tcgshop.luxury.house.MansionService.playerNode()) // 1.4.0 (M): /tcgshop mansion [rebuild [confirm]]
                 .then(Commands.literal("offer")
                         .then(Commands.literal("accept").then(Commands.argument("id", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
                                 .executes(ctx -> { dev.tcgshop.shop.SocialServer.answerOffer(ctx.getSource().getPlayerOrException(),
@@ -368,7 +392,9 @@ public class TcgShop {
                     dev.tcgshop.events.actor.ActorConfig.load();
                     dev.tcgshop.casino.CasinoConfig.load(); // 1.0 beta 3: config/tcgshop-casino.json
                     dev.tcgshop.shop.CleanConfig.load(); // 1.1: config/tcgshop-clean.json
+                    dev.tcgshop.social.SocialConfig.load(); // 1.2: config/tcgshop-social.json (spectators, tournaments)
                     dev.tcgshop.npc.NpcConfig.load(); // 1.1: config/tcgshop-npcs.json (Mayor, collectors, Engineer)
+                    dev.tcgshop.lategame.LateGame.reload(); // 1.3: config/tcgshop-lategame.json
                     ctx.getSource().sendSuccess(() -> Component.translatable("tcgshop.cmd.reloaded").withStyle(ChatFormatting.GREEN), true);
                     return 1;
                 }))
@@ -464,7 +490,7 @@ public class TcgShop {
                             // creates shop entities and blocks in the Overworld and logs any error
                             var world = ctx.getSource().getServer().overworld();
                             var base = world.getSharedSpawnPos().above(2);
-                            String[] steps = {"scalper", "wholesaler", "trader", "display_case", "booster_box", "multiblock", "customer", "scalper_brawl", "grading", "rarity", "masterball_api", "duel", "chest_loot", "box_odds", "home_display", "display_slots", "mansion", "shop_close", "progression", "staff", "customers", "cleanliness", "npcs", "phone_systems", "loader_parity", "shop_core_wood"};
+                            String[] steps = {"scalper", "wholesaler", "trader", "display_case", "booster_box", "multiblock", "customer", "scalper_brawl", "grading", "rarity", "masterball_api", "duel", "chest_loot", "box_odds", "home_display", "display_slots", "mansion", "shop_close", "progression", "staff", "customers", "cleanliness", "checkout", "staff_access", "black_shelves", "lighting", "npcs", "phone_systems", "loader_parity", "pack_spectate", "tournaments", "trade_filters", "staff_raises", "shop_core", "npc_protection", "grading_odds", "pack_hits", "restorer", "shop_core_wood", "big_doors", "statues", "render_caches", "gui_caches", "server_caches", "sync_caches", "api_caches", "price_caches", "halls", "disconnect_safety", "registry_audit"};
                             for (String step : steps) {
                                 try {
                                     switch (step) {
@@ -522,11 +548,12 @@ public class TcgShop {
                                             var rnd = net.minecraft.util.RandomSource.create(42);
                                             int[] hist = new int[101];
                                             for (int k = 0; k < 100_000; k++) hist[dev.tcgshop.grading.Grading.roll(rnd)]++;
-                                            for (var band : dev.tcgshop.grading.Grading.ODDS) {
+                                            // X4: the owner's MODERN_WHOLE table (Grade 10, 9.x ... 1.x), decimals spread inside each whole grade
+                                            for (int w = 10; w >= 1; w--) {
                                                 int n = 0;
-                                                for (int g = band.from(); g <= band.to(); g++) n += hist[g];
-                                                double pct = n / 1000.0;
-                                                if (Math.abs(pct - band.percent()) > 0.6) throw new IllegalStateException("band " + band + " came out " + pct + "%");
+                                                for (int g = w * 10; g <= Math.min(100, w * 10 + 9); g++) n += hist[g];
+                                                double pct = n / 1000.0, want = dev.tcgshop.grading.Grading.MODERN_WHOLE[10 - w];
+                                                if (Math.abs(pct - want) > 0.6) throw new IllegalStateException("Grade " + w + " came out " + pct + "% (table " + want + "%)");
                                             }
                                             if (hist[0] + java.util.Arrays.stream(hist, 1, 10).sum() > 0) throw new IllegalStateException("grades below 1.0");
                                             double prev = 0;
@@ -608,26 +635,20 @@ public class TcgShop {
                                             if (dev.masterball.api.card.PrintVariant.roll(rnd, sir) != dev.masterball.api.card.PrintVariant.STANDARD) throw new IllegalStateException("a SIR has no reverse");
                                         }
                                         case "masterball_api" -> {
-                                            // MasterBall Traders API: catalog, ScalperTCG id conversion, album rescue and pack contents
+                                            // MasterBall Traders API: catalog, removed-set handling and pack contents (+ the optional ScalperTCG migration add-on when installed)
                                             var NS = dev.masterball.api.card.CardInfo.NS;
                                             int cat = dev.masterball.api.card.CardCatalog.cardCount();
                                             if (cat < 11_000 || dev.masterball.api.item.CardItems.cardCount() != cat)
                                                 throw new IllegalStateException("catalog " + cat + " vs items " + dev.masterball.api.item.CardItems.cardCount());
-                                            // ScalperTCG / pre-0.9 world migration (registry aliases, ItemStack mixins, album rescue) only exists on Fabric:
-                                            // old worlds are out of scope for the NeoForge build (NEOFORGE_PORT.md), so those checks run on Fabric only
-                                            boolean legacy = "fabric".equals(Platform.INSTANCE.loader());
-                                            var zardItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NS, "baseset/cards/bs004"));
+                                            // Since API 0.4.0 the ScalperTCG conversion (cobbletcg: registry aliases, album rescue) is NOT in the API: it is the optional
+                                            // Fabric add-on "masterball_legacy" (MasterBall Traders ScalperTCG Migration). Its checks run only when it is installed
+                                            // (dev: ./gradlew :fabric:runServer -PwithMigration); without it the API must not alias any cobbletcg: id.
+                                            // The ItemStack mixins for removed TCG Pocket sets stay in the API but only exist on Fabric (NEOFORGE_PORT.md).
+                                            boolean fabric = "fabric".equals(Platform.INSTANCE.loader());
+                                            boolean legacy = Platform.INSTANCE.isModLoaded("masterball_legacy");
                                             var regs = world.registryAccess();
-                                            if (legacy) {
-                                                if (net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("cobbletcg", "baseset/cards/bs004")) != zardItem
-                                                        || !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("cobbletcg", "mew151/sealed_mew151")))
-                                                    throw new IllegalStateException("the registry does not convert cobbletcg: ids");
-                                                var old = new net.minecraft.nbt.CompoundTag();
-                                                old.putString("id", "cobbletcg:baseset/cards/bs004");
-                                                old.putInt("count", 3);
-                                                ItemStack conv = ItemStack.parse(regs, old).orElse(ItemStack.EMPTY);
-                                                if (conv.getItem() != zardItem || conv.getCount() != 3) throw new IllegalStateException("ItemStack saved with a cobbletcg id is not converted: " + conv);
-                                            }
+                                            if (!legacy && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("cobbletcg", "baseset/cards/bs004")))
+                                                throw new IllegalStateException("the API aliases cobbletcg: ids without the migration add-on");
                                             if (!dev.masterball.api.card.CardInfo.migrate("cobbletcg:mew151/cards/mew006").equals(NS + ":mew151/cards/mew006"))
                                                 throw new IllegalStateException("migrate(String)");
                                             // 0.9: TCG Pocket removed (physical cards only); anything saved with those ids is discarded without error and without losing the container
@@ -637,8 +658,11 @@ public class TcgShop {
                                                 throw new IllegalStateException("a TCG Pocket pack is still registered");
                                             if (ItemStack.parse(regs, net.minecraft.nbt.TagParser.parseTag("{id:\"masterball:gapex/cards/a1-001\",count:2}")).isPresent())
                                                 throw new IllegalStateException("a saved TCG Pocket card is not discarded");
-                                            if (legacy) {
-                                                var pocketShulker = ItemStack.parse(regs, net.minecraft.nbt.TagParser.parseTag("{id:\"minecraft:shulker_box\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"cobbletcg:misland/sealed_misland\",count:1}},{slot:1,item:{id:\"masterball:baseset/cards/bs004\",count:1}}]}}")).orElse(ItemStack.EMPTY);
+                                            // the API alone only treats masterball: ids as removed (another mod's cobbletcg: items are never touched)
+                                            if (!legacy && dev.masterball.api.card.CardCatalog.isRemovedId("cobbletcg:misland/sealed_misland"))
+                                                throw new IllegalStateException("the API treats cobbletcg: ids as removed without the migration add-on");
+                                            if (fabric) {
+                                                var pocketShulker = ItemStack.parse(regs, net.minecraft.nbt.TagParser.parseTag("{id:\"minecraft:shulker_box\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"masterball:misland/sealed_misland\",count:1}},{slot:1,item:{id:\"masterball:baseset/cards/bs004\",count:1}}]}}")).orElse(ItemStack.EMPTY);
                                                 var pocketCont = pocketShulker.get(net.minecraft.core.component.DataComponents.CONTAINER);
                                                 if (pocketShulker.isEmpty() || pocketCont == null || pocketCont.nonEmptyStream().count() != 1)
                                                     throw new IllegalStateException("box with a TCG Pocket pack: " + pocketShulker);
@@ -648,19 +672,16 @@ public class TcgShop {
                                                     .getOrThrow();
                                             if (bd.count(NS + ":mew151/cards/mew006") != 3 || !bd.fresh.contains(NS + ":mew151/cards/mew006"))
                                                 throw new IllegalStateException("the Binder does not convert cobbletcg ids: " + bd.counts);
-                                            int rescuedCount = 0;
+                                            int rescuedCount = -1; // -1 = migration add-on not installed
                                             if (legacy) {
-                                                // ScalperTCG album (unknown structure): every item inside is rescued into barrels
-                                                var album = net.minecraft.nbt.TagParser.parseTag("{id:\"cobbletcg:album_block_entity\",AlbumId:\"mew151\",CustomInventory:[{SlotFullIndex:5,"
-                                                        + "itemStack:{id:\"cobbletcg:mew151/cards/mew006\",count:1}}],Items:[{Slot:0b,id:\"cobbletcg:mew151/sealed_mew151\",count:2}]}");
-                                                var rescued = dev.masterball.api.migrate.LegacyRescue.scan(album, regs);
-                                                if (rescued.size() != 2) throw new IllegalStateException("album rescue: " + rescued);
-                                                rescuedCount = rescued.size();
-                                                var at = base.offset(-8, 0, -8);
-                                                for (int k = 0; k < 3; k++) world.setBlockAndUpdate(at.above(k), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                                                dev.masterball.api.migrate.LegacyRescue.place(world, at, rescued);
-                                                if (!(world.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity barrel) || barrel.getItem(0).isEmpty())
-                                                    throw new IllegalStateException("the rescue did not leave a barrel with the cards");
+                                                // registry aliases, saved ItemStack conversion and ScalperTCG album rescue: the add-on's own self-check (reflection: optional jar)
+                                                try {
+                                                    rescuedCount = (int) Class.forName("dev.masterball.legacy.LegacySelfTest")
+                                                            .getMethod("run", net.minecraft.server.level.ServerLevel.class, net.minecraft.core.BlockPos.class)
+                                                            .invoke(null, world, base.offset(-8, 0, -8));
+                                                } catch (java.lang.reflect.InvocationTargetException ite) {
+                                                    throw ite.getCause() instanceof RuntimeException re ? re : new IllegalStateException("ScalperTCG migration self-check", ite.getCause());
+                                                }
                                             }
                                             // packs: always 5 cards from the set; god pack = only full art (old sets without full arts: no commons); sealed -> PackContents pull odds
                                             var rnd = net.minecraft.util.RandomSource.create(11);
@@ -700,22 +721,35 @@ public class TcgShop {
                                                 for (ItemStack c : dev.masterball.api.pack.PackContents.open("sridge", 1, rnd))
                                                     if (dev.masterball.api.card.Rarity.of(c).family == dev.masterball.api.card.Rarity.Family.HYPER_RARE) hyper++;
                                             double ev = PriceService.packExpectedUsd("sridge"), pack = PriceService.sealedUsd("sridge", PriceService.Sealed.PACK);
-                                            if (hyper > 60 || pack < ev * 0.84) throw new IllegalStateException("Skyridge: " + hyper + " hyper in 2000 packs, pack $" + pack + " vs average $" + ev);
-                                            // old cards (up to 2017): ~30 % of rolls at 4.9 / 5.0 / 5.1
-                                            var oldCard = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NS, "baseset/cards/bs004");
-                                            int near5 = 0, above = 0;
-                                            for (int k = 0; k < 20_000; k++) {
-                                                int g = dev.tcgshop.grading.Grading.roll(rnd, oldCard);
-                                                if (g >= 49 && g <= 51) near5++;
-                                                if (g > 51) above++;
+                                            // 1.3.5 (F6): a pack linked to another set's price (sealedPackPriceAs) skips the 85 % floor check
+                                            boolean linked = !PriceService.packPriceSet("sridge").equals("sridge") || PriceService.fixedPackCd("sridge") > 0;
+                                            if (linked && PriceService.fixedPackCd("sridge") == 0 && PriceService.sealedUsd("sridge", PriceService.Sealed.PACK) != PriceService.sealedUsd("aquapolis", PriceService.Sealed.PACK)
+                                                    && PriceService.packPriceSet("sridge").equals("aquapolis"))
+                                                throw new IllegalStateException("Skyridge pack not priced as Aquapolis");
+                                            if (hyper > 60 || (!linked && pack < ev * 0.84)) throw new IllegalStateException("Skyridge: " + hyper + " hyper in 2000 packs, pack $" + pack + " vs average $" + ev);
+                                            for (String f6 : new String[]{"sridge", "aquapolis", "baseset"}) { // 1.3.5 (F6): fixed box prices are exact
+                                                long fixed = PriceService.fixedBoxCd(f6), box = PriceService.sealedCd(f6, PriceService.Sealed.BOX);
+                                                if (fixed > 0 && box != fixed) throw new IllegalStateException(f6 + " box " + box + " != fixed " + fixed);
+                                                long packs36 = 36 * PriceService.sealedCd(f6, PriceService.Sealed.PACK); // a box opens into 36 packs
+                                                if (fixed > 0 && PriceService.fixedPackCd(f6) > 0 && (packs36 > box || PriceService.sealedCd(f6, PriceService.Sealed.PACK) != fixed / 36))
+                                                    throw new IllegalStateException(f6 + " pack " + PriceService.sealedCd(f6, PriceService.Sealed.PACK) + " is not box / 36 (" + fixed / 36 + ")");
+                                                if (fixed > 0 && packs36 > box)
+                                                    LOGGER.warn("[selftest] F6: {} box {} is below its 36 packs ({}): buying boxes and selling the packs is profitable", f6, box, packs36);
                                             }
-                                            LOGGER.info("[selftest] old grading: {}% at 4.9-5.1, {}% above", near5 / 200.0, above / 200.0);
-                                            if (near5 < 5000 || near5 > 7000) throw new IllegalStateException("4.9-5.1 distribution of old cards: " + near5);
+                                            LOGGER.info("[selftest] F6: boxes Skyridge/Aquapolis/Base Set {} / {} / {} · packs {} / {} / {}",
+                                                    PriceService.sealedCd("sridge", PriceService.Sealed.BOX), PriceService.sealedCd("aquapolis", PriceService.Sealed.BOX),
+                                                    PriceService.sealedCd("baseset", PriceService.Sealed.BOX), PriceService.sealedCd("sridge", PriceService.Sealed.PACK),
+                                                    PriceService.sealedCd("aquapolis", PriceService.Sealed.PACK), PriceService.sealedCd("baseset", PriceService.Sealed.PACK));
+                                            // old prints (Grading.OLD_YEAR or earlier) roll the owner's OLD_WHOLE table
+                                            var oldCard = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NS, "baseset/cards/bs004");
+                                            if (!dev.tcgshop.grading.Grading.isOldPrint(oldCard)) throw new IllegalStateException(oldCard + " is not an old print");
+                                            dev.tcgshop.grading.GradingSelfTest.checkWholeTable("old grading", oldCard, 50_000, 2016L, 1.0);
                                             LOGGER.info("[selftest] packs: Skyridge {} hyper/2000 · pack ${} (average ${}) · Jungle ${} · 30th ${}", hyper,
                                                     String.format("%.2f", pack), String.format("%.2f", ev), String.format("%.2f", PriceService.sealedUsd("jungle", PriceService.Sealed.PACK)),
                                                     String.format("%.2f", PriceService.sealedUsd("ani30", PriceService.Sealed.PACK)));
-                                            LOGGER.info("[selftest] masterball_api: {} cards, {} packs, {} sets · packs normal/semi/god {}/{}/{} · album rescued ({} items)",
-                                                    cat, dev.masterball.api.item.CardItems.packCount(), sets, tiers[1], tiers[2], tiers[3], rescuedCount);
+                                            LOGGER.info("[selftest] masterball_api: {} cards, {} packs, {} sets · packs normal/semi/god {}/{}/{} · ScalperTCG migration {}",
+                                                    cat, dev.masterball.api.item.CardItems.packCount(), sets, tiers[1], tiers[2], tiers[3],
+                                                    rescuedCount < 0 ? "not installed (API aliases nothing)" : "OK, album rescued (" + rescuedCount + " items)");
                                         }
                                         case "duel" -> {
                                             int mapped = dev.tcgshop.ptcg.PtcgCards.mapped();
@@ -736,14 +770,40 @@ public class TcgShop {
                                             if (packs < 8 || packs > 70) throw new IllegalStateException("pack chance out of range: " + packs);
                                         }
                                         case "box_odds" -> dev.tcgshop.pricing.BoxOddsSelfTest.run(); // booster boxes only rarely pay for themselves
-                                        case "mansion" -> dev.tcgshop.luxury.house.MansionService.selfTest(); // dry run of the generator
+                                        case "mansion" -> dev.tcgshop.luxury.house.MansionService.selfTest(ctx.getSource().getServer()); // dry run of the generator; 1.4.0 (M): statues in every rotation, chests + loot, lighting, legendary pick, old saves
                                         case "shop_close" -> dev.tcgshop.shop.ShopOpenClose.selfTest(world, base); // 1.1: open/closed + dormant shops
                                         case "progression" -> dev.tcgshop.shop.ProgressionSelfTest.run(world, base); // 1.1: core resale, tier difficulty, shop visits
                                         case "staff" -> dev.tcgshop.shop.StaffSelfTest.run(world, base); // 1.1: guards, cashiers, register, tips, theft risk
                                         case "customers" -> dev.tcgshop.shop.CustomerSelfTest.run(world, base); // 1.1: haggling/charm, markup, decor, roofs, names, lines
                                         case "cleanliness" -> dev.tcgshop.shop.CleanSelfTest.run(world, base); // 1.1: score, droppings + mop, freshener, wide door, decor, furniture call
+                                        case "checkout" -> dev.tcgshop.shop.CheckoutSelfTest.run(world, base); // 1.2: pay from the floor (never on the register/counter), leave at once, smell sweeps
+                                        case "staff_access" -> dev.tcgshop.shop.StaffAccessSelfTest.run(world, base); // 1.2 group B: partners, 5 cashiers/guards, guards vs mobs, janitor
+                                        case "big_doors" -> dev.tcgshop.shop.BigDoorSelfTest.run(world, base); // 1.2 C3/C4: 3x4-5x6 shutters, iron rules, roll animation
+                                        case "render_caches" -> LOGGER.info("[selftest] render_caches: {}", dev.tcgshop.shop.RenderCacheSelfTest.run()); // 1.4.0 (O): render tables = formulas
+                                        case "gui_caches" -> LOGGER.info("[selftest] gui_caches: {}", dev.tcgshop.shop.GuiCacheSelfTest.run()); // 1.4.0 (O, B2): GUI cache helpers (tracked sets, fill merging)
+                                        case "server_caches" -> LOGGER.info("[selftest] server_caches: {}", dev.tcgshop.shop.ServerCacheSelfTest.run(world, base)); // 1.4.0 (O, B3): shop AI scans and caches = the old searches
+                                        case "api_caches" -> LOGGER.info("[selftest] api_caches: {}", dev.tcgshop.shop.ApiCacheSelfTest.run()); // 1.4.0 (O, B5): masterball-api texture id / rarity memos = uncached
+                                        case "price_caches" -> LOGGER.info("[selftest] price_caches: {}", dev.tcgshop.pricing.PriceCacheSelfTest.run()); // 1.4.0 (O, B6): price format, per-id and revision-keyed price memos = uncached
+                                        case "sync_caches" -> LOGGER.info("[selftest] sync_caches: {}", dev.tcgshop.collection.SyncSelfTest.run(ctx.getSource().getServer())); // 1.4.0 (O, B4): sync deltas, pocket ids, Binder views, zone flush
+                                        case "statues" -> dev.tcgshop.luxury.StatueSelfTest.run(world, base); // 1.2 C5: big statues, placement / break of every tier, old saves, bonuses
+                                        case "black_shelves" -> LOGGER.info("[selftest] black_shelves: {}", // 1.2 group C: the 20 Noir shelves
+                                                dev.tcgshop.shop.BlackShelves.selfTest(world, base.offset(-12, 24, 0)));
+                                        case "disconnect_safety" -> LOGGER.info("[selftest] disconnect_safety: {}", CrashHardeningSelfTest.disconnectSafety()); // 1.4.0 (X): safe DISCONNECT listeners, seen-batch copy
+                                        case "registry_audit" -> LOGGER.info("[selftest] registry_audit: {}", CrashHardeningSelfTest.registryAudit()); // 1.4.0 (X): masterball-api RegistryAudit finds every problem kind, ours clean
+                                        case "halls" -> dev.tcgshop.lategame.hall.HallSelfTest.run(world, base); // 1.4.0 (H): both hall types, 4 halls per shop, registry v1 -> v2, arrivals
+                                        case "lighting" -> LOGGER.info("[selftest] lighting: {}", // 1.4.0 F7: 30 ceiling lamps + 10 lighting forms
+                                                dev.tcgshop.shop.LightingBlocks.selfTest(world, base.offset(12, 24, 0)));
                                         case "npcs" -> dev.tcgshop.npc.NpcSelfTest.run(world, base); // 1.1: Mayor taxes, collector hunt + trades, Engineer
                                         case "phone_systems" -> dev.tcgshop.phone.PhoneSystemsSelfTest.run(world, base); // 1.1 group E: G10 prices, ranking, Diamond loan, set reward, markup, gloves, binders, tables, events, sounds
+                                        case "pack_spectate" -> dev.tcgshop.social.SocialSelfTest.spectators(); // 1.2 group D: read-only spectators
+                                        case "tournaments" -> dev.tcgshop.social.SocialSelfTest.tournaments(world); // 1.2 group D: fees, escrow, brackets
+                                        case "trade_filters" -> dev.tcgshop.trade.CardFilterSelfTest.run(); // 1.2 group D: card picker filters, sort, fairness meter, auto-fill
+                                        case "staff_raises" -> dev.tcgshop.shop.StaffRaisesSelfTest.run(world, base); // 1.2 group D: raise request math, accept / counter / decline / quit
+                                        case "shop_core" -> dev.tcgshop.shop.ShopCoreSelfTest.run(world, base); // 1.2 D5: resell after removing a shop, direct upgrade
+                                        case "npc_protection" -> dev.tcgshop.entity.NpcProtectionSelfTest.run(world, base); // 1.2 D9: hostile mobs never target / hurt the NPCs
+                                        case "grading_odds" -> dev.tcgshop.grading.GradingSelfTest.gradingOdds(); // X4: owner whole-grade tables + uniform decimals
+                                        case "pack_hits" -> dev.tcgshop.grading.GradingSelfTest.packHits(); // 1.2 D7: SIR / Hyper / god pack at 1 % per pack
+                                        case "restorer" -> dev.tcgshop.grading.GradingSelfTest.restorer(); // 1.2 D6 + X4: pliers (<5.0 only) + Card Restorer never below the cracked grade
                                         case "loader_parity" -> LoaderParitySelfTest.run(world); // NeoForge port: registry/data census (compare loaders), server mixins applied
                                         case "display_slots" -> LOGGER.info("[selftest] display_slots: {} aim checks", // 1.0: every display/facing/slot is clickable
                                                 dev.tcgshop.shop.ShopDisplayBlock.selfTest(world, base.offset(6, 10, 8)));

@@ -42,12 +42,15 @@ public class TcgShopClient {
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.WANDERING_DUELIST, dev.tcgshop.client.render.TcgNpcRenderer::new); // 1.0 Wandering Duelist
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.MAYOR, dev.tcgshop.client.render.TcgNpcRenderer::new); // 1.1 Mayor (taxes)
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.ENGINEER, dev.tcgshop.client.render.TcgNpcRenderer::new); // 1.1 CREATive Engineer
+        ClientPlatform.INSTANCE.entityRenderer(TcgEntities.JANITOR, dev.tcgshop.client.render.TcgNpcRenderer::new); // 1.2 janitor
         dev.tcgshop.client.ShopClient.init();
         dev.tcgshop.client.DecorTooltip.register(); // 1.1: decoration points / % in decor items' tooltips
         // 1.0 beta 3: customers and employees get armor rendering and the unique customers' rainbow names (replaces ShopClient's registration)
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.CUSTOMER, dev.tcgshop.client.render.CustomerNpcRenderer::new);
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.EMPLOYEE, dev.tcgshop.client.render.CustomerNpcRenderer::new);
         dev.tcgshop.client.render.RgbLights.initClient(); // 1.0 RGB displays (translucent smoked glass)
+        dev.tcgshop.client.render.RenderCaches.initClient(); // 1.4.0 (O): text caches of the world renderers
+        dev.tcgshop.client.binder.Catalog.initClient(); // 1.4.0 (O, B2): binder catalog built once, rebuilt on resource reload
         dev.tcgshop.client.render.NpcSkins.initClient(); // 1.0 beta 3: re-probe NPC skin sets on resource reload
         dev.tcgshop.client.render.ToolItemRenderer.register(); // 1.0 beta 3: 3D tool items + per-tier 3D phone
         dev.tcgshop.casino.client.CasinoClient.init(); // 1.0 beta 3 casino: screens, renderer, payload receivers
@@ -98,6 +101,8 @@ public class TcgShopClient {
                 case "unique_collector" -> Minecraft.getInstance().setScreen(new dev.tcgshop.client.screen.UniqueCollectorScreen(p.data()));
                 case "duelist" -> Minecraft.getInstance().setScreen(new dev.tcgshop.client.screen.DuelistStakesScreen(p.data())); // 1.0 Wandering Duelist
                 case "shop_status" -> Minecraft.getInstance().setScreen(new dev.tcgshop.client.screen.ShopStatusScreen(p.data()));
+                case "shop_size" -> Minecraft.getInstance().setScreen(new dev.tcgshop.lategame.size.client.ShopSizeScreen(p.data(), null)); // 1.3 (C1)
+                case "bounty_board" -> dev.tcgshop.lategame.bounty.client.BountyBoardScreen.open(p.data()); // 1.3 (C3b)
                 case "register" -> { // 1.1: cash register window (withdraw / deposit)
                     if (p.data().hasUUID("zone"))
                         Minecraft.getInstance().setScreen(new dev.tcgshop.client.screen.RegisterScreen(p.data().getUUID("zone"), false, null));
@@ -150,16 +155,53 @@ public class TcgShopClient {
             return InteractionResultHolder.fail(stack); // FAIL on the client = the use is not sent to the server
         });
 
+        // 1.3.5 (F1): right-click with cards in hand: "Store N card(s) in your Binder? Yes / No". Item uses only reach this
+        // when the click was in the air or the block / entity did not take it (displays, NPCs, trades keep working).
+        // 1.3.5 (F1): creative inventory clicks are client-only, so cards dropped on a Binder there do a plain swap
+        dev.tcgshop.binder.QuickStore.clientOnlyClicks = p -> p.isCreative()
+                && Minecraft.getInstance().screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+        PlayerEvents.USE_ITEM.register((player, world, hand) -> {
+            ItemStack stack = player.getItemInHand(hand);
+            if (!world.isClientSide || !TcgShopConfig.INSTANCE.quickStoreCards || !CardInfo.isCard(stack)) return InteractionResultHolder.pass(stack);
+            Minecraft mc = Minecraft.getInstance();
+            if (player != mc.player || mc.screen != null) return InteractionResultHolder.pass(stack);
+            if (!ClientPlatform.INSTANCE.canSend(BinderActionPayload.ID)) return InteractionResultHolder.pass(stack); // server without the add-on
+            // cards in both hands: the main hand asks (the off-hand use that follows a FAIL would replace its screen)
+            if (hand == InteractionHand.OFF_HAND && CardInfo.isCard(player.getMainHandItem())) return InteractionResultHolder.fail(stack);
+            if (!dev.tcgshop.binder.QuickStore.hasBinder(player)) {
+                player.displayClientMessage(Component.translatable("tcgshop.quickstore.no_binder").withStyle(ChatFormatting.RED), true);
+                return InteractionResultHolder.fail(stack);
+            }
+            ItemStack shown = stack.copy();
+            mc.execute(() -> mc.setScreen(new dev.tcgshop.client.screen.QuickStoreScreen(hand, shown)));
+            return InteractionResultHolder.fail(stack); // nothing is sent until the player says Yes
+        });
+
         ClientPlatform.INSTANCE.receive(GroupReadyPayload.ID, p -> Minecraft.getInstance().execute(() -> {
             if (Minecraft.getInstance().screen instanceof PackOpeningScreen s) s.onGroupReady(p);
         }));
         ClientPlatform.INSTANCE.receive(GroupRevealPayload.ID, p -> Minecraft.getInstance().execute(() -> {
             if (Minecraft.getInstance().screen instanceof PackOpeningScreen s) s.onGroupReveal(p);
         }));
+        // 1.2: pack-opening spectators (read-only mirror of another player's opening)
+        ClientPlatform.INSTANCE.receive(dev.tcgshop.network.PackWatchPayloads.State.ID, p -> Minecraft.getInstance().execute(() ->
+                dev.tcgshop.client.screen.PackSpectateScreen.handle(p)));
 
         ClientPlatform.INSTANCE.receive(TitlesPayload.ID, p -> Minecraft.getInstance().execute(() ->
                 ClientCollection.playerTitles = new java.util.HashMap<>(p.titles())));
         ClientPlatform.INSTANCE.receive(CollectionSyncPayload.ID, p -> Minecraft.getInstance().execute(() -> ClientCollection.apply(p)));
+        // 1.2: copies kept in the player's own binders (owned badges); forgotten when leaving the server
+        ClientPlatform.INSTANCE.receive(OwnedCountsPayload.ID, p -> Minecraft.getInstance().execute(() -> ClientCollection.applyOwned(p)));
+        // 1.4.0 (O, A6-02): what changed since the last sync (applied on top of what the client holds)
+        ClientPlatform.INSTANCE.receive(dev.tcgshop.network.CollectionDeltaPayload.ID, p -> Minecraft.getInstance().execute(() -> ClientCollection.applyDelta(p)));
+        ClientPlatform.INSTANCE.receive(dev.tcgshop.network.OwnedCountsDeltaPayload.ID, p -> Minecraft.getInstance().execute(() -> ClientCollection.applyOwnedDelta(p)));
+        // 1.4.0 (X): DISCONNECT may come from the Netty thread on remote servers (older APIs) while the binder screens read
+        // this state on the render thread: reset there. Minecraft.disconnect can drop queued tasks, so JOIN resets as
+        // well (it fires before the new server's first collection sync is handled).
+        ClientEvents.DISCONNECT.register(mc -> mc.execute(ClientCollection::reset));
+        ClientEvents.JOIN.register(mc -> ClientCollection.reset());
+        // 1.3: a remote server's economy/difficulty must not stay in force for the next singleplayer world
+        ClientEvents.DISCONNECT.register(mc -> mc.execute(dev.tcgshop.EconomyConfig::restoreLocal));
         ClientPlatform.INSTANCE.receive(OpenBinderPayload.ID, p -> Minecraft.getInstance().execute(() -> {
             if (p.kind() == 0) Minecraft.getInstance().setScreen(new GeneralBinderScreen());
             else Minecraft.getInstance().setScreen(new PersonalBinderScreen(InteractionHand.values()[Math.min(1, p.hand())], p.unlocked()));
@@ -182,9 +224,18 @@ public class TcgShopClient {
                 lines.add(Math.min(1, lines.size()), Component.translatable("tcgshop.collector_theft.tooltip").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
             int grade = dev.tcgshop.grading.Grading.grade(stack);
             if (grade > 0) {
-                lines.add(1, dev.tcgshop.grading.Grading.tooltip(grade));
+                Component brand = dev.tcgshop.lategame.labs.LabBrand.tooltip(stack, grade); // 1.3 (C3): slab of a player's own grading lab
+                lines.add(1, brand != null ? brand : dev.tcgshop.grading.Grading.tooltip(grade));
                 lines.add(2, Component.translatable("tcgshop.grade.cert", String.format(java.util.Locale.ROOT, "%06d",
                         dev.tcgshop.grading.Grading.cert(stack))).withStyle(ChatFormatting.DARK_GRAY));
+            }
+            dev.tcgshop.lategame.cards.CardExtras.tooltip(stack, lines); // 1.3 (C3b): error card / premium slab finish
+            dev.tcgshop.lategame.staff.Counterfeits.tooltip(stack, lines); // 1.3 (C4b): counterfeit card
+            int cracked = dev.tcgshop.grading.Grading.damagedFrom(stack); // 1.2: slab cracked with the Grade-Breaking Pliers
+            if (cracked > 0) {
+                lines.add(Math.min(1, lines.size()), Component.translatable("tcgshop.damaged.tooltip", dev.tcgshop.grading.Grading.format(cracked))
+                        .withStyle(ChatFormatting.RED));
+                lines.add(Math.min(2, lines.size()), Component.translatable("tcgshop.damaged.hint").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
             }
             // rarity, variant and foil are added by MasterBall Traders API
             if (!TcgShopConfig.INSTANCE.showPriceInTooltip) return;

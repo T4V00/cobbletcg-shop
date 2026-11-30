@@ -70,18 +70,21 @@ public final class BinderServer {
             String s = d.slots().get(i);
             if (s.isEmpty() || s.startsWith(WISH) || CardCatalog.isRemovedId(s)) continue;
             ItemStack sp = d.special(i);
-            if (sp != null && dev.tcgshop.grading.Grading.isGraded(sp)) continue; // graded slabs don't count
+            if (sp != null && dev.tcgshop.grading.Grading.isGradedOrDamaged(sp)) continue; // graded slabs and damaged cards don't count
             ids.add(s);
         }
         CardAdvancements.credit(player, CollectionService.playerData(player), null, ids);
         CardAdvancements.grant(player, "first_binder");
-        CollectionService.sync(player); // the drawer shows the cards in your General Binder
+        CollectionService.syncFull(player); // the drawer shows the cards in your General Binder (1.4.0, O: whole collection on open)
         List<String> unlocked = new ArrayList<>();
         for (BinderStyles.Style s : BinderStyles.ALL) {
             if (s.advancement() == null || CardAdvancements.isDone(player, s.advancement())) unlocked.add(s.kind() + "=" + s.id());
         }
         send(player, new OpenBinderPayload(1, hand.ordinal(), unlocked));
     }
+
+    /** 1.2: last game time a player asked for a collection sync (at most one per second). */
+    private static final java.util.Map<java.util.UUID, Long> SYNC_AT = new java.util.HashMap<>();
 
     public static void handle(BinderActionPayload p, ServerPlayer player) {
         switch (p.action()) {
@@ -92,6 +95,16 @@ public final class BinderServer {
             case BinderActionPayload.MARK_SEEN -> CollectionService.markSeen(player, Arrays.asList(p.arg().split(",")));
             case BinderActionPayload.CLEAR_FRESH -> CollectionService.clearFresh(player, p.arg());
             case BinderActionPayload.WISH_TOGGLE -> CollectionService.toggleWish(player, p.arg());
+            case BinderActionPayload.SYNC -> { // 1.2: a screen offering cards wants the "owned" badges up to date
+                long now = player.serverLevel().getGameTime();
+                Long last = SYNC_AT.get(player.getUUID());
+                if (last == null || now - last >= 20 || now < last) {
+                    SYNC_AT.put(player.getUUID(), now);
+                    if (SYNC_AT.size() > 512) SYNC_AT.clear();
+                    CollectionService.sync(player);
+                }
+            }
+            case BinderActionPayload.STORE_HELD -> QuickStore.storeHeld(player, p.amount(), p.arg()); // 1.3.5 (F1)
             case BinderActionPayload.TITLE_SET -> {
                 Titles.select(player, p.arg());
                 CollectionService.sync(player);
@@ -195,6 +208,9 @@ public final class BinderServer {
         }
         st.set(TcgItems.PERSONAL_BINDER_DATA, d);
         if (generalChanged && general != null) BinderRegistry.get(player.getServer()).setDirty();
+        // 1.3.5: cards filed into this Personal Binder (or moved to the General Binder) may complete a set: checked with the
+        // binder data just saved on the stack (depositInventory's own credit ran before the stack was updated)
+        if (p.action() == BinderActionPayload.PERSONAL_DEPOSIT || generalChanged) CardAdvancements.rewardCompletedSets(player);
         CollectionService.sync(player);
     }
 
@@ -245,6 +261,15 @@ public final class BinderServer {
     public static boolean storePersonal(ServerPlayer player, List<ItemStack> cards) {
         ItemStack st = PersonalBinders.ownedOrUnbound(player, null);
         if (st.isEmpty()) return false;
+        storePersonalInto(player, st, cards, rest -> player.getInventory().placeItemBackInInventory(rest));
+        return true;
+    }
+
+    /**
+     * 1.3.5 (F1): {@link #storePersonal} into this exact Personal Binder stack (own or unbound: the caller checks; an
+     * unbound one is bound here). Whatever is not filed (full binder, non-cards, hot cards) is handed to back.
+     */
+    public static void storePersonalInto(ServerPlayer player, ItemStack st, List<ItemStack> cards, java.util.function.Consumer<ItemStack> back) {
         if (st.get(TcgItems.BINDER_TAG) == null) {
             st.set(TcgItems.BINDER_TAG, new BinderTag(UUID.randomUUID(), player.getUUID(), player.getName().getString()));
             player.displayClientMessage(Component.translatable("tcgshop.binder.bound").withStyle(ChatFormatting.GREEN), false);
@@ -255,11 +280,10 @@ public final class BinderServer {
         int filed = 0, left = 0;
         for (ItemStack card : cards) {
             if (card.isEmpty()) continue;
-            if (!CardInfo.isCard(card)) { player.getInventory().placeItemBackInInventory(card.copy()); continue; }
+            if (!CardInfo.isCard(card)) { back.accept(card.copy()); continue; }
             // 1.0 beta 3: a card stolen from a collector who is still hunting for it stays in the inventory
-            if (dev.tcgshop.entity.CollectorTheft.refuseHot(player, card)) { player.getInventory().placeItemBackInInventory(card.copy()); continue; }
-            boolean graded = dev.tcgshop.grading.Grading.isGraded(card);
-            if (!graded) pd.totalObtained += card.getCount();
+            if (dev.tcgshop.entity.CollectorTheft.refuseHot(player, card)) { back.accept(card.copy()); continue; }
+            boolean graded = dev.tcgshop.grading.Grading.isGradedOrDamaged(card); // 1.2: damaged cards were counted before grading
             ItemStack rest = card.copy();
             while (!rest.isEmpty()) {
                 int slot = pickSlot(d, rest);
@@ -268,18 +292,20 @@ public final class BinderServer {
                 rest.shrink(1);
                 filed++;
             }
+            // 1.3.5: count only what was actually filed (a full binder can be retried endlessly via F1), never counterfeits
+            if (!graded && !dev.tcgshop.lategame.staff.Counterfeits.is(card)) pd.totalObtained += card.getCount() - rest.getCount();
             String id = CardInfo.id(card).toString();
             if (!graded && rest.getCount() < card.getCount() && !credit.contains(id)) credit.add(id);
             if (!rest.isEmpty()) {
                 left += rest.getCount();
-                player.getInventory().placeItemBackInInventory(rest);
+                back.accept(rest);
             }
         }
         st.set(TcgItems.PERSONAL_BINDER_DATA, d);
         if (!credit.isEmpty()) CardAdvancements.credit(player, pd, null, credit);
+        else if (filed > 0) CardAdvancements.rewardCompletedSets(player); // 1.3.5: a Personal Binder filing can complete a set
         notifyFiled(player, d, filed, left);
         CollectionService.sync(player); // stats (cards obtained) shown in the binder screens
-        return true;
     }
 
     /** Personal Binder button: files the inventory cards into free pockets (the rest stays in the inventory). */
@@ -293,7 +319,7 @@ public final class BinderServer {
             if (!CardInfo.isCard(card)) continue;
             if (dev.tcgshop.entity.CollectorTheft.isHot(player.getServer(), card)) { hot = true; continue; } // 1.0 beta 3: stays in the inventory
             String id = CardInfo.id(card).toString();
-            boolean graded = dev.tcgshop.grading.Grading.isGraded(card);
+            boolean graded = dev.tcgshop.grading.Grading.isGradedOrDamaged(card); // 1.2: damaged cards were counted before grading
             int before = card.getCount();
             while (!card.isEmpty()) {
                 int slot = pickSlot(d, card);

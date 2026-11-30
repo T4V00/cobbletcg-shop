@@ -42,6 +42,8 @@ import net.minecraft.world.phys.Vec3;
  *  1.1 (staff update): cashiers walk up to customers waiting in the queue and ring them up where they stand (Range and
  *  Speed upgrades, CashierUpgrades), and with the top upgrade close haggling customers themselves. Up to three guards
  *  (slot 0-2), who split up when chasing and never wander far from the shop.
+ *  1.2: up to five guards and five cashiers (slots 0-4; cashiers beyond the registers help at one of them); guards also
+ *  fight hostile mobs (isHostileMob) inside their beat, after robbers and thieves; the owner's partners manage staff too.
  */
 public class EmployeeEntity extends PathfinderMob implements TcgNpc {
     private static final EntityDataAccessor<String> TITLE = SynchedEntityData.defineId(EmployeeEntity.class, EntityDataSerializers.STRING);
@@ -120,7 +122,7 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
         e.entityData.set(GUARD, !cashier);
         e.entityData.set(SKIN, NpcIdentity.randomSkin(world.random));
         e.entityData.set(TITLE, NpcIdentity.randomTitle(world.random, 0.35f));
-        e.setCustomName(Component.literal(cashier ? (slot == 1 ? z.cashier2Name : z.cashierName) : z.guardNameOf(slot)));
+        e.setCustomName(Component.literal(cashier ? z.cashierNameOf(slot) : z.guardNameOf(slot)));
         e.setCustomNameVisible(true);
         BlockPos home = cashier ? cashierHome(world, z, slot) : guardHome(world, z, slot);
         e.home = home.immutable();
@@ -131,21 +133,32 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
     /** The register a cashier of `slot` works at (the slot-th closest to the shop block), or null. */
     @org.jetbrains.annotations.Nullable
     private static BlockPos registerOf(ServerLevel world, ShopZones.Zone z, int slot) {
-        int seen = 0;
-        for (BlockPos p : BlockPos.withinManhattan(z.core, z.size() / 2, 4, z.size() / 2))
-            if (z.contains(p) && world.getBlockState(p).is(TcgBlocks.CASH_REGISTER) && seen++ == slot) return p.immutable();
-        return null;
+        // 1.4.0 (O, B3): the slot-th in withinManhattan's order around the shop block, from the cached register list
+        List<BlockPos> regs = RegisterSpots.registersNear(world, z, z.core, z.size() / 2, 4);
+        return slot >= 0 && slot < regs.size() ? regs.get(slot) : null;
     }
 
-    /** 1.1: behind its register on the floor (RegisterSpots: the side away from the customers, even on a counter). */
+    /**
+     * 1.1: behind its register on the floor (RegisterSpots: the side away from the customers, even on a counter). 1.2: a
+     * cashier with no register of its own (more cashiers than registers) helps at one of them, standing next to that
+     * register's cashier post, and walks up to the queue like the others.
+     */
     private static BlockPos cashierHome(ServerLevel world, ShopZones.Zone z, int slot) {
         BlockPos reg = registerOf(world, z, slot);
-        return reg != null ? RegisterSpots.cashierPost(world, reg) : z.core.above();
+        if (reg != null) return RegisterSpots.cashierPost(world, reg);
+        int regs = 0;
+        while (regs < 8 && registerOf(world, z, regs) != null) regs++;
+        if (regs == 0) return z.core.above();
+        BlockPos post = RegisterSpots.cashierPost(world, registerOf(world, z, slot % regs));
+        Direction side = Direction.from2DDataValue(slot % 4);
+        BlockPos f = RegisterSpots.floorNear(world, post.relative(side));
+        return f != null && z.contains(f) ? f : post;
     }
 
-    /** Guards start next to the shop block, a couple of blocks apart, on the floor. */
+    /** Guards start next to the shop block, a couple of blocks apart, on the floor (1.2: five posts around it). */
     private static BlockPos guardHome(ServerLevel world, ShopZones.Zone z, int slot) {
-        BlockPos base = z.core.above().relative(slot == 1 ? Direction.EAST : Direction.WEST, slot == 0 ? 0 : 2);
+        Direction[] dirs = {Direction.WEST, Direction.EAST, Direction.WEST, Direction.NORTH, Direction.SOUTH};
+        BlockPos base = z.core.above().relative(dirs[Math.max(0, Math.min(4, slot))], slot == 0 ? 0 : 2);
         BlockPos f = RegisterSpots.floorNear(world, base);
         return f != null ? f : z.core.above();
     }
@@ -190,8 +203,8 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
         if (dev.tcgshop.compat.NpcPokemonDuel.busy(this)) return;
         ServerLevel world = (ServerLevel) level();
         ShopZones.Zone z = zoneId == null ? null : ShopZones.get(world).byId(zoneId);
-        if (z == null || (isGuard() ? slot >= z.guardCount() : (slot == 1 ? !z.cashier2 : !z.cashier))) { discard(); return; }
-        if (!isGuard() && (z.closed || !dev.tcgshop.shop.ShopServer.isDayShift(world))) { // end of shift (1.1: or shop closed): goes home
+        if (z == null || (isGuard() ? slot >= z.guardCount() : !z.hasCashier(slot))) { discard(); return; }
+        if (!isGuard() && (z.closed || !dev.tcgshop.shop.ShopServer.onShift(world, z))) { // end of shift (1.1: or shop closed; 1.3 C4b: night shift): goes home
             NpcLines.sayNear(this, "cashier_bye");
             discard();
             return;
@@ -225,7 +238,8 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
      */
     private void cashierTick(ServerLevel world, ShopZones.Zone z) {
         int[] lv = CashierUpgrades.levels(world.getServer(), z.id);
-        double speed = CashierUpgrades.walkSpeed(lv);
+        double morale = dev.tcgshop.shop.StaffRaises.workFactor(z, dev.tcgshop.shop.StaffRaises.ROLE_CASHIER, getName().getString()); // 1.2: low morale = slower
+        double speed = CashierUpgrades.walkSpeed(lv) * morale;
         int range = CashierUpgrades.range(lv);
         dev.tcgshop.events.Mods mods = dev.tcgshop.events.EventManager.mods(z);
         if (mods.registerDown) { serving = null; walkHome(speed); return; } // 0.9 events: broken register, nobody can be rung up
@@ -247,7 +261,7 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
         getNavigation().stop();
         getLookControl().setLookAt(serving);
         serveTicks += 10;
-        if (serveTicks < Math.round(40 * CashierUpgrades.serviceMult(lv) * mods.serviceMult)) return;
+        if (serveTicks < Math.round(40 * CashierUpgrades.serviceMult(lv) * mods.serviceMult * dev.tcgshop.lategame.peak.ShopPeak.cashierService(world.getServer(), z) / morale)) return; // 1.3 (C4a): master cashier
         swing(InteractionHand.MAIN_HAND);
         if (servingHaggle) serving.closeByCashier(this);
         else serving.serveByStaff(this);
@@ -257,7 +271,8 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
 
     private void pickCustomer(ServerLevel world, ShopZones.Zone z, int[] lv, int range, Vec3 post) {
         double r2 = (double) range * range;
-        List<EmployeeEntity> others = world.getEntitiesOfClass(EmployeeEntity.class, z.box().inflate(8), e -> e != this && !e.isGuard() && z.id.equals(e.zoneId));
+        // 1.4.0 (O, B3): only asked "is anyone serving c?": one snapshot per shop and tick
+        List<EmployeeEntity> others = ZoneCrowd.staff(this, world, z, z.box().inflate(8), e -> e != this && !e.isGuard() && z.id.equals(e.zoneId));
         CustomerEntity best = null;
         boolean haggle = false;
         if (CashierUpgrades.handlesHagglers(lv)) {
@@ -352,7 +367,9 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
         // guards split up (a thief another guard is already on is left to it unless it is the only one)
         CustomerEntity thief = null;
         double best = Double.MAX_VALUE;
-        List<EmployeeEntity> mates = world.getEntitiesOfClass(EmployeeEntity.class, z.box().inflate(32), e -> e != this && e.isGuard() && z.id.equals(e.zoneId));
+        // 1.4.0 (O, B3): the other guards, once per step (fightMobs below used to ask again) and from the shop's snapshot
+        // (only "is a mate on it?" checks, whatever the order)
+        List<EmployeeEntity> mates = ZoneCrowd.staff(this, world, z, z.box().inflate(32), e -> e != this && e.isGuard() && z.id.equals(e.zoneId));
         for (CustomerEntity c : world.getEntitiesOfClass(CustomerEntity.class, z.box().inflate(Math.max(12, radius - 2)), CustomerEntity::isFleeingThief)) {
             if (!beat.contains(c.position())) continue;
             double d = distanceToSqr(c) / (c.isDetected() ? 3 : 1);
@@ -362,7 +379,8 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
         chasing = null;
         if (thief != null && (thief.isDetected() || distanceToSqr(thief) < (double) radius * radius)) {
             chasing = thief;
-            getNavigation().moveTo(thief, thief.isDetected() ? 1.45 : 1.3);
+            getNavigation().moveTo(thief, (thief.isDetected() ? 1.45 : 1.3) // 1.2: low morale = slower chase
+                    * dev.tcgshop.shop.StaffRaises.workFactor(z, dev.tcgshop.shop.StaffRaises.ROLE_GUARD, getName().getString()));
             setEmote(EMOTE_ANGRY);
             if (grabCd <= 0 && distanceToSqr(thief) < 2.6 * 2.6) {
                 // sometimes the thief resists and they send out their Pokémon (the guard almost always wins)
@@ -379,7 +397,10 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
             }
             return;
         }
-        // 3) detection level 3: tails a masked robber before it strikes
+        // 3) 1.2: hostile mobs (vanilla monsters and other mods' hostile mobs) in the shop or within the leash: fight them
+        if (fightMobs(world, z, beat, mates)) return;
+        mobTarget = null;
+        // 4) detection level 3: tails a masked robber before it strikes
         if (lv[GuardUpgrades.Stat.DETECTION.ordinal()] >= 3) {
             for (CustomerEntity c : world.getEntitiesOfClass(CustomerEntity.class, z.box(), c -> c.isAlive() && c.isArmedThief() && !c.isArmedAndHostile())) {
                 if (distanceToSqr(c) > 3.5 * 3.5) getNavigation().moveTo(c, 1.0);
@@ -410,6 +431,108 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
         }
     }
 
+    /** 1.2: the hostile mob this guard is fighting (so several guards split up). Not saved. */
+    @org.jetbrains.annotations.Nullable
+    private Mob mobTarget;
+    /** 1.2: mobs this guard gave up on (no path / no progress) -> game time until it may try them again. Not saved. */
+    private final java.util.Map<java.util.UUID, Long> unreachable = new java.util.HashMap<>();
+    /** 1.2: chase bookkeeping for mobTarget: the closest it got, ticks without getting closer. */
+    private double mobBest = Double.MAX_VALUE;
+    private int mobStuck;
+
+    /** 1.2: how far above / below the guard a mob may be and still be fought (roofs, caves and flyers are skipped). */
+    private static final double MOB_VERTICAL = 4.5;
+
+    /**
+     * 1.2: picks and fights the closest hostile mob inside the guard's beat (the zone plus the leash; never chasing past it).
+     * Several guards split up (a mob another guard is already on is left to it unless it is the only one). Thieves and
+     * robbers come first: this runs only when there is no thief to chase. Mobs far above / below, flyers and mobs it
+     * can't path to (or gets no closer to for 3 s) are skipped for 10 s. Returns whether it is busy with a mob.
+     */
+    private boolean fightMobs(ServerLevel world, ShopZones.Zone z, net.minecraft.world.phys.AABB beat, List<EmployeeEntity> mates) {
+        if (!dev.tcgshop.EconomyConfig.INSTANCE.guardsFightMobs) return false;
+        Mob best = null;
+        double bd = Double.MAX_VALUE;
+        long now = world.getGameTime();
+        if (!unreachable.isEmpty()) unreachable.values().removeIf(t -> t <= now);
+        for (Mob m : world.getEntitiesOfClass(Mob.class, beat, EmployeeEntity::isHostileMob)) {
+            if (unreachable.containsKey(m.getUUID())) continue;
+            if (Math.abs(m.getY() - getY()) > MOB_VERTICAL) continue; // on the roof, under the floor, flying overhead
+            if (m instanceof net.minecraft.world.entity.FlyingMob) continue; // phantoms, ghasts: out of a guard's reach
+            double d = distanceToSqr(m);
+            if (getLastHurtByMob() == m) d /= 4; // whoever hit it first
+            for (EmployeeEntity g : mates) if (g.mobTarget == m && g.distanceToSqr(m) < distanceToSqr(m)) d *= 4;
+            if (d < bd) { bd = d; best = m; }
+        }
+        if (best != mobTarget) { mobBest = Double.MAX_VALUE; mobStuck = 0; }
+        mobTarget = best;
+        if (best == null) return false;
+        double reach = 2.0 + best.getBbWidth() * 0.5;
+        double dist = distanceToSqr(best);
+        // 1.2: never get stuck on a mob it can't reach: no path to it (behind a wall, across water), or no progress for 3 s
+        if (dist >= reach * reach) {
+            if (dist < mobBest - 0.25) { mobBest = dist; mobStuck = 0; } else mobStuck++;
+            boolean noPath = false;
+            if (mobStuck == 1 || tickCount % 20 == 0) {
+                net.minecraft.world.level.pathfinder.Path path = getNavigation().createPath(best, 0);
+                noPath = path == null || (!path.canReach() && !hasLineOfSight(best));
+            }
+            if (noPath || mobStuck > 60) {
+                unreachable.put(best.getUUID(), now + 200);
+                mobTarget = null;
+                mobBest = Double.MAX_VALUE;
+                mobStuck = 0;
+                getNavigation().stop();
+                return false;
+            }
+        } else { mobBest = Double.MAX_VALUE; mobStuck = 0; } // in reach: knockback afterwards is not "no progress"
+        combatTicks = 100;
+        setEmote(EMOTE_ANGRY);
+        getNavigation().moveTo(best, 1.35);
+        getLookControl().setLookAt(best);
+        if (attackCd <= 0 && distanceToSqr(best) < reach * reach) {
+            swing(InteractionHand.MAIN_HAND);
+            // a creeper is put down in one blow before it can blow up the shop (guards are trained for that)
+            if (best instanceof net.minecraft.world.entity.monster.Creeper) best.hurt(damageSources().mobAttack(this), best.getMaxHealth() + 10);
+            else doHurtTarget(best);
+            attackCd = 20;
+        }
+        if (talkCooldown <= 0 && random.nextFloat() < 0.12f) {
+            talkCooldown = 160;
+            announce(Component.translatable("tcgshop.guard.mob." + random.nextInt(6), best.getDisplayName()));
+        }
+        return true;
+    }
+
+    /**
+     * 1.2: may a guard attack this entity as a hostile mob? Vanilla {@link net.minecraft.world.entity.monster.Enemy}s and any
+     * entity whose type is in the MONSTER spawn category (other mods' hostile mobs), alive and not peaceful-only. Never: the
+     * mod's own NPCs (TcgNpc: customers, staff, visitors; thieves are handled by the thief logic), Cobblemon Pokemon or any
+     * other "cobblemon" entity, tamed / owned animals (pets), villagers and traders, named or leashed mobs someone keeps,
+     * passengers / vehicles of players, or event actors.
+     */
+    public static boolean isHostileMob(Mob m) {
+        if (!m.isAlive() || m.isRemoved() || m instanceof TcgNpc || m.isNoAi()) return false;
+        if (!(m instanceof net.minecraft.world.entity.monster.Enemy) && m.getType().getCategory() != net.minecraft.world.entity.MobCategory.MONSTER) return false;
+        if (m instanceof net.minecraft.world.entity.npc.Npc || m instanceof net.minecraft.world.entity.npc.AbstractVillager) return false;
+        // neutral mobs only while they are hostile: endermen, zombified piglins (provoking one pulls the whole group),
+        // piglins (peaceful to gold wearers) and spiders in the light
+        if (m instanceof net.minecraft.world.entity.NeutralMob n && !n.isAngry() && m.getTarget() == null) return false;
+        if (m instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin && m.getTarget() == null) return false;
+        if (m instanceof net.minecraft.world.entity.monster.Spider && m.getTarget() == null && m.getLightLevelDependentMagicValue() >= 0.5f) return false;
+        if (m instanceof net.minecraft.world.entity.OwnableEntity o && o.getOwnerUUID() != null) return false;
+        if (m instanceof net.minecraft.world.entity.TamableAnimal t && t.isTame()) return false;
+        if (m.hasCustomName() || m.isLeashed()) return false;
+        if (m.getTags().contains(dev.tcgshop.events.EventManager.EVENT_TAG)) return false;
+        if (m.isVehicle() && m.getFirstPassenger() instanceof Player) return false;
+        String ns = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getNamespace();
+        if (ns.equals("cobblemon") || ns.equals(dev.tcgshop.TcgShop.MOD_ID)) return false;
+        return true;
+    }
+
+    /** 1.2: is this guard busy with a hostile mob right now? (selftest) */
+    public boolean fightingMob() { return mobTarget != null; }
+
     /** 1.1: the fleeing thief this guard is after (so several guards split up). Not saved. */
     @org.jetbrains.annotations.Nullable
     private CustomerEntity chasing;
@@ -425,7 +548,7 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
         if (player instanceof ServerPlayer sp && !isGuard() && hand == InteractionHand.MAIN_HAND) {
             // the cashier hands the register money to the owner (with the queue in front, the register is sometimes unreachable)
             ShopZones.Zone z = zoneId == null ? null : ShopZones.get(sp.serverLevel()).byId(zoneId);
-            if (z != null && z.owner.equals(sp.getUUID())) {
+            if (z != null && z.canManage(sp.getUUID())) { // 1.2: owner or partner
                 if (dev.tcgshop.events.EventManager.onEmployeeInteract(sp, z, this)) return InteractionResult.SUCCESS; // 0.9: distracted cashier
                 dev.tcgshop.shop.ShopServer.useRegister(sp, z);
                 return InteractionResult.SUCCESS;
@@ -434,7 +557,7 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
         if (player instanceof ServerPlayer sp && isGuard() && hand == InteractionHand.MAIN_HAND) {
             // 1.0 beta 3: the owner sneak + right-clicks the guard for the upgrade menu
             ShopZones.Zone z = zoneId == null ? null : ShopZones.get(sp.serverLevel()).byId(zoneId);
-            if (z != null && z.owner.equals(sp.getUUID())) {
+            if (z != null && z.canManage(sp.getUUID())) {
                 if (sp.isShiftKeyDown()) {
                     GuardUpgrades.showMenu(sp, z);
                     return InteractionResult.SUCCESS;
@@ -451,11 +574,16 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        // 1.2 (D9): foreign mobs never hurt the mod's NPCs, guards included (checked first, before any side effect). Guards
+        // still attack hostile mobs (B2), but the fight is one-sided by design: mobs can neither target nor damage them
+        // (NpcProtection), so the pre-D9 "mobs hurt a guard but never kill it" branch was removed.
+        if (NpcProtection.blocksDamage(this, source)) return false;
         // 1.0 beta 3: armed robbers and heist crews can hurt (and kill) guards; nothing else can
         if (isGuard() && source.getEntity() instanceof CustomerEntity c && c.isArmedThief()) {
             combatTicks = 100;
             return super.hurt(source, amount);
         }
+
         return source.isCreativePlayer() || source.is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL) ? super.hurt(source, amount) : false;
     }
 
@@ -471,8 +599,9 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
         ShopZones.Zone z = zoneId == null ? null : zones.byId(zoneId);
         if (z == null || !z.guard || slot >= z.guardCount()) return;
         String name = getCustomName() != null ? getCustomName().getString() : z.guardNameOf(slot);
-        z.removeGuard(slot);
+        String gone = z.removeGuard(slot);
         shiftGuardSlots(world, z, slot);
+        dev.tcgshop.shop.StaffRaises.forget(world.getServer(), z, dev.tcgshop.shop.StaffRaises.ROLE_GUARD, gone); // 1.2: raise record goes too
         zones.setDirty();
         dev.tcgshop.phone.PhoneMessages.send(world.getServer(), z.owner, "tcgshop.msg.sender.security",
                 Component.translatable("tcgshop.guard.fallen_msg", name, source.getEntity().getDisplayName()), true);

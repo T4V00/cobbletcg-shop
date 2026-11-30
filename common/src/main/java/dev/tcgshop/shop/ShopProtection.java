@@ -34,11 +34,16 @@ public final class ShopProtection {
         PlayerEvents.BREAK_BLOCK.register((world, player, pos, state, be) -> {
             if (!(world instanceof ServerLevel sw) || bypass(player)) return true;
             ShopZones.Zone z = ShopZones.get(sw).at(pos);
-            // 1.1: breaking any part of a wide door removes (and drops) all six, so every part must be breakable by this player
-            if ((z == null || z.owner.equals(player.getUUID())) && state.getBlock() instanceof WideDoorBlock)
-                z = WideDoorBlock.foreignZone(sw, player, WideDoorBlock.parts(WideDoorBlock.mainPos(state, pos), state.getValue(WideDoorBlock.FACING)));
-            if (z != null && !z.owner.equals(player.getUUID())) {
+            // 1.1: breaking any part of a wide door removes (and drops) all of them, so every part must be breakable by this player
+            if ((z == null || z.canManage(player.getUUID())) && state.getBlock() instanceof WideDoorBlock)
+                z = WideDoorBlock.foreignZone(sw, player, WideDoorBlock.partsOf(state, pos)); // 1.2: every size
+            if (z != null && !z.canManage(player.getUUID())) {
                 player.displayClientMessage(Component.translatable("tcgshop.shop.protected", z.ownerName).withStyle(ChatFormatting.RED), true);
+                return false;
+            }
+            // 1.2: the shop core stays the owner's: a partner can't break it (that would make the shop dormant)
+            if (z != null && state.getBlock() instanceof ShopCoreBlock && pos.equals(z.core) && !z.owner.equals(player.getUUID())) {
+                player.displayClientMessage(Component.translatable("tcgshop.partner.core_owner_only", z.ownerName).withStyle(ChatFormatting.RED), true);
                 return false;
             }
             return true;
@@ -53,7 +58,7 @@ public final class ShopProtection {
             // opening chests/containers in someone else's shop: not allowed
             ShopZones.Zone targetZone = zones.at(target);
             BlockEntity be = world.getBlockEntity(target);
-            if (targetZone != null && !targetZone.owner.equals(player.getUUID()) && be instanceof Container && !(be instanceof ShopDisplayBlockEntity)
+            if (targetZone != null && !targetZone.canManage(player.getUUID()) && be instanceof Container && !(be instanceof ShopDisplayBlockEntity)
                     && !player.isShiftKeyDown()) {
                 player.displayClientMessage(Component.translatable("tcgshop.shop.protected", targetZone.ownerName).withStyle(ChatFormatting.RED), true);
                 return InteractionResult.FAIL;
@@ -62,11 +67,11 @@ public final class ShopProtection {
             if (!(held.getItem() instanceof BlockItem bi)) return InteractionResult.PASS;
             BlockPos place = new BlockPlaceContext(player, hand, held, hit).getClickedPos();
             ShopZones.Zone z = zones.at(place);
-            if (z != null && !z.owner.equals(player.getUUID())) {
+            if (z != null && !z.canManage(player.getUUID())) {
                 player.displayClientMessage(Component.translatable("tcgshop.shop.protected", z.ownerName).withStyle(ChatFormatting.RED), true);
                 return InteractionResult.FAIL;
             }
-            if (bi.getBlock() instanceof ShopFurniture sf && sf.shopOnly() && (z == null || !z.owner.equals(player.getUUID()))) {
+            if (bi.getBlock() instanceof ShopFurniture sf && sf.shopOnly() && (z == null || !z.canManage(player.getUUID()))) {
                 player.displayClientMessage(Component.translatable("tcgshop.shop.furniture_outside").withStyle(ChatFormatting.RED), true);
                 return InteractionResult.FAIL;
             }

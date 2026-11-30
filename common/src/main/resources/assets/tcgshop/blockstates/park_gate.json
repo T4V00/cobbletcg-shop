@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "tcgshop:block/park_gate"
+    },
+    "facing=west": {
+      "model": "tcgshop:block/park_gate",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "tcgshop:block/park_gate",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "tcgshop:block/park_gate",
+      "y": 270
+    }
+  }
+}

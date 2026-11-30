@@ -133,8 +133,8 @@ public final class TcgBlocks {
 
     public static final BlockEntityType<ShopDisplayBlockEntity> DISPLAY_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "shop_display"),
-            BlockEntityType.Builder.of(ShopDisplayBlockEntity::new, RgbDisplays.with(CARD_STAND, DISPLAY_CASE, PACK_SHELF, GONDOLA, BOX_PALLET, PEDESTAL, CARD_WALL,
-                    COUNTER_DISPLAY, SHOWCASE, CARD_LEDGE, BOX_SHELF, CARD_FRAME, HOME_FRAME, HOME_LEDGE, HOME_SHOWCASE, HOME_CARD_WALL, HOME_PEDESTAL)).build(null)); // 1.0: + RGB displays
+            BlockEntityType.Builder.of(ShopDisplayBlockEntity::new, BlackShelves.with(RgbDisplays.with(CARD_STAND, DISPLAY_CASE, PACK_SHELF, GONDOLA, BOX_PALLET, PEDESTAL, CARD_WALL,
+                    COUNTER_DISPLAY, SHOWCASE, CARD_LEDGE, BOX_SHELF, CARD_FRAME, HOME_FRAME, HOME_LEDGE, HOME_SHOWCASE, HOME_CARD_WALL, HOME_PEDESTAL))).build(null)); // 1.0: + RGB displays, 1.2: + Noir shelves
     public static final BlockEntityType<BoosterBox.BoxEntity> BOX_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "booster_box"),
             BlockEntityType.Builder.of(BoosterBox.BoxEntity::new, BOOSTER_BOX).build(null));

@@ -9,6 +9,7 @@ import dev.tcgshop.network.GroupCutPayload;
 import dev.tcgshop.network.GroupReadyPayload;
 import dev.tcgshop.network.GroupRevealPayload;
 import dev.tcgshop.network.OpenGroupPayload;
+import dev.tcgshop.network.PackWatchPayloads;
 import dev.tcgshop.pricing.PriceService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -132,6 +133,9 @@ public class PackOpeningScreen extends Screen {
     protected void init() {
         if (lastFrame == 0) {
             lastFrame = now();
+            // 1.2: tell the server whether others may watch this opening (mod options), before the first group
+            if (ClientPlatform.INSTANCE.canSend(PackWatchPayloads.Act.ID))
+                ClientPlatform.INSTANCE.send(new PackWatchPayloads.Act(PackWatchPayloads.PREF, 0, 0, 0, dev.tcgshop.client.ClientSettings.INSTANCE.allowPackSpectators));
             startGroup();
         }
         skipButton = addRenderableWidget(Button.builder(Component.translatable("tcgshop.open.skip"), b -> skipReveal())
@@ -252,7 +256,19 @@ public class PackOpeningScreen extends Screen {
     public void onClose() {
         // closing midway: the server delivers the pending group as clean
         if (phase == Phase.PACKS || phase == Phase.PREPARING) ClientPlatform.INSTANCE.send(new GroupCutPayload(List.of()));
+        report(PackWatchPayloads.CLOSED);
         super.onClose();
+    }
+
+    /** 1.2: reveal progress for the spectators (the server relays it; purely visual). */
+    private void report(int watchPhase) {
+        report(watchPhase, revPack, revCard);
+    }
+
+    /** PACKS: pack = the pack just torn (review fix: spectators see the packs being torn one by one). */
+    private void report(int watchPhase, int pack, int card) {
+        if (ClientPlatform.INSTANCE.canSend(PackWatchPayloads.Act.ID))
+            ClientPlatform.INSTANCE.send(new PackWatchPayloads.Act(PackWatchPayloads.MY_PROGRESS, watchPhase, Math.max(0, pack), Math.max(0, card), false));
     }
 
     // ------------------------------------------------------------------ geometry
@@ -457,6 +473,7 @@ public class PackOpeningScreen extends Screen {
     private void finishCut(PackState s) {
         s.cut = true;
         s.cutTime = now();
+        report(PackWatchPayloads.PACKS, packs.indexOf(s), 0);
         s.packCut = new float[BINS];
         for (int i = 0; i < BINS; i++) {
             if (!Float.isNaN(s.stroke[i])) { s.packCut[i] = s.stroke[i]; continue; }
@@ -528,6 +545,7 @@ public class PackOpeningScreen extends Screen {
             goToSummary();
             return;
         }
+        report(PackWatchPayloads.REVEAL);
         if (c.rarity.tier == 0) c.flipStart = now() - 1;
         else play(TcgSounds.CARD_ANTICIPATE, 0.7f + c.rarity.tier * 0.15f, 0.6f);
         play(TcgSounds.CARD_SLIDE, 1f, 0.7f);
@@ -660,6 +678,7 @@ public class PackOpeningScreen extends Screen {
         for (PackState s : packs) for (CardView c : s.cards) { if (c.flipStart < 0) c.flipStart = now() - 1; c.celebrated = true; }
         dismissStart = -1;
         setPhase(Phase.SUMMARY);
+        report(PackWatchPayloads.SUMMARY);
         play(packs.stream().anyMatch(s -> s.damaged) ? TcgSounds.CARD_SLIDE : TcgSounds.UI_COINS, 1f, 0.6f);
     }
 

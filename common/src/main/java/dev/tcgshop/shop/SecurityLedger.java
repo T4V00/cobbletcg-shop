@@ -29,6 +29,8 @@ public final class SecurityLedger extends SavedData {
         public final int[] guard = new int[4];
         /** 1.1: cashier upgrade levels, indexed by CashierUpgrades.Stat ordinal (shared by both registers). */
         public final int[] cashier = new int[4];
+        /** 1.2: janitor upgrade levels, indexed by JanitorUpgrades.Stat ordinal (shared by every janitor). */
+        public final int[] janitor = new int[2];
         /** Last in-game day of an armed robbery / a heist at this shop (-1000 = never). */
         public long lastRobberyDay = -1000, lastHeistDay = -1000;
         public int robberiesFoiled, robberiesLost, heistsFoiled, heistsLost;
@@ -89,6 +91,7 @@ public final class SecurityLedger extends SavedData {
             c.putUUID("Zone", e.getKey());
             c.putIntArray("Guard", s.guard);
             c.putIntArray("Cashier", s.cashier);
+            c.putIntArray("Janitor", s.janitor);
             c.putLong("LastRobbery", s.lastRobberyDay);
             c.putLong("LastHeist", s.lastHeistDay);
             c.putIntArray("Stats", new int[]{s.robberiesFoiled, s.robberiesLost, s.heistsFoiled, s.heistsLost});
@@ -122,7 +125,10 @@ public final class SecurityLedger extends SavedData {
             int[] cl = c.getIntArray("Cashier"); // 1.1: absent in older saves = no cashier upgrades
             for (int k = 0; k < Math.min(cl.length, s.cashier.length); k++)
                 s.cashier[k] = Math.max(0, Math.min(CashierUpgrades.maxLevel(CashierUpgrades.Stat.values()[k]), cl[k]));
+            int[] jl = c.getIntArray("Janitor"); // 1.2: absent in older saves = no janitor upgrades
+            for (int k = 0; k < Math.min(jl.length, s.janitor.length); k++) s.janitor[k] = Math.max(0, Math.min(JanitorUpgrades.MAX_LEVEL, jl[k]));
             if (c.contains("LastRobbery")) s.lastRobberyDay = c.getLong("LastRobbery");
+
             if (c.contains("LastHeist")) s.lastHeistDay = c.getLong("LastHeist");
             int[] st = c.getIntArray("Stats");
             if (st.length >= 4) {

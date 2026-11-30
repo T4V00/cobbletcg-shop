@@ -51,7 +51,7 @@ public final class ShopOpenClose {
     /** Phone / status window / sneak-click on the core: the owner opens or closes the shop. */
     public static void toggle(ServerPlayer player, UUID zoneId) {
         Found f = find(player.getServer(), zoneId);
-        if (f == null || !f.zone.owner.equals(player.getUUID())) return;
+        if (f == null || !f.zone.canManage(player.getUUID())) return; // 1.2: owner or partner
         if (f.zone.dormant) {
             player.displayClientMessage(Component.translatable("tcgshop.shop.dormant_cant_open").withStyle(ChatFormatting.RED), false);
             return;
@@ -142,6 +142,8 @@ public final class ShopOpenClose {
     /** Server events: the end-of-tick fallback for linked cores removed without drops. */
     public static void register() {
         dev.masterball.api.platform.event.ServerEvents.TICK_END.register(ShopOpenClose::flushPendingDrops);
+        dev.masterball.api.platform.event.ServerEvents.TICK_END.register(ShopOpenClose::unlinkStaleCores); // 1.2 (D5)
+        dev.masterball.api.platform.event.PlayerEvents.JOIN.register(p -> CoreResale.unlinkStale(p.getServer(), p));
         dev.masterball.api.platform.event.ServerEvents.STOPPED.register(s -> PENDING.clear());
     }
 
@@ -231,10 +233,64 @@ public final class ShopOpenClose {
         return Restore.RESTORED;
     }
 
-    /** Phone: the owner gives up a dormant shop. Its till is paid out first, then it is deleted (the pre-1.1 core-break behaviour). */
+    /**
+     * 1.2 (D5): every 2 s, the cores in online players' inventories whose link went stale (shop abandoned, restored with
+     * another copy, deleted) become plain cores again, so they sell and place like any core. The client's sell grids lock
+     * a linked core they can't verify, so a stale link left on the item made the old core unsellable for good.
+     */
+    public static void unlinkStaleCores(MinecraftServer server) {
+        if (server.getTickCount() % 40 != 7) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) CoreResale.unlinkStale(server, p); // inventory, cursor, ender chest, open container
+    }
+
+    /**
+     * 1.2 (D5): the chat step before abandoning (chat buttons: a refused sale of the shop's key, a refused new shop): what
+     * is lost, the till that is paid out, and a "[Confirm]" button (/tcgshop shopcore abandon &lt;id&gt; confirm).
+     */
+    public static void askAbandon(ServerPlayer player, UUID zoneId) {
+        Found f = find(player.getServer(), zoneId);
+        if (f == null) return;
+        if (!f.zone.owner.equals(player.getUUID())) { ownerOnly(player, f.zone); return; }
+        if (!f.zone.dormant) {
+            player.displayClientMessage(Component.translatable("tcgshop.shop.abandon_not_dormant").withStyle(ChatFormatting.RED), false);
+            return;
+        }
+        player.displayClientMessage(Component.translatable("tcgshop.core_sell.abandon_ask", Component.translatable("tcgshop.shop.tier." + f.zone.tierInfo().key),
+                PriceService.format(f.zone.balance)).withStyle(ChatFormatting.GOLD), false);
+        player.displayClientMessage(Component.translatable("tcgshop.core_sell.confirm").withStyle(st -> st.withColor(ChatFormatting.RED).withBold(true)
+                .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND,
+                        "/tcgshop shopcore abandon " + zoneId + " confirm"))), false);
+    }
+
+    /**
+     * 1.2 (D5): a partner (or anyone else) reached the abandon step of a shop that isn't theirs: say so instead of nothing.
+     * Partners manage a shop like the owner, but deleting it for good stays the owner's call.
+     */
+    private static void ownerOnly(ServerPlayer player, ShopZones.Zone z) {
+        player.displayClientMessage(Component.translatable("tcgshop.partner.abandon_owner_only", z.ownerName).withStyle(ChatFormatting.RED), false);
+    }
+
+    /** 1.2 (D5): "[Abandon it]" chat button for one of the player's dormant shops (asks for a confirmation first). */
+    public static Component abandonButton(ShopZones.Zone z) {
+        return Component.translatable("tcgshop.core_sell.abandon_button").withStyle(st -> st.withColor(ChatFormatting.YELLOW).withBold(true)
+                .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND,
+                        "/tcgshop shopcore abandon " + z.id))
+                .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
+                        Component.translatable("tcgshop.core_sell.abandon_hover", PriceService.format(z.balance)))));
+    }
+
+    /** 1.2 (D5): the player's dormant shops (any dimension), oldest first. */
+    public static List<ShopZones.Zone> dormantOf(MinecraftServer server, UUID owner) {
+        List<ShopZones.Zone> out = new ArrayList<>();
+        for (ServerLevel w : server.getAllLevels()) for (ShopZones.Zone z : ShopZones.get(w).dormant()) if (z.owner.equals(owner)) out.add(z);
+        return out;
+    }
+
+    /** Phone / chat: the owner gives up a dormant shop. Its till is paid out first, then it is deleted (the pre-1.1 core-break behaviour). */
     public static void abandon(ServerPlayer player, UUID zoneId) {
         Found f = find(player.getServer(), zoneId);
-        if (f == null || !f.zone.owner.equals(player.getUUID())) return;
+        if (f == null) return;
+        if (!f.zone.owner.equals(player.getUUID())) { ownerOnly(player, f.zone); return; }
         ShopZones.Zone z = f.zone;
         if (!z.dormant) {
             player.displayClientMessage(Component.translatable("tcgshop.shop.abandon_not_dormant").withStyle(ChatFormatting.RED), false);
@@ -249,12 +305,20 @@ public final class ShopOpenClose {
                     Component.literal(PriceService.format(z.balance)).withStyle(ChatFormatting.GOLD)), false);
             z.balance = 0;
         }
-        dev.tcgshop.events.EventManager.onZoneRemoved(f.world, z); // events clean up their own state before the zone is deleted
-        f.zones.removeDormant(z);
-        MissionLedger.forget(player.getServer(), z.id);
+        deleteDormant(player.getServer(), f);
         player.displayClientMessage(Component.translatable("tcgshop.shop.abandoned").withStyle(ChatFormatting.YELLOW), false);
+        // 1.2 (D5): its key in the owner's inventory becomes a plain core right away (sellable, placeable as a new shop)
+        if (CoreResale.unlinkStale(player.getServer(), player) > 0)
+            player.displayClientMessage(Component.translatable("tcgshop.core_sell.unlinked").withStyle(ChatFormatting.GREEN), false);
         TcgShop.LOGGER.info("[shop] {} abandoned dormant shop {}", player.getName().getString(), z.id);
-        ShopServer.syncZones(player.getServer());
+    }
+
+    /** Deletes a dormant shop record (abandon, after its till was handled): events clean up first, then the record goes. */
+    public static void deleteDormant(MinecraftServer server, Found f) {
+        dev.tcgshop.events.EventManager.onZoneRemoved(f.world, f.zone); // events clean up their own state before the zone is deleted
+        f.zones.removeDormant(f.zone);
+        MissionLedger.forget(server, f.zone.id);
+        ShopServer.syncZones(server);
     }
 
     // ------------------------------------------------------------------ selftest

@@ -54,7 +54,7 @@ public final class TradeManager {
     private TradeManager() {}
 
     public static boolean tradeable(ItemStack st) {
-        if (!CardInfo.isCard(st) || dev.tcgshop.grading.Grading.isGraded(st)) return false;
+        if (!CardInfo.isCard(st) || dev.tcgshop.grading.Grading.isGraded(st) || dev.tcgshop.grading.Grading.isDamaged(st)) return false;
         Rarity r = Rarity.of(st);
         return r != Rarity.UNKNOWN && r.tier <= 2;
     }
@@ -139,27 +139,47 @@ public final class TradeManager {
     public static void answer(ServerPlayer p, boolean confirm) {
         Session s = SESSIONS.get(p.getUUID());
         if (s == null) return;
+        answer(p, confirm, s.isA(p.getUUID()) ? s.offerA : s.offerB, s.isA(p.getUUID()) ? s.offerB : s.offerA);
+    }
+
+    /**
+     * 1.2: sawMine / sawTheirs = the cards the player confirmed (the confirmation summary). If either side changed since
+     * (the partner swapped while the summary was open), nothing is confirmed and the player sees the new table.
+     */
+    public static void answer(ServerPlayer p, boolean confirm, ItemStack sawMine, ItemStack sawTheirs) {
+        Session s = SESSIONS.get(p.getUUID());
+        if (s == null) return;
         if (!confirm) { cancel(p.getServer(), s, "tcgshop.trade.cancelled_by", p.getGameProfile().getName()); return; }
         if (s.offerA.isEmpty() || s.offerB.isEmpty()) { sendState(p, s, "tcgshop.trade.need_both"); return; }
+        ItemStack mine = s.isA(p.getUUID()) ? s.offerA : s.offerB, theirs = s.isA(p.getUUID()) ? s.offerB : s.offerA;
+        if (!sameOffer(mine, sawMine) || !sameOffer(theirs, sawTheirs)) { sendState(p, s, "tcgshop.trade.offer_changed"); return; }
         if (Rarity.of(s.offerA).family != Rarity.of(s.offerB).family) { sendState(p, s, "tcgshop.trade.same_rarity"); return; }
         if (s.isA(p.getUUID())) s.okA = true; else s.okB = true;
         if (s.okA && s.okB) execute(p.getServer(), s);
         else sync(p.getServer(), s, "");
     }
 
-    private static int find(ServerPlayer p, ItemStack want, int hint) {
+    /** The offer on the table is the card the player saw (same item and components; one copy each). */
+    static boolean sameOffer(ItemStack onTable, ItemStack seen) {
+        return !onTable.isEmpty() && !seen.isEmpty() && ItemStack.isSameItemSameComponents(onTable, seen);
+    }
+
+    private static int find(ServerPlayer p, ItemStack want, int hint, dev.tcgshop.collection.BinderSlots.View view) {
         var inv = p.getInventory();
         if (hint >= 0 && hint < 36 && ItemStack.isSameItemSameComponents(inv.getItem(hint), want)) return hint;
         for (int i = 0; i < 36; i++) if (ItemStack.isSameItemSameComponents(inv.getItem(i), want)) return i;
         // also from the Binder, which only stores standard copies: a variant (reverse, 1st edition...) has to be in the inventory
         if (dev.masterball.api.card.PrintVariant.isSpecial(want)) return -1;
-        return dev.tcgshop.collection.BinderSlots.findInBinder(p, want);
+        return view.find(want);
     }
 
     private static void execute(MinecraftServer server, Session s) {
         ServerPlayer a = server.getPlayerList().getPlayer(s.a), b = server.getPlayerList().getPlayer(s.b);
         if (a == null || b == null) { cancel(server, s, "tcgshop.trade.left", ""); return; }
-        int ia = find(a, s.offerA, s.slotA), ib = find(b, s.offerB, s.slotB);
+        // 1.4.0 (O): one Binder snapshot per player for find + take (same tick, nothing else changes the Binders)
+        var va = new dev.tcgshop.collection.BinderSlots.View(a);
+        var vb = new dev.tcgshop.collection.BinderSlots.View(b);
+        int ia = find(a, s.offerA, s.slotA, va), ib = find(b, s.offerB, s.slotB, vb);
         if (ia < 0 || ib < 0 || !tradeable(s.offerA) || !tradeable(s.offerB) || Rarity.of(s.offerA).family != Rarity.of(s.offerB).family) {
             if (ia < 0) { s.offerA = ItemStack.EMPTY; s.slotA = -1; }
             if (ib < 0) { s.offerB = ItemStack.EMPTY; s.slotB = -1; }
@@ -168,8 +188,8 @@ public final class TradeManager {
             return;
         }
         // remove both cards first, then hand them over: all in the same server tick
-        ItemStack fromA = dev.tcgshop.collection.BinderSlots.isBinder(ia) ? dev.tcgshop.collection.BinderSlots.take(a, ia, 1) : a.getInventory().removeItem(ia, 1);
-        ItemStack fromB = dev.tcgshop.collection.BinderSlots.isBinder(ib) ? dev.tcgshop.collection.BinderSlots.take(b, ib, 1) : b.getInventory().removeItem(ib, 1);
+        ItemStack fromA = dev.tcgshop.collection.BinderSlots.isBinder(ia) ? va.take(ia, 1) : a.getInventory().removeItem(ia, 1);
+        ItemStack fromB = dev.tcgshop.collection.BinderSlots.isBinder(ib) ? vb.take(ib, 1) : b.getInventory().removeItem(ib, 1);
         if (dev.tcgshop.collection.BinderSlots.isBinder(ia)) dev.tcgshop.collection.BinderSlots.sync(a);
         if (dev.tcgshop.collection.BinderSlots.isBinder(ib)) dev.tcgshop.collection.BinderSlots.sync(b);
         give(a, fromB.copy());

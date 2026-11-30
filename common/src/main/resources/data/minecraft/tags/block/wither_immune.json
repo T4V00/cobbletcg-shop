@@ -1,0 +1,25 @@
+{
+ "replace": false,
+ "values": [
+  "tcgshop:statue_bronze",
+  "tcgshop:statue_silver",
+  "tcgshop:statue_gold",
+  "tcgshop:statue_emerald",
+  "tcgshop:statue_diamond",
+  "tcgshop:statue_netherite",
+  "tcgshop:statue_masterball",
+  "tcgshop:statue_part",
+  "tcgshop:statue_bronze_piece",
+  "tcgshop:statue_silver_piece",
+  "tcgshop:statue_gold_piece",
+  "tcgshop:statue_emerald_piece",
+  "tcgshop:statue_diamond_piece",
+  "tcgshop:statue_netherite_piece",
+  "tcgshop:statue_masterball_piece",
+  "tcgshop:customers_hall",
+  "tcgshop:customers_hall_piece",
+  "tcgshop:vending_machine",
+  "tcgshop:customers_hall_wide",
+  "tcgshop:customers_hall_wide_piece"
+ ]
+}

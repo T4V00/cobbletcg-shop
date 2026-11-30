@@ -29,6 +29,11 @@ public class ShopDisplayBlockEntity extends BlockEntity implements Container {
     private int rgbMode = -1;
     /** 1.0 RGB displays: color of the {@link RgbLighting#STATIC} mode (0xRRGGBB). */
     private int rgbColor = 0xFFFFFF;
+    /**
+     * 1.4.0 (O, A2-08): bumped whenever the items change (loaded from a save / an update packet, set, removed), so the
+     * client's placement animation only compares the slots when something changed. Not saved.
+     */
+    public int itemsVersion;
 
     public ShopDisplayBlockEntity(BlockPos pos, BlockState state) {
         super(TcgBlocks.DISPLAY_BE, pos, state);
@@ -130,6 +135,7 @@ public class ShopDisplayBlockEntity extends BlockEntity implements Container {
         super.loadAdditional(nbt, lookup);
         items = NonNullList.withSize(items.size(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(nbt, items, lookup);
+        itemsVersion++;
         long[] p = nbt.getLongArray("Prices");
         prices = new long[items.size()];
         System.arraycopy(p, 0, prices, 0, Math.min(p.length, prices.length));
@@ -159,17 +165,20 @@ public class ShopDisplayBlockEntity extends BlockEntity implements Container {
     @Override public ItemStack getItem(int slot) { return items.get(slot); }
     @Override public ItemStack removeItem(int slot, int amount) {
         ItemStack r = ContainerHelper.removeItem(items, slot, amount);
+        itemsVersion++;
         changed();
         return r;
     }
     @Override public ItemStack removeItemNoUpdate(int slot) {
         ItemStack r = ContainerHelper.takeItem(items, slot);
+        itemsVersion++;
         if (items.get(slot).isEmpty() && slot * 4 < look.length) { look[slot * 4] = 1000; look[slot * 4 + 1] = look[slot * 4 + 2] = look[slot * 4 + 3] = 0; }
         changed();
         return r;
     }
     @Override public void setItem(int slot, ItemStack stack) {
         items.set(slot, stack);
+        itemsVersion++;
         if (stack.isEmpty() && slot * 4 < look.length) { look[slot * 4] = 1000; look[slot * 4 + 1] = look[slot * 4 + 2] = look[slot * 4 + 3] = 0; }
         changed();
     }
@@ -178,5 +187,5 @@ public class ShopDisplayBlockEntity extends BlockEntity implements Container {
     @Override public boolean canPlaceItem(int slot, ItemStack stack) {
         return level == null || level.isClientSide || !dev.tcgshop.entity.CollectorTheft.isHot(level.getServer(), stack);
     }
-    @Override public void clearContent() { items.clear(); }
+    @Override public void clearContent() { items.clear(); itemsVersion++; }
 }

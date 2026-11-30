@@ -12,12 +12,13 @@ import org.graalvm.polyglot.Value;
  * Its interface only uses Java types (String, Object[], Boolean) so it can be called via reflection from outside.
  */
 public final class GraalHost {
+    private final Engine engine;
     private final Context ctx;
     private final Value api;
 
     public GraalHost(String code) {
         System.setProperty("polyglot.engine.WarnInterpreterOnly", "false");
-        Engine engine = Engine.newBuilder("js").option("engine.WarnInterpreterOnly", "false").build();
+        engine = Engine.newBuilder("js").option("engine.WarnInterpreterOnly", "false").build();
         ctx = Context.newBuilder("js").engine(engine).allowAllAccess(false).build();
         ctx.eval(Source.newBuilder("js", code, "engine.js").buildLiteral());
         api = ctx.getBindings("js").getMember("PTCG");
@@ -37,7 +38,12 @@ public final class GraalHost {
         return api.getMember(fn).execute(args).asInt();
     }
 
+    /** Closes the context and its explicit engine (1.4.0: PtcgEngine unloads an idle engine; it is rebuilt on next use). */
     public void close() {
-        ctx.close(true);
+        try {
+            ctx.close(true);
+        } finally {
+            engine.close(true);
+        }
     }
 }

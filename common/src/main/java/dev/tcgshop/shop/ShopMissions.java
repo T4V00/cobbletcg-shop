@@ -580,6 +580,7 @@ public final class ShopMissions {
         // ---- overview
         d.putString("owner", z.ownerName);
         d.putUUID("zone", z.id); // 1.1: for the open / close button
+        CoreUpgrade.putInfo(d, zones, z); // 1.2 (D5): the direct upgrade button
         d.putBoolean("closed", z.closed);
         d.putInt("tier", z.tier);
         d.putString("tier_key", z.tierInfo().key);
@@ -680,8 +681,22 @@ public final class ShopMissions {
         StringBuilder guards = new StringBuilder();
         for (int i = 0; i < z.guardCount(); i++) { if (i > 0) guards.append(", "); guards.append(z.guardNameOf(i)); }
         d.putString("guard_name", z.guardCount() > 1 ? guards.toString() : z.guardName);
+        // 1.2: every cashier (up to 5), guard count, janitors and partners (Group B)
+        StringBuilder cashiers = new StringBuilder();
+        for (int i = 0; i < 5; i++) if (z.hasCashier(i)) { if (cashiers.length() > 0) cashiers.append(", "); cashiers.append(z.cashierNameOf(i)); }
+        d.putString("cashier_names", cashiers.toString());
+        d.putInt("cashiers", z.cashierCount());
+        d.putInt("cashiers_max", ShopServer.cashierCap(z));
+        d.putInt("guards", z.guardCount());
+        d.putInt("guards_max", ShopServer.guardCap(z));
+        d.putString("janitor_names", String.join(", ", z.janitors));
+        d.putInt("janitors", z.janitorCount());
+        d.putInt("janitors_max", ShopServer.janitorCap(z));
+        d.putString("partner_names", ShopZones.Zone.partnersOn() ? String.join(", ", z.partners.values()) : "");
+        d.putInt("partners", ShopZones.Zone.partnersOn() ? z.partners.size() : 0);
         d.putString("wages", PriceService.format(z.wagesPaid));
         d.putBoolean("day_shift", ShopServer.isDayShift(world));
+        d.putBoolean("night_shift", dev.tcgshop.lategame.staff.StaffHub.nightShift(world, z)); // 1.3 (C4b): a night shift runs tonight
         d.putInt("detectors", z.detectors);
         d.putInt("stolen", z.stolen);
         d.putInt("detained", z.detained);

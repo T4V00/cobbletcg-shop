@@ -907,7 +907,7 @@ public final class EventManager {
 
     /** Owner right-clicks an event visitor (calm down the upset customer). true = consumed. */
     public static boolean onVisitorInteract(ServerPlayer sp, ShopZones.Zone z, CustomerEntity c, VisitorSpec spec) {
-        if (!spec.troublemaker || !z.owner.equals(sp.getUUID())) return false;
+        if (!spec.troublemaker || !z.canManage(sp.getUUID())) return false;
         EventInstance inst = z.events.byUid(spec.eventUid);
         if (inst == null || inst.resolved()) return false;
         dev.tcgshop.entity.NpcLines.speak(c, Component.translatable("tcgshop.evline.calmed." + sp.getRandom().nextInt(6)));
@@ -918,7 +918,7 @@ public final class EventManager {
 
     /** Owner right-clicks their cashier: "wakes them up" if distracted. true = consumed. */
     public static boolean onEmployeeInteract(ServerPlayer sp, ShopZones.Zone z, EmployeeEntity e) {
-        if (!z.owner.equals(sp.getUUID()) || e.isGuard()) return false;
+        if (!z.canManage(sp.getUUID()) || e.isGuard()) return false;
         for (EventInstance inst : new ArrayList<>(z.events.active)) {
             if (inst.resolved()) continue;
             EventDef def = EventRegistry.get(inst.defId);
@@ -1127,11 +1127,11 @@ public final class EventManager {
     public static ShopZones.Zone nearestZone(ServerPlayer p, boolean anyOwner) {
         ShopZones zs = ShopZones.get(p.serverLevel());
         ShopZones.Zone in = zs.at(p.blockPosition());
-        if (in != null && (anyOwner || in.owner.equals(p.getUUID()))) return in;
+        if (in != null && (anyOwner || in.canManage(p.getUUID()))) return in;
         ShopZones.Zone best = null;
         double bd = Double.MAX_VALUE;
         for (ShopZones.Zone z : zs.all()) {
-            if (!anyOwner && !z.owner.equals(p.getUUID())) continue;
+            if (!anyOwner && !z.canManage(p.getUUID())) continue; // 1.2: owner or partner
             double d = p.distanceToSqr(z.core.getCenter());
             if (d < bd) { bd = d; best = z; }
         }

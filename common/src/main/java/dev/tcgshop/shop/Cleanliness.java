@@ -110,9 +110,9 @@ public final class Cleanliness {
         if (z.dormant) return;
         boolean loaded = ShopLife.zoneLoaded(world, z);
         if (loaded) z.floorDirt = dev.tcgshop.events.incident.IncidentModule.floorDirt(world, z);
-        // nothing below grows while the owner is away or the shop is not loaded: they could not clean it
-        ServerPlayer owner = world.getServer().getPlayerList().getPlayer(z.owner);
-        if (!loaded || owner == null || owner.serverLevel() != world || owner.distanceToSqr(z.core.getCenter()) > 96 * 96) return;
+        // nothing below grows while the owner (1.2: and every partner) is away or the shop is not loaded: they could not clean it
+        ServerPlayer owner = loaded ? ShopZones.presentManager(world, z, 96) : null;
+        if (owner == null) return;
         // droppings slowly make the shop smell
         int n = z.poops.size();
         if (n > 0 && CleanConfig.INSTANCE.poopSmell > 0 && z.smell < 100) {
@@ -143,6 +143,7 @@ public final class Cleanliness {
         boolean big = !(src instanceof CustomerEntity);
         BlockPos at = placePoop(world, z, src.blockPosition(), big);
         if (at == null) return;
+        z.naturalPoops.add(at.asLong()); // 1.2: a natural dropping (the lucky mop may roll on it)
         world.playSound(null, at, SoundEvents.SLIME_SQUISH_SMALL, SoundSource.NEUTRAL, 0.6f, 0.8f);
         if (owner.distanceToSqr(at.getCenter()) < 48 * 48)
             owner.displayClientMessage(Component.translatable(big ? "tcgshop.poop.appeared_pokemon" : "tcgshop.poop.appeared", src.getDisplayName())
@@ -194,6 +195,13 @@ public final class Cleanliness {
         return null;
     }
 
+    /** 1.2: removes a graffiti of a known shop (janitors) and forgets it there, whatever other zone overlaps the spot. */
+    public static void removeGraffiti(ServerLevel w, ShopZones.Zone z, BlockPos pos) {
+        if (w.getBlockState(pos).is(CleanBlocks.GRAFFITI)) w.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+        z.graffiti.remove(pos.asLong());
+        removeGraffiti(w, pos);
+    }
+
     /** Removes a graffiti and forgets it. */
     public static void removeGraffiti(ServerLevel w, BlockPos pos) {
         if (w.getBlockState(pos).is(CleanBlocks.GRAFFITI)) w.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
@@ -220,7 +228,7 @@ public final class Cleanliness {
     /** Click on a graffiti: the deodorant spray scrubs it off (shop owner, an op in creative, or anyone outside shops). */
     static void useGraffiti(ServerLevel w, BlockPos pos, ServerPlayer p, ItemStack stack, InteractionHand hand) {
         ShopZones.Zone z = ShopZones.get(w).at(pos);
-        if (z != null && !z.owner.equals(p.getUUID()) && !(p.isCreative() && p.hasPermissions(2))) {
+        if (z != null && !z.canManage(p.getUUID()) && !(p.isCreative() && p.hasPermissions(2))) {
             p.displayClientMessage(Component.translatable("tcgshop.incident.not_owner").withStyle(ChatFormatting.RED), true);
             return;
         }
@@ -252,6 +260,7 @@ public final class Cleanliness {
             if (oldWorld.hasChunkAt(p) && oldWorld.getBlockState(p).is(CleanBlocks.GRAFFITI)) oldWorld.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
         }
         z.poops.clear();
+        z.naturalPoops.clear();
         z.graffiti.clear();
         z.floorDirt = 0;
     }
@@ -294,7 +303,9 @@ public final class Cleanliness {
      * only). Returns whether anything changed.
      */
     public static boolean prune(ServerLevel world, ShopZones.Zone z) {
-        return prune(world, z, z.poops, CleanBlocks.POOP) | prune(world, z, z.graffiti, CleanBlocks.GRAFFITI);
+        boolean ch = prune(world, z, z.poops, CleanBlocks.POOP) | prune(world, z, z.graffiti, CleanBlocks.GRAFFITI);
+        z.naturalPoops.retainAll(z.poops);
+        return ch;
     }
 
     private static boolean prune(ServerLevel world, ShopZones.Zone z, java.util.Set<Long> set, net.minecraft.world.level.block.Block block) {
@@ -313,7 +324,7 @@ public final class Cleanliness {
     /** Click on a dropping: the mop cleans it (shop owner, an op in creative, or anyone outside shops). */
     static void usePoop(ServerLevel w, BlockPos pos, BlockState state, ServerPlayer p, ItemStack stack, InteractionHand hand) {
         ShopZones.Zone z = ShopZones.get(w).at(pos);
-        if (z != null && !z.owner.equals(p.getUUID()) && !(p.isCreative() && p.hasPermissions(2))) {
+        if (z != null && !z.canManage(p.getUUID()) && !(p.isCreative() && p.hasPermissions(2))) {
             p.displayClientMessage(Component.translatable("tcgshop.incident.not_owner").withStyle(ChatFormatting.RED), true);
             return;
         }
@@ -337,9 +348,13 @@ public final class Cleanliness {
             p.displayClientMessage(Component.translatable("tcgshop.poop.one_more").withStyle(ChatFormatting.YELLOW), true);
             return;
         }
+        boolean natural = z != null && z.naturalPoops.contains(pos.asLong());
         removePoop(w, pos);
         w.sendParticles(ParticleTypes.POOF, x, y + 0.2, zz, 4, 0.25, 0.1, 0.25, 0.01);
         w.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4f, 1.4f);
+        ItemStack lucky = luckyMop(w, pos, natural, w.random); // 1.2: a player's mop on a natural dropping only
+        if (!lucky.isEmpty())
+            p.displayClientMessage(Component.translatable("tcgshop.poop.lucky", lucky.getHoverName()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
         if (z != null) {
             z.grime = Math.max(0, z.grime - 2);
             ShopZones.get(w).setDirty();
@@ -347,17 +362,42 @@ public final class Cleanliness {
         }
     }
 
-    /** Removes a dropping and forgets it. */
+    /** 1.2: removes a dropping of a known shop (janitors; never rolls the lucky mop) and forgets it there. */
+    public static void removePoop(ServerLevel w, ShopZones.Zone z, BlockPos pos) {
+        z.poops.remove(pos.asLong());
+        z.naturalPoops.remove(pos.asLong());
+        removePoop(w, pos);
+    }
+
+    /** Removes a dropping and forgets it (never rolls the lucky mop: janitors, events and tests use this). */
     public static void removePoop(ServerLevel w, BlockPos pos) {
         if (w.getBlockState(pos).is(CleanBlocks.POOP)) w.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         ShopZones.Zone z = ShopZones.get(w).at(pos);
+        if (z != null) z.naturalPoops.remove(pos.asLong());
         if (z != null && z.poops.remove(pos.asLong())) ShopZones.get(w).setDirty();
+    }
+
+    /**
+     * 1.2 lucky mop: a player just mopped away a dropping. If it appeared naturally, with CleanConfig.luckyMopChance a
+     * booster pack from the cheapest sets (the starter-pack pool) pops out of it, with a sound. Returns the pack dropped
+     * (EMPTY = nothing).
+     */
+    public static ItemStack luckyMop(ServerLevel w, BlockPos pos, boolean natural, RandomSource r) {
+        double chance = CleanConfig.INSTANCE.luckyMopChance;
+        if (!natural || chance <= 0 || r.nextDouble() >= chance) return ItemStack.EMPTY;
+        List<net.minecraft.world.item.Item> pick = dev.tcgshop.onboarding.Onboarding.pickStarterPacks(r, 1);
+        if (pick.isEmpty()) return ItemStack.EMPTY;
+        ItemStack pack = new ItemStack(pick.get(0));
+        net.minecraft.world.level.block.Block.popResource(w, pos, pack.copy());
+        w.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7f, 1.6f);
+        w.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5, 10, 0.4, 0.3, 0.4, 0.02);
+        return pack;
     }
 
     /** The mop on your own shop's floor: scrubs some grime (true = it did something). */
     public static boolean mopFloor(ServerLevel w, ServerPlayer p, BlockPos clicked, ItemStack stack, InteractionHand hand) {
         ShopZones.Zone z = ShopZones.get(w).at(clicked.above());
-        if (z == null || !z.owner.equals(p.getUUID())) return false;
+        if (z == null || !z.canManage(p.getUUID())) return false;
         if (z.grime <= 0) {
             p.displayClientMessage(Component.translatable("tcgshop.grime.clean_already", score(z)).withStyle(ChatFormatting.GREEN), true);
             return true;
@@ -404,7 +444,68 @@ public final class Cleanliness {
     }
 
     /** Forgets the freshener bookkeeping (server stop, registered in CleanBlocks.init; the selftest too). */
-    public static void reset() { PUFFS.clear(); }
+    public static void reset() { PUFFS.clear(); SPRAY_CLOUD.clear(); }
+
+    // ------------------------------------------------------------------ 1.2: smelly customers
+
+    /** Shop id -> game time until which the deodorant spray's cloud keeps freshening its customers. */
+    private static final Map<UUID, Long> SPRAY_CLOUD = new HashMap<>();
+
+    /** The deodorant spray was used inside this shop: its cloud freshens every customer for sprayCloudSeconds. */
+    public static void sprayCloud(ServerLevel w, ShopZones.Zone z) {
+        int s = CleanConfig.INSTANCE.sprayCloudSeconds;
+        if (s > 0) SPRAY_CLOUD.put(z.id, w.getGameTime() + s * 20L);
+    }
+
+    public static boolean cloudActive(ServerLevel w, ShopZones.Zone z) {
+        Long until = SPRAY_CLOUD.get(z.id);
+        if (until == null) return false;
+        long now = w.getGameTime();
+        if (now <= until && until - now <= 600 * 20L) return true;
+        SPRAY_CLOUD.remove(z.id);
+        return false;
+    }
+
+    /**
+     * Every customerDeodorizeInterval ticks per shop (ShopLife): freshens EVERY smelly customer inside the shop when the
+     * spray's cloud is active (free: the spray use paid for it) or the shop has a wall freshener with charges (one sweep
+     * that freshened someone uses freshenerCustomerCharge charges from the fullest can, so several cans wear evenly).
+     * Nothing is used when nobody smells. Returns how many customers were freshened.
+     */
+    public static int deodorizeTick(ServerLevel w, ShopZones.Zone z) {
+        if (z.dormant) return 0;
+        List<CustomerEntity> smelly = w.getEntitiesOfClass(CustomerEntity.class, z.box(),
+                c -> c.isAlive() && c.isSmelly() && z.contains(c.blockPosition()));
+        if (smelly.isEmpty()) return 0;
+        WallFreshenerBlock.FreshenerEntity can = null;
+        if (!cloudActive(w, z)) {
+            can = fullestFreshener(w, z);
+            if (can == null) return 0;
+        }
+        for (CustomerEntity c : smelly) c.deodorize(null, w.random.nextFloat() < 0.4f);
+        if (can != null) {
+            can.setCharges(can.charges() - CleanConfig.INSTANCE.freshenerCustomerCharge);
+            can.puffFx(w, can.getBlockState());
+        }
+        return smelly.size();
+    }
+
+    /** The shop's wall freshener with the most charges left (loaded chunks only), or null. */
+    @org.jetbrains.annotations.Nullable
+    static WallFreshenerBlock.FreshenerEntity fullestFreshener(ServerLevel w, ShopZones.Zone z) {
+        WallFreshenerBlock.FreshenerEntity best = null;
+        int half = z.size() / 2;
+        int cx0 = (z.core.getX() - half) >> 4, cx1 = (z.core.getX() + half) >> 4, cz0 = (z.core.getZ() - half) >> 4, cz1 = (z.core.getZ() + half) >> 4;
+        for (int cx = cx0; cx <= cx1; cx++)
+            for (int cz = cz0; cz <= cz1; cz++) {
+                net.minecraft.world.level.chunk.LevelChunk ch = w.getChunkSource().getChunkNow(cx, cz);
+                if (ch == null) continue;
+                for (net.minecraft.world.level.block.entity.BlockEntity be : ch.getBlockEntities().values())
+                    if (be instanceof WallFreshenerBlock.FreshenerEntity f && f.charges() > 0 && z.contains(be.getBlockPos())
+                            && (best == null || f.charges() > best.charges())) best = f;
+            }
+        return best;
+    }
 
     // ------------------------------------------------------------------ customers
 

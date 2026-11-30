@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "tcgshop:block/light_fairy_lights",
+   "y": 0
+  },
+  "facing=east": {
+   "model": "tcgshop:block/light_fairy_lights",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "tcgshop:block/light_fairy_lights",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "tcgshop:block/light_fairy_lights",
+   "y": 270
+  }
+ }
+}

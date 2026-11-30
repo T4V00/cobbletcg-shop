@@ -64,6 +64,12 @@ public final class MansionPlan {
         return new Vec3(b.getX() + 0.5, b.getY() + (y - Math.floor(y)), b.getZ() + 0.5);
     }
 
+    /** World position -> local design coordinates {x, y, z} (the inverse of {@link #world}). */
+    public int[] local(BlockPos p) {
+        int dx = p.getX() - origin.getX(), dz = p.getZ() - origin.getZ();
+        return new int[]{dx * east.getStepX() + dz * east.getStepZ(), p.getY() - origin.getY(), dx * facing.getStepX() + dz * facing.getStepZ()};
+    }
+
     /** Local (design) direction -> world direction. */
     public Direction dir(Direction local) {
         return local.getAxis().isVertical() ? local : rotation.rotate(local);

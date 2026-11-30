@@ -115,7 +115,9 @@ public final class LoansApp {
             else info = Component.translatable("tcgshop.loan.wait");
             ry = paragraph(ctx, tr, info, px + 8, ry, pw - 16, 0xFFDDE3F0) + 6;
             ry = diamondCard(ctx, tr, L, px + 6, ry, pw - 12, y, h, mouseX, mouseY, sink) + 6;
-            ry = paragraph(ctx, tr, Component.translatable("tcgshop.loan.how", PriceService.format(L.contains("max") ? L.getLong("max") : 50_000)), px + 8, ry, pw - 16, 0xFF9A9FB8) + 4;
+            ry = paragraph(ctx, tr, Component.translatable("tcgshop.loan.how", PriceService.format(L.contains("max") ? L.getLong("max") : 50_000),
+                    String.format(Locale.ROOT, "%.0f", (L.contains("rateMin") ? L.getDouble("rateMin") : 0.10) * 100),
+                    String.format(Locale.ROOT, "%.0f", (L.contains("rateMax") ? L.getDouble("rateMax") : 0.20) * 100)), px + 8, ry, pw - 16, 0xFF9A9FB8) + 4;
             ry = paragraph(ctx, tr, Component.translatable("tcgshop.loan.how_late", L.getInt("veryLate"),
                     String.format(Locale.ROOT, "%.0f", L.getDouble("fee") * 100)), px + 8, ry, pw - 16, 0xFF9A9FB8);
         }

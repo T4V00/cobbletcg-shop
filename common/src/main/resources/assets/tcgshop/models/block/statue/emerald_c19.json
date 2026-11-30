@@ -1,0 +1,320 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "trim": "tcgshop:block/statue_emerald_trim",
+  "wing": "tcgshop:block/statue_feather",
+  "particle": "tcgshop:block/statue_emerald_polished"
+ },
+ "elements": [
+  {
+   "from": [
+    8.7421,
+    -6.479,
+    12.3
+   ],
+   "to": [
+    12.5421,
+    7.521,
+    13.4
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    }
+   },
+   "rotation": {
+    "origin": [
+     10.6421,
+     0.521,
+     12.85
+    ],
+    "axis": "z",
+    "angle": -45.0
+   }
+  },
+  {
+   "from": [
+    5.7989,
+    2.2752,
+    12.52
+   ],
+   "to": [
+    15.7989,
+    6.0752,
+    13.62
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing",
+     "rotation": 90
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing",
+     "rotation": 90
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    }
+   },
+   "rotation": {
+    "origin": [
+     10.7989,
+     4.1752,
+     13.07
+    ],
+    "axis": "z",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    5.3489,
+    1.8252,
+    12.92
+   ],
+   "to": [
+    16.2489,
+    6.5252,
+    13.42
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5.1,
+      9.4748,
+      16.0,
+      14.1748
+     ],
+     "texture": "#trim"
+    },
+    "south": {
+     "uv": [
+      5.1,
+      9.4748,
+      16.0,
+      14.1748
+     ],
+     "texture": "#trim"
+    },
+    "east": {
+     "uv": [
+      2.58,
+      9.4748,
+      3.08,
+      14.1748
+     ],
+     "texture": "#trim"
+    },
+    "west": {
+     "uv": [
+      12.92,
+      9.4748,
+      13.42,
+      14.1748
+     ],
+     "texture": "#trim"
+    },
+    "up": {
+     "uv": [
+      5.1,
+      12.92,
+      16.0,
+      13.42
+     ],
+     "texture": "#trim"
+    },
+    "down": {
+     "uv": [
+      5.1,
+      2.58,
+      16.0,
+      3.08
+     ],
+     "texture": "#trim"
+    }
+   },
+   "rotation": {
+    "origin": [
+     10.7989,
+     4.1752,
+     13.07
+    ],
+    "axis": "z",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    12.9398,
+    -1.8406,
+    10.7
+   ],
+   "to": [
+    16.3398,
+    5.1594,
+    11.8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#wing"
+    }
+   },
+   "rotation": {
+    "origin": [
+     14.6398,
+     1.6594,
+     11.25
+    ],
+    "axis": "z",
+    "angle": -22.5
+   }
+  }
+ ]
+}

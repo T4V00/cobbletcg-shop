@@ -201,6 +201,12 @@ public final class WanderingDuelists {
         return u != null && w.getEntity(u) instanceof WanderingDuelistEntity d && d.isAlive() ? d : null;
     }
 
+    /** 1.2: is that the table of a Wandering Duelist (tournaments never borrow it)? */
+    public static boolean isDuelistTable(ServerLevel w, BlockPos table) {
+        WanderingDuelistEntity d = owner(w, table);
+        return d != null && table.equals(d.table());
+    }
+
     /** Called first by PtcgDuels.useTable: a click on a duelist's table talks to him. true = handled here. */
     public static boolean interceptTable(ServerPlayer p, BlockPos table) {
         WanderingDuelistEntity d = owner(p.serverLevel(), table);

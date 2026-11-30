@@ -166,6 +166,17 @@ public final class PhoneMessages extends SavedData {
         return null;
     }
 
+    /** 1.2: that player's inbox (live list, newest first; empty if none). Callers that change a message call {@link #changed}. */
+    public static List<Msg> inbox(MinecraftServer server, UUID player) {
+        List<Msg> list = get(server).inbox.get(player);
+        return list == null ? List.of() : list;
+    }
+
+    /** 1.2 selftest: removes every message of that (fake) player. */
+    public static void purge(MinecraftServer server, UUID player) {
+        if (get(server).inbox.remove(player) != null) get(server).setDirty();
+    }
+
     public static int unread(MinecraftServer server, UUID player) {
         List<Msg> list = get(server).inbox.get(player);
         int n = 0;
@@ -243,8 +254,9 @@ public final class PhoneMessages extends SavedData {
                 if (list.removeIf(m -> m.id == id)) st.setDirty();
                 sync(p, null);
             }
-            case "msg_clear" -> { // deletes every read message (pending loan offers are kept)
-                if (list.removeIf(m -> m.read && !isPendingOffer(m))) st.setDirty();
+            case "msg_clear" -> { // deletes every read message (pending, unexpired loan offers / raise requests are kept)
+                long today = day(p.getServer()); // an offer / request past its last day is no longer pinned
+                if (list.removeIf(m -> m.read && !isPinned(m, today))) st.setDirty();
                 sync(p, null);
             }
             case "msg_send" -> playerSend(p, d.getString("to"), d.getString("body"));
@@ -252,8 +264,8 @@ public final class PhoneMessages extends SavedData {
         }
     }
 
-    private static boolean isPendingOffer(Msg m) {
-        return KIND_LOAN_OFFER.equals(m.kind) && m.extra.getString("st").isEmpty();
+    private static boolean isPendingOffer(Msg m) { // 1.2: staff raise requests are answered like loan offers (and pinned too)
+        return (KIND_LOAN_OFFER.equals(m.kind) || dev.tcgshop.shop.StaffRaises.KIND.equals(m.kind)) && m.extra.getString("st").isEmpty();
     }
 
     /** Cleans what a player typed: no formatting codes or control characters, at most MAX_BODY characters. */

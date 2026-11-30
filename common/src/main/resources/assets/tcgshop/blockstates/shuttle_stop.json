@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tcgshop:block/shuttle_stop"
+    },
+    "facing=east": {
+      "model": "tcgshop:block/shuttle_stop",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "tcgshop:block/shuttle_stop",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tcgshop:block/shuttle_stop",
+      "y": 270
+    }
+  }
+}

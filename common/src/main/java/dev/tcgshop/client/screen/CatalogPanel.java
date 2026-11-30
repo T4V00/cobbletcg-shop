@@ -106,25 +106,86 @@ public class CatalogPanel {
         screen.setTooltipForNextRenderPass(ord, net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE, true);
     }
 
+    // 1.4.0 (O, A1-11): the goods of a panel never change (a catalog refresh makes a new panel), so each product's
+    // category is computed once and its lowercase name once per language; the visible list and the rail counters are
+    // cached on everything they read (search, category, sort, lock filter, phone tier / upgrade switch, language).
+    private String[] cats, lowerNames;
+    private int namesGen;
+    private List<Integer> visCache;
+    private String visFilter, visCategory;
+    private int visSort = -1, visLock = -1, visTier, visGen;
+    private boolean visEnabled;
+    private int[] countCache;
+    private int countLock = -1, countTier;
+    private boolean countEnabled;
+
+    private String cat(int i) {
+        if (cats == null) {
+            String[] c = new String[goods.size()];
+            for (int k = 0; k < c.length; k++) c[k] = categoryOf(goods.get(k));
+            cats = c;
+        }
+        return cats[i];
+    }
+
+    private String lowerName(int i) {
+        int g = dev.tcgshop.client.render.RenderCaches.gen();
+        if (lowerNames == null || g != namesGen) {
+            lowerNames = new String[goods.size()];
+            namesGen = g;
+        }
+        String s = lowerNames[i];
+        if (s == null) lowerNames[i] = s = goods.get(i).getHoverName().getString().toLowerCase(Locale.ROOT);
+        return s;
+    }
+
     private List<Integer> visible() {
-        List<Integer> out = new ArrayList<>();
         String q = filter.trim().toLowerCase(Locale.ROOT);
+        int tier = dev.tcgshop.client.phone.PhoneClient.tier;
+        boolean enabled = dev.tcgshop.client.phone.PhoneClient.enabled;
+        int gen = q.isEmpty() ? 0 : dev.tcgshop.client.render.RenderCaches.gen();
+        if (visCache != null && q.equals(visFilter) && category.equals(visCategory) && sort == visSort && lockFilter == visLock && tier == visTier
+                && enabled == visEnabled && gen == visGen)
+            return visCache;
+        List<Integer> out = new ArrayList<>();
         for (int i = 0; i < goods.size(); i++) {
-            ItemStack st = goods.get(i);
-            if (!category.equals("all") && !categoryOf(st).equals(category)) continue;
+            if (!category.equals("all") && !cat(i).equals(category)) continue;
             if (!passesLock(i)) continue;
-            if (q.isEmpty() || st.getHoverName().getString().toLowerCase(Locale.ROOT).contains(q)) out.add(i);
+            if (q.isEmpty() || lowerName(i).contains(q)) out.add(i);
         }
         if (sort == 1) out.sort(java.util.Comparator.comparingLong(prices::get));
         else if (sort == 2) out.sort(java.util.Comparator.comparingLong((Integer i) -> prices.get(i)).reversed());
+        visCache = out;
+        visFilter = q;
+        visCategory = category;
+        visSort = sort;
+        visLock = lockFilter;
+        visTier = tier;
+        visEnabled = enabled;
+        visGen = gen;
         return out;
     }
 
     /** Products in a category (for the counters on the phone's rail). */
     public int count(String cat) {
         if (cat.equals("all") && lockFilter == 0) return goods.size();
-        int n = 0;
-        for (int i = 0; i < goods.size(); i++) if (passesLock(i) && (cat.equals("all") || categoryOf(goods.get(i)).equals(cat))) n++;
+        int tier = dev.tcgshop.client.phone.PhoneClient.tier;
+        boolean enabled = dev.tcgshop.client.phone.PhoneClient.enabled;
+        if (countCache == null || lockFilter != countLock || tier != countTier || enabled != countEnabled) {
+            int[] n = new int[CATEGORIES.length];
+            for (int i = 0; i < goods.size(); i++) {
+                if (!passesLock(i)) continue;
+                n[0]++; // "all"
+                for (int k = 1; k < CATEGORIES.length; k++) if (cat(i).equals(CATEGORIES[k])) n[k]++;
+            }
+            countCache = n;
+            countLock = lockFilter;
+            countTier = tier;
+            countEnabled = enabled;
+        }
+        for (int k = 0; k < CATEGORIES.length; k++) if (CATEGORIES[k].equals(cat)) return countCache[k];
+        int n = 0; // not one of the rail's categories: counted as before
+        for (int i = 0; i < goods.size(); i++) if (passesLock(i) && cat(i).equals(cat)) n++;
         return n;
     }
 

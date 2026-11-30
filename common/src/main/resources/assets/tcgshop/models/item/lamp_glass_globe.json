@@ -1,0 +1,107 @@
+{
+ "parent": "tcgshop:block/lamp_glass_globe",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    0.588,
+    0
+   ],
+   "scale": [
+    0.5405,
+    0.5405,
+    0.5405
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3.235,
+    0
+   ],
+   "scale": [
+    0.2162,
+    0.2162,
+    0.2162
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0.47,
+    0
+   ],
+   "scale": [
+    0.4324,
+    0.4324,
+    0.4324
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.853,
+    0
+   ],
+   "scale": [
+    0.3243,
+    0.3243,
+    0.3243
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0.376,
+    0
+   ],
+   "scale": [
+    0.3459,
+    0.3459,
+    0.3459
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    0.376,
+    0
+   ],
+   "scale": [
+    0.3459,
+    0.3459,
+    0.3459
+   ]
+  }
+ }
+}

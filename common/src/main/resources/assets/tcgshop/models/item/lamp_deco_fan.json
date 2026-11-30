@@ -1,0 +1,107 @@
+{
+ "parent": "tcgshop:block/lamp_deco_fan",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    0.132,
+    0
+   ],
+   "scale": [
+    0.6061,
+    0.6061,
+    0.6061
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3.053,
+    0
+   ],
+   "scale": [
+    0.2424,
+    0.2424,
+    0.2424
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0.105,
+    0
+   ],
+   "scale": [
+    0.4848,
+    0.4848,
+    0.4848
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.579,
+    0
+   ],
+   "scale": [
+    0.3636,
+    0.3636,
+    0.3636
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0.084,
+    0
+   ],
+   "scale": [
+    0.3879,
+    0.3879,
+    0.3879
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    0.084,
+    0
+   ],
+   "scale": [
+    0.3879,
+    0.3879,
+    0.3879
+   ]
+  }
+ }
+}

@@ -90,13 +90,17 @@ public final class BinderData {
 
     /** Does this card have to be kept as a full stack (variant or graded) instead of by its id? */
     public static boolean isSpecial(ItemStack st) {
-        return dev.tcgshop.grading.Grading.isGraded(st) || dev.masterball.api.card.PrintVariant.isSpecial(st);
+        return dev.tcgshop.grading.Grading.isGraded(st) || dev.tcgshop.grading.Grading.isDamaged(st) || dev.masterball.api.card.PrintVariant.isSpecial(st)
+                || dev.tcgshop.lategame.cards.CardExtras.isSpecial(st); // 1.3 (C3b): error cards and finished slabs
     }
 
     /** Stable key of a special card (same on client and server): id|variant|grade|cert. */
     public static String signature(ItemStack st) {
+        // 1.2: a partially damaged card gets a "|d<grade it had>" suffix (absent for every other card: old keys unchanged)
+        int dmg = dev.tcgshop.grading.Grading.damagedFrom(st);
         return dev.masterball.api.card.CardInfo.id(st) + "|" + dev.masterball.api.card.PrintVariant.of(st).key + "|"
-                + dev.tcgshop.grading.Grading.grade(st) + "|" + dev.tcgshop.grading.Grading.cert(st);
+                + dev.tcgshop.grading.Grading.grade(st) + "|" + dev.tcgshop.grading.Grading.cert(st) + (dmg > 0 ? "|d" + dmg : "")
+                + dev.tcgshop.lategame.cards.CardExtras.signatureSuffix(st); // 1.3 (C3b): "" unless error card / finish
     }
 
     public void addSpecial(ItemStack st, int n) {

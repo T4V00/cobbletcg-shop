@@ -181,6 +181,7 @@ public class UniqueCollectorEntity extends PathfinderMob implements TcgNpc {
         d.put("card", card.save(sp.registryAccess()));
         d.putLong("offer", offer);
         d.putLong("value", CardSales.unitValue(card));
+        dev.tcgshop.shop.ShopServer.flushZones(sp); // 1.4.0 (O, A4-07): a zone sync due this tick goes out before the window opens
         if (Net.INSTANCE.canSend(sp, dev.tcgshop.network.UiPayloads.Open.ID))
             Net.INSTANCE.send(sp, new dev.tcgshop.network.UiPayloads.Open("unique_collector", d));
         else // vanilla client: no window, he just explains (the offer cannot be answered without the add-on)

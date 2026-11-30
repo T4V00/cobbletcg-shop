@@ -105,7 +105,8 @@ public final class FixedCustomers {
         int[] w = new int[COUNT];
         int sum = 0;
         for (int i = 0; i < COUNT; i++) {
-            if (SecurityLedger.lastDay(world.getServer(), i, z.owner) == today || alive(world, i)) continue;
+            // 1.4.0 (H): also skips one waiting for a hall tile (no entity yet, so alive() can't see them)
+            if (SecurityLedger.lastDay(world.getServer(), i, z.owner) == today || alive(world, i) || dev.tcgshop.shop.ShopLife.isFixedWaiting(i)) continue;
             // the known thief doesn't try a shop with no stock worth taking, nor a brand-new stall
             if (i == THIEF && (z.displays == 0 || z.tierInfo().rank() < 1)) continue;
             w[i] = DEFS[i].weight();

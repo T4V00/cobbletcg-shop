@@ -73,9 +73,8 @@ public class GeneralBinderScreen extends Screen {
     private boolean dirty = true, titlesOpen;
     private String lastClickedTab;
     private long lastClickTime;
-    private int lastHash;
     /** Cards that have been new while the binder is open: «New» keeps them even after they have been seen. */
-    private final Set<String> sessionNew = new HashSet<>();
+    private final TrackedSet<String> sessionNew = new TrackedSet<>();
     /** New cards you looked at (even briefly): marked as seen when leaving «New» or closing. */
     private final Set<String> glanced = new HashSet<>();
     /** Moment each card was marked as seen, to fade its glow out instead of removing it abruptly. */
@@ -94,7 +93,7 @@ public class GeneralBinderScreen extends Screen {
     private final Map<String, Catalog.Card> specialCards = new LinkedHashMap<>();
 
     // multi-select (1.0)
-    private final Set<String> selection = new LinkedHashSet<>();
+    private final TrackedSet<String> selection = new TrackedSet<>();
     /** Cards shown, in display order (for Shift ranges and «Select all»). */
     private List<Catalog.Card> visible = new ArrayList<>();
     private String anchorKey;
@@ -117,7 +116,6 @@ public class GeneralBinderScreen extends Screen {
 
     @Override
     protected void init() {
-        Catalog.rebuild();
         pw = Math.min(width - 10, 700);
         ph = Math.min(height - 10, 420);
         px = (width - pw) / 2;
@@ -169,18 +167,21 @@ public class GeneralBinderScreen extends Screen {
 
     // ------------------------------------------------------------------ filters and layout
 
-    private boolean matches(Catalog.Card c) {
+    /**
+     * 1.4.0 (O, A1-07): the search text and the price range are read once per layout (they were re-read and re-parsed for
+     * every one of the 11,767 cards), and card names come lowercased from Catalog.lowerName. Same results.
+     */
+    private boolean matches(Catalog.Card c, String q, long pMin, long pMax, boolean pFiltered) {
         if (selectedRarity != null && c.rarity().family != selectedRarity) return false;
         boolean owned = ClientCollection.count(c.key()) > 0;
         if (mode == Mode.WISH && !ClientCollection.wishlist.contains(c.key())) return false;
         if (mode == Mode.NEW && !sessionNew.contains(c.key())) return false;
         if (mode == Mode.SET && !owned && !showMissing) return false;
-        if (priceFiltered()) {
+        if (pFiltered) {
             long p = price(c);
-            if (p < priceMin() || p > priceMax()) return false;
+            if (p < pMin || p > pMax) return false;
         }
-        String q = search.getValue().trim().toLowerCase(Locale.ROOT);
-        return q.isEmpty() || c.name().getString().toLowerCase(Locale.ROOT).contains(q);
+        return q.isEmpty() || Catalog.lowerName(c).contains(q);
     }
 
     /** Current price of that card (its own variant / grade for special cards), cached per layout. */
@@ -222,11 +223,19 @@ public class GeneralBinderScreen extends Screen {
         return key.startsWith("#") ? specialCards.get(key) : Catalog.card(key);
     }
 
+    /** priceFiltered() as of the last layout (every input of it marks the layout dirty). */
+    private boolean layoutPriceFiltered;
+
     private void layout() {
         rows = new ArrayList<>();
         visible = new ArrayList<>();
         priceCache.clear();
         rebuildSpecials();
+        String q = search.getValue().trim().toLowerCase(Locale.ROOT);
+        long pMin = priceMin(), pMax = priceMax();
+        boolean pFiltered = pMin > 0 || pMax < Long.MAX_VALUE; // = priceFiltered()
+        layoutPriceFiltered = pFiltered;
+        Catalog.syncNames();
         Map<String, List<Catalog.Card>> specialsBySet = new HashMap<>();
         if (mode == Mode.SPECIAL) for (Catalog.Card c : specialCards.values()) specialsBySet.computeIfAbsent(c.set(), k -> new ArrayList<>()).add(c);
         int cols = Math.max(1, (gridW - 10 + GAP) / (CELL_W + GAP));
@@ -235,7 +244,7 @@ public class GeneralBinderScreen extends Screen {
             if ((mode == Mode.SET || mode == Mode.SPECIAL) && selectedSet != null && !selectedSet.equals(set.id())) continue;
             List<Catalog.Card> source = mode == Mode.SPECIAL ? specialsBySet.getOrDefault(set.id(), List.of()) : set.cards();
             List<Catalog.Card> list = new ArrayList<>();
-            for (Catalog.Card c : source) if (matches(c)) list.add(c);
+            for (Catalog.Card c : source) if (matches(c, q, pMin, pMax, pFiltered)) list.add(c);
             if (list.isEmpty()) continue;
             if (sortMode == 1) list.sort(Comparator.<Catalog.Card>comparingLong(this::price).reversed().thenComparing(Catalog.Card::key));
             else if (sortMode == 2) list.sort(Comparator.<Catalog.Card>comparingLong(this::price).thenComparing(Catalog.Card::key));
@@ -268,11 +277,8 @@ public class GeneralBinderScreen extends Screen {
         if (zoom.isOpen()) { mouseX = -10000; mouseY = -10000; } // no hover or tooltips underneath the zoomed view
         ClientCollection.tick();
         sessionNew.addAll(ClientCollection.fresh); // cards that arrive while the binder is open stay too
-        int hash = ClientCollection.counts.hashCode() * 31 + ClientCollection.wishlist.hashCode() + (mode == Mode.NEW ? sessionNew.hashCode() : 0)
-                + ClientCollection.specialsHash() * 17 + ClientCollection.specials.size();
-        if (hash != lastHash) { lastHash = hash; dirty = true; }
+        checkStamp();
         if (dirty) layout();
-        selection.removeIf(k -> ClientCollection.count(k) <= 0); // taken out / no longer owned
         areas.clear();
         double t = System.nanoTime() / 1e9;
 
@@ -303,6 +309,71 @@ public class GeneralBinderScreen extends Screen {
         if (zoom.isOpen()) zoom.render(ctx, width, height, realX, realY);
     }
 
+    // 1.4.0 (O, A1-03 / A3-10): what the screen derives from the collection is rebuilt only when it really changes.
+    // ClientCollection.apply() replaces counts, wishlist and specials on every sync (with revision++) and nothing edits
+    // them in place, so their identities plus the revision and the catalog version are a complete stamp; it replaces the
+    // per-frame hashing of every owned entry. sessionNew only changes through add / removeIf / retainAll (TrackedSet).
+    private int stRev = Integer.MIN_VALUE, stCounts, stWish, stSpecials, stCatalog = -1, stNewMods = -1;
+    /** Bumped whenever the collection stamp changed (keys the caches below). */
+    private int collGen;
+    /** Owned cards (count > 0) per set id, and the «Closest to completion» list (sorted), as of collGen. */
+    private final Map<String, Integer> ownedBySet = new HashMap<>();
+    private record Near(Catalog.CardSet set, int own, int total) {}
+    private List<Near> nearSets = List.of();
+    private int ownedGen = -1;
+    /** Copies in the selection (renderSelectionControls), as of (selection.mods(), collGen). */
+    private int copiesMods = -1, copiesGen = -1, copies;
+
+    private void checkStamp() {
+        int rev = ClientCollection.revision, counts = System.identityHashCode(ClientCollection.counts),
+                wish = System.identityHashCode(ClientCollection.wishlist), specials = System.identityHashCode(ClientCollection.specials),
+                cat = Catalog.version();
+        if (rev != stRev || counts != stCounts || wish != stWish || specials != stSpecials || cat != stCatalog) {
+            stRev = rev;
+            stCounts = counts;
+            stWish = wish;
+            stSpecials = specials;
+            stCatalog = cat;
+            collGen++;
+            dirty = true;
+            selection.removeIf(k -> ClientCollection.count(k) <= 0); // taken out / no longer owned (only a sync changes counts)
+        }
+        int newMods = mode == Mode.NEW ? sessionNew.mods() : -1; // «New» lists sessionNew
+        if (newMods != stNewMods) {
+            stNewMods = newMods;
+            dirty = true;
+        }
+    }
+
+    /** Owned cards in a set (count > 0), from one pass over counts per collection change. */
+    private int ownedIn(Catalog.CardSet s) {
+        ensureOwned();
+        return ownedBySet.getOrDefault(s.id(), 0);
+    }
+
+    private void ensureOwned() {
+        if (ownedGen == collGen) return;
+        ownedGen = collGen;
+        ownedBySet.clear();
+        // each owned key is at most one catalog card: this equals counting the set's cards with count > 0
+        for (Map.Entry<String, Integer> e : ClientCollection.counts.entrySet()) {
+            if (e.getValue() == null || e.getValue() <= 0) continue;
+            Catalog.Card c = Catalog.card(e.getKey());
+            if (c != null) ownedBySet.merge(c.set(), 1, Integer::sum);
+        }
+        List<Near> near = new ArrayList<>();
+        for (Catalog.CardSet s : Catalog.sets()) {
+            int own = ownedBySet.getOrDefault(s.id(), 0);
+            if (own > 0 && own < s.cards().size()) near.add(new Near(s, own, s.cards().size()));
+        }
+        near.sort(Comparator.<Near>comparingDouble(n -> -n.own() / (double) n.total()).thenComparingInt(n -> n.total() - n.own()));
+        nearSets = near;
+    }
+
+    /** 1.2 (X1): cached header stats (see renderHeader). */
+    private long headerKey, headerValue;
+    private int headerOwned = -1;
+
     private void renderHeader(GuiGraphics ctx, int mouseX, int mouseY) {
         // emblem
         StylePainter.circle(ctx, px + 18, py + 16, 8, 0xFF151515);
@@ -314,16 +385,29 @@ public class GeneralBinderScreen extends Screen {
         String owner = minecraft != null && minecraft.player != null ? minecraft.player.getName().getString() : "";
         ctx.drawString(font, Component.translatable("tcgshop.binder.of", owner), px + 32, py + 19, 0xFFE8C8C0, false);
 
-        int owned = 0, total = Catalog.totalCards();
-        long value = 0;
-        for (Map.Entry<String, Integer> e : ClientCollection.counts.entrySet()) {
-            Catalog.Card c = Catalog.card(e.getKey());
-            if (c == null) continue;
-            owned++;
-            value += PriceService.priceCd(c.stack()) * e.getValue();
+        int total = Catalog.totalCards();
+        // 1.2 (X1): owned cards and collection value are summed again only after a sync or a price change, not every frame
+        // (pricing every owned card each frame was a big part of the binder's lag with thousands of cards)
+        long hk = ((long) ClientCollection.revision * 31 + System.identityHashCode(ClientCollection.counts)) * 31
+                + System.identityHashCode(ClientCollection.specials);
+        hk = hk * 31 + dev.tcgshop.pricing.PriceService.revision();
+        if (hk != headerKey || headerOwned < 0) {
+            int ow = 0;
+            long val = 0;
+            for (Map.Entry<String, Integer> e : ClientCollection.counts.entrySet()) {
+                Catalog.Card c = Catalog.card(e.getKey());
+                if (c == null) continue;
+                ow++;
+                val += PriceService.priceCd(c.stack()) * e.getValue();
+            }
+            for (int i = 0; i < ClientCollection.specials.size(); i++)
+                val += PriceService.priceCd(ClientCollection.specials.get(i)) * ClientCollection.specialCounts.get(i);
+            headerKey = hk;
+            headerOwned = ow;
+            headerValue = val;
         }
-        for (int i = 0; i < ClientCollection.specials.size(); i++)
-            value += PriceService.priceCd(ClientCollection.specials.get(i)) * ClientCollection.specialCounts.get(i);
+        int owned = headerOwned;
+        long value = headerValue;
         // title button
         Component tb = Component.translatable("tcgshop.binder.title_button");
         int tbw = Ui.chipWidth(tb) + 4, tbx = px + pw - tbw - 10;
@@ -382,8 +466,7 @@ public class GeneralBinderScreen extends Screen {
         y += rowH + 6;
         for (Catalog.CardSet s : sets) {
             if (y + rowH >= sideY && y <= sideY + listH) {
-                int own = 0;
-                for (Catalog.Card c : s.cards()) if (ClientCollection.count(c.key()) > 0) own++;
+                int own = ownedIn(s);
                 drawSetTab(ctx, s, sideX + 3, y, sideW - 6, rowH - 3, mouseX, mouseY, freshBySet.getOrDefault(s.id(), 0), own, s.cards().size());
             }
             y += rowH;
@@ -541,20 +624,22 @@ public class GeneralBinderScreen extends Screen {
         int hx = 0, hy = 0;
         ctx.enableScissor(gridX + 1, gridY + 1, gridX + gridW - 1, gridY + gridH - 1);
         int baseY = gridY + 5 - (int) scroll;
+        poolUsed = 0;
+        batch.clear();
         for (Row row : rows) {
             int y = baseY + row.y;
             if (y + row.h < gridY || y > gridY + gridH) continue;
             if (row.cards == null) {
+                drawBatch(ctx, t); // the cells above are drawn before the header, as before
                 Ui.roundGradient(ctx, gridX + 4, y + 1, gridW - 8, HEADER_H - 4, 0xFF2A2F44, 0xFF1F2333);
                 ctx.drawString(font, row.set.name().copy().withStyle(ChatFormatting.BOLD), gridX + 9, y + 5, Ui.GOLD);
-                if (priceFiltered() || mode == Mode.SPECIAL) { // summary of what the filter shows within this pack
+                if (layoutPriceFiltered || mode == Mode.SPECIAL) { // summary of what the filter shows within this pack
                     Component sum = Component.translatable("tcgshop.binder.price_summary", row.matched, PriceService.format(row.value));
                     int sw = font.width(sum);
                     ctx.drawString(font, sum, gridX + gridW - sw - 10, y + 5, Ui.MUTED);
                     continue;
                 }
-                int own = 0;
-                for (Catalog.Card c : row.set.cards()) if (ClientCollection.count(c.key()) > 0) own++;
+                int own = ownedIn(row.set);
                 int total = row.set.cards().size();
                 String prog = own + " / " + total;
                 int pwd = font.width(prog);
@@ -566,13 +651,18 @@ public class GeneralBinderScreen extends Screen {
             for (Catalog.Card c : row.cards) {
                 boolean hover = Ui.in(mouseX, mouseY, x, y, CELL_W, CELL_H) && Ui.in(mouseX, mouseY, gridX, gridY, gridW, gridH);
                 if (hover) { hovered = c; hx = x; hy = y; }
-                else drawCell(ctx, c, x, y, false, t);
+                else {
+                    Cell k = cell(c, x, y);
+                    if (glows(k)) drawBatch(ctx, t); // a glow only covers the cells drawn before it, as before
+                    batch.add(k);
+                }
                 String key = c.key();
                 if (y >= gridY - CELL_H && y <= gridY + gridH)
                     areas.add(new Area(x, Math.max(y, gridY), CELL_W, Math.min(CELL_H, gridY + gridH - Math.max(y, gridY)), () -> clickCell(key)));
                 x += CELL_W + GAP;
             }
         }
+        drawBatch(ctx, t);
         trackHover(hovered == null ? null : hovered.key());
         if (hovered != null) drawCell(ctx, hovered, hx, hy - 2, true, t); // on top, raised
         ctx.disableScissor();
@@ -584,17 +674,75 @@ public class GeneralBinderScreen extends Screen {
         return hovered;
     }
 
+    /**
+     * 1.4.0 (O, A1-04): a grid cell of this frame (pooled) with the per-cell state drawCell used to compute inline. The
+     * visible cells are drawn in batches: every underlay (glow, drop shadow), one flush, all the card faces back to back
+     * (no flush per face), then every overlay. Cells never overlap each other (shadows reach 2-3 px into the 5 px gap,
+     * outlines 1 px), so only the glow halos care about the order: a glowing cell starts a new batch, so its halo covers
+     * the cells drawn before it and lies under the ones after it, exactly as when each cell was drawn on its own. Section
+     * headers end the batch too, and the hovered cell is still drawn last.
+     */
+    private static final class Cell {
+        Catalog.Card c;
+        int x, y, count;
+        boolean fresh;
+        float freshA;
+    }
+
+    private final List<Cell> cellPool = new ArrayList<>();
+    private final List<Cell> batch = new ArrayList<>();
+    private int poolUsed;
+
+    private Cell cell(Catalog.Card c, int x, int y) {
+        if (poolUsed == cellPool.size()) cellPool.add(new Cell());
+        Cell k = cellPool.get(poolUsed++);
+        k.c = c;
+        k.x = x;
+        k.y = y;
+        k.count = ClientCollection.count(c.key());
+        k.fresh = ClientCollection.fresh.contains(c.key());
+        k.freshA = k.fresh ? 1f : fadeAlpha(c.key()); // «new» glow (fades out after it is seen); once per cell and frame
+        return k;
+    }
+
+    private static boolean glows(Cell k) {
+        return k.count > 0 && k.freshA > 0;
+    }
+
+    private void drawBatch(GuiGraphics ctx, double t) {
+        if (batch.isEmpty()) return;
+        for (Cell k : batch) drawUnder(ctx, k, t);
+        ctx.flush();
+        for (Cell k : batch) if (k.count > 0) Draw.cardFaceNoFlush(ctx, k.c.texture(), k.c.stack(), k.x, k.y, CELL_W, CELL_H, 1f);
+        for (Cell k : batch) drawOver(ctx, k, false, t);
+        batch.clear();
+    }
+
     private void drawCell(GuiGraphics ctx, Catalog.Card c, int x, int y, boolean hover, double t) {
-        int count = ClientCollection.count(c.key());
-        boolean fresh = ClientCollection.fresh.contains(c.key());
-        float freshA = fresh ? 1f : fadeAlpha(c.key()); // «new» glow (fades out after it is seen)
+        Cell k = cell(c, x, y);
+        drawUnder(ctx, k, t);
+        if (k.count > 0) Draw.cardFace(ctx, c.texture(), c.stack(), x, y, CELL_W, CELL_H, 1f);
+        drawOver(ctx, k, hover, t);
+    }
+
+    /** What goes under the card face: the «new» glow and the drop shadow (owned cards only). */
+    private void drawUnder(GuiGraphics ctx, Cell k, double t) {
+        if (k.count <= 0) return;
+        int x = k.x, y = k.y;
+        if (k.freshA > 0) Draw.glow(ctx, x + CELL_W / 2f, y + CELL_H / 2f, CELL_W, CELL_H, 0xFFFFE066, (0.35f + 0.25f * (float) Math.sin(t * 5)) * k.freshA);
+        ctx.fill(x + 2, y + 3, x + CELL_W + 2, y + CELL_H + 3, 0x77000000);
+    }
+
+    /** Everything over the card face (or the empty slot of a missing card). */
+    private void drawOver(GuiGraphics ctx, Cell k, boolean hover, double t) {
+        Catalog.Card c = k.c;
+        int x = k.x, y = k.y, count = k.count;
+        boolean fresh = k.fresh;
+        float freshA = k.freshA;
         boolean selected = c.key().equals(selectedCard);
         boolean wish = ClientCollection.wishlist.contains(c.key());
         boolean picked = selection.contains(c.key());
         if (count > 0) {
-            if (freshA > 0) Draw.glow(ctx, x + CELL_W / 2f, y + CELL_H / 2f, CELL_W, CELL_H, 0xFFFFE066, (0.35f + 0.25f * (float) Math.sin(t * 5)) * freshA);
-            ctx.fill(x + 2, y + 3, x + CELL_W + 2, y + CELL_H + 3, 0x77000000);
-            Draw.cardFace(ctx, c.texture(), c.stack(), x, y, CELL_W, CELL_H, 1f);
             if (hover && c.rarity().tier > 0) Draw.holo(ctx, x, y, CELL_W, CELL_H, c.rarity().tier, c.rarity().color, t, x + CELL_W / 2);
             if (c.key().startsWith("#")) SpecialCards.badge(ctx, font, c.stack(), x, y, CELL_W);
             Ui.outline(ctx, x, y, CELL_W, CELL_H, selected ? 0xFFFFFFFF : c.rarity().tier > 0 ? c.rarity().color : 0xFF000000);
@@ -632,14 +780,8 @@ public class GeneralBinderScreen extends Screen {
      * next free y.
      */
     private int closestSets(GuiGraphics ctx, int mouseX, int mouseY, int x, int y, int w) {
-        record Near(Catalog.CardSet set, int own, int total) {}
-        List<Near> near = new ArrayList<>();
-        for (Catalog.CardSet s : Catalog.sets()) {
-            int own = 0;
-            for (Catalog.Card card : s.cards()) if (ClientCollection.count(card.key()) > 0) own++;
-            if (own > 0 && own < s.cards().size()) near.add(new Near(s, own, s.cards().size()));
-        }
-        near.sort(Comparator.<Near>comparingDouble(n -> -n.own() / (double) n.total()).thenComparingInt(n -> n.total() - n.own()));
+        ensureOwned();
+        List<Near> near = nearSets;
         ctx.drawString(font, Component.translatable("tcgshop.binder.closest").withStyle(ChatFormatting.BOLD), x, y, Ui.GOLD, false);
         y += 12;
         if (near.isEmpty()) {
@@ -783,8 +925,13 @@ public class GeneralBinderScreen extends Screen {
         Ui.button(ctx, x + bw + 4, y, bw, h, Component.translatable("tcgshop.binder.sel_take_all"), mouseX, mouseY, true, 0xFF2F6FB0);
         areas.add(new Area(x + bw + 4, y, bw, h, () -> takeSelected(true)));
         if (Ui.in(mouseX, mouseY, x + bw + 4, y, bw, h)) setTooltipForNextRenderPass(Component.translatable("tcgshop.binder.sel_take_all_tip"));
-        int copies = 0;
-        for (String k : selection) copies += ClientCollection.count(k);
+        if (copiesMods != selection.mods() || copiesGen != collGen) {
+            copiesMods = selection.mods();
+            copiesGen = collGen;
+            int n = 0;
+            for (String k : selection) n += ClientCollection.count(k);
+            copies = n;
+        }
         Component info = Component.translatable("tcgshop.binder.sel_info", selection.size(), copies);
         Draw.scaledCentered(ctx, info, x + w / 2f, y - 10, Math.min(1f, (w - 2f) / Math.max(1, font.width(info))), Ui.GOLD);
     }

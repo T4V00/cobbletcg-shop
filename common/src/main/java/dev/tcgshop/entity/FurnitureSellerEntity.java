@@ -205,7 +205,7 @@ public class FurnitureSellerEntity extends PathfinderMob implements TcgNpc {
         if (target != null) owners.add(target);
         else for (ServerPlayer p : world.players()) {
             if (p.isSpectator()) continue;
-            for (ShopZones.Zone z : zones.all()) if (z.owner.equals(p.getUUID())) { owners.add(p); break; }
+            for (ShopZones.Zone z : zones.all()) if (z.canManage(p.getUUID())) { owners.add(p); break; } // 1.2: partners too
         }
         if (owners.isEmpty()) return "tcgshop.phoneup.call.no_room";
         ServerPlayer p = owners.get(world.random.nextInt(owners.size()));
@@ -214,7 +214,7 @@ public class FurnitureSellerEntity extends PathfinderMob implements TcgNpc {
         BlockPos shop = null;
         double best = 96 * 96;
         for (ShopZones.Zone z : zones.all()) {
-            if (!z.owner.equals(p.getUUID())) continue;
+            if (!z.canManage(p.getUUID())) continue; // 1.2: owner or partner
             double d = z.core.getCenter().distanceToSqr(p.position());
             if (d < best) { best = d; shop = z.core; }
         }

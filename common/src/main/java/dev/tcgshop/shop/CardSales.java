@@ -70,19 +70,41 @@ public final class CardSales {
             sellEmeralds(player);
             return;
         }
+        Sale sale = sellSlots(player, p.slots(), rate, p.source() != -1);
+        if (sale.count() == 0) return;
+        long total = dev.tcgshop.lategame.life.LifeHub.sellBonus(player, sale.total()); // 1.3 (C6): VIP membership bonus
+        CobbleDollarsBridge.add(player, total);
+        player.displayClientMessage(Component.translatable("tcgshop.sell.done", sale.count(), Component.literal(PriceService.format(total)).withStyle(ChatFormatting.GOLD)), false);
+        if (sale.cores() > 0) dev.tcgshop.TcgShop.LOGGER.info("[shop] {} sold {} old shop core(s) ({} in the sale)", player.getGameProfile().getName(), sale.cores(), PriceService.format(total));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, 1.3f);
+        ShopServer.syncZones(player);
+    }
+
+    /** What a sale took: items sold, total paid (to be paid by the caller), old shop cores among them. */
+    public record Sale(int count, long total, int cores) {}
+
+    /**
+     * Takes the chosen slots (inventory 0..35, Binder 1000+) that this seller buys and works out the payout; the caller
+     * pays it. Refused items stay where they are, with the matching chat explanation (hot cards, the key of a dormant
+     * shop). 1.2 (D5): split from {@link #handle} so the selftest can run the real sale path without CobbleDollars.
+     */
+    static Sale sellSlots(ServerPlayer player, java.util.Collection<Integer> slots, double rate, boolean wholesaler) {
+        CoreResale.unlinkStale(player.getServer(), player); // 1.2 (D5): stale shop links sell as plain cores
         double sum = 0;
         int cards = 0;
-        boolean wholesaler = p.source() != -1;
-        boolean fromBinder = false, hot = false, lockedCore = false, lockedOther = false;
+        boolean fromBinder = false, hot = false, lockedCore = false;
         int cores = 0;
+        java.util.UUID lockedZone = null, otherZone = null; // 1.2 (D5): the dormant shop whose key was refused (mine / someone else's)
+
         // from highest to lowest slot: removing a card from the Binder doesn't change the index of the ones still to process
-        java.util.List<Integer> order = new java.util.ArrayList<>(new LinkedHashSet<>(p.slots()));
+        java.util.List<Integer> order = new java.util.ArrayList<>(new LinkedHashSet<>(slots));
         order.sort((x, y) -> Integer.compare(y, x));
+        dev.tcgshop.collection.BinderSlots.View binder = new dev.tcgshop.collection.BinderSlots.View(player); // 1.4.0 (O): one Binder snapshot
         for (int slot : order) {
             if (dev.tcgshop.collection.BinderSlots.isBinder(slot)) { // Binder cards (other items are not emptied)
-                ItemStack view = dev.tcgshop.collection.BinderSlots.peek(player, slot);
+                ItemStack view = binder.peek(slot);
                 if (!CardInfo.isCard(view)) continue;
-                ItemStack got = dev.tcgshop.collection.BinderSlots.take(player, slot, view.getCount());
+                ItemStack got = binder.take(slot, view.getCount());
                 sum += offer(got, rate) * (double) got.getCount();
                 cards += got.getCount();
                 fromBinder = true;
@@ -94,7 +116,11 @@ public final class CardSales {
             if (CardInfo.isCard(st) && dev.tcgshop.entity.CollectorTheft.isHot(player.getServer(), st)) { hot = true; continue; }
             if (CoreResale.isCore(st)) { // 1.1: old shop cores, phone and Wholesaler alike, at coreResaleRate of their price
                 java.util.UUID keyOf = CoreResale.dormantOwner(player.getServer(), st); // the key of a dormant shop: never sold
-                if (keyOf != null) { if (keyOf.equals(player.getUUID())) lockedCore = true; else lockedOther = true; continue; }
+                if (keyOf != null) {
+                    if (keyOf.equals(player.getUUID())) { lockedCore = true; if (lockedZone == null) lockedZone = CoreResale.linkedZone(st); }
+                    else if (otherZone == null) otherZone = CoreResale.linkedZone(st);
+                    continue;
+                }
                 long cp = CoreResale.unitPrice(st);
                 if (cp <= 0) continue;
                 sum += cp * (double) st.getCount();
@@ -107,15 +133,67 @@ public final class CardSales {
         }
         if (fromBinder) dev.tcgshop.collection.BinderSlots.sync(player);
         if (hot) dev.tcgshop.entity.CollectorTheft.sayHot(player);
-        if (lockedCore) player.displayClientMessage(Component.translatable("tcgshop.sell.core_linked").withStyle(ChatFormatting.RED), false);
-        if (lockedOther) player.displayClientMessage(Component.translatable("tcgshop.sell.core_linked_other").withStyle(ChatFormatting.RED), false);
-        if (cards == 0) return;
-        long total = (long) Math.floor(sum);
-        CobbleDollarsBridge.add(player, total);
-        player.displayClientMessage(Component.translatable("tcgshop.sell.done", cards, Component.literal(PriceService.format(total)).withStyle(ChatFormatting.GOLD)), false);
-        if (cores > 0) dev.tcgshop.TcgShop.LOGGER.info("[shop] {} sold {} old shop core(s) ({} in the sale)", player.getGameProfile().getName(), cores, PriceService.format(total));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, 1.3f);
+        if (lockedCore) sayLockedKey(player, lockedZone);
+        if (otherZone != null) sayOthersKey(player, otherZone);
+        return new Sale(cards, (long) Math.floor(sum), cores);
+    }
+
+    /**
+     * 1.2 (D5): info only, never sells. A click on a locked shop core in a sell grid (phone quick sell, Wholesaler) asks
+     * why: the key of my dormant shop -> how to free it ("[Abandon it]"); a dormant shop where I'm a partner -> only its
+     * owner can free it; a stale link (the shop was abandoned / restored / deleted, the client didn't know yet) -> it is
+     * unlinked now and sells as a plain core on the next try. Before, the click sent a real sale, which sold such a core at
+     * once with no confirmation when the client's view was out of date.
+     */
+    public static void explainCore(ServerPlayer player, int slot) {
+        if (slot < 0 || slot >= player.getInventory().getContainerSize()) return;
+        ItemStack st = player.getInventory().getItem(slot);
+        if (CoreResale.linkedZone(st) == null) { // plain (or already unlinked) core, or the slot changed
+            if (CoreResale.isCore(st)) player.displayClientMessage(Component.translatable("tcgshop.core_sell.free").withStyle(ChatFormatting.GREEN), false);
+            ShopServer.syncZones(player);
+            return;
+        }
+        java.util.UUID zone = CoreResale.linkedZone(st);
+        java.util.UUID keyOf = CoreResale.dormantOwner(player.getServer(), st);
+        if (keyOf == null) { // stale: free it now (the whole inventory, like the 2 s sweep)
+            CoreResale.unlinkStale(player.getServer(), player);
+            player.displayClientMessage(Component.translatable("tcgshop.core_sell.unlinked").withStyle(ChatFormatting.GREEN), false);
+        } else if (keyOf.equals(player.getUUID())) sayLockedKey(player, zone);
+        else sayOthersKey(player, zone);
         ShopServer.syncZones(player);
+    }
+
+    /**
+     * 1.2 (D5): the key of someone else's dormant shop was not sold. A partner of that shop is told the way out (only the
+     * owner can abandon it; placing the key restores it); anyone else gets the plain refusal.
+     */
+    static void sayOthersKey(ServerPlayer player, java.util.UUID zone) {
+        ShopOpenClose.Found f = ShopOpenClose.find(player.getServer(), zone);
+        if (f != null && f.zone().dormant && f.zone().canManage(player.getUUID())) {
+            ShopZones.Zone z = f.zone();
+            player.displayClientMessage(Component.translatable("tcgshop.core_sell.partner_key", z.ownerName,
+                    Component.translatable("tcgshop.shop.tier." + z.tierInfo().key), z.size(), z.size()).withStyle(ChatFormatting.RED), false);
+            return;
+        }
+        player.displayClientMessage(Component.translatable("tcgshop.sell.core_linked_other").withStyle(ChatFormatting.RED), false);
+    }
+
+    /**
+     * 1.2 (D5): the key of the player's own dormant shop was not sold: say which shop it is and offer the clean path,
+     * restore it (place the core) or "[Abandon it]" (asks for a confirmation, pays out its till; the key then becomes a plain
+     * core that sells normally). Before 1.2 this was a single red line and, after abandoning, the core stayed locked.
+     */
+    static void sayLockedKey(ServerPlayer player, @org.jetbrains.annotations.Nullable java.util.UUID zone) {
+        ShopOpenClose.Found f = zone == null ? null : ShopOpenClose.find(player.getServer(), zone);
+        if (f == null || !f.zone().dormant) {
+            player.displayClientMessage(Component.translatable("tcgshop.sell.core_linked").withStyle(ChatFormatting.RED), false);
+            return;
+        }
+        ShopZones.Zone z = f.zone();
+        player.displayClientMessage(Component.translatable("tcgshop.core_sell.locked", Component.translatable("tcgshop.shop.tier." + z.tierInfo().key),
+                z.size(), z.size(), PriceService.format(z.balance)).withStyle(ChatFormatting.RED), false);
+        player.displayClientMessage(Component.translatable("tcgshop.core_sell.locked_how").withStyle(ChatFormatting.GRAY).append(" ")
+                .append(ShopOpenClose.abandonButton(z)), false);
     }
 
     private static void sellEmeralds(ServerPlayer player) {

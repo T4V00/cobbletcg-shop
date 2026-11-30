@@ -1,0 +1,107 @@
+{
+ "parent": "tcgshop:block/lamp_crystal_chandelier",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    1.95,
+    0
+   ],
+   "scale": [
+    0.3448,
+    0.3448,
+    0.3448
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3.78,
+    0
+   ],
+   "scale": [
+    0.1379,
+    0.1379,
+    0.1379
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    1.56,
+    0
+   ],
+   "scale": [
+    0.2759,
+    0.2759,
+    0.2759
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    3.67,
+    0
+   ],
+   "scale": [
+    0.2069,
+    0.2069,
+    0.2069
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    1.248,
+    0
+   ],
+   "scale": [
+    0.2207,
+    0.2207,
+    0.2207
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    1.248,
+    0
+   ],
+   "scale": [
+    0.2207,
+    0.2207,
+    0.2207
+   ]
+  }
+ }
+}

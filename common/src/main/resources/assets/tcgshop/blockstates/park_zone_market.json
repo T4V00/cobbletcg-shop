@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "tcgshop:block/park_zone_market"
+    },
+    "facing=west": {
+      "model": "tcgshop:block/park_zone_market",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "tcgshop:block/park_zone_market",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "tcgshop:block/park_zone_market",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,258 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "black_iron": "tcgshop:block/lighting/black_iron",
+  "chrome": "tcgshop:block/lighting/chrome",
+  "glow_white": "tcgshop:block/lighting/glow_white",
+  "particle": "tcgshop:block/lighting/black_iron"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    14.5,
+    6.5
+   ],
+   "to": [
+    15,
+    16,
+    9.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#black_iron",
+     "uv": [
+      1,
+      0,
+      15,
+      1.5
+     ]
+    },
+    "south": {
+     "texture": "#black_iron",
+     "uv": [
+      1,
+      0,
+      15,
+      1.5
+     ]
+    },
+    "east": {
+     "texture": "#black_iron",
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      1.5
+     ]
+    },
+    "west": {
+     "texture": "#black_iron",
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      1.5
+     ]
+    },
+    "up": {
+     "texture": "#black_iron",
+     "uv": [
+      1,
+      6.5,
+      15,
+      9.5
+     ]
+    },
+    "down": {
+     "texture": "#black_iron",
+     "uv": [
+      1,
+      6.5,
+      15,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    12,
+    7.5
+   ],
+   "to": [
+    8.5,
+    14.5,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#chrome",
+     "uv": [
+      7.5,
+      1.5,
+      8.5,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "#chrome",
+     "uv": [
+      7.5,
+      1.5,
+      8.5,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "#chrome",
+     "uv": [
+      7.5,
+      1.5,
+      8.5,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "#chrome",
+     "uv": [
+      7.5,
+      1.5,
+      8.5,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "#chrome",
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ]
+    },
+    "down": {
+     "texture": "#chrome",
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    6,
+    4
+   ],
+   "to": [
+    11,
+    12,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#glow_white",
+     "uv": [
+      5,
+      4,
+      11,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#black_iron",
+     "uv": [
+      5,
+      4,
+      11,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#black_iron",
+     "uv": [
+      4,
+      4,
+      11,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#black_iron",
+     "uv": [
+      4,
+      4,
+      11,
+      10
+     ]
+    },
+    "up": {
+     "texture": "#black_iron",
+     "uv": [
+      5,
+      4,
+      11,
+      11
+     ]
+    },
+    "down": {
+     "texture": "#black_iron",
+     "uv": [
+      5,
+      4,
+      11,
+      11
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     12,
+     8
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    5.5,
+    6.5,
+    3.5
+   ],
+   "to": [
+    10.5,
+    11.5,
+    4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#glow_white",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "shade": false,
+   "rotation": {
+    "origin": [
+     8,
+     12,
+     8
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  }
+ ]
+}

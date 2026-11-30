@@ -31,7 +31,10 @@ public final class LuxuryBlocks {
     public static final Map<StatueTier, StatueItem> ITEMS = new EnumMap<>(StatueTier.class);
     private static final List<Item> ITEM_LIST = new ArrayList<>();
 
+    /** Legacy (pre-1.2) parts above old statues. */
     public static final StatuePartBlock STATUE_PART;
+    /** 1.2: the blocks that fill the rest of each tier's footprint ("statue_TIER_piece"). */
+    public static final Map<StatueTier, StatuePieceBlock> PIECES = new EnumMap<>(StatueTier.class);
     /** 0.9.5: MasterBall Mansion Key (Exclusives, the most expensive piece). */
     public static final dev.tcgshop.luxury.house.MansionKeyItem MANSION_KEY;
 
@@ -43,10 +46,12 @@ public final class LuxuryBlocks {
             BLOCKS.put(t, b);
             ITEMS.put(t, it);
             ITEM_LIST.add(it);
+            PIECES.put(t, Registry.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, t.pieceName()),
+                    StatuePieceBlock.create(t, settings(t).noLootTable())));
         }
         STATUE_PART = Registry.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "statue_part"),
                 new StatuePartBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(3.0f, 1200f)
-                        .sound(SoundType.METAL).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)
+                        .sound(SoundType.METAL).noOcclusion().forceSolidOn().noLootTable().pushReaction(PushReaction.BLOCK)
                         .lightLevel(s -> {
                             StatueTier t = StatueTier.byIndex(s.getValue(StatuePartBlock.TIER));
                             return t == null ? 0 : t.light;
@@ -66,10 +71,12 @@ public final class LuxuryBlocks {
             case NETHERITE -> MapColor.COLOR_PURPLE;
             case MASTERBALL -> MapColor.COLOR_MAGENTA;
         };
-        // extremely high blast resistance and no pistons: it is a very expensive investment
+        // extremely high blast resistance and no pistons: it is a very expensive investment. forceSolidOn: the thin
+        // pieces of a big statue (and the thin legacy parts) would otherwise count as fluid-replaceable, and water or
+        // lava flowing into one would break the whole statue (withers and the dragon: block tags wither/dragon_immune)
         return BlockBehaviour.Properties.of().mapColor(color).strength(3.0f, 1200f)
                 .sound(t.ordinal() >= 4 ? SoundType.AMETHYST : SoundType.METAL)
-                .noOcclusion().pushReaction(PushReaction.BLOCK).lightLevel(s -> t.light);
+                .noOcclusion().forceSolidOn().pushReaction(PushReaction.BLOCK).lightLevel(s -> t.light);
     }
 
     private LuxuryBlocks() {}

@@ -33,6 +33,7 @@ public final class ShopLife {
         ServerEvents.LEVEL_TICK_END.register(ShopLife::tick);
         ServerEvents.LIVING_DEATH.register(ShopLife::onNpcDeath);
         ShopMissions.init(); // 1.0: mission ledger / charisma lifecycle and the missions' tip luck
+        dev.tcgshop.entity.ZoneCrowd.register(); // 1.4.0 (O, B3): per-tick entity snapshots for the NPC AI
     }
 
     /**
@@ -66,6 +67,7 @@ public final class ShopLife {
     private static void tick(ServerLevel world) {
         long t = world.getGameTime();
         lastTick = t;
+        dev.tcgshop.entity.ZoneCrowd.clear(); // 1.4.0 (O, B3): the NPC AI snapshots only live for one tick
         if (t % 20 == 0) ShopServer.payWages(world);
         if (t % 100 == 0) ShopServer.shiftTick(world);
         if (t % 200 == 7) cleanQueues(t);
@@ -76,8 +78,11 @@ public final class ShopLife {
             int phase = Math.floorMod(z.id.hashCode(), 100);
             if (t % 1200 == phase) recompute(world, z);
             if (t % 100 == phase % 100) spawnCustomers(world, z);
+            else if (t % 20 == phase % 20 && HALL_WAIT.containsKey(z.id)) retryHallWaiting(world, z); // 1.4.0 (H): customers waiting for a hall tile
             if (t % 600 == phase && z.smell > 0) { z.smell--; zones.setDirty(); }
             if (t % 600 == (phase + 300) % 600) Cleanliness.tick(world, z); // 1.1: droppings, their smell
+            int di = CleanConfig.INSTANCE.customerDeodorizeInterval;
+            if (t % di == phase % di) Cleanliness.deodorizeTick(world, z); // 1.2: fresheners / spray cloud freshen smelly customers
             if (t % 40 == phase % 40 && z.smell >= 45) {
                 // little green clouds around the shop when it stinks
                 int half = z.size() / 2;
@@ -153,13 +158,17 @@ public final class ShopLife {
                     if (!z.contains(be.getBlockPos())) continue;
                     if (be instanceof ShopDisplayBlockEntity d && !d.isHome()) {
                         displays++;
-                        if (be.getBlockState().is(TcgBlocks.PEDESTAL)) decor++;
                         BlockState ds = be.getBlockState();
                         boolean rgb = BuiltInRegistries.BLOCK.getKey(ds.getBlock()).getPath().contains("rgb"); // 1.0 RGB displays, by id
-                        if (ds.is(TcgBlocks.PEDESTAL)) pedestals++;
-                        if (ds.is(TcgBlocks.SHOWCASE)) showcases++;
+                        // 1.2: the Noir collection counts too (its pedestal as a pedestal, its glass cases as showcases, all premium)
+                        DisplayKind dk = ds.getBlock() instanceof ShopDisplayBlock sdb ? sdb.kind : null;
+                        boolean noir = ds.getBlock() instanceof ShopDisplayBlock sdb2 && BlackShelves.BLOCKS.contains(sdb2);
+                        boolean pedestal = ds.is(TcgBlocks.PEDESTAL) || dk == DisplayKind.NOIR_PEDESTAL;
+                        boolean showcase = ds.is(TcgBlocks.SHOWCASE) || (noir && BlackShelves.isShowcase(dk));
+                        if (pedestal) { decor++; pedestals++; }
+                        if (showcase) showcases++;
                         if (rgb) rgbDisplays++;
-                        if (rgb || ds.is(TcgBlocks.SHOWCASE) || ds.is(TcgBlocks.CARD_WALL) || ds.is(TcgBlocks.PEDESTAL)) premiumDisplays++;
+                        if (rgb || noir || showcase || ds.is(TcgBlocks.CARD_WALL) || pedestal) premiumDisplays++;
                         boolean any = false;
                         for (int i = 0; i < d.getContainerSize(); i++) {
                             ItemStack st = d.getItem(i);
@@ -189,30 +198,51 @@ public final class ShopLife {
             }
         // placed Pokeblocks plushies (band at the shop's floor height)
         // (in the same pass: furniture seats -chairs, benches, sofas- for the play area and the capacity)
-        int dolls = 0, seats = 0, statues = 0, statueBest = 0;
+        int dolls = 0, seats = 0, statues = 0, statueBest = 0, vipSofas = 0; // 1.3 (C4a): VIP sofas (lategame.vip)
         // 1.1: decoration liking (DecorScore): points of every decor object, repeated copies count less
         double decorPts = 0;
         java.util.Map<ResourceLocation, Integer> decorCopies = new java.util.HashMap<>();
         // 1.1: the zone's whole height (posters high on a wall, a mezzanine, an upper floor); empty chunk sections are skipped
         int scanTop = z.core.getY() + Math.max(3, z.up());
-        for (BlockPos p : BlockPos.betweenClosed(z.core.getX() - half, z.core.getY() - 1, z.core.getZ() - half, z.core.getX() + half, scanTop, z.core.getZ() + half)) {
-            if (p.getY() > z.core.getY() + 3 && emptySection(world, p)) continue;
-            BlockState bs = world.getBlockState(p);
-            if (bs.isAir()) continue;
-            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(bs.getBlock());
-            if (id.getNamespace().equals("minecraft")) continue;
-            if (DecorScore.isSecondaryPart(bs)) continue; // a 2-block bed / tall furniture counts once
-            int dp = DecorScore.points(id);
-            if (dp > 0) decorPts += dp * DecorScore.copyWeight(decorCopies.merge(id, 1, Integer::sum));
-            if (bs.getBlock() instanceof dev.tcgshop.luxury.StatueBlock sb) { // 1.0 missions: luxury statues in the shop
-                statues++;
-                statueBest = Math.max(statueBest, sb.tier.index());
+        // 1.4.0 (O, B3): the same inclusive box (core.y-1 .. scanTop) read straight from the chunk sections, with the
+        // memoized per-state facts (DecorScore.info). Air-only sections and sections whose palette holds only air / vanilla
+        // blocks are skipped (every block in them was skipped anyway). The sum does not depend on the visiting order:
+        // all counted copies of one id are worth the same points (the gold-plated register is the only per-state extra,
+        // and a plain register is worth 0, so it is never counted), and the weighted points are exact binary fractions.
+        int sx0 = z.core.getX() - half, sx1 = z.core.getX() + half, sz0 = z.core.getZ() - half, sz1 = z.core.getZ() + half, sy0 = z.core.getY() - 1;
+        for (int cx = sx0 >> 4; cx <= sx1 >> 4; cx++)
+            for (int cz = sz0 >> 4; cz <= sz1 >> 4; cz++) {
+                LevelChunk ch = chunkFor(world, cx, cz);
+                int ax = Math.max(sx0, cx << 4), bx = Math.min(sx1, (cx << 4) + 15), az = Math.max(sz0, cz << 4), bz = Math.min(sz1, (cz << 4) + 15);
+                for (int sy = sy0 >> 4; sy <= scanTop >> 4; sy++) {
+                    int idx = ch.getSectionIndexFromSectionY(sy);
+                    if (idx < 0 || idx >= ch.getSections().length) continue;
+                    net.minecraft.world.level.chunk.LevelChunkSection sec = ch.getSection(idx);
+                    if (sec.hasOnlyAir() || !sec.maybeHas(DecorScore::decorCandidate)) continue;
+                    int ay = Math.max(sy0, sy << 4), by = Math.min(scanTop, (sy << 4) + 15);
+                    for (int y = ay; y <= by; y++)
+                        for (int zz = az; zz <= bz; zz++)
+                            for (int x = ax; x <= bx; x++) {
+                                BlockState bs = sec.getBlockState(x & 15, y & 15, zz & 15);
+                                DecorScore.StateInfo info = DecorScore.info(bs);
+                                if (info.airOrVanilla) continue;
+                                if (info.secondaryPart) continue; // a 2-block bed / tall furniture counts once
+                                ResourceLocation id = info.id;
+                                int dp = info.points + dev.tcgshop.lategame.peak.ShopPeak.statePoints(bs); // 1.3 (C4a): a gold-plated register
+                                if (dev.tcgshop.lategame.peak.ShopPeak.vipSofa(bs)) vipSofas++;
+                                if (dp > 0) decorPts += dp * DecorScore.copyWeight(decorCopies.merge(id, 1, Integer::sum));
+                                if (info.statue != null) { // 1.0 missions: luxury statues in the shop
+                                    statues++;
+                                    statueBest = Math.max(statueBest, info.statue.tier.index());
+                                }
+                                else if (info.doll) dolls++;
+                                else if (info.seat) seats++; // 0.9.5: a single list of seats (ShopSeats.SEAT_WORDS)
+                            }
+                }
             }
-            else if (id.getNamespace().equals("pokeblocks") && id.getPath().contains("pokedoll")) dolls++;
-            else if (ShopSeats.seatWord(id.getPath())) seats++; // 0.9.5: a single list of seats (ShopSeats.SEAT_WORDS)
-        }
         decor += dolls;
         z.decorCopies = decorCopies; // 1.1: synced to the owner so the decor tooltips apply the same copy weight
+        decorPts += dev.tcgshop.lategame.peak.ShopPeak.themePoints(world.getServer(), z); // 1.3 (C4a): the shop's luxury theme
 
         long day = world.getDayTime() / 24000;
         java.util.Random daily = new java.util.Random(z.id.getMostSignificantBits() ^ day * 31);
@@ -262,6 +292,7 @@ public final class ShopLife {
         z.factors.put("m_decor_pct", decorPct);
         z.factors.put("m_decor_pts", (int) Math.round(decorPts * 10));
         z.factors.put("m_statue", statueBest);
+        if (vipSofas > 0) z.factors.put("m_vip", vipSofas); // 1.3 (C4a): the VIP lounge needs a sofa inside (ShopPeak.vip)
         z.factors.put("security", sec);
         z.factors.put("service", serv);
         z.factors.put("satisfaction", sat);
@@ -323,7 +354,14 @@ public final class ShopLife {
         double baseNoEvent = (aestBase * cfg.repWeightAesthetics + value * cfg.repWeightValue + safetyBase * cfg.repWeightSafety) / wsum;
         int charity = Math.max(-10, Math.min(10, z.charity));
         if (charity != 0) z.factors.put("charity", charity);
-        double rest = sat + buzz + serv * 0.6 + unatt + charity;
+        int museum = dev.tcgshop.lategame.museum.CardMuseum.repBonus(world.getServer(), z.owner); // 1.3 (C3): the owner's card museum
+        if (museum != 0) z.factors.put("museum", museum);
+        int fame = dev.tcgshop.lategame.walloffame.WallOfFame.repBonus(world, z); // 1.3 (C3b): the owner's Grade 10 slabs on Walls of Fame in this shop
+        if (fame != 0) z.factors.put("walloffame", fame);
+        int peak = dev.tcgshop.lategame.peak.ShopPeak.repFactors(world, z, z.factors); // 1.3 (C4a): Hall of Fame statue, giant card statues
+        peak += dev.tcgshop.lategame.compete.CompeteHub.repFactors(world, z, z.factors); // 1.3 (C5): leagues, sponsor, arena, worlds, celebrity, rivalry
+        peak += dev.tcgshop.lategame.life.LifeHub.repFactors(world, z, z.factors); // 1.3 (C6): charity ranks and patronages
+        double rest = sat + buzz + serv * 0.6 + unatt + charity + museum + fame + peak;
         int rep = (int) Math.round(base + rest);
         int repNoEvent = (int) Math.round(baseNoEvent + rest);
         // the real reputation only with the shop without events; what the event's lighting and decoration add / subtract
@@ -411,10 +449,12 @@ public final class ShopLife {
 
     private static void spawnCustomers(ServerLevel world, ShopZones.Zone z) {
         if (z.closed) return; // 1.1: closed shop: nobody comes (thieves and unique customers included)
-        ServerPlayer owner = world.getServer().getPlayerList().getPlayer(z.owner);
-        if (owner == null || owner.serverLevel() != world || owner.distanceToSqr(z.core.getCenter()) > 96 * 96) return;
+        // 1.2: customers come while the owner OR a partner is around (partners run the shop too)
+        ServerPlayer owner = ShopZones.presentManager(world, z, 96);
+        // 1.3 (C4b): or the general manager runs it while you are away (lategame.staff.GeneralManager)
+        if (owner == null && !dev.tcgshop.lategame.staff.StaffHub.managerRuns(world, z)) return;
         if (z.displays == 0) return;
-        int present = nearCount(world, z);
+        int present = nearCount(world, z) + hallWaitingCount(z); // 1.4.0 (H): customers waiting for a hall tile are on their way too
         dev.tcgshop.events.Mods em = dev.tcgshop.events.EventManager.mods(z);
         int cap = ShopMissions.effectiveCapacity(z), full = Math.max(1, cap + ShopMissions.queueMax(z)); // 0.9: maxCustAdd is already included in the capacity
         // happy customers recommend it: each recent 5-star review brings a few more people
@@ -427,7 +467,13 @@ public final class ShopLife {
         double chance = (0.2 + effectiveRep(z) / 180.0 + Math.min(0.15, recs * 0.03)) * DEMAND * ShopMissions.flow(z)
                 * em.spawnMult * z.tierInfo().spawnMult
                 * (1 + DecorScore.zoneStatue(z) * dev.tcgshop.EconomyConfig.INSTANCE.statueSpawnBonusPerTier) // 1.1: luxury statues attract people
-                * Cleanliness.spawnMult(Cleanliness.score(z)); // 1.1: fewer people come into a dirty shop
+                * Cleanliness.spawnMult(Cleanliness.score(z)) // 1.1: fewer people come into a dirty shop
+                * dev.tcgshop.lategame.hall.CustomersHall.arrivalMult(world, z) // 1.3 (C1): +5% per working Customer's Hall (1.4.0: up to hallBonusMaxHalls)
+                * dev.tcgshop.lategame.buyout.DonBuyout.arrivalMult(world.getServer(), z.owner) // 1.3 (C2): owner bought the Cobbledome
+                * dev.tcgshop.lategame.peak.ShopPeak.arrivalMult(world, z) // 1.3 (C4a): marketing campaign, celebration buzz
+                * dev.tcgshop.lategame.staff.StaffHub.arrivalMult(world, z) // 1.3 (C4b): night shift
+                * dev.tcgshop.lategame.compete.CompeteHub.arrivalMult(world, z) // 1.3 (C5): convention, celebrity, Don Cobbledome's price war / your ad blitz
+                * dev.tcgshop.lategame.life.LifeHub.arrivalMult(world, z); // 1.3 (C6): ranch fame, mascot, private island
         if (world.random.nextDouble() > chance) return;
         if (present >= full) {
             // someone was coming, but the shop and the queue are full: they turn around (counts toward suggesting an upgrade)
@@ -436,15 +482,16 @@ public final class ShopLife {
             return;
         }
         // 1.0 beta 3: now and then one of the 10 unique customers walks in instead (FixedCustomers.roll)
-        int fixed = dev.tcgshop.entity.FixedCustomers.roll(world, z);
-        if (fixed >= 0 && spawnAt(world, z, dev.tcgshop.entity.FixedCustomers.def(fixed).type(), null, fixed) != null) return;
-        doSpawn(world, z, rollType(world, z));
+        int fixed = dev.tcgshop.lategame.life.LifeHub.whalesOnly(world.getServer(), z) ? -1 : dev.tcgshop.entity.FixedCustomers.roll(world, z); // 1.3 (C6): island shops get whales only
+        if (fixed >= 0 && (spawnAt(world, z, dev.tcgshop.entity.FixedCustomers.def(fixed).type(), null, fixed, ARRIVE_NORMAL) != null || lastDeferred)) return;
+        spawnAt(world, z, rollType(world, z), null, -1, ARRIVE_NORMAL);
     }
 
     /**
      * API for other systems (e.g. the phone's "call a collector"): brings a customer of the given type
      * (CustomerEntity.Type name, e.g. "WHALE") without rolling the chance, but respecting the capacity and the queue:
-     * if the shop is full, they'll queue outside; if the queue is full too (or the shop isn't loaded), returns false.
+     * if the shop is full, they'll queue outside (1.4.0 H: in a hall shop, they join the hall waiting line and appear on a
+     * hall when a tile and room free up; true too); if the queue is full too (or the shop isn't loaded), returns false.
      */
     public static boolean forceSpawnCustomer(ServerLevel world, ShopZones.Zone z, String typeName) {
         if (world == null || z == null || z.closed) return false; // 1.1: callers tell the player when the shop is closed
@@ -455,45 +502,164 @@ public final class ShopLife {
             return false;
         }
         if (!zoneLoaded(world, z)) return false;
-        if (nearCount(world, z) >= ShopMissions.effectiveCapacity(z) + ShopMissions.queueMax(z)) return false;
-        return doSpawn(world, z, type);
+        // 1.4.0 (H): those waiting for a hall tile are on their way too (as in spawnCustomers)
+        if (nearCount(world, z) + hallWaitingCount(z) >= ShopMissions.effectiveCapacity(z) + ShopMissions.queueMax(z)) return false;
+        // 1.4.0 (H): through a hall; every tile taken or the shop full: they join the hall waiting line (the old outside queue)
+        return spawnAt(world, z, type, null, -1, ARRIVE_FORCED_QUEUE) != null || lastQueued;
     }
 
     /**
      * 0.9 events: special customer from an event (VisitorSpec), via the same path as the others (arrives walking,
      * respects the capacity and the queue). null if the shop isn't loaded, is full with a full queue, or there's no spot.
+     * 1.4.0 (H): in a hall shop also null while every hall tile is taken or the shop is at capacity: a visitor carries its
+     * event spec (not kept by the hall waiting line), so the event's callers simply retry on their next wave.
      */
     @org.jetbrains.annotations.Nullable
     public static CustomerEntity forceSpawnVisitor(ServerLevel world, ShopZones.Zone z, dev.tcgshop.events.VisitorSpec spec) {
         if (world == null || z == null || spec == null || z.closed) return null; // 1.1: closed shop
         if (!zoneLoaded(world, z)) return null;
         int full = Math.max(1, ShopMissions.effectiveCapacity(z) + ShopMissions.queueMax(z));
-        if (nearCount(world, z) >= full) return null;
-        return spawnAt(world, z, spec.type, spec);
+        if (nearCount(world, z) + hallWaitingCount(z) >= full) return null; // 1.4.0 (H): the hall waiting line counts too
+        return spawnAt(world, z, spec.type, spec, -1, ARRIVE_FORCED); // 1.4.0 (H): the event retries while the halls are full
     }
 
-    private static boolean doSpawn(ServerLevel world, ShopZones.Zone z, CustomerEntity.Type type) {
-        return spawnAt(world, z, type, null) != null;
+    // ------------------------------------------------------------------ 1.4.0 (H): the halls as the only entrance
+
+    /**
+     * spawnAt modes: an ordinary arrival (may wait for a hall tile), a forced one (callers retry on null), a retry of a
+     * waiting one, a forced one that joins the waiting line when it has room (no overflow when it doesn't).
+     */
+    private static final int ARRIVE_NORMAL = 0, ARRIVE_FORCED = 1, ARRIVE_RETRY = 2, ARRIVE_FORCED_QUEUE = 3;
+    /**
+     * Set by spawnAt: the last call returned null because the customer now waits for a hall tile, or turned around because
+     * that waiting line is full (counted as overflow): handled, not a failure, so no second customer is tried.
+     */
+    private static boolean lastDeferred;
+    /** Set by spawnAt: the last call returned null because the customer joined the hall waiting line. */
+    private static boolean lastQueued;
+
+    /** A customer waiting to appear on one of the shop's halls (all tiles taken or the shop at capacity). */
+    private record HallWait(CustomerEntity.Type type, int fixedId, long since) {}
+
+    /** Customers waiting for a hall tile, per shop (in arrival order). Not saved: a restart simply drops them. */
+    private static final java.util.Map<java.util.UUID, java.util.ArrayDeque<HallWait>> HALL_WAIT = new java.util.HashMap<>();
+
+    /** How many customers wait for a hall tile of this shop. */
+    public static int hallWaitingCount(ShopZones.Zone z) {
+        java.util.ArrayDeque<HallWait> q = HALL_WAIT.get(z.id);
+        return q == null ? 0 : q.size();
     }
 
-    @org.jetbrains.annotations.Nullable
-    private static CustomerEntity spawnAt(ServerLevel world, ShopZones.Zone z, CustomerEntity.Type type, @org.jetbrains.annotations.Nullable dev.tcgshop.events.VisitorSpec spec) {
-        return spawnAt(world, z, type, spec, -1);
+    /**
+     * Is that unique customer (FixedCustomers id) waiting for a hall tile of any shop? Such a customer has no entity yet,
+     * so FixedCustomers.alive can't see them: FixedCustomers.roll skips them too, or they could arrive twice.
+     */
+    public static boolean isFixedWaiting(int id) {
+        if (id < 0) return false;
+        for (java.util.ArrayDeque<HallWait> q : HALL_WAIT.values())
+            for (HallWait w : q) if (w.fixedId() == id) return true;
+        return false;
     }
 
-    /** fixedId: one of the 10 unique customers (1.0 beta 3; -1 = an ordinary customer, who may be a returning regular). */
+    /**
+     * Every second (staggered per shop) while someone waits: those who waited longer than {@link #QUEUE_TICKS} give up
+     * (the day's overflow, like the outside queue), then the first in line appears on a hall if a tile and room are free.
+     * If the shop lost all of its working halls meanwhile, they come the old way (a shop without a hall). When nobody runs
+     * the shop any more (no manager around, no general manager) or part of its area is unloaded, the line is dropped (as
+     * spawnCustomers would bring nobody; and the hall tiles are never read from unloaded chunks).
+     */
+    private static void retryHallWaiting(ServerLevel world, ShopZones.Zone z) {
+        java.util.ArrayDeque<HallWait> q = HALL_WAIT.get(z.id);
+        if (q == null) return;
+        long now = world.getGameTime();
+        if (z.closed || z.dormant) { HALL_WAIT.remove(z.id); return; }
+        int gaveUp = 0;
+        while (!q.isEmpty() && (now - q.peekFirst().since() > QUEUE_TICKS || now < q.peekFirst().since())) { q.pollFirst(); gaveUp++; }
+        if (gaveUp > 0) {
+            for (int i = 0; i < gaveUp; i++) ShopMissions.addOverflow(z, world.getDayTime() / 24000);
+            ShopZones.get(world).setDirty();
+        }
+        if (!q.isEmpty() && (!zoneLoaded(world, z)
+                || (ShopZones.presentManager(world, z, 96) == null && !dev.tcgshop.lategame.staff.StaffHub.managerRuns(world, z)))) {
+            HALL_WAIT.remove(z.id);
+            return;
+        }
+        // a unique customer who is already around (came another way meanwhile) doesn't arrive a second time
+        while (!q.isEmpty() && q.peekFirst().fixedId() >= 0 && dev.tcgshop.entity.FixedCustomers.alive(world, q.peekFirst().fixedId())) q.pollFirst();
+        if (!q.isEmpty()) {
+            HallWait w = q.peekFirst();
+            boolean halls = dev.tcgshop.lategame.hall.CustomersHall.hasWorking(world, z);
+            CustomerEntity c = spawnAt(world, z, w.type(), null, w.fixedId(), halls ? ARRIVE_RETRY : ARRIVE_FORCED);
+            if (c != null || !halls) q.pollFirst(); // without halls: one try the old way, then they are gone
+        }
+        if (q.isEmpty()) HALL_WAIT.remove(z.id);
+    }
+
+    /** Selftest: queues a waiting hall customer for the shop (as spawnAt does when every tile is taken). */
+    public static void testQueueHallWait(ShopZones.Zone z, CustomerEntity.Type type, long since) {
+        testQueueHallWait(z, type, -1, since);
+    }
+
+    /** Selftest: queues a waiting hall customer, possibly one of the unique customers (fixedId >= 0). */
+    public static void testQueueHallWait(ShopZones.Zone z, CustomerEntity.Type type, int fixedId, long since) {
+        HALL_WAIT.computeIfAbsent(z.id, k -> new java.util.ArrayDeque<>()).addLast(new HallWait(type, fixedId, since));
+    }
+
+    /** Selftest: runs one retry step of the shop's hall waiting line now. */
+    public static void testRetryHallWait(ServerLevel world, ShopZones.Zone z) {
+        retryHallWaiting(world, z);
+    }
+
+    /**
+     * fixedId: one of the 10 unique customers (1.0 beta 3; -1 = an ordinary customer, who may be a returning regular).
+     * mode: {@link #ARRIVE_NORMAL}, {@link #ARRIVE_FORCED} or {@link #ARRIVE_RETRY} (1.4.0 H).
+     */
     @org.jetbrains.annotations.Nullable
     private static CustomerEntity spawnAt(ServerLevel world, ShopZones.Zone z, CustomerEntity.Type type, @org.jetbrains.annotations.Nullable dev.tcgshop.events.VisitorSpec spec,
-                                          int fixedId) {
+                                          int fixedId, int mode) {
+        lastDeferred = false;
+        lastQueued = false;
+        // 1.4.0 (H, owner): with a working Customer's Hall the halls are the shop's only entrance (hallSpawnShare 1.0, the
+        // default): the customer appears on a free hall tile, or waits for one (never walks in from outside). A waiting
+        // customer (RETRY) already passed the share roll.
+        boolean viaHall = mode == ARRIVE_RETRY ? dev.tcgshop.lategame.hall.CustomersHall.hasWorking(world, z)
+                : dev.tcgshop.lategame.hall.CustomersHall.viaHall(world, z);
+        dev.tcgshop.lategame.hall.CustomersHall.Arrival hall = null;
+        if (viaHall) {
+            boolean room = insideCount(world, z) + passCount(z, world.getGameTime()) < ShopMissions.effectiveCapacity(z);
+            hall = room ? dev.tcgshop.lategame.hall.CustomersHall.arrival(world, z) : null;
+            if (hall == null) {
+                // every tile taken or the shop full: an ordinary arrival waits in line (bounded by the shop's queue size,
+                // like the outside queue); forced customers (forceSpawnCustomer) join the line too when it has room; forced
+                // visitors (events) retry on their own; a retry just stays in line
+                if (mode == ARRIVE_NORMAL || mode == ARRIVE_FORCED_QUEUE) {
+                    java.util.ArrayDeque<HallWait> q = HALL_WAIT.computeIfAbsent(z.id, k -> new java.util.ArrayDeque<>());
+                    if (q.size() < Math.max(1, ShopMissions.queueMax(z))) {
+                        q.addLast(new HallWait(type, fixedId, world.getGameTime()));
+                        lastDeferred = true;
+                        lastQueued = true;
+                    } else if (mode == ARRIVE_FORCED_QUEUE) {
+                        if (q.isEmpty()) HALL_WAIT.remove(z.id); // the caller reports the failure, no overflow
+                    } else {
+                        if (q.isEmpty()) HALL_WAIT.remove(z.id);
+                        ShopMissions.addOverflow(z, world.getDayTime() / 24000); // the line is full: they turn around
+                        ShopZones.get(world).setDirty();
+                        lastDeferred = true;
+                    }
+                }
+                return null;
+            }
+        }
         // they arrive walking from far away (they don't spawn right next to the shop), enter through a door and leave the way they came
         BlockPos door = null;
         Vec3 doorOutside = null, pos = null;
         java.util.List<BlockPos> doors = new java.util.ArrayList<>(shopDoors(world, z));
+        doors.removeIf(d -> !passableDoor(world, d)); // 1.2: a closed shutter is a wall for them
         // 0.9 events: blocked doors; if all of them are, nobody comes in that way today
         dev.tcgshop.events.Mods em = dev.tcgshop.events.EventManager.mods(z);
         if (!doors.isEmpty() && em.hasClosedDoors()) {
             doors.removeIf(em::isDoorClosed);
-            if (doors.isEmpty()) return null;
+            if (doors.isEmpty() && hall == null) return null; // 1.4.0 (H): a hall customer doesn't need a door to come in
         }
         if (!doors.isEmpty()) {
             door = doors.get(world.random.nextInt(doors.size()));
@@ -503,13 +669,21 @@ public final class ShopLife {
         }
         if (pos == null) pos = edgeSpot(world, z, 16 + world.random.nextInt(10));
         if (pos == null) pos = edgeSpot(world, z, 6);
-        if (pos == null) return null;
-        Vec3 exit = pos;
+        // 1.3 (C1): on a hall they appear on its floor (already in the shop: no walk to the door, no queue) and still leave
+        // the usual way (the spot found above, or away from the shop)
+        if (pos == null && hall == null) return null;
+        Vec3 exit = pos != null ? pos : hall.pos();
+        if (hall != null) {
+            pos = hall.pos();
+            doorOutside = null;
+        }
         ShopZones.Regular regular = null;
         if (spec != null) regular = spec.regular;
         else if (fixedId < 0 && type != CustomerEntity.Type.THIEF && !z.regulars.isEmpty() && world.random.nextFloat() < 0.25f)
             regular = z.regulars.get(world.random.nextInt(z.regulars.size()));
-        return CustomerEntity.spawn(world, z, type, pos, exit, regular, door, doorOutside, spec, fixedId);
+        CustomerEntity c = CustomerEntity.spawn(world, z, type, pos, exit, regular, door, doorOutside, spec, fixedId);
+        if (c != null && hall != null) dev.tcgshop.lategame.hall.CustomersHall.onArrival(world, z, hall, c); // 1.4.0 (H): step off, count, chime
+        return c;
     }
 
     /**
@@ -519,6 +693,7 @@ public final class ShopLife {
     @org.jetbrains.annotations.Nullable
     public static Vec3 arrivalSpot(ServerLevel world, ShopZones.Zone z) {
         java.util.List<BlockPos> doors = new java.util.ArrayList<>(shopDoors(world, z));
+        doors.removeIf(d -> !passableDoor(world, d)); // 1.2: closed shutters
         dev.tcgshop.events.Mods em = dev.tcgshop.events.EventManager.mods(z);
         if (em.hasClosedDoors()) doors.removeIf(em::isDoorClosed);
         Vec3 pos = null;
@@ -595,6 +770,7 @@ public final class ShopLife {
         QUEUE.values().removeIf(w -> w.zone().equals(zoneId));
         PASS.values().removeIf(w -> w.zone().equals(zoneId));
         INSIDE.remove(zoneId);
+        HALL_WAIT.remove(zoneId); // 1.4.0 (H)
     }
 
     /** The customer leaves, despawns or dies (CustomerEntity.leave / remove / reload): out of the queue and the pass. */
@@ -632,10 +808,11 @@ public final class ShopLife {
         int cap = ShopMissions.effectiveCapacity(z); // 0.9: with the events' capacity modifier
         // 0.9 events: if their door is blocked, try another open door; if there's none, wait outside even if there's room
         dev.tcgshop.events.Mods em = dev.tcgshop.events.EventManager.mods(z);
-        boolean blocked = door != null && em.isDoorClosed(door);
+        // 1.2: a storefront shutter that closed (redstone off) after the customer picked it is blocked as well
+        boolean blocked = door != null && (em.isDoorClosed(door) || !passableDoor(world, door));
         if (blocked) {
-            for (BlockPos alt : z.events.doors) {
-                if (alt.equals(door) || em.isDoorClosed(alt) || !world.getBlockState(alt).is(net.minecraft.tags.BlockTags.WOODEN_DOORS)) continue;
+            BlockPos alt = altDoor(world, z, door);
+            if (alt != null) {
                 QUEUE.remove(id);
                 c.redirectDoor(alt, Vec3.atBottomCenterOf(alt.relative(outward(world, z, alt), 2)));
                 return GATE_WAIT; // the next step already heads to the new door
@@ -760,8 +937,10 @@ public final class ShopLife {
      * picky one came out 16% instead of 15%). Events multiply each weight (Mods.typeWeight).
      */
     private static CustomerEntity.Type rollType(ServerLevel world, ShopZones.Zone z) {
+        if (dev.tcgshop.lategame.life.LifeHub.whalesOnly(world.getServer(), z)) return CustomerEntity.Type.WHALE; // 1.3 (C6): a shop on your private island
         dev.tcgshop.events.Mods em = dev.tcgshop.events.EventManager.mods(z);
-        double whale = 0.02 + effectiveRep(z) / 2500.0; // 2% .. 6%
+        double whale = (0.02 + effectiveRep(z) / 2500.0) * dev.tcgshop.lategame.peak.ShopPeak.whaleMult(world.getServer(), z) // 2% .. 6%; 1.3 (C4a): campaign, VIP lounge
+                * dev.tcgshop.lategame.compete.CompeteHub.whaleMult(world.getServer(), z); // 1.3 (C5): celebrity visit
         double thief = thiefWeight(world.getServer(), z);
         CustomerEntity.Type[] types = {CustomerEntity.Type.WHALE, CustomerEntity.Type.THIEF, CustomerEntity.Type.SELLER, CustomerEntity.Type.TRADER,
                 CustomerEntity.Type.HAGGLER, CustomerEntity.Type.PICKY, CustomerEntity.Type.REGULAR};
@@ -771,7 +950,8 @@ public final class ShopLife {
         base[6] = Math.max(0.05, rest);
         double sum = 0;
         double[] w = new double[types.length];
-        for (int i = 0; i < types.length; i++) sum += (w[i] = base[i] * em.typeWeight(types[i]));
+        for (int i = 0; i < types.length; i++)
+            sum += (w[i] = base[i] * em.typeWeight(types[i]) * dev.tcgshop.lategame.life.LifeHub.typeWeight(world.getServer(), z, types[i])); // 1.3 (C6): shop mascot
         double r = world.random.nextDouble() * sum;
         for (int i = 0; i < types.length; i++) if ((r -= w[i]) < 0) return types[i];
         return CustomerEntity.Type.REGULAR;
@@ -791,6 +971,9 @@ public final class ShopLife {
         int rep = Math.max(0, Math.min(100, z.reputation));
         thief *= 1 + infl * (50 - rep) / 50.0;
         thief = Math.max(0.01, thief);
+        thief *= dev.tcgshop.lategame.difficulty.Difficulty.active().thieves; // 1.3 (C1) difficulty: Easy fewer thieves, Hard more
+        thief *= dev.tcgshop.lategame.peak.ShopPeak.thiefMult(server, z); // 1.3 (C4a): ex-cop guard, security cameras
+        thief *= dev.tcgshop.lategame.compete.CompeteHub.thiefMult(server, z); // 1.3 (C5): the thieves' gang of gang wars
         return thief + TierDifficulty.thiefWeightAdd(z); // 1.1: higher tiers attract a few more thieves (up to +4 points at Netherite)
     }
 
@@ -803,18 +986,96 @@ public final class ShopLife {
     }
 
     /** A walkable point on the zone's edge, at the shop's floor height. */
-    /** The shop's wooden doors (lower half), inside the zone and at floor height. */
+    /**
+     * The shop's doors (lower half), inside the zone and at floor height: wooden doors and (1.2) storefront shutters,
+     * which are iron-like doors now, so callers that send NPCs through a door filter with {@link #passableDoor}.
+     */
     public static java.util.List<BlockPos> shopDoors(ServerLevel world, ShopZones.Zone z) {
+        // 1.4.0 (O, B3): read straight from the chunk sections, skipping every section whose palette holds no door at all
+        // (most of them), instead of ~61k block lookups for a Netherite shop. Always a live scan (no cache: callers and the
+        // selftests place doors and ask right away). All matches are collected and put in the old visiting order (x fastest,
+        // then y, then z) before keeping the first 8, so the list is exactly the old one.
         java.util.List<BlockPos> out = new java.util.ArrayList<>();
         int half = z.size() / 2;
-        for (BlockPos p : BlockPos.betweenClosed(z.core.getX() - half, z.core.getY() - 2, z.core.getZ() - half, z.core.getX() + half, z.core.getY() + 3, z.core.getZ() + half)) {
-            BlockState s = world.getBlockState(p);
-            if (s.is(net.minecraft.tags.BlockTags.WOODEN_DOORS) && s.getValue(net.minecraft.world.level.block.DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER
-                    && WideDoorBlock.isMainPart(s)) // 1.1: a 3-wide door is one door (its lower center part)
-                out.add(p.immutable());
-            if (out.size() >= 8) break;
+        int x0 = z.core.getX() - half, x1 = z.core.getX() + half, z0 = z.core.getZ() - half, z1 = z.core.getZ() + half;
+        int y0 = z.core.getY() - 2, y1 = z.core.getY() + 3;
+        for (int cx = x0 >> 4; cx <= x1 >> 4; cx++)
+            for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
+                LevelChunk ch = chunkFor(world, cx, cz);
+                int ax = Math.max(x0, cx << 4), bx = Math.min(x1, (cx << 4) + 15), az = Math.max(z0, cz << 4), bz = Math.min(z1, (cz << 4) + 15);
+                for (int sy = y0 >> 4; sy <= y1 >> 4; sy++) {
+                    int idx = ch.getSectionIndexFromSectionY(sy);
+                    if (idx < 0 || idx >= ch.getSections().length) continue;
+                    net.minecraft.world.level.chunk.LevelChunkSection sec = ch.getSection(idx);
+                    if (sec.hasOnlyAir() || !sec.maybeHas(ShopLife::shopDoorState)) continue;
+                    int ay = Math.max(y0, sy << 4), by = Math.min(y1, (sy << 4) + 15);
+                    for (int y = ay; y <= by; y++)
+                        for (int zz = az; zz <= bz; zz++)
+                            for (int x = ax; x <= bx; x++)
+                                if (shopDoorState(sec.getBlockState(x & 15, y & 15, zz & 15))) out.add(new BlockPos(x, y, zz));
+                }
+            }
+        if (out.size() > 1) out.sort(ShopSeats.SCAN_ORDER);
+        return out.size() > 8 ? new java.util.ArrayList<>(out.subList(0, 8)) : out;
+    }
+
+    /** The lower main part of a wooden door or (1.1) a wide door / (1.2) storefront shutter: what counts as a shop door. */
+    private static boolean shopDoorState(BlockState s) {
+        return (s.is(net.minecraft.tags.BlockTags.WOODEN_DOORS) || s.getBlock() instanceof WideDoorBlock)
+                && s.hasProperty(net.minecraft.world.level.block.DoorBlock.HALF) // (also asked of palette states outside the band)
+                && s.getValue(net.minecraft.world.level.block.DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER
+                && WideDoorBlock.isMainPart(s); // 1.1: a 3-wide door is one door (its lower center part)
+    }
+
+    /**
+     * 1.4.0 (O, B3): the chunk a scan reads: the loaded one, or (like Level.getBlockState did for the old per-block scans)
+     * the chunk loaded on demand.
+     */
+    private static LevelChunk chunkFor(ServerLevel world, int cx, int cz) {
+        LevelChunk ch = world.getChunkSource().getChunkNow(cx, cz);
+        return ch != null ? ch : world.getChunk(cx, cz);
+    }
+
+    /**
+     * 1.2: can an NPC walk through this shop door right now? Wooden doors always (they open them); a storefront shutter
+     * only while redstone holds it open (NPCs can't open it).
+     */
+    public static boolean passableDoor(ServerLevel world, BlockPos door) {
+        BlockState s = world.getBlockState(door);
+        if (s.getBlock() instanceof WideDoorBlock) return s.getValue(net.minecraft.world.level.block.DoorBlock.OPEN);
+        return s.is(net.minecraft.tags.BlockTags.WOODEN_DOORS);
+    }
+
+    /**
+     * 1.2: another shop door an NPC can use instead of {@code door} right now (passable: not a closed shutter, and not
+     * closed by an event), or null if there is none.
+     */
+    @org.jetbrains.annotations.Nullable
+    public static BlockPos altDoor(ServerLevel world, ShopZones.Zone z, @org.jetbrains.annotations.Nullable BlockPos door) {
+        dev.tcgshop.events.Mods em = dev.tcgshop.events.EventManager.mods(z);
+        for (BlockPos alt : shopDoors(world, z)) {
+            if (alt.equals(door) || em.isDoorClosed(alt) || !passableDoor(world, alt)) continue;
+            return alt;
         }
-        return out;
+        return null;
+    }
+
+    /**
+     * 1.2: where a customer inside the shop should walk to leave when the door it came in through is no longer passable
+     * (a shutter closed behind it): far outside another passable door, or null if there is none (then it is shut in
+     * and the caller lets it go once nobody sees it).
+     */
+    @org.jetbrains.annotations.Nullable
+    public static Vec3 rerouteExit(ServerLevel world, ShopZones.Zone z, @org.jetbrains.annotations.Nullable BlockPos door) {
+        BlockPos alt = altDoor(world, z, door);
+        return alt == null ? null : exitVia(world, z, alt);
+    }
+
+    /** 1.4.0 (O, B3): {@link #rerouteExit} for an alternative door the caller already found with {@link #altDoor}. */
+    public static Vec3 exitVia(ServerLevel world, ShopZones.Zone z, BlockPos alt) {
+        net.minecraft.core.Direction out = outward(world, z, alt);
+        Vec3 far = farSpot(world, z, alt, out);
+        return far != null ? far : Vec3.atBottomCenterOf(alt.relative(out, 6));
     }
 
     /** Outside side of a door: the one facing the sky (or, if unknown, the one farthest from the shop's center). */
@@ -872,15 +1133,6 @@ public final class ShopLife {
         return true;
     }
 
-    /** Is the chunk section holding this position empty (only air) or not loaded? */
-    private static boolean emptySection(ServerLevel world, BlockPos p) {
-        LevelChunk ch = world.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4);
-        if (ch == null) return true;
-        int idx = ch.getSectionIndex(p.getY());
-        if (idx < 0 || idx >= ch.getSectionsCount()) return true;
-        return ch.getSection(idx).hasOnlyAir();
-    }
-
     private static int clamp(int v) { return Math.max(0, Math.min(100, v)); }
 
     /**
@@ -914,6 +1166,10 @@ public final class ShopLife {
                     || s.getBlock() instanceof net.minecraft.world.level.block.FenceBlock) return true;
         }
         return false;
+    }
+
+    private static boolean doorLike(BlockState s) {
+        return s.is(net.minecraft.tags.BlockTags.DOORS) || s.is(net.minecraft.tags.BlockTags.FENCE_GATES);
     }
 
     /** What a customer sees of the shop and its surroundings. */
@@ -969,7 +1225,8 @@ public final class ShopLife {
             else if (ent instanceof net.minecraft.world.entity.TamableAnimal t && t.isTame()) e.pets++;
             else if (ent instanceof net.minecraft.world.entity.animal.Animal) e.farm++;
             else if (BuiltInRegistries.ENTITY_TYPE.getKey(ent.getType()).getNamespace().equals("cobblemon")
-                    && !ent.getTags().contains(dev.tcgshop.events.EventManager.EVENT_TAG)) e.pokemon++; // 0.9: event Pokémon don't count
+                    && !ent.getTags().contains(dev.tcgshop.events.EventManager.EVENT_TAG) // 0.9: event Pokémon don't count
+                    && !ent.getTags().contains(dev.tcgshop.lategame.life.LifeMons.TAG)) e.pokemon++; // 1.3 (C6): nor shop mascots / ranch residents
         }
         if (minX == Integer.MAX_VALUE) return e; // no furniture: the building isn't judged
         e.known = true;
@@ -1003,8 +1260,25 @@ public final class ShopLife {
         e.roof = covered / (double) n;
         e.walls = wallSum / n;
         e.light = lightSum / (double) n;
-        for (BlockPos q : BlockPos.betweenClosed(minX - 2, fy, minZ - 2, maxX + 2, fy + 1, maxZ + 2))
-            if (world.getBlockState(q).is(net.minecraft.tags.BlockTags.DOORS) || world.getBlockState(q).is(net.minecraft.tags.BlockTags.FENCE_GATES)) e.doors++;
+        // 1.4.0 (O, B3): the same box read from the chunk sections (a count: the order does not matter), skipping sections
+        // whose palette holds no door / fence gate
+        int dx0 = minX - 2, dx1 = maxX + 2, dz0 = minZ - 2, dz1 = maxZ + 2;
+        for (int cx = dx0 >> 4; cx <= dx1 >> 4; cx++)
+            for (int cz = dz0 >> 4; cz <= dz1 >> 4; cz++) {
+                LevelChunk ch = chunkFor(world, cx, cz);
+                int ax = Math.max(dx0, cx << 4), bx = Math.min(dx1, (cx << 4) + 15), az = Math.max(dz0, cz << 4), bz = Math.min(dz1, (cz << 4) + 15);
+                for (int sy = fy >> 4; sy <= (fy + 1) >> 4; sy++) {
+                    int idx = ch.getSectionIndexFromSectionY(sy);
+                    if (idx < 0 || idx >= ch.getSections().length) continue;
+                    net.minecraft.world.level.chunk.LevelChunkSection sec = ch.getSection(idx);
+                    if (sec.hasOnlyAir() || !sec.maybeHas(ShopLife::doorLike)) continue;
+                    int ay = Math.max(fy, sy << 4), by = Math.min(fy + 1, (sy << 4) + 15);
+                    for (int y = ay; y <= by; y++)
+                        for (int zz = az; zz <= bz; zz++)
+                            for (int x = ax; x <= bx; x++)
+                                if (doorLike(sec.getBlockState(x & 15, y & 15, zz & 15))) e.doors++;
+                }
+            }
         return e;
     }
 }

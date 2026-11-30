@@ -89,6 +89,27 @@ public final class CustomerSelfTest {
             if (!onRoof || inside || outside) throw new IllegalStateException("shop roof detection: roof=" + onRoof + " inside=" + inside + " outside=" + outside);
             if (statue != StatueTier.GOLD.index()) throw new IllegalStateException("the recompute did not see the gold statue: " + statue);
             if (pct <= 0 || pct >= 60) throw new IllegalStateException("decoration liking out of range for a little decor: " + pct);
+            // 1.2: a multi-block Noir display (4x3 grand gallery, 12 part blocks) counts once, as its tooltip promises
+            ShopDisplayBlock gallery = BlackShelves.BLOCKS.get(BlackShelves.BLOCKS.size() - 1);
+            net.minecraft.resources.ResourceLocation gid = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(gallery);
+            ShopLife.preview(w, z);
+            int before10 = z.factors.getOrDefault("m_decor_pts", 0);
+            BlockPos gm = origin.offset(0, 1, -4);
+            var gs = gallery.defaultBlockState().setValue(ShopDisplayBlock.FACING, net.minecraft.core.Direction.NORTH);
+            w.setBlockAndUpdate(gm, gs);
+            gallery.setPlacedBy(w, gm, gs, null, net.minecraft.world.item.ItemStack.EMPTY);
+            int galleryParts = 0;
+            for (int p = 0; p < gallery.kind.parts(); p++) if (w.getBlockState(gallery.kind.partPos(gm, net.minecraft.core.Direction.NORTH, p)).is(gallery)) galleryParts++;
+            ShopLife.preview(w, z);
+            int galleryDelta10 = z.factors.getOrDefault("m_decor_pts", 0) - before10;
+            int galleryCopies = z.decorCopies.getOrDefault(gid, 0);
+            long galleryExpect10 = Math.round(DecorScore.addedPoints(DecorScore.points(gid), 0) * 10);
+            for (int p = gallery.kind.parts() - 1; p >= 0; p--) w.setBlock(gallery.kind.partPos(gm, net.minecraft.core.Direction.NORTH, p), Blocks.AIR.defaultBlockState(), 2 | 16);
+            TcgShop.LOGGER.info("[selftest] customers: Noir grand gallery ({} parts) adds {} decor pts x10 (expected {}), copies {}",
+                    galleryParts, galleryDelta10, galleryExpect10, galleryCopies);
+            if (galleryParts != gallery.kind.parts() || galleryCopies != 1 || galleryDelta10 != galleryExpect10)
+                throw new IllegalStateException("a multi-block Noir display must count once: " + galleryParts + " parts, copies " + galleryCopies
+                        + ", +" + galleryDelta10 + " vs " + galleryExpect10);
             // scalper visits from Stone (default), not in Wood, not when closed
             ShopZones.Zone wood = new ShopZones.Zone(UUID.randomUUID(), UUID.randomUUID(), "w", BlockPos.ZERO, ShopTier.WOOD.rank());
             if (!ScalperEntity.shopEligible(z) || ScalperEntity.shopEligible(wood)) throw new IllegalStateException("scalper shop tier gate");
@@ -180,8 +201,28 @@ public final class CustomerSelfTest {
             throw new IllegalStateException("name sex / pool");
         RandomSource r = RandomSource.create(7);
         int withSurname = 0;
-        for (int i = 0; i < 400; i++) if (NpcIdentity.randomName(r, NpcIdentity.Sex.FEMALE).contains(" ") ) withSurname++;
+        for (int i = 0; i < 400; i++) if (NpcIdentity.classicName(r, NpcIdentity.Sex.FEMALE).contains(" ") ) withSurname++;
         if (withSurname == 0) throw new IllegalStateException("no name ever got a surname");
+        // 1.3.5 (F8): full-name pools by culture, exact sizes, every new name keeps its list's sex, weighted picks
+        int[] want = {500, 300, 100, 30, 50, 100};
+        for (int i = 0; i < want.length; i++)
+            if (NpcIdentity.cultureSize(NpcIdentity.CULTURES[i]) != want[i])
+                throw new IllegalStateException("name pool " + NpcIdentity.CULTURES[i] + " has " + NpcIdentity.cultureSize(NpcIdentity.CULTURES[i]));
+        java.util.Map<String, Integer> seen = new java.util.HashMap<>();
+        // a "classic" weight > 0 in the config legitimately yields old single first names; culture names are always full
+        Double classicW = dev.tcgshop.TcgShopConfig.INSTANCE.npcNameWeights.get(NpcIdentity.CLASSIC);
+        boolean classicOn = classicW != null && classicW > 0;
+        for (int i = 0; i < 3000; i++) {
+            NpcIdentity.Sex s = (i & 1) == 0 ? NpcIdentity.Sex.FEMALE : NpcIdentity.Sex.MALE;
+            String n = NpcIdentity.randomName(r, s);
+            String c = NpcIdentity.cultureOf(n);
+            boolean badFull = c != null ? !n.contains(" ") : !classicOn;
+            if (NpcIdentity.sexOfName(n) != s || badFull) throw new IllegalStateException("new name sex / full name: " + n);
+            if (c != null) seen.merge(c, 1, Integer::sum);
+        }
+        if (dev.tcgshop.TcgShopConfig.INSTANCE.npcNameWeights.equals(NpcIdentity.defaultCultureWeights())
+                && (seen.getOrDefault("us", 0) < seen.getOrDefault("latam", 0) || seen.getOrDefault("indian", 0) == 0))
+            throw new IllegalStateException("name culture weights: " + seen);
     }
 
     /** Every NpcLines category has exactly its count of lines in both languages (the 1.1 categories included). */

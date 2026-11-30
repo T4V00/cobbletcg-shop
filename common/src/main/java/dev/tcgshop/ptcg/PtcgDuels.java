@@ -54,6 +54,16 @@ public final class PtcgDuels {
     /** The cost of losing a competitive match (League vs the AI per level; between players, fixed). */
     public static long[] LEVEL_PENALTY = {200, 400, 800, 1_500};
     public static long PVP_PENALTY = 600; // EconomyConfig
+    /** 1.3 (C1): house bonus for the winner of a League match between players, and how many such wins per day pay it (EconomyConfig pvpHouseBonus*). */
+    public static long PVP_HOUSE_BONUS = 100_000;
+    public static int PVP_HOUSE_BONUS_DAILY = 5;
+    /** 1.3: anti-farming rules of the PvP house bonus: paid wins per day against the same opponent, minimum turns and real minutes. */
+    public static int PVP_HOUSE_BONUS_PER_OPPONENT = 1, PVP_HOUSE_BONUS_MIN_TURNS = 6, PVP_HOUSE_BONUS_MIN_MINUTES = 5;
+    /** 1.3: house prizes (wins against the AI, friendly or League) paid per player and real day; 0 = no limit (EconomyConfig houseDuelDailyWins). */
+    public static int HOUSE_PRIZE_DAILY = 10;
+
+    /** 1.3: the real day (UTC) the daily duel counters use, so they cannot be reset by sleeping or fast game time. */
+    public static long realDay() { return java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay(); }
 
     private record MetaDeck(String id, String name, List<String> cards) {}
 
@@ -106,6 +116,14 @@ public final class PtcgDuels {
         @Nullable NpcMatchHook hook;
         /** Prize shown on the result screen instead of the house reward (-1 = the house reward). */
         long shownReward = -1;
+        /** 1.3: house bonus paid to the winner of this League PvP match (0 = none), shown on the result screen. */
+        long houseBonus;
+        /** 1.3: house prize really paid for this win against the AI (0 = none or daily limit reached), shown on the result screen. */
+        long housePrize;
+        /** 1.3: real time (ms) when the engine started the match (PvP house bonus minimum length). */
+        long startedMs;
+        /** 1.2 tournaments: told who won a player-vs-player match (friendly, no rating). Fired once. */
+        @Nullable PvpMatchHook pvpHook;
 
         Match(String id, ServerLevel world, @Nullable BlockPos table, Mode mode, int level) {
             this.id = id;
@@ -130,6 +148,53 @@ public final class PtcgDuels {
      */
     public interface NpcMatchHook { void onEnd(UUID player, int outcome); }
 
+    /**
+     * 1.2 (phone tournaments): how a hooked player-vs-player match ended. winner = the winning player (null when there
+     * is none); outcome: 1 = decided (winner set; conceding, walking away and disconnecting count as a loss), -1 = no
+     * winner after it started (draw or aborted), -2 = it never started (deck refused, a player busy...).
+     */
+    public interface PvpMatchHook { void onEnd(@Nullable UUID winner, int outcome); }
+
+    /**
+     * 1.3 (C5): one finished match as seen by the listeners (official leagues, sponsored PvP...). players[1] is null
+     * against the AI; winnerSeat -1 = no winner (draw / aborted after it started); hooked = a tournament / Wandering
+     * Duelist / arena match whose result went to its own hook; turns and minutes = its length (real minutes).
+     */
+    public record MatchEnd(MinecraftServer server, UUID[] players, String[] names, boolean ai, boolean ranked, int level, int winnerSeat,
+                           int turns, long minutes, boolean hooked) {}
+
+    /** 1.3 (C5): told about every match that ended with its engine result (called on the server thread, after the rewards). */
+    public interface MatchListener { void onEnd(MatchEnd e); }
+
+    private static final List<MatchListener> LISTENERS = new ArrayList<>();
+
+    public static void addListener(MatchListener l) {
+        if (l != null) LISTENERS.add(l);
+    }
+
+    private static void fireListeners(Match m, int ws, boolean hooked) {
+        if (LISTENERS.isEmpty()) return;
+        int turns = m.views[0] != null && m.views[0].has("turn") ? m.views[0].get("turn").getAsInt() : 0;
+        long minutes = m.startedMs > 0 ? (System.currentTimeMillis() - m.startedMs) / 60_000L : 0;
+        MatchEnd e = new MatchEnd(m.world.getServer(), m.players.clone(), m.names.clone(), m.ai(), m.ranked(), m.level, ws, turns, minutes, hooked);
+        for (MatchListener l : LISTENERS) {
+            try {
+                l.onEnd(e);
+            } catch (RuntimeException ex) {
+                dev.tcgshop.TcgShop.LOGGER.warn("Match listener failed: {}", ex.toString());
+            }
+        }
+    }
+
+    private static void firePvp(@Nullable PvpMatchHook h, @Nullable UUID winner, int outcome) {
+        if (h == null) return;
+        try {
+            h.onEnd(winner, outcome);
+        } catch (RuntimeException ex) {
+            dev.tcgshop.TcgShop.LOGGER.warn("PvP match hook failed: {}", ex.toString());
+        }
+    }
+
     private static void fireHook(@Nullable NpcMatchHook h, UUID player, int outcome) {
         if (h == null || player == null) return;
         try {
@@ -145,6 +210,13 @@ public final class PtcgDuels {
     private static final List<UUID> QUEUE = new ArrayList<>();
     /** Pending challenges: challenged -> (challenger, expires at server tick). */
     private static final Map<UUID, Object[]> CHALLENGES = new HashMap<>();
+    /**
+     * 1.2 review fix: tournament matches accepted but still checking the decks (async), player -> since (ms). They count
+     * as busy so the tournament watchdog does not take a slow deck check for a dead game. Cleared when the match
+     * registers or its hook fires; the timeout only covers an engine that never answers.
+     */
+    private static final Map<UUID, Long> STARTING = new HashMap<>();
+    private static final long STARTING_TIMEOUT_MS = 120_000;
     private static int counter;
 
     private PtcgDuels() {}
@@ -179,6 +251,11 @@ public final class PtcgDuels {
 
     private static boolean engineReady(ServerPlayer p) {
         if (PtcgEngine.ready() && PtcgCards.briefReady()) return true;
+        if (PtcgEngine.unloadedIdle() && PtcgCards.briefReady()) {
+            // 1.4.0 (O, B6): closed for idleness only; start reloading now, the match's first call() waits for it
+            PtcgEngine.preload();
+            return true;
+        }
         if (PtcgEngine.failed()) p.displayClientMessage(Component.translatable("tcgshop.ptcg.engine_failed").withStyle(ChatFormatting.RED), false);
         else {
             p.displayClientMessage(Component.translatable("tcgshop.ptcg.loading").withStyle(ChatFormatting.GRAY), true);
@@ -242,7 +319,36 @@ public final class PtcgDuels {
 
     /** Is that player in a match (any mode) or in the league queue? */
     public static boolean busy(UUID player) {
-        return BY_PLAYER.containsKey(player) || QUEUE.contains(player);
+        return BY_PLAYER.containsKey(player) || QUEUE.contains(player) || starting(player);
+    }
+
+    /** Is a tournament match of that player accepted and still being set up (deck check)? */
+    public static boolean starting(UUID player) {
+        Long since = STARTING.get(player);
+        if (since == null) return false;
+        if (System.currentTimeMillis() - since > STARTING_TIMEOUT_MS) { STARTING.remove(player); return false; }
+        return true;
+    }
+
+    /**
+     * 1.2 (tournaments): a free play table within {@code radius} blocks of the player (no match, nobody waiting, no
+     * customer scene, not a Wandering Duelist's table, chairs requirement met), nearest first; null = none.
+     */
+    @Nullable
+    public static BlockPos freeTableNear(ServerPlayer p, int radius) {
+        ServerLevel w = p.serverLevel();
+        BlockPos c = p.blockPosition(), best = null;
+        double bestD = Double.MAX_VALUE;
+        for (BlockPos q : BlockPos.betweenClosed(c.offset(-radius, -2, -radius), c.offset(radius, 2, radius))) {
+            if (!w.getBlockState(q).is(TcgBlocks.PLAY_TABLE)) continue;
+            double d = q.getCenter().distanceToSqr(p.position());
+            if (d >= bestD || d > (double) radius * radius) continue;
+            BlockPos t = q.immutable();
+            if (tableInUse(t) || !PlayTables.availableForPlayers(w, t) || dev.tcgshop.world.duelist.WanderingDuelists.isDuelistTable(w, t)) continue;
+            best = t;
+            bestD = d;
+        }
+        return best;
     }
 
     /** Starts loading the engine in the background (so an accepted challenge can begin right away). */
@@ -275,6 +381,65 @@ public final class PtcgDuels {
         WAITING.values().removeIf(x -> x.equals(p.getUUID()));
         QUEUE.remove(p.getUUID());
         startAi(p, t, Mode.CASUAL_AI, level, npcName, hook, shownReward);
+        return true;
+    }
+
+    /**
+     * 1.2 (phone tournaments): a friendly match against an AI duelist of that level with no table (played on the phone
+     * duel screen), shown with the duelist's name. The hook is told the result like {@link #startNpcMatch} (no house
+     * reward, no penalty). false = it could not start now (busy or the engine still loading: the player was told why);
+     * when this returns true the hook is always called later (with -2 if the match then could not start).
+     */
+    public static boolean startTournamentAi(ServerPlayer p, String npcName, int level, NpcMatchHook hook) {
+        return startTournamentAi(p, null, npcName, level, hook);
+    }
+
+    /** Same, played at that play table when it is not null (board on the table, result line for the bystanders). */
+    public static boolean startTournamentAi(ServerPlayer p, @Nullable BlockPos table, String npcName, int level, NpcMatchHook hook) {
+        if (BY_PLAYER.containsKey(p.getUUID()) || starting(p.getUUID())) {
+            p.displayClientMessage(Component.translatable("tcgshop.ptcg.challenge.busy_self").withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        if (!engineReady(p)) return false;
+        if (table != null && tableMatch(table) != null) table = null; // taken meanwhile: phone screen instead
+        WAITING.values().removeIf(x -> x.equals(p.getUUID()));
+        QUEUE.remove(p.getUUID());
+        UUID who = p.getUUID();
+        STARTING.put(who, System.currentTimeMillis());
+        startAi(p, table == null ? null : table.immutable(), Mode.CASUAL_AI, level, npcName, (u, outcome) -> {
+            STARTING.remove(who);
+            hook.onEnd(u, outcome);
+        }, 0);
+        return true;
+    }
+
+    /**
+     * 1.2 (phone tournaments): a friendly player-vs-player match (no rating, no penalty, no table) whose result goes to
+     * the hook. false = it could not start now (someone busy or the engine still loading); when this returns true the
+     * hook is always called later (with -2 if the match then could not start).
+     */
+    public static boolean startTournamentPvp(ServerPlayer a, ServerPlayer b, PvpMatchHook hook) {
+        return startTournamentPvp(a, b, null, hook);
+    }
+
+    /** Same, played at that play table when it is not null. */
+    public static boolean startTournamentPvp(ServerPlayer a, ServerPlayer b, @Nullable BlockPos table, PvpMatchHook hook) {
+        if (a == b || BY_PLAYER.containsKey(a.getUUID()) || BY_PLAYER.containsKey(b.getUUID()) || starting(a.getUUID()) || starting(b.getUUID())) return false;
+        if (!engineReady(a) || !engineReady(b)) return false;
+        for (ServerPlayer x : new ServerPlayer[]{a, b}) {
+            WAITING.values().removeIf(u -> u.equals(x.getUUID()));
+            QUEUE.remove(x.getUUID());
+        }
+        if (table != null && tableMatch(table) != null) table = null;
+        UUID ua = a.getUUID(), ub = b.getUUID();
+        long now = System.currentTimeMillis();
+        STARTING.put(ua, now);
+        STARTING.put(ub, now);
+        startPvp(a, b, table == null ? null : table.immutable(), Mode.CHALLENGE, (winner, outcome) -> {
+            STARTING.remove(ua);
+            STARTING.remove(ub);
+            hook.onEnd(winner, outcome);
+        });
         return true;
     }
 
@@ -313,12 +478,17 @@ public final class PtcgDuels {
     }
 
     private static void startPvp(ServerPlayer a, ServerPlayer b, @Nullable BlockPos table, Mode mode) {
+        startPvp(a, b, table, mode, null);
+    }
+
+    private static void startPvp(ServerPlayer a, ServerPlayer b, @Nullable BlockPos table, Mode mode, @Nullable PvpMatchHook hook) {
         deckFor(a, d1 -> {
-            if (d1 == null) { b.displayClientMessage(Component.translatable("tcgshop.ptcg.opp_no_deck", a.getDisplayName()).withStyle(ChatFormatting.RED), false); return; }
+            if (d1 == null) { b.displayClientMessage(Component.translatable("tcgshop.ptcg.opp_no_deck", a.getDisplayName()).withStyle(ChatFormatting.RED), false); firePvp(hook, null, -2); return; }
             deckFor(b, d2 -> {
-                if (d2 == null) { a.displayClientMessage(Component.translatable("tcgshop.ptcg.opp_no_deck", b.getDisplayName()).withStyle(ChatFormatting.RED), false); return; }
-                if (BY_PLAYER.containsKey(a.getUUID()) || BY_PLAYER.containsKey(b.getUUID()) || (table != null && tableMatch(table) != null)) return;
+                if (d2 == null) { a.displayClientMessage(Component.translatable("tcgshop.ptcg.opp_no_deck", b.getDisplayName()).withStyle(ChatFormatting.RED), false); firePvp(hook, null, -2); return; }
+                if (BY_PLAYER.containsKey(a.getUUID()) || BY_PLAYER.containsKey(b.getUUID()) || (table != null && tableMatch(table) != null)) { firePvp(hook, null, -2); return; }
                 Match m = new Match("m" + (++counter), b.serverLevel(), table, mode, 1);
+                m.pvpHook = hook;
                 m.players[0] = a.getUUID();
                 m.names[0] = a.getName().getString();
                 m.players[1] = b.getUUID();
@@ -335,7 +505,7 @@ public final class PtcgDuels {
         MinecraftServer srv = m.world.getServer();
         m.gradedCards[0] = gradedInDeck(m.players[0] == null ? null : srv.getPlayerList().getPlayer(m.players[0]), deck1);
         if (deck2 != null) m.gradedCards[1] = gradedInDeck(m.players[1] == null ? null : srv.getPlayerList().getPlayer(m.players[1]), deck2);
-        for (UUID u : m.players) if (u != null) { BY_PLAYER.put(u, m); QUEUE.remove(u); }
+        for (UUID u : m.players) if (u != null) { BY_PLAYER.put(u, m); QUEUE.remove(u); STARTING.remove(u); }
         m.pending++;
         MinecraftServer server = m.world.getServer();
         PtcgEngine.call(api -> {
@@ -361,6 +531,7 @@ public final class PtcgDuels {
                 return;
             }
             m.started = true;
+            m.startedMs = System.currentTimeMillis();
             m.lastChange = m.world.getGameTime();
             for (UUID u : m.players) {
                 ServerPlayer pl = u == null ? null : server.getPlayerList().getPlayer(u);
@@ -625,7 +796,8 @@ public final class PtcgDuels {
             v.add("gMe", m.gradedCards[i]);
             v.addProperty("penalty", m.penalty[i]);
             v.add("gOpp", m.gradedCards[1 - i]);
-            v.addProperty("reward", m.over && winnerSeat(m) == 0 && m.ai() ? (m.shownReward >= 0 ? m.shownReward : LEVEL_REWARD[m.level]) : 0);
+            v.addProperty("reward", m.over && winnerSeat(m) == 0 && m.ai() ? (m.shownReward >= 0 ? m.shownReward : m.housePrize)
+                    : m.over && !m.ai() && winnerSeat(m) == i ? m.houseBonus : 0); // 1.3: PvP house bonus
             v.addProperty("coinMe", dev.tcgshop.duel.Cosmetics.coinOf(p));
             v.addProperty("board", dev.tcgshop.duel.Cosmetics.boardOf(p));
             ServerPlayer op = m.players[1 - i] == null ? null : server.getPlayerList().getPlayer(m.players[1 - i]);
@@ -650,6 +822,7 @@ public final class PtcgDuels {
         MinecraftServer server = m.world.getServer();
         League lg = League.get(server);
         int ws = w == 0 || w == 1 ? w : -1;
+        boolean hooked = m.hook != null || m.pvpHook != null; // 1.3 (C5): for the match listeners
         if (ws >= 0) {
             int ls = 1 - ws;
             ServerPlayer wp = m.players[ws] == null ? null : server.getPlayerList().getPlayer(m.players[ws]);
@@ -658,6 +831,7 @@ public final class PtcgDuels {
                     m.ratingDelta = lg.record(m.players[ws], m.names[ws], m.players[ls], m.names[ls]);
                     if (wp != null) CardAdvancements.grant(wp, "duel_ranked_win");
                     penalize(server.getPlayerList().getPlayer(m.players[ls]), PVP_PENALTY, m, ls);
+                    if (m.pvpHook == null) payHouseBonus(server, lg, m, ws, wp);
                 }
             } else {
                 boolean humanWon = ws == 0;
@@ -666,11 +840,7 @@ public final class PtcgDuels {
                 else if (humanWon) { lg.entry(m.players[0], m.names[0]).aiWins++; lg.setDirty(); }
                 if (!humanWon && m.mode == Mode.RANKED_AI) penalize(hp, LEVEL_PENALTY[m.level], m, 0);
                 if (humanWon && hp != null) {
-                    if (m.hook == null) { // a hooked NPC match (Wandering Duelist) pays its own stakes
-                        long reward = LEVEL_REWARD[m.level];
-                        CobbleDollarsBridge.add(hp, reward);
-                        hp.displayClientMessage(Component.translatable("tcgshop.duel.reward", PriceService.format(reward)).withStyle(ChatFormatting.GOLD), false);
-                    }
+                    if (m.hook == null) payHousePrize(lg, m, hp); // a hooked NPC match (Wandering Duelist) pays its own stakes
                     CardAdvancements.grant(hp, "duel_house_win");
                     if (m.mode == Mode.RANKED_AI) CardAdvancements.grant(hp, "duel_ranked_win");
                 }
@@ -704,6 +874,72 @@ public final class PtcgDuels {
             m.hook = null;
             fireHook(h, m.players[0], ws == 0 ? 1 : ws == 1 ? 0 : -1);
         }
+        if (m.pvpHook != null) { // 1.2: tournament match between two players
+            PvpMatchHook h = m.pvpHook;
+            m.pvpHook = null;
+            firePvp(h, ws >= 0 ? m.players[ws] : null, ws >= 0 ? 1 : -1);
+        }
+        fireListeners(m, ws, hooked); // 1.3 (C5): official leagues, sponsored PvP
+    }
+
+    /**
+     * 1.3: the level's prize for beating the house (friendly or League vs the AI), for at most HOUSE_PRIZE_DAILY wins
+     * per player and real day (0 = no limit; counted in the League save). Later wins pay nothing and say so.
+     */
+    private static void payHousePrize(League lg, Match m, ServerPlayer hp) {
+        League.Entry e = lg.entry(m.players[0], m.names[0]);
+        long day = realDay();
+        if (e.prizeDay != day) { e.prizeDay = day; e.prizePaid = 0; lg.setDirty(); }
+        if (HOUSE_PRIZE_DAILY > 0 && e.prizePaid >= HOUSE_PRIZE_DAILY) {
+            hp.displayClientMessage(Component.translatable("tcgshop.duel.reward_limit", HOUSE_PRIZE_DAILY).withStyle(ChatFormatting.GRAY), false);
+            return;
+        }
+        long reward = LEVEL_REWARD[m.level];
+        if (reward <= 0) return;
+        e.prizePaid++;
+        lg.setDirty();
+        m.housePrize = reward;
+        CobbleDollarsBridge.add(hp, reward);
+        hp.displayClientMessage(Component.translatable("tcgshop.duel.reward", PriceService.format(reward)).withStyle(ChatFormatting.GOLD), false);
+    }
+
+    /**
+     * 1.3 (C1): the house pays PVP_HOUSE_BONUS to the winner of a League match between two players. Anti-farming: at most
+     * PVP_HOUSE_BONUS_DAILY paid wins per player and real day (UTC), at most PVP_HOUSE_BONUS_PER_OPPONENT of them against
+     * the same opponent, and only when the match reached PVP_HOUSE_BONUS_MIN_TURNS turns and lasted
+     * PVP_HOUSE_BONUS_MIN_MINUTES real minutes (so an instant concede pays nothing). Counted in the League save; needs
+     * the winner online.
+     */
+    private static void payHouseBonus(MinecraftServer server, League lg, Match m, int ws, @Nullable ServerPlayer wp) {
+        if (wp == null || PVP_HOUSE_BONUS <= 0 || PVP_HOUSE_BONUS_DAILY <= 0 || !CobbleDollarsBridge.isAvailable()) return;
+        League.Entry e = lg.entry(m.players[ws], m.names[ws]);
+        UUID opp = m.players[1 - ws];
+        long day = realDay();
+        if (e.bonusDay != day) { e.bonusDay = day; e.bonusWins = 0; e.bonusOpponents.clear(); lg.setDirty(); }
+        if (e.bonusWins >= PVP_HOUSE_BONUS_DAILY) {
+            wp.displayClientMessage(Component.translatable("tcgshop.duel.pvp_bonus.limit", PVP_HOUSE_BONUS_DAILY).withStyle(ChatFormatting.GRAY), false);
+            return;
+        }
+        int vsOpp = 0;
+        for (UUID o : e.bonusOpponents) if (o.equals(opp)) vsOpp++;
+        if (vsOpp >= PVP_HOUSE_BONUS_PER_OPPONENT) {
+            wp.displayClientMessage(Component.translatable("tcgshop.duel.pvp_bonus.same_opponent", PVP_HOUSE_BONUS_PER_OPPONENT).withStyle(ChatFormatting.GRAY), false);
+            return;
+        }
+        int turns = m.views[0] != null && m.views[0].has("turn") ? m.views[0].get("turn").getAsInt() : 0;
+        long minutes = m.startedMs > 0 ? (System.currentTimeMillis() - m.startedMs) / 60_000L : 0;
+        if (turns < PVP_HOUSE_BONUS_MIN_TURNS || minutes < PVP_HOUSE_BONUS_MIN_MINUTES) {
+            wp.displayClientMessage(Component.translatable("tcgshop.duel.pvp_bonus.short", PVP_HOUSE_BONUS_MIN_TURNS, PVP_HOUSE_BONUS_MIN_MINUTES)
+                    .withStyle(ChatFormatting.GRAY), false);
+            return;
+        }
+        e.bonusWins++;
+        if (opp != null) e.bonusOpponents.add(opp);
+        lg.setDirty();
+        m.houseBonus = PVP_HOUSE_BONUS;
+        CobbleDollarsBridge.add(wp, PVP_HOUSE_BONUS);
+        wp.displayClientMessage(Component.translatable("tcgshop.duel.pvp_bonus", PriceService.format(PVP_HOUSE_BONUS),
+                e.bonusWins, PVP_HOUSE_BONUS_DAILY).withStyle(ChatFormatting.GOLD), false);
     }
 
     /** Competitive loss: you lose a bit of money (never more than you have). */
@@ -742,6 +978,11 @@ public final class PtcgDuels {
             m.hook = null;
             fireHook(h, m.players[0], m.started ? -1 : -2);
         }
+        if (m.pvpHook != null) {
+            PvpMatchHook h = m.pvpHook;
+            m.pvpHook = null;
+            firePvp(h, null, m.started ? -1 : -2);
+        }
         MATCHES.remove(m.id);
         for (UUID u : m.players) if (u != null) BY_PLAYER.remove(u, m);
         if (m.table != null && m.world.getBlockEntity(m.table) instanceof DecorBlocks.DecorEntity be) {
@@ -766,7 +1007,10 @@ public final class PtcgDuels {
                 startPvp(a, b, null, Mode.QUEUE_PVP);
             }
         }
-        if (MATCHES.isEmpty()) return;
+        if (MATCHES.isEmpty()) {
+            if (server.getTickCount() % 200 == 0) PtcgEngine.unloadIfIdle(); // 1.4.0 (O, B6): free an idle GraalJS engine
+            return;
+        }
         for (Match m : new ArrayList<>(MATCHES.values())) {
             long now = m.world.getGameTime();
             if (!m.started) continue;

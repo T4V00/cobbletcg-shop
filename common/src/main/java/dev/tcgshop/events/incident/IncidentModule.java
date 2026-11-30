@@ -95,6 +95,44 @@ public final class IncidentModule {
         return n;
     }
 
+    /** 1.3.5 (F2): where the floor-mess incidents counted by {@link #floorDirt} are (loaded chunks only), for the cleaning robot. */
+    public static List<BlockPos> floorDirtSpots(ServerLevel w, ShopZones.Zone z) {
+        List<BlockPos> out = new ArrayList<>();
+        for (BlockEntity be : IncidentPlacer.zoneBlockEntities(w, z)) {
+            if (!(be instanceof IncidentBlockEntity)) continue;
+            BlockState st = be.getBlockState();
+            if (!st.is(TcgBlocks.INCIDENT)) continue;
+            IncidentKind k = st.getValue(IncidentBlock.KIND);
+            if (k == IncidentKind.PUDDLE || k == IncidentKind.DIRT || k == IncidentKind.DROPPINGS || k == IncidentKind.MESS) out.add(be.getBlockPos().immutable());
+        }
+        return out;
+    }
+
+    /**
+     * 1.3.5 (F2): the cleaning robot cleans a floor-mess incident: it counts as fixed (how = "robot", no player, so no
+     * package loot), exactly like the owner's last mop swipe; an orphaned one is simply removed. True = something was removed.
+     */
+    public static boolean fixByRobot(ServerLevel w, BlockPos pos) {
+        BlockState state = w.getBlockState(pos);
+        if (!state.is(TcgBlocks.INCIDENT)) return false;
+        IncidentKind kind = state.getValue(IncidentBlock.KIND);
+        if (kind != IncidentKind.PUDDLE && kind != IncidentKind.DIRT && kind != IncidentKind.DROPPINGS && kind != IncidentKind.MESS) return false;
+        if (!(w.getBlockEntity(pos) instanceof IncidentBlockEntity be) || !be.stillWanted(w)) {
+            removeSilently(w, pos);
+            return true;
+        }
+        EventInstance inst = EventManager.instance(be.eventUid);
+        ShopZones.Zone z = zoneOf(w, be, pos);
+        int index = be.effectIndex;
+        removeSilently(w, pos);
+        if (inst == null || z == null) return true;
+        EventDef def = EventRegistry.get(inst.defId);
+        IncidentEffect eff = effectOf(def, inst, index);
+        if (eff != null) eff.onFixed(w, z, inst, def, index, pos, "robot", null);
+        else if (EventManager.isUnresolved(inst.uid) && IncidentEffect.allIncidentsDone(inst, def)) EventManager.resolve(inst.uid, "robot");
+        return true;
+    }
+
     /** The block disappears some other way (creative, command, wither...): counts as fixed, no reward. */
     static void onBlockGone(ServerLevel w, BlockPos pos, IncidentBlockEntity be) {
         if (silent || be.eventUid < 0 || !EventManager.isUnresolved(be.eventUid)) return;
@@ -120,13 +158,13 @@ public final class IncidentModule {
             return;
         }
         // critique C3: ShopProtection does not cover onUse; only the owner (or an op in creative) fixes or opens
-        if (!z.owner.equals(p.getUUID()) && !(p.isCreative() && p.hasPermissions(2))) {
+        if (!z.canManage(p.getUUID()) && !(p.isCreative() && p.hasPermissions(2))) {
             p.displayClientMessage(Component.translatable("tcgshop.incident.not_owner").withStyle(ChatFormatting.RED), true);
             return;
         }
         IncidentKind kind = state.getValue(IncidentBlock.KIND);
         // the package is the owner's reward: an op does not open it for them (neither takes the loot nor uses up their weekly cap)
-        if (kind == IncidentKind.PACKAGE && !z.owner.equals(p.getUUID())) {
+        if (kind == IncidentKind.PACKAGE && !z.canManage(p.getUUID())) {
             p.displayClientMessage(Component.translatable("tcgshop.incident.not_owner").withStyle(ChatFormatting.RED), true);
             return;
         }

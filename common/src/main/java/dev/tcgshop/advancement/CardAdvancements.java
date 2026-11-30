@@ -103,7 +103,7 @@ public final class CardAdvancements {
         }
         for (long v : VALUE_MILESTONES) if (value >= v) grant(player, "value_" + (v >= 1_000_000 ? "1m" : (v / 1000) + "k"));
 
-        if (binder != null) rewardCompletedSets(player, c, binder); // 1.1: Master Ball + money once per completed set
+        rewardCompletedSets(player, c, binder); // 1.3.5: Master Ball + money once per completed set, from ANY binder open/filing
         if (unique > oldUnique) {
             for (Set<String> set : setCards().values()) {
                 if (!set.isEmpty() && c.credited.containsAll(set)) {
@@ -116,25 +116,66 @@ public final class CardAdvancements {
     }
 
     /**
-     * 1.1: the first time every card of a set is in this General Binder, the player gets the set completion reward
+     * 1.1: the first time every card of a set is in the player's binders, the player gets the set completion reward
      * (EconomyConfig.setCompleteMoney CobbleDollars + setCompleteMasterBalls Cobblemon Master Balls), once per set.
      * Only cards the player got from the game itself count (CardCollection.pulled: packs and NPC gifts), so one set of
      * cards handed from account to account cannot collect the reward on each of them. Money that could not be paid
      * (CobbleDollars missing or refusing) is kept in CardCollection.pendingSetMoney and paid on a later call.
      * Returns the sets rewarded now.
+     *
+     * 1.3.5 fix (once per set, every set): before, only the one General Binder being opened/filed was looked at, Personal
+     * Binder fillings and "deposit all" never checked, and the binder-less credit paths (Personal Binder, set albums)
+     * skipped the check entirely, so after the first set many completions never paid. Now the counts are pooled from every
+     * binder the player owns (all their General Binders, wherever they are, plus the Personal Binders they carry; the
+     * optional {@code binder} is included too) and the check runs on every open, filing, deposit and on join. Each set id
+     * is added to {@link CardCollection#rewardedSets} before paying, so no set can ever pay twice; sets already complete
+     * but never paid in an older save pay on the next check.
      */
-    public static List<String> rewardCompletedSets(ServerPlayer player, CardCollection c, dev.tcgshop.collection.BinderData binder) {
+    public static List<String> rewardCompletedSets(ServerPlayer player, CardCollection c, @org.jetbrains.annotations.Nullable dev.tcgshop.collection.BinderData binder) {
         payPendingSetMoney(player, c);
         List<String> done = new java.util.ArrayList<>();
-        Map<String, Integer> have = rewardCounts(binder, c.pulled);
+        Map<String, Integer> have = null; // built lazily: nothing to count once every set has paid
         for (Map.Entry<String, Set<String>> e : setCards().entrySet()) {
             if (e.getValue().isEmpty() || c.rewardedSets.contains(e.getKey())) continue;
+            if (have == null) have = ownedRewardCounts(player, c, binder);
             if (!isSetComplete(e.getValue(), have)) continue;
-            c.rewardedSets.add(e.getKey());
+            c.rewardedSets.add(e.getKey()); // marked first: never paid twice, whatever happens while paying
             done.add(e.getKey());
             giveSetReward(player, c, e.getKey());
         }
         return done;
+    }
+
+    /** 1.3.5: the set reward check with the player's own data (join, Personal Binder filings...). */
+    public static List<String> rewardCompletedSets(ServerPlayer player) {
+        return rewardCompletedSets(player, dev.tcgshop.collection.CollectionService.playerData(player), null);
+    }
+
+    /**
+     * 1.3.5: reward counts pooled from every binder of the player: all General Binders they own (BinderRegistry, carried
+     * or not), the extra one passed in, and every Personal Binder bound to them that they carry. Same rules as
+     * {@link #rewardCounts}: plain cards and print variants count, graded / damaged slabs and counterfeits don't, and
+     * only ids the player got from the game itself.
+     */
+    public static Map<String, Integer> ownedRewardCounts(ServerPlayer player, CardCollection c, @org.jetbrains.annotations.Nullable dev.tcgshop.collection.BinderData extra) {
+        Map<String, Integer> have = new HashMap<>();
+        List<dev.tcgshop.collection.BinderData> generals = new ArrayList<>(dev.tcgshop.collection.BinderRegistry.get(player.getServer()).ownedBy(player.getUUID()));
+        if (extra != null && generals.stream().noneMatch(d -> d == extra)) generals.add(extra);
+        for (dev.tcgshop.collection.BinderData d : generals)
+            for (Map.Entry<String, Integer> e : rewardCounts(d, c.pulled).entrySet()) have.merge(e.getKey(), e.getValue(), Integer::sum);
+        for (ItemStack st : dev.tcgshop.binder.PersonalBinders.carried(player, null)) {
+            dev.tcgshop.collection.BinderTag tag = st.get(dev.tcgshop.item.TcgItems.BINDER_TAG);
+            if (tag == null || !tag.owner().equals(player.getUUID())) continue;
+            dev.tcgshop.binder.PersonalBinderData d = st.getOrDefault(dev.tcgshop.item.TcgItems.PERSONAL_BINDER_DATA, dev.tcgshop.binder.PersonalBinderData.DEFAULT);
+            for (int i = 0; i < d.slots().size(); i++) {
+                String s = d.slots().get(i);
+                if (s.isEmpty() || s.startsWith("wish:") || !c.pulled.contains(s)) continue;
+                ItemStack sp = d.special(i);
+                if (sp != null && (dev.tcgshop.grading.Grading.isGradedOrDamaged(sp) || dev.tcgshop.lategame.staff.Counterfeits.is(sp))) continue;
+                have.merge(s, 1, Integer::sum);
+            }
+        }
+        return have;
     }
 
     /** 1.1: a card the player got from the game itself (pack pull, NPC gift): it counts for the set completion reward. */
@@ -170,7 +211,8 @@ public final class CardAdvancements {
     public static Map<String, Integer> rewardCounts(dev.tcgshop.collection.BinderData binder, Set<String> pulled) {
         Map<String, Integer> have = new HashMap<>(binder.counts);
         for (dev.tcgshop.collection.BinderData.Special s : binder.specials)
-            if (s.count > 0 && !s.stack.isEmpty() && !dev.tcgshop.grading.Grading.isGraded(s.stack)) have.merge(CardInfo.id(s.stack).toString(), s.count, Integer::sum);
+            if (s.count > 0 && !s.stack.isEmpty() && !dev.tcgshop.grading.Grading.isGradedOrDamaged(s.stack)
+                    && !dev.tcgshop.lategame.staff.Counterfeits.is(s.stack)) have.merge(CardInfo.id(s.stack).toString(), s.count, Integer::sum);
         have.keySet().retainAll(pulled);
         return have;
     }

@@ -52,7 +52,9 @@ public final class NpcLines {
             Map.entry("charm_story_bad", 20), Map.entry("charm_enough", 10), Map.entry("greedy_leave", 30), Map.entry("statue_missing", 20),
             Map.entry("statue_love", 25), Map.entry("statue_more", 20), Map.entry("comment_decor_low", 20), Map.entry("comment_decor_high", 20),
             // 1.1 cleanliness update (tools/gen_lang_12_clean.py)
-            Map.entry("dirty_complain", 16), Map.entry("poop_complain", 16), Map.entry("clean_praise", 12));
+            Map.entry("dirty_complain", 16), Map.entry("poop_complain", 16), Map.entry("clean_praise", 12),
+            // 1.2 janitor (tools/gen_lang_13_staff.py)
+            Map.entry("janitor", 12), Map.entry("janitor_poop", 8), Map.entry("janitor_graffiti", 8), Map.entry("janitor_done", 8));
 
     private NpcLines() {}
 

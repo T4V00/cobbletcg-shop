@@ -54,7 +54,16 @@ public final class PtcgEngine {
     private static Api api;
     private static ClassLoader graalLoader;
     private static volatile boolean ready, failed;
+    /** 1.4.0 (O, B6): true while the engine loaded fine once and was then closed for idleness (not a failure). */
+    private static volatile boolean unloaded;
     private static volatile String error = "";
+    /** 1.4.0 (O, B6): the live GraalHost and its close() (engine thread only), for the idle unloading. */
+    private static Object hostInstance;
+    private static Method hostClose;
+    /** 1.4.0 (O, B6): last time something asked for the engine (preload or call). */
+    private static volatile long lastUse = System.currentTimeMillis();
+    /** 1.4.0 (O, B6): an engine unused this long with no match running is closed (reloaded transparently on next use). */
+    public static final long IDLE_UNLOAD_MS = 5 * 60_000L;
 
     private PtcgEngine() {}
 
@@ -62,11 +71,50 @@ public final class PtcgEngine {
 
     public static boolean failed() { return failed; }
 
+    /**
+     * 1.4.0 (O, B6): the engine was closed by {@link #unloadIfIdle()} after loading successfully. Callers may treat it
+     * as available: every JS call goes through {@link #call}, which reloads it first (a few seconds' delay).
+     */
+    public static boolean unloadedIdle() { return unloaded && !failed; }
+
     public static String error() { return error; }
 
     /** Loads the engine in the background (takes a few seconds the first time). */
     public static CompletableFuture<Boolean> preload() {
+        lastUse = System.currentTimeMillis();
         return CompletableFuture.supplyAsync(PtcgEngine::load, THREAD);
+    }
+
+    /**
+     * 1.4.0 (O, B6): closes the GraalJS context and engine (hundreds of MB of heap) when nothing used it for
+     * {@link #IDLE_UNLOAD_MS}. Called from the server thread only while no match is running (PtcgDuels.MATCHES is
+     * empty); the check is repeated on the engine thread, where every JS call runs, so a call queued in between keeps
+     * it loaded. The next preload()/call() loads it again exactly as on first use (the class loader and the jars on disk
+     * are kept; PtcgCards' card data is plain Java and stays).
+     */
+    public static void unloadIfIdle() {
+        if (!ready || System.currentTimeMillis() - lastUse < IDLE_UNLOAD_MS) return;
+        THREAD.execute(() -> {
+            if (!ready || System.currentTimeMillis() - lastUse < IDLE_UNLOAD_MS) return;
+            unloaded = true;
+            ready = false;
+            api = null;
+            Object h = hostInstance;
+            Method close = hostClose;
+            hostInstance = null;
+            hostClose = null;
+            if (h == null || close == null) return;
+            ClassLoader old = Thread.currentThread().getContextClassLoader();
+            try {
+                Thread.currentThread().setContextClassLoader(graalLoader);
+                close.invoke(h);
+                TcgShop.LOGGER.info("Pokémon TCG engine unloaded after {} idle minutes (it reloads on next use)", IDLE_UNLOAD_MS / 60_000);
+            } catch (Throwable e) {
+                TcgShop.LOGGER.warn("Could not close the idle Pokémon TCG engine", e);
+            } finally {
+                Thread.currentThread().setContextClassLoader(old);
+            }
+        });
     }
 
     private static boolean load() {
@@ -87,6 +135,8 @@ public final class PtcgEngine {
             Method str = host.getMethod("str", String.class, Object[].class);
             Method bool = host.getMethod("bool", String.class, Object[].class);
             Method integer = host.getMethod("integer", String.class, Object[].class);
+            hostInstance = instance;
+            hostClose = host.getMethod("close");
             api = new Api() {
                 @Override public String str(String fn, Object... args) { return (String) invoke(str, instance, fn, args); }
                 @Override public boolean bool(String fn, Object... args) { return (Boolean) invoke(bool, instance, fn, args); }
@@ -94,6 +144,7 @@ public final class PtcgEngine {
             };
             int cards = api.integer("init");
             ready = true;
+            unloaded = false;
             TcgShop.LOGGER.info("Pokémon TCG engine ready: {} cards in {} ms (isolated GraalJS {})", cards, System.currentTimeMillis() - t0, GRAAL_VERSION);
             return true;
         } catch (Throwable e) {
@@ -133,16 +184,35 @@ public final class PtcgEngine {
             index = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
         for (String line : index.split("\\R")) {
-            String name = line.trim();
-            if (name.isEmpty()) continue;
+            String entry = line.trim();
+            if (entry.isEmpty()) continue;
+            // 1.4.0 (O, B6): "name<TAB>size" lines (an older index has just the name)
+            int tab = entry.indexOf('\t');
+            String name = tab < 0 ? entry : entry.substring(0, tab).trim();
+            long size = -1;
+            if (tab >= 0) {
+                try { size = Long.parseLong(entry.substring(tab + 1).trim()); } catch (NumberFormatException ignored) {}
+            }
             Path target = dir.resolve(name);
-            try (InputStream in = PtcgEngine.class.getResourceAsStream("/graal/" + name)) {
-                if (in == null) throw new IllegalStateException("missing graal/" + name);
-                byte[] bytes = in.readAllBytes();
-                if (!Files.isRegularFile(target) || Files.size(target) != bytes.length) {
-                    Path tmp = dir.resolve(name + ".tmp");
-                    Files.write(tmp, bytes);
-                    Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
+            if (size >= 0) {
+                // size known: a copy of that size is reused without reading the jar into memory, otherwise it is stream-copied
+                if (!Files.isRegularFile(target) || Files.size(target) != size) {
+                    try (InputStream in = PtcgEngine.class.getResourceAsStream("/graal/" + name)) {
+                        if (in == null) throw new IllegalStateException("missing graal/" + name);
+                        Path tmp = dir.resolve(name + ".tmp");
+                        Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
+                        Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
+                    }
+                }
+            } else {
+                try (InputStream in = PtcgEngine.class.getResourceAsStream("/graal/" + name)) {
+                    if (in == null) throw new IllegalStateException("missing graal/" + name);
+                    byte[] bytes = in.readAllBytes();
+                    if (!Files.isRegularFile(target) || Files.size(target) != bytes.length) {
+                        Path tmp = dir.resolve(name + ".tmp");
+                        Files.write(tmp, bytes);
+                        Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
+                    }
                 }
             }
             urls.add(target.toUri().toURL());
@@ -164,9 +234,14 @@ public final class PtcgEngine {
 
     /** Runs something with the engine API on its thread. */
     public static <T> CompletableFuture<T> call(Function<Api, T> fn) {
+        lastUse = System.currentTimeMillis();
         return CompletableFuture.supplyAsync(() -> {
             if (!load()) throw new IllegalStateException("TCG engine unavailable: " + error);
-            return fn.apply(api);
+            try {
+                return fn.apply(api);
+            } finally {
+                lastUse = System.currentTimeMillis();
+            }
         }, THREAD);
     }
 

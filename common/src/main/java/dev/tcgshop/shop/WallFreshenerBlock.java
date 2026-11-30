@@ -52,6 +52,7 @@ import org.joml.Vector3f;
  * (and erasing the nearest graffiti) and using one of its {@link #MAX_CHARGES} charges. The item keeps the used charges in
  * its DAMAGE component WITHOUT a max damage, so it is not "damageable": vanilla repair (crafting grid, grindstone, anvil)
  * can't merge two cans into free charges; {@link FreshenerItem} draws the charge bar itself. The deodorant spray refills it. Cheap and long-lasting: the passive way to keep a shop fresh.
+ * 1.2: the shop's fresheners also freshen every smelly customer inside it every 3 s (Cleanliness.deodorizeTick).
  */
 public class WallFreshenerBlock extends BaseEntityBlock {
     public static final MapCodec<WallFreshenerBlock> CODEC = simpleCodec(WallFreshenerBlock::new);
@@ -204,7 +205,7 @@ public class WallFreshenerBlock extends BaseEntityBlock {
             return true;
         }
 
-        private void puffFx(ServerLevel w, BlockState state) {
+        void puffFx(ServerLevel w, BlockState state) {
             if (w.getNearestPlayer(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, 24, false) == null) return;
             Direction f = state.getValue(FACING);
             double x = worldPosition.getX() + 0.5 + f.getStepX() * 0.25, y = worldPosition.getY() + 0.7, zz = worldPosition.getZ() + 0.5 + f.getStepZ() * 0.25;

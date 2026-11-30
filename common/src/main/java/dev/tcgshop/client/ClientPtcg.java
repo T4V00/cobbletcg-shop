@@ -67,6 +67,44 @@ public final class ClientPtcg {
         return energyByType.get(mt.group(1));
     }
 
+    private static Map<String, String> nameByItem;
+    private static JsonObject kindsOf;
+    private static final Map<String, Integer> KINDS = new HashMap<>();
+
+    /**
+     * 1.2 (trade filters): Pokémon (1) / Trainer (2) / Energy (3) of a card item from the last League sync (the player's
+     * pool and the basic energies), or -1 when the client has no game data for it (CardFilter.kindOf guesses then).
+     */
+    public static int kindOfItem(String itemId) {
+        if (league == null) return -1;
+        if (kindsOf != league) {
+            kindsOf = league;
+            KINDS.clear();
+            try {
+                if (league.has("energies")) for (JsonElement e : league.getAsJsonArray("energies"))
+                    if (e.isJsonObject() && e.getAsJsonObject().has("f")) KINDS.put(e.getAsJsonObject().get("f").getAsString(), 3);
+                if (league.has("pool")) for (JsonElement e : league.getAsJsonArray("pool")) {
+                    if (!e.isJsonObject()) continue;
+                    JsonObject o = e.getAsJsonObject();
+                    if (!o.has("f")) continue;
+                    int st = o.has("st") && !o.get("st").isJsonNull() ? o.get("st").getAsInt() : 2;
+                    KINDS.putIfAbsent(o.get("f").getAsString(), st >= 1 && st <= 3 ? st : 2);
+                }
+            } catch (RuntimeException ignored) {
+                // an unexpected shape: no data
+            }
+        }
+        if (KINDS.isEmpty()) return -1;
+        if (nameByItem == null) {
+            itemId(""); // loads itemByName
+            nameByItem = new HashMap<>();
+            if (itemByName != null) for (Map.Entry<String, String> e : itemByName.entrySet()) nameByItem.putIfAbsent(e.getValue(), e.getKey());
+        }
+        String f = nameByItem.get(itemId);
+        Integer k = f == null ? null : KINDS.get(f);
+        return k == null ? -1 : k;
+    }
+
     public static ItemStack stack(String fullName) {
         String id = itemId(fullName);
         ResourceLocation i = id == null ? null : ResourceLocation.tryParse(id);

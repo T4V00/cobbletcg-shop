@@ -136,8 +136,11 @@ public class RegisterScreen extends Screen {
         ctx.drawString(font, Component.translatable("tcgshop.register.balance", Component.literal(PriceService.format(bal)).withStyle(ChatFormatting.GOLD)), x + 12, y + 52, 0xFFDDE3F0, false);
         ctx.drawString(font, Component.translatable("tcgshop.register.wallet", Component.literal(PriceService.format(wal)).withStyle(ChatFormatting.YELLOW)), x + 12, y + 64, 0xFFDDE3F0, false);
         if (z != null) {
-            long wages = (z.cashier() ? dev.tcgshop.shop.ShopServer.CASHIER_WAGE : 0) + (z.ext().getBoolean("cashier2") ? dev.tcgshop.shop.ShopServer.CASHIER_WAGE : 0)
-                    + dev.tcgshop.shop.ShopServer.GUARD_WAGE * Math.max(z.guard() ? 1 : 0, z.ext().getInt("guards"));
+            int cashiers = z.ext().contains("cashiers") ? z.ext().getInt("cashiers") : (z.cashier() ? 1 : 0) + (z.ext().getBoolean("cashier2") ? 1 : 0);
+            long wages = dev.tcgshop.shop.ShopServer.CASHIER_WAGE * cashiers // 1.2: up to 5 cashiers and the janitors
+                    + dev.tcgshop.shop.ShopServer.GUARD_WAGE * Math.max(z.guard() ? 1 : 0, z.ext().getInt("guards"))
+                    + z.ext().getLong("janitor_wage") * z.ext().getInt("janitors");
+            if (z.ext().contains("daily_wages")) wages = z.ext().getLong("daily_wages"); // 1.2: the server's total, raises included
             if (wages > 0) ctx.drawString(font, Ui.ellipsis(Component.translatable("tcgshop.register.wages_hint", PriceService.format(wages)).getString(), w - 24), x + 12, y + 76, 0xFF9A9FB8, false);
         }
         // presets

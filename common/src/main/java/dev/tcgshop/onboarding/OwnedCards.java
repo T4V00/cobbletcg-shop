@@ -59,9 +59,10 @@ public final class OwnedCards {
         }
 
         boolean matches(ItemStack st) {
-            return CardInfo.isCard(st) && !Grading.isGraded(st) && CardInfo.id(st).toString().equals(id)
+            return CardInfo.isCard(st) && !Grading.isGraded(st) && !Grading.isDamaged(st) && CardInfo.id(st).toString().equals(id)
                     && PrintVariant.of(st).key.equals(variant)
-                    && !dev.tcgshop.entity.CollectorTheft.isStolen(st); // 1.0 beta 3: a stolen card is never sold to a collector
+                    && !dev.tcgshop.entity.CollectorTheft.isStolen(st) // 1.0 beta 3: a stolen card is never sold to a collector
+                    && !dev.tcgshop.lategame.staff.Counterfeits.is(st); // 1.3: nor a counterfeit
         }
     }
 
@@ -73,7 +74,8 @@ public final class OwnedCards {
         Map<String, Owned> out = new LinkedHashMap<>();
         for (int i = 0; i < 36; i++) {
             ItemStack st = p.getInventory().getItem(i);
-            if (!CardInfo.isCard(st) || Grading.isGraded(st) || dev.tcgshop.entity.CollectorTheft.isStolen(st)) continue;
+            if (!CardInfo.isCard(st) || Grading.isGraded(st) || Grading.isDamaged(st) || dev.tcgshop.entity.CollectorTheft.isStolen(st)
+                    || dev.tcgshop.lategame.staff.Counterfeits.is(st)) continue;
             add(out, new Want(CardInfo.id(st).toString(), PrintVariant.of(st).key), st.copyWithCount(1));
         }
         BinderData b = CollectionService.ownedBinder(p);
@@ -87,7 +89,8 @@ public final class OwnedCards {
                 if (s.isEmpty() || s.startsWith("wish:")) continue;
                 ItemStack special = d.special(i);
                 if (special != null) {
-                    if (Grading.isGraded(special) || !CardInfo.isCard(special)) continue;
+                    if (Grading.isGraded(special) || Grading.isDamaged(special) || !CardInfo.isCard(special)
+                            || dev.tcgshop.lategame.staff.Counterfeits.is(special)) continue;
                     add(out, new Want(CardInfo.id(special).toString(), PrintVariant.of(special).key), special.copyWithCount(1));
                 } else {
                     // id from the resolved stack (a legacy pocket id resolves to the current card), so take() can match it
@@ -120,9 +123,10 @@ public final class OwnedCards {
             if (w.matches(st)) return st.split(1);
         }
         if (w.standard()) {
-            int slot = BinderSlots.findInBinder(p, BinderSlots.stackFor(w.id(), 1));
+            BinderSlots.View view = new BinderSlots.View(p); // 1.4.0 (O): one Binder snapshot for find + take
+            int slot = view.find(BinderSlots.stackFor(w.id(), 1));
             if (slot >= 0) {
-                ItemStack got = BinderSlots.take(p, slot, 1);
+                ItemStack got = view.take(slot, 1);
                 if (!got.isEmpty()) {
                     BinderSlots.sync(p);
                     return got;

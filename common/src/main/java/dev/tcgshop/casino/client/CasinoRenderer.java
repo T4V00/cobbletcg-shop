@@ -42,6 +42,8 @@ public class CasinoRenderer implements BlockEntityRenderer<CasinoBlockEntity> {
     @Override
     public void render(CasinoBlockEntity be, float tickDelta, PoseStack m, MultiBufferSource vcp, int light, int overlay) {
         if (be.getLevel() == null || !(be.getBlockState().getBlock() instanceof CasinoMachineBlock b)) return;
+        // 1.4.0 (O): the fortune wheel renders off screen (it reaches above its block): skip it when it is not in view
+        if (b.game == CasinoGame.WHEEL && !dev.tcgshop.client.render.ClientCull.visible(be, CasinoRenderer::cullBox)) return;
         float now = be.getLevel().getGameTime() + tickDelta;
         float since = now - be.animStart;
         m.pushPose();
@@ -55,6 +57,16 @@ public class CasinoRenderer implements BlockEntityRenderer<CasinoBlockEntity> {
             case COIN -> coin(be, m, vcp, light, overlay, since, now);
         }
         m.popPose();
+    }
+
+    /** NeoForge per-renderer frustum box (IBlockEntityRendererExtension#getRenderBoundingBox); unused on Fabric. */
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(CasinoBlockEntity be) {
+        return cullBox(be);
+    }
+
+    /** The machine, the wheel above it and the result text over the wheel. */
+    private static net.minecraft.world.phys.AABB cullBox(CasinoBlockEntity be) {
+        return new net.minecraft.world.phys.AABB(be.getBlockPos()).expandTowards(0, 1, 0).inflate(1);
     }
 
     /** Model rotation of the blockstate (north = 0, then clockwise like "y"). */

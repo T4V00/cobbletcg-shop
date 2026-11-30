@@ -78,8 +78,9 @@ public class BlackMarketEntity extends PathfinderMob implements TcgNpc {
     /** Picks the pack it offers: almost always a normal one; sometimes, one from the locked sets. */
     public void rollOffer() {
         List<Item> normal = new ArrayList<>(), rare = new ArrayList<>();
-        for (ResourceLocation id : BuiltInRegistries.ITEM.keySet())
-            if (CardInfo.NS.equals(id.getNamespace()) && id.getPath().contains("/sealed_")) (PackLock.locked(id) ? rare : normal).add(BuiltInRegistries.ITEM.get(id));
+        List<ResourceLocation> ids = CardPools.sealedIds(); // 1.4.0 (O, B3): cached registry scan, lock applied live
+        List<Item> items = CardPools.sealedItems();
+        for (int i = 0; i < ids.size(); i++) (PackLock.locked(ids.get(i)) ? rare : normal).add(items.get(i));
         double rareChance = dev.tcgshop.EconomyConfig.INSTANCE.blackMarketLockedChance;
         List<Item> pool = !rare.isEmpty() && random.nextDouble() < rareChance ? rare : normal;
         if (pool.isEmpty()) pool = rare;
@@ -140,6 +141,7 @@ public class BlackMarketEntity extends PathfinderMob implements TcgNpc {
             l.add(c);
         }
         d.put("mons", l);
+        dev.tcgshop.shop.ShopServer.flushZones(sp); // 1.4.0 (O, A4-07): a zone sync due this tick goes out before the window opens
         if (Net.INSTANCE.canSend(sp, dev.tcgshop.network.UiPayloads.Open.ID))
             Net.INSTANCE.send(sp, new dev.tcgshop.network.UiPayloads.Open("black_market", d));
         return InteractionResult.SUCCESS;

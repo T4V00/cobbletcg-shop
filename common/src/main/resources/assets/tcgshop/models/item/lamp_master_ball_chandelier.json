@@ -1,0 +1,107 @@
+{
+ "parent": "tcgshop:block/lamp_master_ball_chandelier",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    1.965,
+    0
+   ],
+   "scale": [
+    0.3226,
+    0.3226,
+    0.3226
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    3.786,
+    0
+   ],
+   "scale": [
+    0.129,
+    0.129,
+    0.129
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    1.572,
+    0
+   ],
+   "scale": [
+    0.2581,
+    0.2581,
+    0.2581
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    3.678,
+    0
+   ],
+   "scale": [
+    0.1935,
+    0.1935,
+    0.1935
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    1.258,
+    0
+   ],
+   "scale": [
+    0.2065,
+    0.2065,
+    0.2065
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    225,
+    0
+   ],
+   "translation": [
+    0,
+    1.258,
+    0
+   ],
+   "scale": [
+    0.2065,
+    0.2065,
+    0.2065
+   ]
+  }
+ }
+}

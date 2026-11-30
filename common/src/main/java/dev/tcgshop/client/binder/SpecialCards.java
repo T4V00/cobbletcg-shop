@@ -17,8 +17,9 @@ public final class SpecialCards {
     /** Small corner tag on the card face: the grade, or a diamond for a print variant. */
     public static void badge(GuiGraphics ctx, Font tr, ItemStack st, int x, int y, int w) {
         int g = Grading.grade(st);
-        String s = g > 0 ? Grading.format(g) : "◆";
-        int color = g > 0 ? Grading.color(g) : 0xFF7FE3FF;
+        boolean dmg = Grading.isDamaged(st); // 1.2: partially damaged (cracked slab)
+        String s = g > 0 ? Grading.format(g) : dmg ? "✕" : "◆";
+        int color = g > 0 ? Grading.color(g) : dmg ? 0xFFFF5A5A : 0xFF7FE3FF;
         int tw = tr.width(s) + 3;
         var m = ctx.pose();
         m.pushPose();
@@ -37,6 +38,8 @@ public final class SpecialCards {
         if (v != PrintVariant.STANDARD) out.add(v.displayName().copy().withStyle(ChatFormatting.AQUA));
         int g = Grading.grade(st);
         if (g > 0) out.add(Component.translatable("tcgshop.binder.special.grade", Grading.format(g)).withColor(Grading.color(g) & 0xFFFFFF));
+        int dmg = Grading.damagedFrom(st);
+        if (dmg > 0) out.add(Component.translatable("tcgshop.damaged.tooltip", Grading.format(dmg)).withStyle(ChatFormatting.RED));
         return out;
     }
 }

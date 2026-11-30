@@ -38,6 +38,23 @@ public final class PhoneAppsClient {
             return "loan_offer".equals(kind);
         }
 
+        /** 1.2: an employee asking for a raise (Accept / Decline / Counter-offer). */
+        public boolean raiseRequest() {
+            return dev.tcgshop.shop.StaffRaises.KIND.equals(kind);
+        }
+
+        /** 1.2: raise request status: "" pending, else StaffRaises.ST_* ("expired" also once its last day has passed). */
+        public String raiseState() {
+            if (!raiseRequest()) return "";
+            String st = extra.getString("st");
+            return st.isEmpty() && PhoneAppsClient.day > extra.getLong("exp") ? "expired" : st;
+        }
+
+        /** 1.2: an offer or request still waiting for an answer (kept by «Clear read», delete asks twice). */
+        public boolean pendingAnswer() {
+            return loanOffer() && offerState().isEmpty() || raiseRequest() && raiseState().isEmpty();
+        }
+
         /** Loan offer status: "" pending, "accepted", "declined", "expired". */
         public String offerState() {
             if (!loanOffer()) return "";
@@ -58,6 +75,8 @@ public final class PhoneAppsClient {
     public static long day;
     /** 1.1: last Ranking sync (see dev.tcgshop.phone.Ranking); null until it arrives. */
     public static CompoundTag ranking;
+    /** 1.2: last Tournaments app sync (dev.tcgshop.social.Tournaments.build) and the host's prize card candidates; null until they arrive. */
+    public static @Nullable CompoundTag tourney, tourneyCards;
     /** Last loans sync (see Loans.sync); empty until it arrives. */
     public static CompoundTag loans = new CompoundTag();
     /** Last Stats sync (see PhoneStats.build), or null. */
@@ -75,6 +94,12 @@ public final class PhoneAppsClient {
         day = 0;
         loans = new CompoundTag();
         stats = null;
+        tourney = null;
+        tourneyCards = null;
+        dev.tcgshop.lategame.empire.client.EmpireClient.reset(); // 1.3
+        dev.tcgshop.lategame.park.client.ParkClient.reset(); // 1.3 (C7)
+        dev.tcgshop.lategame.LateGame.resetClient();
+        dev.tcgshop.lategame.nobility.client.NobleClient.reset(); // 1.3 (C2): badge lines above names
         joinNoticeShown = false;
         lastStatsRequest = 0;
     }
@@ -131,6 +156,14 @@ public final class PhoneAppsClient {
             }
             case "box_ask" -> Minecraft.getInstance().setScreen(new dev.tcgshop.client.screen.BoxGlovesScreen(d)); // 1.1: Box-Opening Gloves
             case "ranking" -> ranking = d; // 1.1: Ranking app
+            case "sales_history" -> SalesHistoryPanel.accept(d); // 1.3.5 (F4): Shop app > History page
+            case "tourney" -> tourney = d; // 1.2: Tournaments app
+            case "tourney_cards" -> tourneyCards = d;
+            case "empire" -> dev.tcgshop.lategame.empire.client.EmpireClient.accept(d); // 1.3: Empire app (late game)
+            case "emp_sys" -> dev.tcgshop.lategame.empire.client.EmpireClient.acceptSystem(d); // 1.4.0 (O): one open system refreshed
+            case "park" -> dev.tcgshop.lategame.park.client.ParkClient.accept(d); // 1.3 (C7): Park app (theme park)
+            case "lategame" -> dev.tcgshop.lategame.LateGame.acceptInfo(d); // 1.3: server values for the hall / size tooltips
+            case "nobles" -> dev.tcgshop.lategame.nobility.client.NobleClient.accept(d); // 1.3 (C2): noble titles / prestige / milestone badges
             case "notice" -> {
                 PhoneNotices.Kind kind = switch (d.getString("kind")) {
                     case "success" -> PhoneNotices.Kind.SUCCESS;
@@ -242,6 +275,9 @@ public final class PhoneAppsClient {
 
     /** 1.1: asks the Wholesaler for the Diamond loan (arrives as an offer message). */
     public static void requestDiamondLoan() { act("loan_diamond", null); }
+
+    /** 1.2: answers a staff raise request: action = "accept", "decline" or "counter". */
+    public static void answerRaise(long id, String action) { act("raise_" + action, d -> d.putLong("id", id)); }
 
     public static void declineLoan(long id) { act("loan_decline", d -> d.putLong("id", id)); }
 

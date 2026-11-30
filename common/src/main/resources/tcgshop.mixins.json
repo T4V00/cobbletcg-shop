@@ -5,6 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "MobEntityAccessor",
+    "MobTargetMixin",
+    "MobTargetOverrideMixin",
+    "LivingEntityNpcMixin",
     "PlayerAdvancementTrackerMixin",
     "ServerPlayerDeathMixin"
   ],
@@ -18,6 +21,9 @@
     "client.PlayerEntityRendererInvoker",
     "client.InteractWheelMixin",
     "client.ItemRendererMixin",
-    "client.DrawContextMixin"
+    "client.DrawContextMixin",
+    "client.BufferSourceAccessor",
+    "client.LevelRendererAccessor",
+    "client.LevelRendererMixin"
   ]
 }

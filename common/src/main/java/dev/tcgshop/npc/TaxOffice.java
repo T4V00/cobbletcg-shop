@@ -327,6 +327,7 @@ public final class TaxOffice extends SavedData {
         d.putInt("interval", NpcConfig.INSTANCE.taxIntervalDays);
         d.putLong("daysLeft", Math.max(0, e.dueSince + NpcConfig.INSTANCE.taxGraceDays - today(server)));
         d.putLong("binder", binderCards(p));
+        dev.tcgshop.shop.ShopServer.flushZones(p); // 1.4.0 (O, A4-07): a zone sync due this tick goes out before the window opens
         var payload = new dev.tcgshop.network.UiPayloads.Open("mayor", d);
         if (Net.INSTANCE.canSend(p, payload.type())) Net.INSTANCE.send(p, payload);
     }
