@@ -72,14 +72,30 @@ public final class ShopServer {
         minPack = c.minPackPrice;
         minBox = c.minBoxPrice;
         minCard = c.minCardPrice;
+        PENDING_FIXED.clear();
         for (Map.Entry<String, Long> e : c.itemPrices.entrySet()) {
             ResourceLocation id = ResourceLocation.tryParse(e.getKey());
-            if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
-                dev.tcgshop.TcgShop.LOGGER.warn("tcgshop-economy.json: unknown item {}", e.getKey());
+            if (id == null) {
+                dev.tcgshop.TcgShop.LOGGER.warn("tcgshop-economy.json: invalid item id {}", e.getKey());
                 continue;
             }
-            FIXED.put(BuiltInRegistries.ITEM.get(id), dev.tcgshop.lategame.difficulty.Difficulty.cost(e.getValue()));
+            long price = dev.tcgshop.lategame.difficulty.Difficulty.cost(e.getValue());
+            // 1.4.1: the file is first read during registration, before other mods' items exist; those prices are
+            // applied when the server starts (resolvePendingPrices) instead of being dropped as "unknown item"
+            if (!BuiltInRegistries.ITEM.containsKey(id)) PENDING_FIXED.put(id, price);
+            else FIXED.put(BuiltInRegistries.ITEM.get(id), price);
         }
+    }
+
+    /** Fixed prices whose item was not registered yet when the economy file was read (another mod's item). */
+    private static final Map<ResourceLocation, Long> PENDING_FIXED = new java.util.LinkedHashMap<>();
+
+    private static void resolvePendingPrices() {
+        for (Map.Entry<ResourceLocation, Long> e : PENDING_FIXED.entrySet()) {
+            if (BuiltInRegistries.ITEM.containsKey(e.getKey())) FIXED.put(BuiltInRegistries.ITEM.get(e.getKey()), e.getValue());
+            else dev.tcgshop.TcgShop.LOGGER.warn("tcgshop-economy.json: unknown item {}", e.getKey());
+        }
+        PENDING_FIXED.clear();
     }
 
     private ShopServer() {}
@@ -88,6 +104,7 @@ public final class ShopServer {
         // 1.4.0 (O, A4-07): the coalesced zone syncs go out at the end of each server tick. Registered when the server has
         // started, so it runs after every TICK_END listener registered during mod init (their syncs leave the same tick)
         dev.masterball.api.platform.event.ServerEvents.STARTED.register(server -> {
+            resolvePendingPrices(); // 1.4.1
             if (zoneFlushRegistered) return;
             zoneFlushRegistered = true;
             dev.masterball.api.platform.event.ServerEvents.TICK_END.register(ShopServer::flushZones);

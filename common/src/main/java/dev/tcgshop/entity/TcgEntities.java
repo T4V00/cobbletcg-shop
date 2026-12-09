@@ -7,6 +7,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.monster.Monster;
@@ -97,29 +99,43 @@ public final class TcgEntities {
 
     private TcgEntities() {}
 
+    /** Every entity with attributes and how to build them; each builder is created only when the consumer asks for it. */
+    public static void registerAttributes(AttributeSink sink) {
+        sink.accept(SCALPER, ScalperEntity.createAttributes());
+        sink.accept(WHOLESALER, WholesalerEntity.createAttributes());
+        sink.accept(TRADER, TraderEntity.createAttributes());
+        sink.accept(CUSTOMER, CustomerEntity.createAttributes());
+        sink.accept(EMPLOYEE, EmployeeEntity.createAttributes());
+        sink.accept(BEGGAR, BeggarEntity.createAttributes());
+        sink.accept(BLACK_MARKET, BlackMarketEntity.createAttributes());
+        sink.accept(FURNITURE_SELLER, FurnitureSellerEntity.createAttributes());
+        sink.accept(UNIQUE_COLLECTOR, UniqueCollectorEntity.createAttributes());
+        sink.accept(RIVAL, RivalTaunterEntity.createAttributes());
+        sink.accept(WANDERING_DUELIST, WanderingDuelistEntity.createAttributes());
+        sink.accept(MAYOR, MayorEntity.createAttributes());
+        sink.accept(ENGINEER, EngineerEntity.createAttributes());
+        sink.accept(JANITOR, JanitorEntity.createAttributes()); // 1.2
+        sink.accept(LATE_STAFF, dev.tcgshop.lategame.staff.LateStaffEntity.createAttributes()); // 1.3 (C4b)
+        sink.accept(PARK_NPC, dev.tcgshop.lategame.park.ParkNpcEntity.createAttributes()); // 1.3 (C7)
+    }
+
+    @FunctionalInterface
+    public interface AttributeSink {
+        <T extends LivingEntity> void accept(EntityType<T> type, AttributeSupplier.Builder builder);
+    }
+
+
     public static void init() {
-        Platform.INSTANCE.entityAttributes(SCALPER, ScalperEntity.createAttributes());
+        // 1.4.1: on NeoForge the attributes are built later, in EntityAttributeCreationEvent (TcgShopNeoForge): building
+        // them here, inside a RegisterEvent, reads attributes that other mods add to every mob before they are bound
+        // (e.g. Eternal Starlight in All the Mons -> "Trying to access unbound value" crash at startup)
+        if (!"neoforge".equals(Platform.INSTANCE.loader())) registerAttributes(Platform.INSTANCE::entityAttributes);
         // 1.1: never on a shop's roof
         Platform.INSTANCE.spawnPlacement(SCALPER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (type, level, reason, pos, random) -> Monster.checkMonsterSpawnRules(type, level, reason, pos, random)
                         && !dev.tcgshop.shop.ShopZones.isShopRoof(level.getLevel(), pos));
         // uncommon: spawns at night or in dark areas of the Overworld
         Platform.INSTANCE.addSpawn(Platform.BiomeFilter.overworld(), MobCategory.MONSTER, SCALPER, 3, 1, 1);
-        Platform.INSTANCE.entityAttributes(WHOLESALER, WholesalerEntity.createAttributes());
-        Platform.INSTANCE.entityAttributes(TRADER, TraderEntity.createAttributes());
-        Platform.INSTANCE.entityAttributes(CUSTOMER, CustomerEntity.createAttributes());
-        Platform.INSTANCE.entityAttributes(EMPLOYEE, EmployeeEntity.createAttributes());
-        Platform.INSTANCE.entityAttributes(BEGGAR, BeggarEntity.createAttributes());
-        Platform.INSTANCE.entityAttributes(BLACK_MARKET, BlackMarketEntity.createAttributes());
-        Platform.INSTANCE.entityAttributes(FURNITURE_SELLER, FurnitureSellerEntity.createAttributes());
-        Platform.INSTANCE.entityAttributes(UNIQUE_COLLECTOR, UniqueCollectorEntity.createAttributes());
-        Platform.INSTANCE.entityAttributes(RIVAL, RivalTaunterEntity.createAttributes());
-        Platform.INSTANCE.entityAttributes(WANDERING_DUELIST, WanderingDuelistEntity.createAttributes());
-        Platform.INSTANCE.entityAttributes(MAYOR, MayorEntity.createAttributes());
-        Platform.INSTANCE.entityAttributes(ENGINEER, EngineerEntity.createAttributes());
-        Platform.INSTANCE.entityAttributes(JANITOR, JanitorEntity.createAttributes()); // 1.2
-        Platform.INSTANCE.entityAttributes(LATE_STAFF, dev.tcgshop.lategame.staff.LateStaffEntity.createAttributes()); // 1.3 (C4b)
-        Platform.INSTANCE.entityAttributes(PARK_NPC, dev.tcgshop.lategame.park.ParkNpcEntity.createAttributes()); // 1.3 (C7)
         ServerEvents.LEVEL_TICK_END.register(EngineerEntity::spawner); // 1.1: CREATive Engineer visits (Create installed only)
         // Furniture seller: visits players who have a shop (phase 10500 of every half day)
         ServerEvents.LEVEL_TICK_END.register(FurnitureSellerEntity::spawner);

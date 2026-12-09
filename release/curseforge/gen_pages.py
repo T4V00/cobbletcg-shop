@@ -17,10 +17,10 @@ GH_API = 'https://github.com/T4V00/masterball-api'
 GH_REL = GH_MOD + '/releases/tag/v1.4.0'
 
 PROJ = {
-    ('mod', 'fabric'): dict(name='MasterBall Traders Co.', slug='masterball-traders-co',
+    ('mod', 'fabric'): dict(name='MasterBall Traders Co. (Fabric)', slug='masterball-traders-co',
                             logo='https://media.forgecdn.net/avatars/2233/941/639310067206628415.png'),
-    ('api', 'fabric'): dict(name='MasterBall Traders API', slug='masterball-traders-api',
-                            logo='https://media.forgecdn.net/avatars/2232/960/639309770159236549.png'),
+    ('api', 'fabric'): dict(name='MasterBall Traders API (Fabric)', slug='masterball-traders-api-fabric',
+                            logo='https://media.forgecdn.net/avatars/2277/402/639321921493453516.png'),
     ('mod', 'neoforge'): dict(name='MasterBall Traders Co. (NeoForge)', slug='masterball-traders-co-neoforge',
                               logo='https://media.forgecdn.net/avatars/2247/513/639314019396527279.png'),
     ('api', 'neoforge'): dict(name='MasterBall Traders API (NeoForge)', slug='masterball-traders-api-neoforge',

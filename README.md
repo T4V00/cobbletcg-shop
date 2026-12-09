@@ -16,7 +16,7 @@ Run your own Pokémon TCG card shop, open packs with animations, trade with NPCs
 
 | Loader | MasterBall Traders Co. | MasterBall Traders API |
 |---|---|---|
-| Fabric 1.21.1 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-co) | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-api) |
+| Fabric 1.21.1 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-co) | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-api-fabric) |
 | NeoForge 1.21.1 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-co-neoforge) | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-api-neoforge) |
 
 All jars are also on the [GitHub releases](https://github.com/T4V00/cobbletcg-shop/releases). **Issues and suggestions:** [GitHub Issues](https://github.com/T4V00/cobbletcg-shop/issues)
@@ -27,11 +27,11 @@ All jars are also on the [GitHub releases](https://github.com/T4V00/cobbletcg-sh
 
 | | Dependency | Why |
 |---|---|---|
-| **Required** | MasterBall Traders API 0.3.0+ (same loader) | Cards, packs, rarities, print variants and card images (downloaded automatically on first launch). |
+| **Required** | MasterBall Traders API 0.4.0+ (same loader; 0.4.1 recommended) | Cards, packs, rarities, print variants and card images (downloaded automatically on first launch). |
 | **Incompatible** | ScalperTCG | Replaced by the API. Remove it: its cards in your worlds are converted, and its placed albums are emptied into barrels. |
 | **Required** | CobbleDollars | The whole economy (buying, selling, wages, rewards) uses CobbleDollars. |
 | **Required** | Fabric: Fabric API + Fabric Loader 0.18.4+ · NeoForge: NeoForge 21.1+ · Java 21 | |
-| Recommended | Cobblemon 1.7+ | Pokémon battles against thieves and Scalpers, the black-market dealer, Pokémon titles. |
+| **Required** (since 1.4.1) | Cobblemon 1.7+ | Pokémon battles against thieves and Scalpers, the black-market dealer, Pokémon titles. |
 | Optional | Pokeblocks | Pokédolls as decoration and stock. |
 
 Install the mods on the server and on every client. The resource packs are only needed on the client.
@@ -39,7 +39,7 @@ Install the mods on the server and on every client. The resource packs are only 
 ## Installation
 
 1. Create a Fabric 1.21.1 profile (Fabric Loader 0.18.4+) or a NeoForge 1.21.1 profile (NeoForge 21.1+).
-2. Put MasterBall Traders API (same loader), Fabric API (Fabric only), CobbleDollars, MasterBall Traders Co. (and ideally Cobblemon) in `mods/`.
+2. Put MasterBall Traders API (same loader), Fabric API (Fabric only), Cobblemon, CobbleDollars and MasterBall Traders Co. in `mods/`.
 3. Start the game once: the card images download on the title screen (or point `imageFolder` in `config/masterball-api.json` to a folder of images).
 4. Start the game. The config files are created the first time it runs (see below).
 

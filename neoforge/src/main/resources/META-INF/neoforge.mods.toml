@@ -40,14 +40,14 @@ side = "BOTH"
 
 [[dependencies.tcgshop]]
 modId = "cobblemon"
-type = "optional"
+type = "required"
 versionRange = "[0,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.tcgshop]]
 modId = "cobbledollars"
-type = "optional"
+type = "required"
 versionRange = "[0,)"
 ordering = "NONE"
 side = "BOTH"
