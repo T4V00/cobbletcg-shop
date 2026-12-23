@@ -6,11 +6,9 @@
 
 ## ⚠️ You need MasterBall Traders API 1.2.2
 
-The mod does not start without it. **If your launcher can't download the API, click your loader and the file downloads at once.** Then put it in your `mods` folder.
+The mod does not start without it. Get the file for your loader and put it in your `mods` folder.
 
-# 👉 [DOWNLOAD for Fabric](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar)
-
-# 👉 [DOWNLOAD for NeoForge](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar)
+**👉 [GET THE API ON MODRINTH](https://modrinth.com/mod/masterball-traders-api)**
 
 ## 📚 Documentation
 

@@ -122,6 +122,16 @@ Source code: [GitHub](https://github.com/T4V00/masterball-api)
 *Fan-made project, not affiliated with or endorsed by Nintendo, The Pokémon Company, Game Freak, Creatures or TCGplayer.*
 '''
 w=lambda p,t:open(p,'w',encoding='utf-8',newline='\n').write(t)
+# Modrinth does not allow direct file links in a description, so there the API links to its own page.
+MR='https://modrinth.com/mod/masterball-traders-api'
+def mr(t):
+    t=t.replace(warn,f'''## ⚠️ You need MasterBall Traders API 1.2.2
+
+The mod does not start without it. Get the file for your loader and put it in your `mods` folder.
+
+**👉 [GET THE API ON MODRINTH]({MR})**''')
+    return t
+mod=mr(mod); i=api.index('## Direct downloads'); api=api[:i]+api[api.index('## What it has'):]
 w('release/modrinth/mod.md',mod); w('release/modrinth/api.md',api)
 CFM='https://www.curseforge.com/minecraft/mc-mods/'
 tab=lambda m:f'''| Loader | The mod | The API (required) |

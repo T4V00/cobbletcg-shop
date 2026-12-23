@@ -2,14 +2,6 @@
 
 **The Pokémon TCG card library behind [MasterBall Traders Co.](https://modrinth.com/mod/masterball-traders-co)** On its own it only adds the card and pack items.
 
-## Direct downloads (1.2.2)
-
-If your launcher can't download it, click your loader and the file downloads at once. Then put it in your `mods` folder.
-
-# 👉 [DOWNLOAD for Fabric](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar)
-
-# 👉 [DOWNLOAD for NeoForge](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar)
-
 ## What it has
 
 - **26,000+ cards from 221 sets**, from Base Set to today, plus TCG Pocket cards as collectibles.
