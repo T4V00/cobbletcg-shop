@@ -18,7 +18,7 @@ GH_REL = GH_MOD + '/releases/tag/v2.7.0'
 GH_API_REL = GH_API + '/releases/tag/v1.2.2'
 # CurseForge has not approved any Fabric API file yet: the Fabric pages show a big notice with the GitHub download
 FABRIC_API_PENDING = True
-DOCS = GH_MOD + '/blob/main/docs/'
+DOCS = 'https://t4v00.github.io/cobbletcg-shop/'
 API_JAR = {'fabric': GH_API + '/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar',
            'neoforge': GH_API + '/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar'}
 MOD_JAR = {'fabric': GH_MOD + '/releases/download/v2.7.0/masterball-traders-2.7.0.jar',
@@ -103,10 +103,10 @@ def api_notice(loader):
 
 
 def docs_row():
-    pages = [('📥 Install', 'INSTALL.md'), ('🚀 Getting started', 'GETTING_STARTED.md'), ('📖 Guides', 'GUIDES.md'), ('🎒 Items', 'ITEMS.md'),
-             ('🏆 Progression', 'PROGRESSION.md'), ('📞 Story, no spoilers', 'STORY.md'), ('🚨 Story with spoilers', 'STORY_SPOILERS.md'),
-             ('❓ Questions and answers', 'FAQ.md'), ('⚙️ Config and commands', 'CONFIG_AND_COMMANDS.md')]
-    return center(' &nbsp;·&nbsp; '.join(f'<a href="{DOCS}{f}"><strong>{t}</strong></a>' for t, f in pages))
+    pages = [('📥 Install', 'install.html'), ('🚀 Getting started', 'getting-started.html'), ('📖 Guides', 'index.html#guides'), ('🎒 Items', 'items.html'),
+             ('🏆 Progression', 'progression.html'), ('📞 Story, no spoilers', 'story.html'), ('🚨 Story with spoilers', 'story-spoilers.html'),
+             ('❓ Questions and answers', 'faq.html'), ('⚙️ Config and commands', 'config.html')]
+    return center(f'<h1>👉 <a href="{DOCS}">OPEN THE DOCUMENTATION WEBSITE</a></h1><p>Every item, guide, objective and answer, with search.</p>') + center(' &nbsp;·&nbsp; '.join(f'<a href="{DOCS}{f}"><strong>{t}</strong></a>' for t, f in pages))
 
 
 def table(rows, head=None):

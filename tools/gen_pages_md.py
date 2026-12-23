@@ -1,9 +1,13 @@
 import re
-D='https://github.com/T4V00/cobbletcg-shop/blob/main/docs/'
+D='https://t4v00.github.io/cobbletcg-shop/'
 AF='https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar'
 AN='https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar'
 IMG='https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/'
-docs=f'''**[Install]({D}INSTALL.md)** · **[Getting started]({D}GETTING_STARTED.md)** · **[Guides]({D}GUIDES.md)** · **[Items]({D}ITEMS.md)** · **[Progression]({D}PROGRESSION.md)** · **[Story, no spoilers]({D}STORY.md)** · **[Story with spoilers]({D}STORY_SPOILERS.md)** · **[Questions and answers]({D}FAQ.md)** · **[Config and commands]({D}CONFIG_AND_COMMANDS.md)**'''
+docs=f'''### 👉 [Open the documentation website]({D})
+
+Every item, guide, objective and answer, with search.
+
+**[Install]({D}install.html)** · **[Getting started]({D}getting-started.html)** · **[Guides]({D}index.html#guides)** · **[Items]({D}items.html)** · **[Progression]({D}progression.html)** · **[Story, no spoilers]({D}story.html)** · **[Story with spoilers]({D}story-spoilers.html)** · **[Questions and answers]({D}faq.html)** · **[Config and commands]({D}config.html)**'''
 warn=f'''## ⚠️ You need MasterBall Traders API 1.2.2
 
 The mod does not start without it. **If your launcher can't download the API, click your loader and the file downloads at once.** Then put it in your `mods` folder.
@@ -93,7 +97,9 @@ If your launcher can't download it, click your loader and the file downloads at 
 
 Minecraft 1.21.1, Java 21 and Fabric (with Fabric API) or NeoForge 21.1+. Install the API and the mod **for the same loader**.
 
-Guides and help: {docs}
+## 📚 Documentation
+
+{docs}
 
 Source code: [GitHub](https://github.com/T4V00/masterball-api)
 
@@ -108,7 +114,7 @@ tab=lambda m:f'''| Loader | The mod | The API (required) |
 |---|---|---|
 | **Fabric** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.0/masterball-traders-2.7.0.jar) · [CurseForge]({CFM}masterball-traders-co) | **[⬇ DOWNLOAD]({AF})** · [CurseForge]({CFM}masterball-traders-api-fabric) |
 | **NeoForge** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.0/masterball-traders-neoforge-2.7.0.jar) · [CurseForge]({CFM}masterball-traders-co-neoforge) | **[⬇ DOWNLOAD]({AN})** · [CurseForge]({CFM}masterball-traders-api-neoforge) |'''
-rel=lambda t:t.replace(D,'docs/')
+rel=lambda t:t
 w('README.md',f'''# MasterBall Traders Co.
 
 **Open your own Pokémon card shop in Minecraft.** For Cobblemon worlds, on Fabric and NeoForge 1.21.1. Current version: **2.7.0**.
@@ -142,12 +148,12 @@ Build the [API](https://github.com/T4V00/masterball-api) first, next to this fol
 
 {cred}''')
 r=open('../masterball-api/README.md',encoding='utf-8').read()
-a=r.index('**Download:**'); b=r.index('## Images: where they come from')
+a=r.index("## ⚠️ CurseForge can't download it?"); b=r.index('## Images: where they come from')
 r=r[:a]+f'''## ⚠️ CurseForge can't download it? Click DOWNLOAD
 
 {tab(1)}
 
-The file downloads at once. Put it in your `mods` folder, next to the mod for the same loader. Every version: [GitHub releases](https://github.com/T4V00/masterball-api/releases). Guides and help: [documentation]({D}README.md).
+The file downloads at once. Put it in your `mods` folder, next to the mod for the same loader. Every version: [GitHub releases](https://github.com/T4V00/masterball-api/releases). Guides and help: [documentation]({D}).
 
 ## What it provides
 - **26,000+ cards from 221 sets**, from Base Set to today, plus TCG Pocket cards as collectibles, as items.
@@ -157,6 +163,5 @@ The file downloads at once. Put it in your `mods` folder, next to the mod for th
 - **Old ScalperTCG worlds** are not converted.
 
 '''+r[b:]
-a=r.index('## Publishing the images'); b=r.index('## Data (tools/)'); r=r[:a]+r[b:]
 r=re.sub(r'In this order:\n1\. .*\n2\. .*\n3\. ',"In this order:\n1. `<game>/masterball/art`: official art, if you accepted it.\n2. `<game>/masterball/images`: images downloaded by older versions.\n3. ",r)
 w('../masterball-api/README.md',r)

@@ -6,8 +6,8 @@ The mod does not start without **MasterBall Traders API**. If the CurseForge app
 
 | Loader | The API (required) | The mod |
 |---|---|---|
-| **Fabric** | ## [⬇ DOWNLOAD](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar) | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.0/masterball-traders-2.7.0.jar) |
-| **NeoForge** | ## [⬇ DOWNLOAD](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar) | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.0/masterball-traders-neoforge-2.7.0.jar) |
+| **Fabric** | **[⬇ DOWNLOAD](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar)** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.0/masterball-traders-2.7.0.jar) |
+| **NeoForge** | **[⬇ DOWNLOAD](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar)** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.0/masterball-traders-neoforge-2.7.0.jar) |
 
 Then put the file in your `mods` folder. In the CurseForge app: open your profile, press the **⋮** menu, **Open Folder**, then open `mods`.
 

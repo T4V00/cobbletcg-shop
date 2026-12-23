@@ -1,6 +1,8 @@
 # MasterBall Traders Co. documentation
 
-Everything about version **2.7.0** (Minecraft 1.21.1, Fabric and NeoForge).
+**Read it on the website, with search: [t4v00.github.io/cobbletcg-shop](https://t4v00.github.io/cobbletcg-shop/)**
+
+These files are its source. Everything about version **2.7.0** (Minecraft 1.21.1, Fabric and NeoForge).
 
 | Page | What is in it | Spoilers |
 |---|---|---|
@@ -11,6 +13,10 @@ Everything about version **2.7.0** (Minecraft 1.21.1, Fabric and NeoForge).
 | [Progression](PROGRESSION.md) | The six chapters, every objective and reward | No |
 | [Story, spoiler-free](STORY.md) | What the story is about and how it works | No |
 | [Story with spoilers](STORY_SPOILERS.md) | The whole plot, the final battle and the secret place | **Yes** |
+| [Achievements](ACHIEVEMENTS.md) | Every achievement that is not a secret | No |
+| [People](PEOPLE.md) | Partners, neighbors and visitors | No |
+| [Shop events](EVENTS.md) | What can happen in your shop | No |
+| [The Empire](EMPIRE.md) | Every late-game system | No |
 | [Questions and answers](FAQ.md) | Problems, fixes and common questions | No |
 | [Config and commands](CONFIG_AND_COMMANDS.md) | Every config file, keys and commands | No |
 

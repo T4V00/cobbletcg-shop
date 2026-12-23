@@ -51,5 +51,6 @@ You also need Cobblemon 1.7+, CobbleDollars and, on Fabric, Fabric API. **Back u
 - Furniture, displays and casino games are now sold by the **Furniture Seller**. Call them from the phone.
 - Your shop, money, cards and badges stay. Older worlds are asked whether they want the story.
 
-## Guides
-[Install](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/INSTALL.md) · [Getting started](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/GETTING_STARTED.md) · [Guides](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/GUIDES.md) · [Items](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/ITEMS.md) · [Progression](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/PROGRESSION.md) · [Story](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/STORY.md) · [Questions](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/FAQ.md)
+## 📚 Documentation
+### 👉 [Open the documentation website](https://t4v00.github.io/cobbletcg-shop/)
+Items, guides, progression, story with and without spoilers, and answers.

@@ -15,7 +15,11 @@ The file downloads at once. Put the mod **and** the API, for the same loader, in
 
 ## 📚 Documentation
 
-**[Install](docs/INSTALL.md)** · **[Getting started](docs/GETTING_STARTED.md)** · **[Guides](docs/GUIDES.md)** · **[Items](docs/ITEMS.md)** · **[Progression](docs/PROGRESSION.md)** · **[Story, no spoilers](docs/STORY.md)** · **[Story with spoilers](docs/STORY_SPOILERS.md)** · **[Questions and answers](docs/FAQ.md)** · **[Config and commands](docs/CONFIG_AND_COMMANDS.md)**
+### 👉 [Open the documentation website](https://t4v00.github.io/cobbletcg-shop/)
+
+Every item, guide, objective and answer, with search.
+
+**[Install](https://t4v00.github.io/cobbletcg-shop/install.html)** · **[Getting started](https://t4v00.github.io/cobbletcg-shop/getting-started.html)** · **[Guides](https://t4v00.github.io/cobbletcg-shop/index.html#guides)** · **[Items](https://t4v00.github.io/cobbletcg-shop/items.html)** · **[Progression](https://t4v00.github.io/cobbletcg-shop/progression.html)** · **[Story, no spoilers](https://t4v00.github.io/cobbletcg-shop/story.html)** · **[Story with spoilers](https://t4v00.github.io/cobbletcg-shop/story-spoilers.html)** · **[Questions and answers](https://t4v00.github.io/cobbletcg-shop/faq.html)** · **[Config and commands](https://t4v00.github.io/cobbletcg-shop/config.html)**
 
 ## What you do
 

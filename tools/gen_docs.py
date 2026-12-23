@@ -126,3 +126,70 @@ p.append('''## A good order
 ''')
 (R / 'docs/PROGRESSION.md').write_text('\n'.join(p), encoding='utf-8', newline='\n')
 print('items', len(used), 'left', [i for i in NAMES if i not in used and not HIDE.search(i)])
+
+# ---- reference pages: Empire, shop events, achievements, people
+W_ = lambda f, t: (R / 'docs' / f).write_text(t, encoding='utf-8', newline='\n')
+fee = J(R / 'run/config/tcgshop-lategame.json')['empireUnlockPrices']
+def big(n): return 'Free' if n == 0 else f'{n / 1e9:g} billion' if n >= 1e9 else f'{n / 1e6:g} million'
+o = ['''# The Empire
+
+The **Empire** app is the late game. It opens for good when your ranking capital (wallet, registers, shops, stock and cards) reaches **100 million**.
+
+- You unlock each system once, with the fee shown here. Some systems have their own costs after that.
+- You choose the order. Nothing here is needed to finish the story.
+- Prices are the default ones and can be changed in `config/tcgshop-lategame.json`.
+''']
+for i, v in sorted(fee.items(), key=lambda x: x[1]):
+    n, d, t = (L.get(f'tcgshop.empire.sys.{i}.{s}', '') for s in ('name', 'desc', 'info'))
+    if not n: continue
+    o.append(f'## {n}\n\n**{d}**' + ('' if d.endswith('.') else '.') + f'\n\n**Unlock:** {big(v)}\n\n' + ('' if '%' in t.replace('%%', '') else t.replace('%%', '%')) + '\n')
+park = [k[:-4] for k in L if k.startswith('tcgshop.park.kind.') and k.endswith('.tip')]
+o.append('## Everything for your theme park\n\n| Building | What it is |\n|---|---|\n' + '\n'.join(f'| **{L[k]}** | {L[k + ".tip"]} |' for k in park if '%' not in L[k + '.tip']) + '\n')
+W_('EMPIRE.md', '\n'.join(o))
+ev = {}
+for f in sorted((RES / 'data/tcgshop/tcgshop_events').glob('*.json')):
+    i = pathlib.Path(f).stem; d = J(f); n = L.get(f'tcgshop.event.{i}.name'); t = L.get(f'tcgshop.event.{i}.desc', '')
+    if n: ev.setdefault(d.get('category', 'other'), []).append(f'| **{n}** | {t.replace("%%", "%")} | {d.get("tier", "").capitalize()} |')
+T = {'positive': 'Good news', 'negative': 'Trouble', 'neutral': 'Something different', 'pokemon': 'Pokémon visits'}
+W_('EVENTS.md', '# Shop events\n\nThings that can happen while your shop is open. Some need you to act: look for the message on screen. You can change how often they appear in `config/tcgshop-events.json`.\n\n' + '\n'.join(f'## {T.get(c, c.replace("_", " ").capitalize())}\n\n| Event | What happens | How often |\n|---|---|---|\n' + '\n'.join(v) + '\n' for c, v in ev.items()))
+adv = {}; kids = {}
+for f in (RES / 'data/tcgshop/advancement').rglob('*.json'):
+    i = pathlib.Path(f).relative_to(RES / 'data/tcgshop/advancement').with_suffix('').as_posix(); d = J(f)
+    if 'display' in d: adv[i] = d; kids.setdefault(d.get('parent', '').replace('tcgshop:', ''), []).append(i)
+rows = []
+def walk(i, top):
+    x = adv[i]['display']; t = L.get(x['title'].get('translate', ''), ''); e = L.get(x['description'].get('translate', ''), '').replace('%%', '%')
+    if t and not x.get('hidden'): rows.append((x.get('frame', 'task'), t, e))
+    for k in sorted(kids.get(i, [])): walk(k, top)
+for r in [i for i in adv if not adv[i].get('parent')]: walk(r, r)
+F = {'task': 'Achievements', 'goal': 'Goals', 'challenge': 'Challenges'}
+W_('ACHIEVEMENTS.md', '# Achievements\n\nPress **L** in the game to see your progress. A few secret ones are not on this page.\n\n' + '\n'.join(f'## {F[f]}\n\n| Name | How to get it |\n|---|---|\n' + '\n'.join(f'| **{t}** | {e} |' for g, t, e in rows if g == f and '%' not in e) + '\n' for f in F))
+P = J(RES / 'data/tcgshop/partners/partners.json')['partners']
+o = '# People\n\nWho you can meet. There are no story spoilers on this page.\n\n## Partners\n\nYou choose one early in the story and can change later. They come from the Pokémon world. [How partners work](GUIDES.md#partners).\n'
+for g in ('professor', 'gym_leader', 'champion', 'friend'):
+    o += f'\n### {L[f"tcgshop.partner.groups.{g}"]}\n\n' + ' · '.join(L[f'tcgshop.partner.{p["id"]}'] for p in P if p['group'] == g) + '\n'
+folk = [k for k in L if re.fullmatch(r'tcgshop\.folk\.[a-z]+', k) and k.split('.')[2] in ('farmer fisher miner lumberjack hunter watchman mercenary knight sailor cook medic elder kid traveller bard herbalist postman blacksmith monk photographer beekeeper archaeologist explorer florist storekeeper rancher').split()]
+o += '\n## Neighbors\n\nThey live in villages, walk the roads and move into some of your buildings.\n\n' + ' · '.join(L[k] for k in folk) + '''
+
+## Sellers and visitors
+
+| Who | What they do |
+|---|---|
+| **Mysterious Wholesaler** | Sells stock and buys cards and vanilla items |
+| **Furniture Seller** | Displays, decoration, casino games, statues and building plans |
+| **CREATive Engineer** | Create parts and moving buildings. Needs Create |
+| **Unique Collector** | Offers rare cards |
+| **Mayor** | Collects taxes from Iron shops and up |
+| **Black marketeer** | Sells cards that may be fake |
+| **Wandering Duelist, Challenger, Retired Pro** | Want a card match |
+| **Pack Challenger** | A Pokémon battle for a sealed pack |
+| **Pokémon Trader** | Trades cards and Pokémon |
+| **Card Artist, Kid with a Binder, Card beggar** | Small encounters on the road |
+| **Courier** | Brings your phone orders |
+
+## People who don't like you
+
+See [attackers and raids](GUIDES.md#attackers-and-raids).
+'''
+W_('PEOPLE.md', o)
+print('empire', len(fee), 'events', {k: len(v) for k, v in ev.items()}, 'achievements', len(rows))

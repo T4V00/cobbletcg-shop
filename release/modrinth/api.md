@@ -23,7 +23,13 @@ If your launcher can't download it, click your loader and the file downloads at 
 
 Minecraft 1.21.1, Java 21 and Fabric (with Fabric API) or NeoForge 21.1+. Install the API and the mod **for the same loader**.
 
-Guides and help: **[Install](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/INSTALL.md)** · **[Getting started](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/GETTING_STARTED.md)** · **[Guides](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/GUIDES.md)** · **[Items](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/ITEMS.md)** · **[Progression](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/PROGRESSION.md)** · **[Story, no spoilers](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/STORY.md)** · **[Story with spoilers](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/STORY_SPOILERS.md)** · **[Questions and answers](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/FAQ.md)** · **[Config and commands](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/CONFIG_AND_COMMANDS.md)**
+## 📚 Documentation
+
+### 👉 [Open the documentation website](https://t4v00.github.io/cobbletcg-shop/)
+
+Every item, guide, objective and answer, with search.
+
+**[Install](https://t4v00.github.io/cobbletcg-shop/install.html)** · **[Getting started](https://t4v00.github.io/cobbletcg-shop/getting-started.html)** · **[Guides](https://t4v00.github.io/cobbletcg-shop/index.html#guides)** · **[Items](https://t4v00.github.io/cobbletcg-shop/items.html)** · **[Progression](https://t4v00.github.io/cobbletcg-shop/progression.html)** · **[Story, no spoilers](https://t4v00.github.io/cobbletcg-shop/story.html)** · **[Story with spoilers](https://t4v00.github.io/cobbletcg-shop/story-spoilers.html)** · **[Questions and answers](https://t4v00.github.io/cobbletcg-shop/faq.html)** · **[Config and commands](https://t4v00.github.io/cobbletcg-shop/config.html)**
 
 Source code: [GitHub](https://github.com/T4V00/masterball-api)
 
