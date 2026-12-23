@@ -131,7 +131,7 @@ def shell(cur, title, desc, body, toc=(), wide=False):
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
-<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:image" content="https://t4v00.github.io/cobbletcg-shop/images/town.jpg">
+<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:image" content="https://t4v00.github.io/cobbletcg-shop/images/shop_classic.jpg">
 <link rel="icon" href="icons/general_binder.png"><link rel="stylesheet" href="style.css">
 <script>try{{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script></head>
 <body class="{cur}"><a class="skip" href="#main">Skip to content</a>
@@ -150,7 +150,8 @@ for k, (f, n, i, g, d, src) in enumerate(PAGES):
     pn = ''
     if k: pn += f'<a href="{PAGES[k - 1][0]}.html"><small>Previous</small>{PAGES[k - 1][1]}</a>'
     if k + 1 < len(PAGES) : pn += f'<a class="next" href="{PAGES[k + 1][0]}.html"><small>Next</small>{PAGES[k + 1][1]}</a>'
-    IMG = {'shop': 'village_shop', 'tower': 'tower', 'raids': 'raid', 'buildings': 'town', 'create': 'castle_gate', 'gyms': 'gym', 'cobblemon': 'partners_field'}
+    IMG = {'shop': 'shop_classic', 'items': 'shop_neon', 'cards': 'card_wall', 'getting-started': 'card_stand', 'progression': 'shop_lounge', 'empire': 'black_gold', 'achievements': 'pyramid', 'events': 'village_shop', 'story': 'partners_field', 'tower': 'tower', 'raids': 'raid', 'buildings': 'town', 'create': 'castle_gate', 'gyms': 'gym', 'cobblemon': 'dragon'}
+    IMG = {**IMG, 'grading': 'pyramid', 'late-game': 'shop_lounge', 'packs': 'glass_case', 'market': 'glass_case', 'binders': 'neon_wall'}
     if f in IMG:
         body = body.replace('</div></div>', f'</div></div><img class="shot" src="images/{IMG[f]}.jpg" alt="{html.escape(n)} in the game" loading="lazy">', 1)
     (OUT / f'{f}.html').write_text(shell(f, f'{n} · MasterBall Traders Co.', d, body + f'<div class="pn">{pn}</div>', toc, f in ('items',)), encoding='utf-8', newline='\n')
@@ -159,12 +160,16 @@ for k, (f, n, i, g, d, src) in enumerate(PAGES):
     idx.append([f, '', n, '', tx(parts[0])[:900]])
     for a in range(1, len(parts), 3): idx.append([f, parts[a], n, tx(parts[a + 1]), tx(parts[a + 2])[:6000]])
 cards = lambda g: '<div class="cards">' + ''.join(f'<a href="{f}.html">{ic(i, "big")}<b>{n}</b><span>{d}</span></a>' for f, n, i, gg, d, s in PAGES if gg == g) + '</div>'
-home = f'''<section class="hero"><img src="images/town.jpg" alt="A town built with the mod"><div><p class="kick">Version 2.7.0 · Minecraft 1.21.1 · Fabric and NeoForge</p><h1>Open your own Pokémon card shop</h1><p>The complete guide to MasterBall Traders Co.: items, prices, progression, story and answers.</p><p><a class="btn s" href="getting-started.html"><b>Getting started</b></a> <a class="btn s alt" href="install.html"><b>Install</b></a></p></div></section>
-{BTN}''' + ''.join(f'<h2 id="{slug(g)}">{g}</h2>{cards(g)}' for g in groups) + f'<p class="foot">Fan-made project, not affiliated with Nintendo or The Pokémon Company. Made with the help of Claude (Anthropic). Found a mistake? <a href="{GH}cobbletcg-shop/issues">Tell us on GitHub</a>.</p>'
+GAL = [('card_wall', 'Card walls with prices'), ('glass_case', 'Glass case, stands and pedestal'), ('shop_neon_wide', 'RGB shop'), ('neon_wall', 'RGB card wall'), ('shop_lounge', 'Black and gold lounge'), ('pyramid', 'Card pyramid'), ('black_gold', 'Gallery and slab cabinet'), ('card_stand2', 'Card stands')]
+VID = '''<h2 id="trailer">Trailer</h2><video class="vid" controls preload="none" playsinline poster="images/trailer.jpg" src="trailer.mp4"></video>'''
+gal = '<h2 id="gallery">Shops made with the mod</h2><div class="gal">' + ''.join(f'<a href="images/{a}.jpg"><img src="images/{a}.jpg" alt="{b}" loading="lazy"><span>{b}</span></a>' for a, b in GAL) + '</div><p class="foot">Photos taken in the game with shaders. The card pictures are the optional official art, which the mod only downloads if you accept it.</p>'
+home = f'''<section class="hero"><img src="images/shop_classic.jpg" alt="A decorated card shop with card walls, glass cases and stands"><div><p class="kick">Version 2.7.0 · Minecraft 1.21.1 · Fabric and NeoForge</p><h1>Open your own Pokémon card shop</h1><p>The complete guide to MasterBall Traders Co.: items, prices, progression, story and answers.</p><p><a class="btn s" href="getting-started.html"><b>Getting started</b></a> <a class="btn s alt" href="install.html"><b>Install</b></a></p></div></section>
+{BTN}''' + VID + gal + ''.join(f'<h2 id="{slug(g)}">{g}</h2>{cards(g)}' for g in groups) + f'<p class="foot">Fan-made project, not affiliated with Nintendo or The Pokémon Company. Made with the help of Claude (Anthropic). Found a mistake? <a href="{GH}cobbletcg-shop/issues">Tell us on GitHub</a>.</p>'
 (OUT / 'index.html').write_text(shell('index', 'MasterBall Traders Co. documentation', 'Items, guides, progression, story and answers for the MasterBall Traders Co. Minecraft mod', home, (), True), encoding='utf-8', newline='\n')
 (OUT / 'search.js').write_text('window.IDX=' + json.dumps(idx, ensure_ascii=False, separators=(',', ':')), encoding='utf-8', newline='\n')
 for f in ('style.css', 'app.js'): shutil.copy(R / 'tools/site' / f, OUT)
 for f in (D / 'images').glob('*.jpg'): shutil.copy(f, OUT / 'images')
+shutil.copy(R.parent / 'release-2.7.0/trailer-web.mp4', OUT / 'trailer.mp4')
 (OUT / '.nojekyll').write_text('')
 ids = {p.name: set(re.findall(r'id="([^"]+)"', p.read_text(encoding='utf-8'))) for p in OUT.glob('*.html')}; bad = []
 for p in OUT.glob('*.html'):

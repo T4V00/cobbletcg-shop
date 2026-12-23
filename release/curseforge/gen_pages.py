@@ -109,6 +109,18 @@ def docs_row():
     return center(f'<h1>👉 <a href="{DOCS}">OPEN THE DOCUMENTATION WEBSITE</a></h1><p>Every item, guide, objective and answer, with search.</p>') + center(' &nbsp;·&nbsp; '.join(f'<a href="{DOCS}{f}"><strong>{t}</strong></a>' for t, f in pages))
 
 
+IMG = 'https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/'
+
+
+def trailer():
+    return center(f'<a href="{DOCS}index.html#trailer"><img src="{IMG}trailer.jpg" alt="Watch the trailer" width="720"></a>') + center(f'<strong>🎬 <a href="{DOCS}index.html#trailer">Watch the trailer</a></strong>')
+
+
+def gallery():
+    g = [('shop_classic', 'A warm, classic shop'), ('card_wall', 'Card walls with prices'), ('glass_case', 'Glass case, stands and pedestal'), ('shop_neon', 'RGB shop'), ('neon_wall', 'RGB card wall'), ('shop_lounge', 'Black and gold lounge')]
+    return ''.join(center(f'<img src="{IMG}{a}.jpg" alt="{b}" width="720"><br><em>{b}</em>') for a, b in g) + center(c('The card pictures in the photos are the optional official art, which only downloads if you accept it.', GREY))
+
+
 def table(rows, head=None):
     out = '<table style="width: 100%;"><tbody>'
     if head:
@@ -155,6 +167,7 @@ def mod_page(loader):
                     'Rip packs, chase hits, price your stock, haggle with customers, stop thieves and build the best TCG store on the server.'))
     s.append(center('🃏 <strong>26,000+ cards</strong> &nbsp;·&nbsp; 📞 <strong>a full story</strong> &nbsp;·&nbsp; 🏪 <strong>12 shop tiers</strong>'
                     ' &nbsp;·&nbsp; ⚔️ <strong>real TCG matches</strong> &nbsp;·&nbsp; 📱 <strong>a phone full of apps</strong>'))
+    s.append(trailer())
     s.append(api_notice(loader))
     s.append(you_are_here('mod', loader))
     s.append(f'<p>{compat}</p>')
@@ -178,6 +191,9 @@ def mod_page(loader):
         ['🎮 <strong>Controller support</strong>', 'In the game and in every menu.'],
     ]))
     s.append(center(c('Full list in the changelog of the file. <strong>Back up your world before updating.</strong>', GREY)))
+    s.append(HR)
+    s.append(h2('📸', 'Shops made with the mod', PINK))
+    s.append(gallery())
     s.append(HR)
     s.append(h2('✨', 'What you can do', GOLD))
     s.append(table([

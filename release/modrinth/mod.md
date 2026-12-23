@@ -2,6 +2,8 @@
 
 **Open your own Pokémon card shop in Minecraft.** Works with **COBBLEVERSE** and other Cobblemon packs, on **Fabric and NeoForge** 1.21.1.
 
+[![Watch the trailer](https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/trailer.jpg)](https://t4v00.github.io/cobbletcg-shop/index.html#trailer)
+
 ## ⚠️ You need MasterBall Traders API 1.2.2
 
 The mod does not start without it. **If your launcher can't download the API, click your loader and the file downloads at once.** Then put it in your `mods` folder.
@@ -33,6 +35,16 @@ Every item, guide, objective and answer, with search.
 - **Build with Create.** Automatic doors, a lifting castle gate, a windmill and a clock tower.
 - **Grow an empire.** Franchises, a theme park, a museum, a private island and more for the late game.
 - **Play with a controller**, in the game and in every menu.
+
+## 📸 In the game
+
+| | |
+|---|---|
+| ![Card walls with prices](https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/card_wall.jpg) | ![Glass case, stands and pedestal](https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/glass_case.jpg) |
+| ![RGB shop](https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/shop_neon.jpg) | ![Black and gold lounge](https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/shop_lounge.jpg) |
+| ![RGB card wall](https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/neon_wall.jpg) | ![A town built with the plans](https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/town.jpg) |
+
+The card pictures in the photos are the optional official art, which only downloads if you accept it.
 
 ## What you need
 

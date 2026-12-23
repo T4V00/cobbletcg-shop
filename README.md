@@ -2,7 +2,7 @@
 
 **Open your own Pokémon card shop in Minecraft.** For Cobblemon worlds, on Fabric and NeoForge 1.21.1. Current version: **2.7.0**.
 
-![A town built with the plans of the mod](docs/images/town.jpg)
+[![Watch the trailer](https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/trailer.jpg)](https://t4v00.github.io/cobbletcg-shop/index.html#trailer)
 
 ## ⚠️ CurseForge can't download the API? Click DOWNLOAD
 
@@ -34,6 +34,16 @@ Every item, guide, objective and answer, with search.
 - **Build with Create.** Automatic doors, a lifting castle gate, a windmill and a clock tower.
 - **Grow an empire.** Franchises, a theme park, a museum, a private island and more for the late game.
 - **Play with a controller**, in the game and in every menu.
+
+## 📸 In the game
+
+| | |
+|---|---|
+| ![Card walls with prices](docs/images/card_wall.jpg) | ![Glass case, stands and pedestal](docs/images/glass_case.jpg) |
+| ![RGB shop](docs/images/shop_neon.jpg) | ![Black and gold lounge](docs/images/shop_lounge.jpg) |
+| ![RGB card wall](docs/images/neon_wall.jpg) | ![A town built with the plans](docs/images/town.jpg) |
+
+The card pictures in the photos are the optional official art, which only downloads if you accept it.
 
 | | |
 |---|---|

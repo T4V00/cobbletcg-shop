@@ -3,6 +3,16 @@ D='https://t4v00.github.io/cobbletcg-shop/'
 AF='https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar'
 AN='https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar'
 IMG='https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/'
+trailer=f'''[![Watch the trailer]({IMG}trailer.jpg)]({D}index.html#trailer)'''
+gal=lambda b:f'''## 📸 In the game
+
+| | |
+|---|---|
+| ![Card walls with prices]({b}card_wall.jpg) | ![Glass case, stands and pedestal]({b}glass_case.jpg) |
+| ![RGB shop]({b}shop_neon.jpg) | ![Black and gold lounge]({b}shop_lounge.jpg) |
+| ![RGB card wall]({b}neon_wall.jpg) | ![A town built with the plans]({b}town.jpg) |
+
+The card pictures in the photos are the optional official art, which only downloads if you accept it.'''
 docs=f'''### 👉 [Open the documentation website]({D})
 
 Every item, guide, objective and answer, with search.
@@ -55,6 +65,8 @@ mod=f'''# MasterBall Traders Co.
 
 **Open your own Pokémon card shop in Minecraft.** Works with **COBBLEVERSE** and other Cobblemon packs, on **Fabric and NeoForge** 1.21.1.
 
+{trailer}
+
 {warn}
 
 ## 📚 Documentation
@@ -64,6 +76,8 @@ mod=f'''# MasterBall Traders Co.
 ---
 
 {feat}
+
+{gal(IMG)}
 
 {req}
 
@@ -119,7 +133,7 @@ w('README.md',f'''# MasterBall Traders Co.
 
 **Open your own Pokémon card shop in Minecraft.** For Cobblemon worlds, on Fabric and NeoForge 1.21.1. Current version: **2.7.0**.
 
-![A town built with the plans of the mod](docs/images/town.jpg)
+{trailer}
 
 ## ⚠️ CurseForge can't download the API? Click DOWNLOAD
 
@@ -132,6 +146,8 @@ The file downloads at once. Put the mod **and** the API, for the same loader, in
 {rel(docs)}
 
 {feat}
+
+{gal('docs/images/')}
 
 | | |
 |---|---|
