@@ -1,0 +1,45 @@
+{
+  "type": "gym",
+  "order": 1,
+  "format": "standard",
+  "best_of": 1,
+  "fee": 1500,
+  "color": "#3FA34D",
+  "icon": "minecraft:oak_sapling",
+  "requires": [],
+  "stages": [
+    {
+      "name": "tcgshop.challenge.gym_grass.trainer",
+      "level": 1,
+      "script": "generic",
+      "decks": [
+        [
+          "festival_lead",
+          "teal_mask_ogerpon"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.gym_grass.leader",
+      "level": 2,
+      "script": "festival_lead",
+      "decks": [
+        [
+          "hydrapple",
+          "mega_venusaur",
+          "venusaur"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 6000,
+    "points": 6,
+    "cosmetics": [
+      "sleeve:gym_grass"
+    ],
+    "advancement": "challenge_gym_grass",
+    "sealed": 0,
+    "repeat_money": 1500
+  }
+}

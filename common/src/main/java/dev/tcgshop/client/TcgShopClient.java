@@ -35,13 +35,42 @@ public class TcgShopClient {
     public static void init() {
         dev.tcgshop.client.ClientSettings.load();
         dev.tcgshop.client.options.ModOptions.init(); // 1.0: options screen (key O), card art option and its first-play notice
+        dev.tcgshop.client.gamepad.GamepadClient.init(); // 2.3.0: built-in game controller support (config/tcgshop-gamepad.json)
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.SCALPER, dev.tcgshop.client.render.TcgNpcRenderer::new);
         // 1.0 onboarding one-time visitors
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.UNIQUE_COLLECTOR, dev.tcgshop.client.render.TcgNpcRenderer::new);
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.RIVAL, dev.tcgshop.client.render.TcgNpcRenderer::new);
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.WANDERING_DUELIST, dev.tcgshop.client.render.TcgNpcRenderer::new); // 1.0 Wandering Duelist
+        ClientPlatform.INSTANCE.entityRenderer(TcgEntities.CHALLENGER, dev.tcgshop.client.render.TcgNpcRenderer::new); // 1.8.0 Challenger
+        ClientPlatform.INSTANCE.entityRenderer(TcgEntities.GYM_LEADER, dev.tcgshop.client.render.TcgNpcRenderer::new); // 1.9.0 TCG Gym leaders
+        ClientPlatform.INSTANCE.entityRenderer(TcgEntities.GYM_TRAINER, dev.tcgshop.client.render.TcgNpcRenderer::new); // 1.9.0 TCG Gym trainers
+        ClientPlatform.INSTANCE.entityRenderer(TcgEntities.LCS_GUARD, dev.tcgshop.client.render.CustomerNpcRenderer::new); // 1.9.0 village card shop guards (uniform + weapon)
+        ClientPlatform.INSTANCE.entityRenderer(TcgEntities.SHOPKEEPER, dev.tcgshop.client.render.TcgNpcRenderer::new); // 1.9.0 village card shop keeper
+        ClientPlatform.INSTANCE.entityRenderer(TcgEntities.TOWER_MASTER, dev.tcgshop.client.render.TcgNpcRenderer::new); // 1.9.0 TCG Tower NPCs
+        dev.tcgshop.world.tower.client.TowerClient.init(); // 1.9.0: tower gate/prize render layers, prize card renderer
+        dev.tcgshop.visitors.client.VisitorsClient.init(); // 2.0.0 (Phase 6): visitor/officer renderers, visitor offers, deck_recipe messages, signed tooltip
+        dev.tcgshop.client.phone.home.PhoneHome.init(); // 2.0.0 (Phase 6): phone app registry (built-ins first), home pages / folders / icons
+        dev.tcgshop.poster.client.PosterClient.init(); // 2.0.0 (Phase 6): poster renderer, editor, portrait atlas bakes, player PNGs
+        dev.tcgshop.cobblemon.client.MonClient.init(); // 2.0.0 (Phase 6): mon_trader renderer, Helpers app, Pokémon trade screen
+        dev.tcgshop.compat.client.CompatExtrasClient.init(); // 2.1.0
+        dev.tcgshop.social.friends.client.SocialClient.init(); // 2.0.0 (Phase 6): Trade / Wonder Pick apps, share message kinds, CardZoom share ext
+        dev.tcgshop.client.binder.BinderUiClient.init(); // 2.0.0 (Phase 6): CardZoom extensions (friends who own this, price history)
+        dev.tcgshop.world.npcshop.events.client.VillageEventsClient.init(); // 2.2.0 (villageevents): village shop event card
+        dev.tcgshop.pack.NonPackOpen.clientInit(); // 2.2.0 (misc): unboxing toast + "what is inside" tooltip line of kits / promos / energy
+        dev.tcgshop.shop.DroppingsToggle.clientInit(); // 2.2.0 (misc): server droppings switch state (Mod options row)
+        dev.tcgshop.client.progress.ProgressClient.init(); // 2.2.0 (progress): objectives HUD, details key (unbound), completion toasts
+        dev.tcgshop.client.calls.CallsClient.init(); // 2.2.0 (calls): ring banner + vibration, answer key (unbound) / phone, video call screen, Professor app, call-back messages
+        dev.tcgshop.client.partners.games.PartnerGamesClient.init(); // 2.4.0: daily puzzle, practice, quiz and favours screens
+        dev.tcgshop.client.render.KitBoxDrawer.init(); // 2.2.0 (models): trainer kits / promos drawn as 3D tuck boxes / blisters (API PackDrawers)
+        dev.tcgshop.coins.client.CoinsClient.init(); // 2.2.1: collector coins: Coin Case screen
+        dev.tcgshop.bandolier.client.BandolierClient.init(); // 2.3.0: Ball Bandolier screen + "Open Ball Bandolier" key (U)
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.MAYOR, dev.tcgshop.client.render.TcgNpcRenderer::new); // 1.1 Mayor (taxes)
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.ENGINEER, dev.tcgshop.client.render.TcgNpcRenderer::new); // 1.1 CREATive Engineer
+        ClientPlatform.INSTANCE.entityRenderer(TcgEntities.PACK_CHALLENGER, dev.tcgshop.client.render.TcgNpcRenderer::new); // 2.4.0 Pack Challenger
+        ClientPlatform.INSTANCE.entityRenderer(TcgEntities.STORY_FOE, dev.tcgshop.client.render.TcgNpcRenderer::new); // 2.6.0
+        ClientPlatform.INSTANCE.entityRenderer(TcgEntities.FOE, dev.tcgshop.client.render.TcgNpcRenderer::new); // 2.7.0
+        ClientPlatform.INSTANCE.entityRenderer(TcgEntities.TOWNSFOLK, dev.tcgshop.client.render.TcgNpcRenderer::new);
+        ClientPlatform.INSTANCE.entityRenderer(TcgEntities.BRICK, net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.JANITOR, dev.tcgshop.client.render.TcgNpcRenderer::new); // 1.2 janitor
         dev.tcgshop.client.ShopClient.init();
         dev.tcgshop.client.DecorTooltip.register(); // 1.1: decoration points / % in decor items' tooltips
@@ -53,6 +82,7 @@ public class TcgShopClient {
         dev.tcgshop.client.binder.Catalog.initClient(); // 1.4.0 (O, B2): binder catalog built once, rebuilt on resource reload
         dev.tcgshop.client.render.NpcSkins.initClient(); // 1.0 beta 3: re-probe NPC skin sets on resource reload
         dev.tcgshop.client.render.ToolItemRenderer.register(); // 1.0 beta 3: 3D tool items + per-tier 3D phone
+        dev.tcgshop.shop.sealed.client.SealedClient.init(); // 1.7.0: sealed product models, block entity and item renderers
         dev.tcgshop.casino.client.CasinoClient.init(); // 1.0 beta 3 casino: screens, renderer, payload receivers
         dev.tcgshop.events.incident.IncidentModule.initClient(); // 0.9: random events (client side of the incident module)
         dev.tcgshop.world.WorldLootClient.init(); // 1.0 trash can (cutout layer)
@@ -90,6 +120,7 @@ public class TcgShopClient {
         ClientPlatform.INSTANCE.receive(dev.tcgshop.network.TutorialPayload.ID, p -> Minecraft.getInstance().execute(() ->
                 dev.tcgshop.client.ClientSpeech.sayScripted(p.entityId(), p.text(), p.duration())));
         ClientEvents.TICK_END.register(dev.tcgshop.client.ClientSpeech::tick);
+        dev.tcgshop.client.NpcTalkClient.init(); // 2.4.0: an NPC waits while its screen is open
         ClientPlatform.INSTANCE.receive(dev.tcgshop.network.FurniturePayloads.Open.ID, p -> Minecraft.getInstance().execute(() ->
                 dev.tcgshop.client.screen.FurnitureApp.receive(p)));
         ClientPlatform.INSTANCE.receive(BoxOpenPayload.ID, p -> Minecraft.getInstance().execute(() ->
@@ -110,6 +141,7 @@ public class TcgShopClient {
                 case "black_market" -> Minecraft.getInstance().setScreen(new dev.tcgshop.client.screen.BlackMarketScreen(p.data()));
                 case "mayor" -> Minecraft.getInstance().setScreen(new dev.tcgshop.client.screen.MayorScreen(p.data())); // 1.1 taxes
                 case "engineer" -> Minecraft.getInstance().setScreen(new dev.tcgshop.client.screen.EngineerScreen(p.data())); // 1.1 CREATive Engineer
+                case "pack_challenge" -> Minecraft.getInstance().setScreen(new dev.tcgshop.client.screen.PackChallengeScreen(p.data())); // 2.4.0
                 case "binder_market" -> Minecraft.getInstance().setScreen(new dev.tcgshop.client.screen.BinderMarketScreen(p.data()));
                 case "binder_market_update" -> {
                     if (Minecraft.getInstance().screen instanceof dev.tcgshop.client.screen.BinderMarketScreen s) s.update(p.data());
@@ -148,7 +180,8 @@ public class TcgShopClient {
         // Right-click with a pack: ask (and allow opening several) instead of opening it instantly.
         PlayerEvents.USE_ITEM.register((player, world, hand) -> {
             ItemStack stack = player.getItemInHand(hand);
-            if (!world.isClientSide || !TcgShopConfig.INSTANCE.packOpeningAnimation || !CardInfo.isPack(stack)) return InteractionResultHolder.pass(stack);
+            // 2.2.0: only real booster packs get the pack screen; kits, promos and energy bundles go to the server (NonPackOpen)
+            if (!world.isClientSide || !TcgShopConfig.INSTANCE.packOpeningAnimation || !dev.masterball.api.card.ProductKind.isRealPack(stack)) return InteractionResultHolder.pass(stack);
             if (!ClientPlatform.INSTANCE.canSend(OpenGroupPayload.ID)) return InteractionResultHolder.pass(stack); // server without the add-on
             Minecraft mc = Minecraft.getInstance();
             mc.execute(() -> mc.setScreen(new PackSelectScreen(CardInfo.id(stack))));
@@ -219,7 +252,14 @@ public class TcgShopClient {
         ClientPlatform.INSTANCE.receive(MarketDayPayload.ID, p -> Minecraft.getInstance().execute(() -> PriceService.setMarketDay(p.day())));
 
         ClientEvents.TOOLTIP.register((stack, tooltipContext, type, lines) -> {
-            if (!CardInfo.isCard(stack)) return;
+            if (!CardInfo.isCard(stack)) {
+                Component gift = dev.tcgshop.partners.PartnerGiftPacks.tooltip(stack); // 2.3.0: "Gift from <partner> — can't be sold"
+                if (gift != null) lines.add(Math.min(1, lines.size()), gift);
+                // 2.1.1: packs / sealed products / boxes stolen from a village shop carry the mark too
+                if (dev.tcgshop.entity.CollectorTheft.isStolen(stack))
+                    lines.add(Math.min(1, lines.size()), Component.translatable("tcgshop.theft.tooltip_item").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+                return;
+            }
             if (dev.tcgshop.entity.CollectorTheft.isStolen(stack)) // 1.0 beta 3: card stolen from a collector who is still after it
                 lines.add(Math.min(1, lines.size()), Component.translatable("tcgshop.collector_theft.tooltip").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
             int grade = dev.tcgshop.grading.Grading.grade(stack);
@@ -238,9 +278,10 @@ public class TcgShopClient {
                 lines.add(Math.min(2, lines.size()), Component.translatable("tcgshop.damaged.hint").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
             }
             // rarity, variant and foil are added by MasterBall Traders API
-            if (!TcgShopConfig.INSTANCE.showPriceInTooltip) return;
-            lines.add(Component.translatable("tcgshop.price", Component.literal(PriceService.format(PriceService.priceCd(stack))).withStyle(ChatFormatting.GOLD))
-                    .withStyle(ChatFormatting.GRAY));
+            if (TcgShopConfig.INSTANCE.showPriceInTooltip) // 2.1.1: no early return, so the real-price line can follow
+                lines.add(Component.translatable("tcgshop.price", Component.literal(PriceService.format(PriceService.priceCd(stack))).withStyle(ChatFormatting.GOLD))
+                        .withStyle(ChatFormatting.GRAY));
+            RealPriceClient.tooltip(stack, lines); // 2.1.1: "Real market: $12.34 (TCGplayer market)" when the option is on
         });
     }
 }

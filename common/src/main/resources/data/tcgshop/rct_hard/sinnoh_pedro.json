@@ -1,0 +1,229 @@
+{
+  "name": {
+    "literal": "Pedro"
+  },
+  "identity": "Gym Leader Pedro",
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 3
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 3
+    }
+  ],
+  "team": [
+    {
+      "species": "hippowdon",
+      "gender": "MALE",
+      "level": 30,
+      "nature": "impish",
+      "ability": "sandstream",
+      "moveset": [
+        "rockslide",
+        "slackoff",
+        "yawn",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 4,
+        "def": 252,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "rampardos",
+      "gender": "FEMALE",
+      "level": 30,
+      "nature": "adamant",
+      "ability": "sheerforce",
+      "moveset": [
+        "rockslide",
+        "zenheadbutt",
+        "firepunch",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "life_orb"
+      ],
+      "gimmicks": {
+        "tera": "rock"
+      }
+    },
+    {
+      "species": "bastiodon",
+      "gender": "MALE",
+      "level": 30,
+      "nature": "relaxed",
+      "ability": "sturdy",
+      "moveset": [
+        "wideguard",
+        "ironhead",
+        "metalburst",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 252,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "rocky_helmet"
+      ]
+    },
+    {
+      "species": "probopass",
+      "gender": "FEMALE",
+      "level": 30,
+      "nature": "modest",
+      "ability": "sandforce",
+      "moveset": [
+        "powergem",
+        "earthpower",
+        "thunderwave",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "relicanth",
+      "gender": "MALE",
+      "level": 30,
+      "nature": "adamant",
+      "ability": "rockhead",
+      "moveset": [
+        "headsmash",
+        "waterfall",
+        "yawn",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    },
+    {
+      "species": "rhydon",
+      "gender": "FEMALE",
+      "level": 30,
+      "nature": "adamant",
+      "ability": "lightningrod",
+      "moveset": [
+        "rockslide",
+        "highhorsepower",
+        "megahorn",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "eviolite"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

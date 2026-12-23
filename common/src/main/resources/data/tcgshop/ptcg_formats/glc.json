@@ -1,0 +1,19 @@
+{
+ "id": "glc",
+ "base": "expanded",
+ "singleton": true,
+ "oneType": true,
+ "noRuleBox": true,
+ "noAceSpec": true,
+ "banned": [
+  "CES 133",
+  "HIF SV85",
+  "SHF 21",
+  "VIV 50"
+ ],
+ "bannedNames": [
+  "Pokémon Research Lab",
+  "Double Colorless Energy",
+  "Twin Energy"
+ ]
+}

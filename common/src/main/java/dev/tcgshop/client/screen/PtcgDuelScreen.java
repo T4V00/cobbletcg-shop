@@ -16,6 +16,7 @@ import dev.tcgshop.client.binder.StylePainter;
 import dev.tcgshop.client.binder.Ui;
 import dev.tcgshop.client.screen.duel.DuelFx;
 import dev.tcgshop.client.screen.duel.DuelPalette;
+import dev.tcgshop.ptcg.pocket.PocketRules;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -109,6 +110,7 @@ public class PtcgDuelScreen extends Screen {
     private static final class PrizeFly {
         float x0, y0, x1, y1, w, h;
         double start;
+        boolean mine; // 1.8.0: whose sleeve it shows
     }
 
     private static final class Particle {
@@ -133,6 +135,19 @@ public class PtcgDuelScreen extends Screen {
     private JsonObject v, prev;
     private final List<Area> areas = new ArrayList<>();
     private final Map<String, int[]> rects = new HashMap<>();
+    /** 2.3.0: action of the areas that only swallow clicks (panels, veils); the controller cursor skips them. */
+    private static final Runnable NOOP = () -> {};
+    /**
+     * 2.3.0: hover-only or press-handled rectangles (screen space) the controller cursor can snap to this frame, packed as
+     * 5 ints each: x, y, w, h and areas.size() when it was added (only areas added after it can cover it). Flat and reused
+     * so nothing is allocated per frame; only filled while {@code Hotspots.collecting()}.
+     */
+    private int[] padSpots = new int[80];
+    private int padN;
+    /** 2.3.0: true while the table itself takes input (no decision, zoom, discard view, end screen or intro on top). */
+    private boolean padLive;
+    /** 2.3.0: areas.size() right after the board (HUD buttons and drop targets win over a Pokémon) and right before the log drawer. */
+    private int padBoardEnd, padTopAt;
     private final List<Drop> drops = new ArrayList<>();
     private final List<Fx> fx = new ArrayList<>();
     private final List<Particle> parts = new ArrayList<>();
@@ -149,6 +164,9 @@ public class PtcgDuelScreen extends Screen {
     // mouse / hand
     private List<Component> tooltip;
     private int hoverHand = -1, selectedHand = -1, pressHand = -1, dragHand = -1;
+    /** 2.1.0 Pocket: picking a target for the Energy Zone's energy (click), pressing / dragging the zone orb. */
+    private boolean zoneMode, pressZone, zoneDragging;
+    private float zoneDragX, zoneDragY;
     private boolean pressActive, dragActive, dragging, retreatMode, concedeArmed, peek, menuOpen;
     private double pressX, pressY, concedeAt, hoverAt;
     private float dragX, dragY;
@@ -296,7 +314,7 @@ public class PtcgDuelScreen extends Screen {
             } else PtcgAudio.play("pc.off", SoundEvents.NOTE_BLOCK_BASS.value(), 0.9f, 0.6f);
         }
         wasMyTurn = mt;
-        if (!mt || prompt() != null) { selectedHand = -1; retreatMode = false; cancelDrag(); }
+        if (!mt || prompt() != null) { selectedHand = -1; retreatMode = false; zoneMode = false; cancelDrag(); }
         if (over() && !wasOver) {
             changedAt = now();
             wasOver = true;
@@ -422,6 +440,132 @@ public class PtcgDuelScreen extends Screen {
         act(a);
     }
 
+    // ------------------------------------------------------------------ 2.1.0: Pocket format (points, Energy Zone)
+
+    /** 2.1.0: the match is played with the Pocket rules (view.format). */
+    private boolean pocket() { return v != null && PocketRules.isPocket(s(v, "format")); }
+
+    /** 2.1.0: engine CardType of a zone key (grass = 1 ... metal = 8), -1 for "" / unknown. */
+    private static int zoneOrd(String key) {
+        int k = PocketRules.ZONE_TYPES.indexOf(key);
+        return k < 0 ? -1 : k + 1;
+    }
+
+    /** 2.1.0: bench slots drawn: the view's bench in Pocket (3), at least 5 in paper. */
+    private int benchSlots(JsonArray bench) {
+        if (!pocket()) return Math.max(5, bench.size());
+        return Math.max(1, bench.size() > 0 ? bench.size() : i(v, "benchMax", PocketRules.BENCH));
+    }
+
+    /** 2.1.0: this turn's zone energy can be attached now (your turn, not used yet, first player's turn 1 excluded by the engine). */
+    private boolean canZone() {
+        if (!pocket() || !canAct()) return false;
+        JsonObject me = side("me");
+        JsonObject z = me == null ? null : obj(me.get("zone")), used = me == null ? null : obj(me.get("used"));
+        return z != null && zoneOrd(s(z, "cur")) > 0 && !b(used, "energy");
+    }
+
+    private void attachZone(JsonObject target) {
+        JsonObject a = new JsonObject();
+        a.addProperty("t", "attachZoneEnergy");
+        a.add("target", targetOf(target));
+        act(a);
+        zoneMode = false;
+        sound(TcgSounds.CARD_SLIDE, 1.4f, 0.6f);
+    }
+
+    /** 2.1.0: Pocket points instead of Prize cards: one pip per point to win, gold when taken; then the Energy Zone. */
+    private void pocketPoints(GuiGraphics ctx, JsonObject pl, String sideKey, int x, int y, int w, int mx, int my) {
+        int need = Math.max(1, i(v, "pointsToWin", PocketRules.POINTS)), got = Mth.clamp(i(pl, "points", 0), 0, need);
+        int areaW = 2 * w + 3, r = Mth.clamp(areaW / (need * 3), 4, 7), step = r * 2 + 4, total = need * step - 4;
+        int x0 = x + areaW / 2 - total / 2;
+        double t = now();
+        for (int k = 0; k < need; k++) {
+            int pcx = x0 + k * step + r, pcy = y + r + 2;
+            boolean on = k < got;
+            StylePainter.circle(ctx, pcx + 1, pcy + 1, r + 1, 0x400A2A50);
+            StylePainter.circle(ctx, pcx, pcy, r + 1, on ? Ui.darken(GOLD, 40) : 0xC0FFFFFF);
+            StylePainter.circle(ctx, pcx, pcy, r, on ? GOLD : 0x60FFFFFF);
+            if (on) {
+                StylePainter.circle(ctx, pcx - r / 3, pcy - r / 3, Math.max(1, r / 3), withAlpha(0xFFFFFFFF, 0.6f));
+                if (k == got - 1) ring(ctx, pcx, pcy, r + 2 + (float) Math.sin(t * 4), withAlpha(GOLD, 0.5f), 1, 1);
+            }
+        }
+        int ph = r * 2 + 4;
+        rects.put(sideKey + ":prizes", new int[]{x, y, areaW, ph});
+        String sp = got + "/" + need;
+        int pw = tw(sp, 0.7f) + 10;
+        pill(ctx, x + areaW / 2 - pw / 2, y + ph + 2, pw, 10, 0xF0FFFFFF);
+        text(ctx, sp, x + areaW / 2f - pw / 2f + 5, y + ph + 3.5f, 0xFFB07A00, 0.7f, false);
+        if (Ui.in(mx, my, x, y, areaW, ph + 12)) tooltip = List.of(Component.literal(ui("pocket.points_hint", got, need)));
+        padSpot(x, y, areaW, ph + 12); // 2.3.0
+        zoneWidget(ctx, pl, sideKey, x, y + ph + 16, areaW, mx, my, t);
+    }
+
+    /** 2.1.0: Energy Zone of a side: this turn's energy (big orb; yours can be clicked or dragged onto a Pokémon), the next one and the zone's types. */
+    private void zoneWidget(GuiGraphics ctx, JsonObject pl, String sideKey, int x, int y, int w, int mx, int my, double t) {
+        JsonObject z = obj(pl.get("zone"));
+        if (z == null) return;
+        boolean mine = sideKey.equals("me");
+        int cur = zoneOrd(s(z, "cur")), next = zoneOrd(s(z, "next"));
+        int h = 34;
+        round(ctx, x, y, w, h, 0xB0FFFFFF);
+        roundOutline(ctx, x, y, w, h, mine ? withAlpha(BLUE, 0.6f) : withAlpha(RED, 0.6f));
+        textC(ctx, ui("pocket.zone"), x + w / 2f, y + 1.5f, INK, 0.5f);
+        // 2.1.0: the prize column is often under 64 px wide (GUI scale 3-4): smaller orb, "next" kept inside the box and
+        // the zone's types on a second row, so they are always drawn (same 34 px height)
+        boolean compact = w < 64;
+        int r = compact ? 5 : 7, ocx = x + 4 + r + 1, ocy = y + 8 + r + 2;
+        boolean can = mine && canZone();
+        if (can) {
+            float pz = 0.5f + 0.5f * (float) Math.sin(t * 4);
+            StylePainter.circle(ctx, ocx, ocy, r + 3, withAlpha(zoneMode ? GREEN : BLUE, 0.25f + 0.3f * pz));
+        }
+        if (cur > 0 && !(mine && zoneDragging)) energyDot(ctx, ocx, ocy, r, cur);
+        else {
+            StylePainter.circle(ctx, ocx, ocy, r, 0x30FFFFFF);
+            ring(ctx, ocx, ocy, r, 0x80A9B6C8, 1, 1);
+        }
+        if (mine) rects.put("me:zone", new int[]{ocx - r - 2, ocy - r - 2, 2 * r + 4, 2 * r + 4});
+        // next energy (small) and the zone's types
+        int nx = compact ? Math.min(ocx + r + 9, x + w - 8) : ocx + r + 9;
+        text(ctx, ui("pocket.next"), nx - 3, y + 9, SOFT, 0.45f, false);
+        if (next > 0) energyDot(ctx, nx + 2, ocy + 2, 4, next);
+        else ring(ctx, nx + 2, ocy + 2, 4, 0x80A9B6C8, 1, 1);
+        JsonArray types = arr(z, "types");
+        int tx = compact ? x + 4 : nx + 12, ty = compact ? y + 28 : ocy + 2;
+        for (int k = 0; k < types.size() && tx + 6 <= x + w; k++) {
+            int to = zoneOrd(types.get(k).getAsString());
+            if (to > 0) energyDot(ctx, tx + 3, ty, 3, to);
+            tx += 8;
+        }
+        if (!mine) padSpot(x, y, w, h); // 2.3.0: the rival's zone tooltip (yours is reached through its orb)
+        if (Ui.in(mx, my, x, y, w, h)) {
+            List<Component> tip = new ArrayList<>();
+            tip.add(Component.literal(ui("pocket.zone")).withStyle(ChatFormatting.BOLD));
+            StringBuilder names = new StringBuilder();
+            for (JsonElement e : types) {
+                int to = zoneOrd(e.getAsString());
+                if (to <= 0) continue;
+                if (names.length() > 0) names.append(", ");
+                names.append(Component.translatable("tcgshop.league.db.type." + to).getString());
+            }
+            tip.add(Component.literal(ui("pocket.zone_types", names.toString())).withStyle(ChatFormatting.GRAY));
+            tip.add(Component.literal(ui("pocket.zone_cur", cur > 0 ? Component.translatable("tcgshop.league.db.type." + cur).getString() : ui("pocket.none"))));
+            tip.add(Component.literal(ui("pocket.zone_next", next > 0 ? Component.translatable("tcgshop.league.db.type." + next).getString() : ui("pocket.none"))).withStyle(ChatFormatting.GRAY));
+            if (mine) tip.add(Component.literal(ui(can ? "pocket.zone_hint" : "pocket.zone_wait")).withStyle(can ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
+            tooltip = tip;
+        }
+    }
+
+    /** 2.1.0: the zone energy following the mouse while it is dragged. */
+    private void zoneDragDraw(GuiGraphics ctx) {
+        JsonObject me = side("me");
+        JsonObject z = me == null ? null : obj(me.get("zone"));
+        int cur = z == null ? -1 : zoneOrd(s(z, "cur"));
+        if (cur > 0) energyDot(ctx, Math.round(zoneDragX), Math.round(zoneDragY), 9, cur);
+    }
+
     private void resolve(JsonElement result) {
         JsonObject p = prompt();
         if (p == null) return;
@@ -540,6 +684,8 @@ public class PtcgDuelScreen extends Screen {
         pressHand = -1;
         pressActive = false;
         pressKey = null;
+        pressZone = false; // 2.1.0
+        zoneDragging = false;
     }
 
     private void openDiscard(String sideKey) {
@@ -559,7 +705,7 @@ public class PtcgDuelScreen extends Screen {
         areas.add(new Area(0, 0, W, H, () -> discardSide = null));
         int pw = Math.min(W - 30, 480), ph = H - 44, px = cx - pw / 2, py = 22 + Math.round((1 - in) * 24);
         panel(ctx, px, py, pw, ph, withAlpha(0xFFF7FAFE, Math.max(0.2f, in)));
-        areas.add(new Area(px, py, pw, ph, () -> {}));
+        areas.add(new Area(px, py, pw, ph, NOOP));
         boolean mine = "me".equals(discardSide);
         ctx.fill(px + 1, py + 1, px + pw - 1, py + 3, mine ? BLUE : RED);
         text(ctx, ui("discard_title"), px + 12, py + 9, INK, 1.15f, false);
@@ -973,7 +1119,16 @@ public class PtcgDuelScreen extends Screen {
                 }
             }
             int prizes = i(pa, "prizes", 6) - i(pb, "prizes", 6);
-            if (prizes > 0) {
+            if (prizes > 0 && pocket()) { // 2.1.0: points are scored, no cards fly to the hand
+                addLog(ui("pocket.log_points", owner, prizes, i(pb, "points", 0), i(v, "pointsToWin", PocketRules.POINTS)), DuelPalette.LOG_PRIZE, DuelPalette.K_PRIZE);
+                PtcgAudio.play("gui.levelup", SoundEvents.PLAYER_LEVELUP, 1f, 0.7f);
+                float[] pc = center(sideKey + ":prizes");
+                if (pc != null) {
+                    floatText(ui("pocket.points_taken", prizes), GOLD, pc[0], pc[1], 1.3f);
+                    burst(pc[0], pc[1], GOLD, 16, 1.8f);
+                    ring(pc[0], pc[1], GOLD, 40);
+                }
+            } else if (prizes > 0) {
                 addLog(ui("log_prizes", owner, prizes, i(pb, "prizes", 0)), DuelPalette.LOG_PRIZE, DuelPalette.K_PRIZE);
                 PtcgAudio.play("gui.levelup", SoundEvents.PLAYER_LEVELUP, 1f, 0.7f);
                 float[] pc = center(sideKey + ":prizes");
@@ -995,6 +1150,7 @@ public class PtcgDuelScreen extends Screen {
                         pf.x1 = cx + (k - (prizes - 1) / 2f) * pw * 0.8f;
                         pf.y1 = mineSide ? H - hh * 0.35f : 6;
                         pf.start = now() + k * 0.12;
+                        pf.mine = mineSide;
                         prizeFlies.add(pf);
                     }
                 }
@@ -1184,6 +1340,11 @@ public class PtcgDuelScreen extends Screen {
 
     /** Card image (the real cobbletcg one if it exists, Energies too; otherwise a clean card with its data). */
     private void card(GuiGraphics ctx, String fullName, float x, float y, float w, float h, float alpha) {
+        dev.tcgshop.client.ui.NightMode.pause(); // 2.2.1: card art (and the fallback card) keeps its colours at night
+        try { cardArt(ctx, fullName, x, y, w, h, alpha); } finally { dev.tcgshop.client.ui.NightMode.resume(); }
+    }
+
+    private void cardArt(GuiGraphics ctx, String fullName, float x, float y, float w, float h, float alpha) {
         ItemStack st = ClientPtcg.stack(fullName);
         if (!st.isEmpty()) {
             Draw.cardFace(ctx, CardInfo.texture(CardInfo.id(st)), st, x, y, w, h, alpha);
@@ -1209,18 +1370,31 @@ public class PtcgDuelScreen extends Screen {
         }
     }
 
+    /** 1.8.0: a face-down card of this player (their equipped sleeve). */
     private void back(GuiGraphics ctx, int x, int y, int w, int h) {
-        ctx.fill(x, y, x + w, y + h, 0xFFFFFFFF);
-        ctx.fillGradient(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF4C8DF0, 0xFF2856B8);
-        int r = Math.max(2, Math.min(w, h) / 4), ccx = x + w / 2, ccy = y + h / 2;
-        StylePainter.circle(ctx, ccx, ccy, r + 1, 0xFF1A2236);
-        StylePainter.circle(ctx, ccx, ccy, r, 0xFFFFFFFF);
-        for (int dy = -r; dy < 0; dy++) {
-            int half = (int) Math.round(Math.sqrt(r * r - dy * dy));
-            ctx.fill(ccx - half, ccy + dy, ccx + half + 1, ccy + dy + 1, 0xFFFF4D6D);
-        }
-        ctx.fill(ccx - r, ccy, ccx + r + 1, ccy + 1, 0xFF1A2236);
-        if (r >= 3) StylePainter.circle(ctx, ccx, ccy, Math.max(1, r / 3), 0xFFFFFFFF);
+        back(ctx, x, y, w, h, true);
+    }
+
+    /** 1.8.0: a face-down card with the sleeve of its owner (mine = this player, else the opponent); classic = the old back. */
+    private void back(GuiGraphics ctx, int x, int y, int w, int h, boolean mine) {
+        dev.tcgshop.client.ui.NightMode.pause(); // 2.2.1: sleeve art untouched at night
+        try { CosmeticSkins.cardBack(ctx, sleeveId(mine), x, y, w, h); } finally { dev.tcgshop.client.ui.NightMode.resume(); }
+    }
+
+    /**
+     * 1.8.0: equipped sleeve of each side. The view's "sleeveMe" / "sleeveOpp" when the server sends them; otherwise mine
+     * comes from the League sync (like {@link #boardId}) and the opponent's is the classic back.
+     */
+    private String sleeveId(boolean mine) {
+        String k = mine ? "sleeveMe" : "sleeveOpp";
+        if (v != null && v.has(k) && !v.get(k).isJsonNull()) return v.get(k).getAsString();
+        return mine ? CosmeticSkins.equipped(dev.tcgshop.duel.Cosmetics.Kind.SLEEVE) : "classic";
+    }
+
+    /** 1.8.0: equipped playmat (each player sees their own): the view's "playmat", else the League sync's. */
+    private String playmatId() {
+        if (v != null && v.has("playmat") && !v.get("playmat").isJsonNull()) return v.get("playmat").getAsString();
+        return CosmeticSkins.equipped(dev.tcgshop.duel.Cosmetics.Kind.PLAYMAT);
     }
 
     /** Card with a clean white frame and shadow (in 3D, flat). */
@@ -1265,6 +1439,11 @@ public class PtcgDuelScreen extends Screen {
     }
 
     private void card3d(GuiGraphics ctx, String f, float w, float h, float rx, float ry, float alpha, float lift, int glow, float dim, double t, int foil) {
+        dev.tcgshop.client.ui.NightMode.pause(); // 2.2.1: 3D card (frame, holo, glow) keeps its colours at night
+        try { card3dArt(ctx, f, w, h, rx, ry, alpha, lift, glow, dim, t, foil); } finally { dev.tcgshop.client.ui.NightMode.resume(); }
+    }
+
+    private void card3dArt(GuiGraphics ctx, String f, float w, float h, float rx, float ry, float alpha, float lift, int glow, float dim, double t, int foil) {
         ResourceLocation tex = texOf(f);
         if (foil < 0) foil = foilOf(f, true);
         if (tex != null) {
@@ -1288,10 +1467,22 @@ public class PtcgDuelScreen extends Screen {
 
     @Override
     public void render(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
+        // 2.2.1: night mode: this light-palette screen is drawn inside a remap scope (light panels -> deep navy, dark ink ->
+        // light); card art, sleeves, boards, coins and effects pause it (see NightMode / GuiGraphicsNightMixin)
+        dev.tcgshop.client.ui.NightMode.beginRemap();
+        try {
+            renderDuel(ctx, mouseX, mouseY, delta);
+        } finally {
+            dev.tcgshop.client.ui.NightMode.endRemap();
+        }
+    }
+
+    private void renderDuel(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
         if (v == null) return;
         layout();
         areas.clear();
         drops.clear();
+        padN = 0;
         tooltip = null;
         double t = now();
         dt = (float) Mth.clamp(t - lastFrame, 0, 0.05);
@@ -1303,6 +1494,7 @@ public class PtcgDuelScreen extends Screen {
         boolean intro = intro();
         boolean modal = (promptOpen && !peek) || zoomKey != null || discardSide != null || over() || intro;
         int bmx = modal ? -9999 : mouseX, bmy = modal ? -9999 : mouseY;
+        padLive = !modal;
 
         background(ctx, t);
         float sx = 0, sy = 0;
@@ -1316,6 +1508,7 @@ public class PtcgDuelScreen extends Screen {
         m.translate(sx, sy, 0);
         board(ctx, bmx, bmy, t);
         m.popPose();
+        padBoardEnd = areas.size(); // 2.3.0
         boardReady = true;
         hud(ctx, bmx, bmy, t);
         logFeed(ctx, bmx, bmy, t);
@@ -1325,11 +1518,13 @@ public class PtcgDuelScreen extends Screen {
         if (canAct() && suggestion != null && !dragging && zoomKey == null) suggestionOverlay(ctx, t);
         if (intro) { syncHand(handCards()); handReady = true; }
         else hand(ctx, bmx, bmy, t);
-        effects(ctx, t);
+        dev.tcgshop.client.ui.NightMode.pause(); // 2.2.1: particles and effects keep their colours at night
+        try { effects(ctx, t); } finally { dev.tcgshop.client.ui.NightMode.resume(); }
         // full log: slides in and out (keeps drawing while it closes)
         drawerT = DuelFx.approach(drawerT, menuOpen ? 1 : 0, 14f, dt);
         if (menuOpen && drawerT > 0.995f) drawerT = 1;
         if (!menuOpen && drawerT < 0.01f) drawerT = 0;
+        padTopAt = areas.size(); // 2.3.0
         if (menuOpen || drawerT > 0) logDrawer(ctx, mouseX, mouseY, t);
 
         m.pushPose();
@@ -1342,13 +1537,20 @@ public class PtcgDuelScreen extends Screen {
         vignetteDraw(ctx, t);
         turnDraw(ctx, t);
         bannerDraw(ctx, t);
-        coinDraw(ctx, t);
-        bigCoinDraw(ctx, t);
+        dev.tcgshop.client.ui.NightMode.pause(); // 2.2.1: coin flips (coin art) keep their colours at night
+        try {
+            coinDraw(ctx, t);
+            bigCoinDraw(ctx, t);
+        } finally {
+            dev.tcgshop.client.ui.NightMode.resume();
+        }
         introDraw(ctx, t);
         if (dragging) dragged(ctx, t);
+        if (zoneDragging) zoneDragDraw(ctx); // 2.1.0
         if (!toast.isEmpty() && t - toastAt < 3.4) toastDraw(ctx, t);
         if (over()) result(ctx, mouseX, mouseY, t);
         m.popPose();
+        if (!intro) gamepadHotspots(ctx); // 2.3.0
         if (tooltip != null) {
             m.pushPose();
             m.translate(0, 0, 500);
@@ -1360,7 +1562,11 @@ public class PtcgDuelScreen extends Screen {
     private void background(GuiGraphics ctx, double t) {
         ctx.fillGradient(0, 0, W, H, 0xFFE9F2FB, 0xFFD3E4F4);
         String bid = boardId();
-        if (DuelBackgrounds.draw(ctx, bid, 0, 0, W, H, Math.max(160, Math.min(W, H) / 2), t, 1f)) {
+        dev.tcgshop.client.ui.NightMode.pause(); // 2.2.1: the board art keeps its colours at night; a veil dims it instead
+        boolean boardDrawn;
+        try { boardDrawn = DuelBackgrounds.draw(ctx, bid, 0, 0, W, H, Math.max(160, Math.min(W, H) / 2), t, 1f); } finally { dev.tcgshop.client.ui.NightMode.resume(); }
+        if (boardDrawn) dev.tcgshop.client.ui.NightMode.veil(ctx, 0, 0, W, H);
+        if (boardDrawn) {
             // veil so the board stays readable: darker edges and the playmat slightly lightened
             ctx.fillGradient(0, 0, W, H / 5, 0x55000000, 0x00000000);
             ctx.fillGradient(0, H - H / 5, W, H, 0x00000000, 0x55000000);
@@ -1368,6 +1574,15 @@ public class PtcgDuelScreen extends Screen {
         }
         ctx.fillGradient(mx0, 2, mx1, midY, 0x00FFFFFF, 0x26FF9DB3);
         ctx.fillGradient(mx0, midY, mx1, H - 2, 0x2670B4FF, 0x00FFFFFF);
+        { // 1.8.0: the equipped playmat under both sides' Active and Bench (classic = no mat, the board shows through)
+            int mt = Math.max(3, benchSlots(arr(side("me"), "bench"))) * (bw + 8) - 8, mw = Math.min(mx1 - mx0 - 8, Math.max(mt, aw * 3) + 48);
+            int my0 = Math.max(4, oppBenchY - 12), my1 = Math.min(H - 4, myBenchY + bh + 12);
+            dev.tcgshop.client.ui.NightMode.pause(); // 2.2.1: playmat art untouched at night
+            boolean mat;
+            try { mat = CosmeticSkins.playmat(ctx, playmatId(), cx - mw / 2, my0, mw, my1 - my0, 0.92f); } finally { dev.tcgshop.client.ui.NightMode.resume(); }
+            if (mat)
+                roundOutline(ctx, cx - mw / 2, my0, mw, my1 - my0, 0x55FFFFFF);
+        }
         float r = Math.min(W, H) * 0.32f;
         StylePainter.circle(ctx, cx, midY, Math.round(r), 0x30FFFFFF);
         StylePainter.circle(ctx, cx, midY, Math.round(r * 0.72f), 0x26FFFFFF);
@@ -1379,7 +1594,7 @@ public class PtcgDuelScreen extends Screen {
         ctx.fill(mx0 + 14, midY - 1, mx1 - 14, midY + 2, withAlpha(lc, 0.08f));
         roundOutline(ctx, mx0, 2, mx1 - mx0, H - 4, 0x60FFFFFF);
         // playmat: marked slots for each side's Active and Bench, in the color of the player whose turn it is
-        int bt = 5 * (bw + 8) - 8, bx = cx - bt / 2;
+        int bt = benchSlots(arr(side("me"), "bench")) * (bw + 8) - 8, bx = cx - bt / 2; // 2.1.0: 3 slots in Pocket
         for (int side = 0; side < 2; side++) {
             boolean mine = side == 1;
             int ay = mine ? myActiveY : oppActiveY, by = mine ? myBenchY : oppBenchY;
@@ -1432,7 +1647,7 @@ public class PtcgDuelScreen extends Screen {
         if (oh > 0) {
             int cw = Math.round(bw * 0.7f), chh = Math.round(cw / Draw.CARD_RATIO), step = Math.min(cw / 2, 120 / Math.max(1, oh));
             int total = (oh - 1) * step + cw, x0 = cx - total / 2;
-            for (int k = 0; k < oh; k++) back(ctx, x0 + k * step, -chh + 14, cw, chh);
+            for (int k = 0; k < oh; k++) back(ctx, x0 + k * step, -chh + 14, cw, chh, false);
             String hs = String.valueOf(oh);
             pill(ctx, x0 + total + 3, 3, tw(hs, 0.7f) + 8, 9, 0xE0FFFFFF);
             text(ctx, hs, x0 + total + 7, 4.5f, INK, 0.7f, false);
@@ -1451,7 +1666,7 @@ public class PtcgDuelScreen extends Screen {
 
     private void benchRow(GuiGraphics ctx, @Nullable JsonObject pl, String sideKey, int y, int mx, int my, double t) {
         JsonArray bench = arr(pl, "bench");
-        int slots = Math.max(5, bench.size());
+        int slots = benchSlots(bench); // 2.1.0: 3 in Pocket
         int w = slots > 5 ? Math.round(bw * 5f / slots) : bw, h = Math.round(w / Draw.CARD_RATIO), gap = 8;
         int total = slots * (w + gap) - gap, x0 = cx - total / 2;
         for (int k = 0; k < slots; k++) {
@@ -1673,12 +1888,13 @@ public class PtcgDuelScreen extends Screen {
 
     private void prizes(GuiGraphics ctx, @Nullable JsonObject pl, String sideKey, int x, int y, int w, int mx, int my) {
         if (pl == null) return;
+        if (pocket()) { pocketPoints(ctx, pl, sideKey, x, y, w, mx, my); return; } // 2.1.0: 3 point pips + Energy Zone
         int h = Math.round(w / Draw.CARD_RATIO), left = i(pl, "prizes", 0), stepY = Math.round(h * 0.38f);
         for (int k = 0; k < 6; k++) {
             int px = x + (k % 2) * (w + 3), py = y + (k / 2) * stepY;
             if (k < left) {
                 shadow(ctx, px, py, w, h);
-                back(ctx, px, py, w, h);
+                back(ctx, px, py, w, h, sideKey.equals("me"));
             } else roundOutline(ctx, px, py, w, h, 0x60FFFFFF);
         }
         int totalH = 2 * stepY + h;
@@ -1688,18 +1904,20 @@ public class PtcgDuelScreen extends Screen {
         pill(ctx, x + w + 1 - pw / 2, y + totalH + 3, pw, 10, 0xF0FFFFFF);
         text(ctx, s, x + w + 6 - pw / 2f, y + totalH + 4.5f, 0xFFB07A00, 0.7f, false);
         if (Ui.in(mx, my, x, y, 2 * w + 3, totalH)) tooltip = List.of(Component.literal(ui("prizes_hint", left)));
+        padSpot(x, y, 2 * w + 3, totalH); // 2.3.0
     }
 
     private void piles(GuiGraphics ctx, @Nullable JsonObject pl, String sideKey, int x, int y, int mx, int my, boolean opp) {
         if (pl == null) return;
         rects.put(sideKey + ":deck", new int[]{x, y, bw, bh});
         int deck = i(pl, "deck", 0);
-        for (int k = Math.min(3, (deck + 9) / 10); k > 0; k--) back(ctx, x + k, y - k, bw, bh);
-        if (deck > 0) { shadow(ctx, x, y, bw, bh); back(ctx, x, y, bw, bh); }
+        for (int k = Math.min(3, (deck + 9) / 10); k > 0; k--) back(ctx, x + k, y - k, bw, bh, !opp);
+        if (deck > 0) { shadow(ctx, x, y, bw, bh); back(ctx, x, y, bw, bh, !opp); }
         else roundOutline(ctx, x, y, bw, bh, 0x60FFFFFF);
         String ds = String.valueOf(deck);
         pill(ctx, x + bw / 2 - 10, y + bh - 11, 20, 10, 0xF0FFFFFF);
         text(ctx, ds, x + bw / 2f - tw(ds, 0.7f) / 2f, y + bh - 9.5f, INK, 0.7f, false);
+        padSpot(x, y, bw, bh); // 2.3.0: deck count tooltip
         if (Ui.in(mx, my, x, y, bw, bh))
             tooltip = List.of(Component.literal(ui("deck_count", deck, i(pl, "hand", 0))), Component.literal(ui("lost_count", i(pl, "lost", 0))).withStyle(ChatFormatting.GRAY));
         JsonArray disc = arr(pl, "discard");
@@ -1742,8 +1960,10 @@ public class PtcgDuelScreen extends Screen {
 
     private void hud(GuiGraphics ctx, int mx, int my, double t) {
         JsonObject opp = side("opp"), me = side("me");
-        nameChip(ctx, leftX, 6, s(opp, "name"), RED, !myTurn() && !over(), ui("hand_n", i(opp, "hand", 0)));
-        nameChip(ctx, leftX, H - 22, s(me, "name"), BLUE, myTurn(), "");
+        boolean pk = pocket(); // 2.1.0: hand n/10 for both players
+        int handMax = i(v, "handMax", PocketRules.HAND_MAX);
+        nameChip(ctx, leftX, 6, s(opp, "name"), RED, !myTurn() && !over(), pk ? ui("pocket.hand_of", i(opp, "hand", 0), handMax) : ui("hand_n", i(opp, "hand", 0)));
+        nameChip(ctx, leftX, H - 22, s(me, "name"), BLUE, myTurn(), pk ? ui("pocket.hand_of", i(me, "hand", 0), handMax) : "");
         String mode = ui("mode." + s(v, "mode")) + (b(v, "ai") ? " · " + ui("level." + i(v, "level", 1)) : "");
         int mw = tw(mode, 0.65f) + 12;
         pill(ctx, rightX - mw, 5, mw, 11, b(v, "ranked") ? 0xF0FFF4D6 : 0xF0FFFFFF);
@@ -1770,7 +1990,9 @@ public class PtcgDuelScreen extends Screen {
         int tsw = tw(ts, 0.7f) + 12;
         pill(ctx, ex + ew / 2 - tsw / 2, ey - 14, tsw, 10, myTurn() ? BLUE : over() ? SOFT : RED);
         text(ctx, ts, ex + ew / 2f - tsw / 2f + 6, ey - 12.5f, 0xFFFFFFFF, 0.7f, false);
-        textCS(ctx, ui("turn_n", i(v, "turn", 0)), ex + ew / 2f, ey + eh + 4, 0xFFFFFFFF, 0.6f);
+        int turnLimit = i(v, "turnLimit", 0); // 2.1.0: Pocket turn limit (a draw after it)
+        textCS(ctx, pk && turnLimit > 0 ? ui("pocket.turn_of", i(v, "turn", 0), turnLimit) : ui("turn_n", i(v, "turn", 0)), ex + ew / 2f, ey + eh + 4,
+                pk && turnLimit > 0 && i(v, "turn", 0) > turnLimit - 4 ? 0xFFFFD34D : 0xFFFFFFFF, 0.6f);
         if (!over() && (turn || prompt() != null)) {
             int idle = Math.max(1, i(v, "idle", 150));
             double leftS = Math.max(0, i(v, "idleLeft", idle) - (t - receivedAt));
@@ -1784,7 +2006,7 @@ public class PtcgDuelScreen extends Screen {
         roundButton(ctx, rightX - 12, H - 16, 10, suggestPending ? "…" : "?", GOLD, mx, my, turn && !suggestPending, "btn:suggest", this::askSuggestion,
                 ui("suggest"));
         roundButton(ctx, rightX - 38, H - 16, 10, "☰", BLUE, mx, my, true, "btn:menu", () -> { menuOpen = !menuOpen; click(); }, ui("log") + " (L)");
-        String hint = retreatMode ? ui("pick_retreat") : selectedHand >= 0 && !dragging ? ui("pick_target") : "";
+        String hint = retreatMode ? ui("pick_retreat") : zoneMode ? ui("pocket.pick_zone_target") : selectedHand >= 0 && !dragging ? ui("pick_target") : "";
         if (!hint.isEmpty()) {
             int w = tw(hint, 0.8f) + 16;
             pill(ctx, cx - w / 2, midY - 6, w, 12, 0xF0FFFFFF);
@@ -1900,7 +2122,7 @@ public class PtcgDuelScreen extends Screen {
             ctx.fill(x + w - 5, barY, x + w - 3, barY + barH, withAlpha(BLUE, 0.7f));
         }
         if (live) {
-            areas.add(new Area(x, y, w, h, () -> {})); // clicks inside the panel don't pass through to the board
+            areas.add(new Area(x, y, w, h, NOOP)); // clicks inside the panel don't pass through to the board
             areas.add(new Area(x + w - 18, y + 4, 14, 14, () -> menuOpen = false));
         }
         if (!over()) {
@@ -2089,6 +2311,10 @@ public class PtcgDuelScreen extends Screen {
             case "ability" -> ui("suggest_ability", s(sg, "name"));
             case "stadium" -> ui("suggest_stadium");
             case "pass" -> ui("suggest_pass");
+            case "attachZoneEnergy" -> { // 2.1.0
+                JsonObject tg = obj(sg.get("target"));
+                yield ui("pocket.suggest_zone", name(s(monAt("me", i(tg, "slot", 1), i(tg, "index", 0)), "f")));
+            }
             default -> "";
         };
     }
@@ -2138,7 +2364,12 @@ public class PtcgDuelScreen extends Screen {
         drops.clear();
         int k = dragging ? dragHand : selectedHand;
         if (k >= 0) drops.addAll(dropsFor(k));
-        else if (dragActive || retreatMode) {
+        else if ((zoneMode || zoneDragging) && canZone()) { // 2.1.0: zone energy onto any of your Pokémon
+            JsonObject me = side("me");
+            if (me != null && me.get("active") != null && me.get("active").isJsonObject()) drops.add(new Drop("me:1:0", target(BOTTOM, ACTIVE, 0)));
+            JsonArray bench = arr(me, "bench");
+            for (int b = 0; b < bench.size(); b++) if (bench.get(b).isJsonObject()) drops.add(new Drop("me:2:" + b, target(BOTTOM, BENCH, b)));
+        } else if (dragActive || retreatMode) {
             JsonArray bench = arr(side("me"), "bench");
             for (int b = 0; b < bench.size(); b++) if (bench.get(b).isJsonObject()) drops.add(new Drop("me:2:" + b, target(BOTTOM, BENCH, b)));
         }
@@ -2149,6 +2380,7 @@ public class PtcgDuelScreen extends Screen {
             int hand = selectedHand;
             areas.add(new Area(r[0], r[1], r[2], r[3], () -> {
                 if (hand >= 0) play(hand, tg);
+                else if (zoneMode) attachZone(tg); // 2.1.0
                 else if (retreatMode) retreat(i(tg, "index", 0));
             }));
         }
@@ -2216,6 +2448,7 @@ public class PtcgDuelScreen extends Screen {
         int total = (n - 1) * step + hw, x0 = cx - total / 2;
         if (!dragging)
             for (int k = n - 1; k >= 0; k--) if (Ui.in(mx, my, x0 + k * step, handBaseY - 4, k == n - 1 ? hw : step, H - handBaseY + 4)) { hoverHand = k; break; }
+        if (!dragging) for (int k = 0; k < n; k++) padSpot(x0 + k * step, handBaseY - 4, k == n - 1 ? hw : step, H - handBaseY + 4); // 2.3.0
         if (hoverHand != lastHoverHand) {
             hoverAt = t;
             lastHoverHand = hoverHand;
@@ -2405,6 +2638,11 @@ public class PtcgDuelScreen extends Screen {
             }
             case "stadium" -> to = "stadium";
             case "pass" -> to = "btn:pass";
+            case "attachZoneEnergy" -> { // 2.1.0
+                from = "me:zone";
+                JsonObject tg = obj(sg.get("target"));
+                to = tg == null ? null : keyOf(tg);
+            }
             default -> {}
         }
         float p = 0.5f + 0.5f * (float) Math.sin(t * 5);
@@ -2468,12 +2706,12 @@ public class PtcgDuelScreen extends Screen {
         card3d(ctx, f, w, h, zoomAnim.rx.x, zoomAnim.ry.x, 1f, 1.3f * in, 0, 0f, t, foilOf(f, !zOpp));
         zm.popPose();
         if (in > 0.95f) slabOverlay(ctx, Math.round(x), Math.round(y), Math.round(w), Math.round(h), zg);
-        areas.add(new Area(Math.round(x), Math.round(y), Math.round(w), Math.round(h), () -> {}));
+        areas.add(new Area(Math.round(x), Math.round(y), Math.round(w), Math.round(h), NOOP));
         if (in < 0.6f) return;
         int px = x0 + cw + 10, py = y0;
         List<Runnable> deferred = new ArrayList<>();
         int ph = detailPanel(ctx, f, d, mon, px, py, dw, ch, mx, my, deferred);
-        areas.add(new Area(px, py, dw, ph, () -> {}));
+        areas.add(new Area(px, py, dw, ph, NOOP));
         for (Runnable r : deferred) r.run();
         textCS(ctx, ui("zoom_close"), cx, y0 + ch + 6, 0xFFFFFFFF, 0.65f);
     }
@@ -2838,7 +3076,7 @@ public class PtcgDuelScreen extends Screen {
             Draw.glow(ctx, 0, 0, p.w * 1.8f, p.h * 1.8f, GOLD, 0.35f * (1 - e * 0.5f));
             m.scale(sc * Math.max(0.08f, flipX), sc, 1);
             int iw = Math.round(p.w), ih = Math.round(p.h);
-            back(ctx, -iw / 2, -ih / 2, iw, ih);
+            back(ctx, -iw / 2, -ih / 2, iw, ih, p.mine);
             roundOutline(ctx, -iw / 2 - 1, -ih / 2 - 1, iw + 2, ih + 2, GOLD);
             m.popPose();
             if (RNG.nextFloat() < dt * 40) { // spark trail (time-based, not per frame)
@@ -3142,7 +3380,7 @@ public class PtcgDuelScreen extends Screen {
     private void promptPanel(GuiGraphics ctx, JsonObject p, int mx, int my, double t) {
         float veil = DuelFx.outCubic((t - promptAt) / 0.25); // the dark veil fades in smoothly
         ctx.fill(0, 0, W, H, withAlpha(0xFF0E1E36, 0.4f * veil));
-        areas.add(new Area(0, 0, W, H, () -> {}));
+        areas.add(new Area(0, 0, W, H, NOOP));
         String kind = s(p, "kind");
         ppw = Math.min(W - 40, 480);
         pph = Math.min(H - 40, kind.equals("confirm") || kind.equals("select") && arr(p, "values").size() < 5 ? 150 : 300);
@@ -3510,6 +3748,7 @@ public class PtcgDuelScreen extends Screen {
             }
             if (sel) roundOutline(ctx, px - 2, py - 2, cw + 4, chh + 4, GOLD);
             if (Ui.in(mx, my, px, py, cw, chh)) tooltip = describeShort(f);
+            if (bl) padSpotAny(px, py, cw, chh); // 2.3.0: tooltip only
             int idx = k;
             if (!bl) areas.add(new Area(px, py, cw, chh, () -> {
                 if (assignOf(idx) != null) removeAssign(idx);
@@ -3742,6 +3981,7 @@ public class PtcgDuelScreen extends Screen {
             int cw = 36, chh = Math.round(cw / Draw.CARD_RATIO);
             framedCard(ctx, f, x + (colW - 8 - cw) / 2, y, cw, chh, 1f);
             if (Ui.in(mx, my, x + (colW - 8 - cw) / 2, y, cw, chh)) tooltip = describeShort(f);
+            padSpotAny(x + (colW - 8 - cw) / 2, y, cw, chh); // 2.3.0: tooltip only
             int by = y + chh + 6;
             JsonArray al = k < attacks.size() ? attacks.get(k).getAsJsonArray() : new JsonArray();
             for (JsonElement a : al) {
@@ -3777,7 +4017,7 @@ public class PtcgDuelScreen extends Screen {
         float veil = DuelFx.outCubic(age / 0.6);
         ctx.fill(0, 0, W, H, withAlpha(win ? 0xFF1A1405 : 0xFF0E1E36, 0.6f * veil));
         if (!win && !draw) ctx.fillGradient(0, 0, W, H / 3, withAlpha(RED, 0.25f * veil), withAlpha(RED, 0f));
-        areas.add(new Area(0, 0, W, H, () -> {}));
+        areas.add(new Area(0, 0, W, H, NOOP));
         float in = DuelFx.outBack((age - 0.1) / 0.5);
         float tin = DuelFx.outElastic((age - 0.35) / 0.9);
         if (win) Draw.rays(ctx, W / 2f, H / 2f - 30, Math.max(W, H), t * 25, 0xFFFFE08A, 0.18f * veil, 14);
@@ -3815,6 +4055,10 @@ public class PtcgDuelScreen extends Screen {
             int myTaken = 6 - i(side("me"), "prizes", 6), oppTaken = 6 - i(side("opp"), "prizes", 6);
             String s1 = ui("result_turns", i(v, "turn", 0));
             String s2 = ui("result_prizes_you", myTaken), s3 = ui("result_prizes_opp", oppTaken);
+            if (pocket()) { // 2.1.0: points instead of Prize cards
+                s2 = ui("pocket.result_points_you", i(side("me"), "points", 0));
+                s3 = ui("pocket.result_points_opp", i(side("opp"), "points", 0));
+            }
             int sy0 = py + 46 + Math.round((1 - DuelFx.outCubic(stA)) * 6);
             int cw3 = (pw - 24) / 3;
             for (int k = 0; k < 3; k++) {
@@ -3867,6 +4111,70 @@ public class PtcgDuelScreen extends Screen {
         rm.popPose();
     }
 
+    // ================================================================== controller
+
+    /** 2.3.0: a table spot for the controller cursor, only while the table takes input. */
+    private void padSpot(int x, int y, int w, int h) {
+        if (padLive) padSpotAny(x, y, w, h);
+    }
+
+    /** 2.3.0: a spot for the controller cursor whatever is open (prompt cards). No-op unless a controller is collecting. */
+    private void padSpotAny(int x, int y, int w, int h) {
+        if (!dev.tcgshop.client.gamepad.Hotspots.collecting()) return;
+        int o = padN * 5;
+        if (o + 5 > padSpots.length) padSpots = java.util.Arrays.copyOf(padSpots, padSpots.length * 2);
+        padSpots[o] = x;
+        padSpots[o + 1] = y;
+        padSpots[o + 2] = w;
+        padSpots[o + 3] = h;
+        padSpots[o + 4] = areas.size();
+        padN++;
+    }
+
+    /**
+     * 2.3.0: true when an area added at index {@code from} or later contains the centre of (x, y, w, h). {@link #runAreas}
+     * tests last-first, so such an area wins the click: whatever it covers (board under a veil, prompt, zoom, discard view,
+     * end screen or the log drawer panel) is not a controller target.
+     */
+    private boolean padCovered(int x, int y, int w, int h, int from) {
+        double px = x + w / 2.0, py = y + h / 2.0;
+        for (int k = Math.max(0, from), n = areas.size(); k < n; k++) {
+            Area a = areas.get(k);
+            if (Ui.in(px, py, a.x(), a.y(), a.w(), a.h())) return true;
+        }
+        return false;
+    }
+
+    /**
+     * 2.3.0: registers this frame's clickable areas for the controller cursor. Everything here is in screen space (the end
+     * screen maps its areas back already), so it runs at the identity pose after the last popPose. A rectangle counts only
+     * if no later (topmost) area covers its centre, mirroring the click order.
+     */
+    private void gamepadHotspots(GuiGraphics ctx) {
+        if (!dev.tcgshop.client.gamepad.Hotspots.collecting()) return; // no controller: no per-frame work
+        for (int k = 0, n = areas.size(); k < n; k++) {
+            Area a = areas.get(k);
+            if (a.action() == NOOP || (a.w() >= W && a.h() >= H)) continue; // click blockers and "click outside to close" veils
+            if (padCovered(a.x(), a.y(), a.w(), a.h(), k + 1)) continue;
+            dev.tcgshop.client.gamepad.Hotspots.add(ctx, a.x(), a.y(), a.w(), a.h());
+        }
+        if (padLive) {
+            // Pokémon in play (click = zoom, drag your Active = retreat): the HUD buttons, drop targets and log drawer win over them
+            for (Map.Entry<String, int[]> e : rects.entrySet()) {
+                int[] r = e.getValue();
+                if (isMonKey(e.getKey()) && monByKey(e.getKey()) != null && !padCovered(r[0], r[1], r[2], r[3], padBoardEnd))
+                    dev.tcgshop.client.gamepad.Hotspots.add(ctx, r[0], r[1], r[2], r[3]);
+            }
+            // the Pocket Energy Zone orb: only the log drawer wins over it
+            int[] zr = pocket() ? rects.get("me:zone") : null;
+            if (zr != null && !padCovered(zr[0], zr[1], zr[2], zr[3], padTopAt)) dev.tcgshop.client.gamepad.Hotspots.add(ctx, zr[0], zr[1], zr[2], zr[3]);
+        }
+        for (int s = 0; s < padN; s++) {
+            int o = s * 5, x = padSpots[o], y = padSpots[o + 1], w = padSpots[o + 2], h = padSpots[o + 3];
+            if (!padCovered(x, y, w, h, padSpots[o + 4])) dev.tcgshop.client.gamepad.Hotspots.add(ctx, x, y, w, h);
+        }
+    }
+
     // ================================================================== input
 
     private boolean runAreas(double mouseX, double mouseY) {
@@ -3892,6 +4200,7 @@ public class PtcgDuelScreen extends Screen {
             if (zoomKey == null) discardSide = null;
             selectedHand = -1;
             retreatMode = false;
+            zoneMode = false; // 2.1.0
             concedeArmed = false;
             srcPick = -1;
             srcTarget = null;
@@ -3908,6 +4217,16 @@ public class PtcgDuelScreen extends Screen {
             int w = drawerW(), x = mx0 + 6;
             if (Ui.in(mouseX, mouseY, x, 24, w, H - 48)) { runAreas(mouseX, mouseY); return true; }
         }
+        // 2.1.0 Pocket: the Energy Zone orb (click = pick a Pokémon, drag = drop it on one)
+        int[] zr = pocket() ? rects.get("me:zone") : null;
+        if (zr != null && Ui.in(mouseX, mouseY, zr[0], zr[1], zr[2], zr[3])) {
+            if (canZone()) {
+                pressZone = true;
+                pressX = mouseX;
+                pressY = mouseY;
+            } else toast(ui("pocket.zone_wait"), SOFT);
+            return true;
+        }
         // hand: press (click = zoom, drag = play)
         if (hoverHand >= 0) {
             pressHand = hoverHand;
@@ -3916,7 +4235,7 @@ public class PtcgDuelScreen extends Screen {
             return true;
         }
         // highlighted targets (selected card or retreat) and HUD buttons
-        if ((selectedHand >= 0 || retreatMode) && runAreas(mouseX, mouseY)) return true;
+        if ((selectedHand >= 0 || retreatMode || zoneMode) && runAreas(mouseX, mouseY)) return true;
         for (String key : new String[]{"btn:pass", "btn:suggest", "btn:menu"}) {
             int[] r = rects.get(key);
             if (r != null && Ui.in(mouseX, mouseY, r[0], r[1], r[2], r[3])) return runAreas(mouseX, mouseY) || true;
@@ -3936,11 +4255,24 @@ public class PtcgDuelScreen extends Screen {
         if (runAreas(mouseX, mouseY)) return true;
         selectedHand = -1;
         retreatMode = false;
+        zoneMode = false; // 2.1.0
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (button == 0 && pressZone) { // 2.1.0: dragging the zone energy
+            if (!zoneDragging && Math.hypot(mouseX - pressX, mouseY - pressY) > 5) {
+                zoneDragging = true;
+                zoneMode = false;
+                selectedHand = -1;
+                retreatMode = false;
+                sound(TcgSounds.CARD_FLIP, 1.5f, 0.4f);
+            }
+            zoneDragX = (float) mouseX;
+            zoneDragY = (float) mouseY;
+            return true;
+        }
         boolean canDragHand = pressHand >= 0 && canAct();
         if (button == 0 && (canDragHand || pressActive)) {
             if (!dragging && Math.hypot(mouseX - pressX, mouseY - pressY) > 5) {
@@ -3973,6 +4305,22 @@ public class PtcgDuelScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && pressZone) { // 2.1.0: zone energy dropped on a Pokémon, or a click (pick mode on / off)
+            if (zoneDragging) {
+                if (canAct()) computeDrops();
+                Drop d = dropAt(mouseX, mouseY);
+                if (d != null) attachZone(d.target);
+                else toast(ui("pocket.drop_zone"), SOFT);
+            } else {
+                zoneMode = !zoneMode && canZone();
+                selectedHand = -1;
+                retreatMode = false;
+                click();
+            }
+            pressZone = false;
+            zoneDragging = false;
+            return true;
+        }
         if (button == 0 && (pressHand >= 0 || pressKey != null)) {
             if (dragging) {
                 if (canAct()) computeDrops();
@@ -4016,11 +4364,20 @@ public class PtcgDuelScreen extends Screen {
                 discardSide = null;
                 return true;
             }
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE && (zoomKey != null || menuOpen || selectedHand >= 0 || retreatMode)) {
+            // 2.3.0: controller LB / RB (PAGE_UP / PAGE_DOWN) switch the discard view between the two sides' tabs
+            if ((keyCode == GLFW.GLFW_KEY_PAGE_UP || keyCode == GLFW.GLFW_KEY_PAGE_DOWN) && zoomKey == null && discardSide != null && !over()) {
+                discardSide = "me".equals(discardSide) ? "opp" : "me";
+                discardAt = now();
+                discardScroll = 0;
+                click();
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE && (zoomKey != null || menuOpen || selectedHand >= 0 || retreatMode || zoneMode)) {
                 zoomKey = null;
                 menuOpen = false;
                 selectedHand = -1;
                 retreatMode = false;
+                zoneMode = false; // 2.1.0
                 return true;
             }
             if (keyCode == GLFW.GLFW_KEY_SPACE && canAct() && zoomKey == null) { act("pass"); return true; }

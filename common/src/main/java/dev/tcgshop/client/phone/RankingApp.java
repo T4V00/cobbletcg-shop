@@ -113,6 +113,18 @@ public final class RankingApp {
             ctx.drawString(tr, fr, x + lw - 8 - tr.width(fr), ly, 0xFFFFC266, false);
             ly += 10;
         }
+        if (d.getInt("challengerBest") > 0) { // 1.8.0: Challenger win streak (current / best)
+            String st = d.getInt("challengerStreak") + " / " + d.getInt("challengerBest");
+            ctx.drawString(tr, Component.translatable("tcgshop.rank.part.challenger"), x + 8, ly, 0xFF9A9FB8, false);
+            ctx.drawString(tr, st, x + lw - 8 - tr.width(st), ly, 0xFFFFC266, false);
+            ly += 10;
+        }
+        if (d.getInt("challengePoints") > 0) { // 1.8.0: challenge League points (kept apart from the rating)
+            String cp = String.valueOf(d.getInt("challengePoints"));
+            ctx.drawString(tr, Component.translatable("tcgshop.rank.part.challenge_points"), x + 8, ly, 0xFF9A9FB8, false);
+            ctx.drawString(tr, cp, x + lw - 8 - tr.width(cp), ly, 0xFF6BC5FF, false);
+            ly += 10;
+        }
         ly += 4;
         if (d.contains("nextName")) {
             long gap = Math.max(0, d.getLong("nextCapital") - d.getLong("capital"));

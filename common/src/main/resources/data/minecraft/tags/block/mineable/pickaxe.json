@@ -76,6 +76,7 @@
   "tcgshop:light_card_lightbox",
   "tcgshop:light_led_strip",
   "tcgshop:customers_hall_wide",
-  "tcgshop:customers_hall_wide_piece"
+  "tcgshop:customers_hall_wide_piece",
+  "tcgshop:motion_sensor"
  ]
 }

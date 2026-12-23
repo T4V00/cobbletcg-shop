@@ -1,0 +1,229 @@
+{
+  "name": {
+    "literal": "Corrado"
+  },
+  "identity": "Gym Leader Corrado",
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 7
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 7
+    }
+  ],
+  "team": [
+    {
+      "species": "pelipper",
+      "gender": "MALE",
+      "level": 75,
+      "nature": "modest",
+      "ability": "drizzle",
+      "moveset": [
+        "hurricane",
+        "weatherball",
+        "tailwind",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "damp_rock"
+      ]
+    },
+    {
+      "species": "raichu",
+      "gender": "FEMALE",
+      "level": 75,
+      "nature": "timid",
+      "ability": "lightningrod",
+      "moveset": [
+        "fakeout",
+        "thunder",
+        "grassknot",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:raichunite_y"
+      ]
+    },
+    {
+      "species": "jolteon",
+      "gender": "MALE",
+      "level": 75,
+      "nature": "timid",
+      "ability": "voltabsorb",
+      "moveset": [
+        "thunder",
+        "shadowball",
+        "voltswitch",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:electrium_z"
+      ]
+    },
+    {
+      "species": "electivire",
+      "gender": "FEMALE",
+      "level": 75,
+      "nature": "adamant",
+      "ability": "motordrive",
+      "moveset": [
+        "wildcharge",
+        "icepunch",
+        "crosschop",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "expert_belt"
+      ],
+      "gimmicks": {
+        "tera": "flying"
+      }
+    },
+    {
+      "species": "luxray",
+      "gender": "MALE",
+      "level": 75,
+      "nature": "adamant",
+      "ability": "intimidate",
+      "moveset": [
+        "wildcharge",
+        "crunch",
+        "icefang",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "lanturn",
+      "gender": "FEMALE",
+      "level": 75,
+      "nature": "modest",
+      "ability": "voltabsorb",
+      "moveset": [
+        "thunder",
+        "scald",
+        "icebeam",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "leftovers"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

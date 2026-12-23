@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["PSP", "LLL"],
+  "key": {
+    "P": { "item": "minecraft:paper" },
+    "S": { "item": "minecraft:stick" },
+    "L": { "tag": "minecraft:wooden_slabs" }
+  },
+  "result": { "id": "tcgshop:basic_card_stand", "count": 1 }
+}

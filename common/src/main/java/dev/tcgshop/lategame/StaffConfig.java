@@ -123,6 +123,8 @@ public class StaffConfig {
     public boolean counterfeitsEnabled = true;
     /** Only in shops whose owner reached the late game. */
     public boolean counterfeitLateGameOnly = true;
+    /** 2.2.0: counterfeit sellers only visit owners who own a Netherite shop (replaces counterfeitLateGameOnly while true). */
+    public boolean counterfeitNetheriteOnly = true;
     /** Share of card sellers who bring a counterfeit (only cards worth at least counterfeitMinValue). */
     public double counterfeitChance = 0.20;
     public long counterfeitMinValue = 25_000L;
@@ -306,7 +308,12 @@ public class StaffConfig {
         h.put("expertSight", "Sight range of the card expert (blocks) + expertSightPerLevel per academy level; it also needs a clear line of sight.");
         h.put("expertSightPerLevel", "See expertSight.");
         h.put("counterfeitsEnabled", "false = no customer ever brings a counterfeit card.");
-        h.put("counterfeitLateGameOnly", "true = counterfeit sellers only visit shops whose owner reached the late game.");
+        h.put("counterfeitLateGameOnly", "true = counterfeit sellers only visit shops whose owner reached the late game. Ignored while "
+                + "counterfeitNetheriteOnly is true.");
+        h.put("counterfeitNetheriteOnly", "2.2.0: true (default) = counterfeit sellers only visit the shops of owners who own at least one Netherite "
+                + "shop (any dimension); this replaces counterfeitLateGameOnly as the only gate (the late-game rule is not checked then). Upgrading "
+                + "to Netherite warns first and needs a second confirm (status window button, or a second right-click with a Netherite core within "
+                + "10 seconds). false = the old counterfeitLateGameOnly rule applies.");
         h.put("counterfeitChance", "Share of customers selling you one ungraded card worth at least counterfeitMinValue whose card is a fake. Nothing shows it in the deal; once "
                 + "bought, the card is marked Counterfeit, is worth 1 CobbleDollar and is refused for grading.");
         h.put("counterfeitMinValue", "See counterfeitChance.");

@@ -1,0 +1,27 @@
+{
+ "id": "pk_celebi_serperior",
+ "name": "Celebi ex / Serperior",
+ "format": "pocket",
+ "tier": 1,
+ "weight": 1.5,
+ "script": "generic",
+ "source": "play.limitlesstcg.com/decks/celebi-ex-serperior-a1a (POCKET, A1a era tournament list)",
+ "zone": [
+  "grass"
+ ],
+ "cards": [
+  "P-A 27 x2",
+  "A1a 5 x2",
+  "A1a 6 x2",
+  "A1a 1 x1",
+  "A1 21 x1",
+  "A1a 2 x1",
+  "A1 23 x1",
+  "A1a 3 x2",
+  "P-A 7 x2",
+  "A1 219 x2",
+  "P-A 5 x2",
+  "P-A 1 x1",
+  "P-A 2 x1"
+ ]
+}

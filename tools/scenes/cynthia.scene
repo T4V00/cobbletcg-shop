@@ -1,0 +1,134 @@
+# CYNTHIA. 2.6.1: every call stands alone; what she tells comes from the games and the anime.
+
+=== don | A Collector of Ruins || Un coleccionista de ruinas
+[if !known] {neutral} Hello, this is Cynthia. I don't know this number. Have we met on the road somewhere? || Hola, habla Cynthia. No conozco este número. ¿Nos cruzamos en algún camino?
+[if known] {smile} Hello! I was reading, but I've read the same line four times. What is it? || ¡Hola! Estaba leyendo, pero llevo cuatro veces la misma línea. ¿Qué pasa?
+- Don Cobbledome wants to ruin you. He sent me the list by mistake. || Don Cobbledome te quiere arruinar. Me mandó la lista por error. => {thinking} By mistake. So he trusted a stranger with it. That tells me a lot about him. || Por error. Entonces se la confió a alguien que no conoce. Eso me dice mucho de él.
+- You're in danger, and I'm not joking. || Estás en peligro, y no es broma. => {serious} I believe you. Take your time and start from the beginning. || Te creo. Con calma, empieza por el principio.
+{neutral} I met him once, near Celestic Town. He wanted to buy the ruins my grandmother looks after. The whole cave, with the paintings. || Lo vi una vez, cerca de Pueblo Caelestis. Quería comprar las ruinas que cuida mi abuela. La cueva entera, con las pinturas.
+{serious} My grandmother asked what he would do with them. He said, "Close them." He said it as if it were obvious. || Mi abuela le preguntó qué haría con ellas. Él dijo: "Cerrarlas". Como si fuera lo más natural.
+- So that's how he thinks. || Así es como piensa. => {serious} Yes. If he takes Pokémon, it isn't only for the money. He likes that no one else can have them. || Sí. Si se lleva Pokémon, no es solo por dinero. Le gusta que nadie más los tenga.
+- What did your grandmother do? || ¿Qué hizo tu abuela? => {smile} She gave him a broom. She said that if he liked the cave so much, he could start there. || Le dio una escoba. Le dijo que, si tanto le gustaba la cueva, empezara por ahí.
+{smile} I'll be careful. And if it ever comes to a battle, call me. Garchomp and I will come. || Me voy a cuidar. Y si algún día hay que combatir, llámame. Garchomp y yo vamos.
+
+=== arc1 | Which Flavor? || ¿Qué sabor?
+{flustered} I need help and I'm a little embarrassed. I'm at an ice cream stand. There are eleven flavors. || Necesito ayuda y me da un poco de pena. Estoy en un puesto de helados. Hay once sabores.
+- How long have you been there? || ¿Cuánto llevas ahí? => {flustered} Forty minutes. The people behind me have gone home. || Cuarenta minutos. La gente que estaba detrás ya se fue a su casa.
+- Vanilla. Done. || Vainilla. Listo. => {thinking} But then I'd be walking away from ten others. || Pero entonces les estaría dando la espalda a otros diez.
+{neutral} It's strange. In a battle I decide in half a second, with thousands of people watching. With dessert I can't. || Es raro. En combate decido en medio segundo, con miles de personas mirando. Con un postre no puedo.
+{thinking} I suppose in battle there's a right answer. Here they're all good, and that's much harder. || Supongo que en combate hay una respuesta correcta. Aquí todas son buenas, y eso es mucho más difícil.
+{happy} ...Garchomp has just eaten the display one. It was made of wax. I think we have to leave now. || ...Garchomp se acaba de comer el de muestra. Era de cera. Creo que ya nos tenemos que ir.
+
+=== arc2 | When He Was a Gible || Cuando era un Gible
+{smile} People see Garchomp and step back. I still see a Gible who fell asleep inside my boot. || La gente ve a Garchomp y da un paso atrás. Yo sigo viendo a un Gible que se dormía dentro de mi bota.
+{neutral} He was my first real partner. We weren't good at all. He bit things, and I read too much. || Fue mi primer compañero de verdad. No éramos nada buenos. Él mordía todo y yo leía demasiado.
+- How did you become so strong? || ¿Cómo se volvieron tan fuertes? => {thinking} We lost a lot, and on the way home we talked about it. Well, I talked. He chewed. || Perdimos mucho, y de regreso a casa lo platicábamos. Bueno, yo platicaba. Él masticaba.
+- What did he bite? || ¿Qué mordía? => {happy} Tables, a tent, two library books. I've still not returned one of them. || Mesas, una tienda de campaña, dos libros de la biblioteca. Todavía debo uno.
+{neutral} One winter we got lost in a cave and had only one blanket. He was cold all the time, dragons are. I gave it to him. || Un invierno nos perdimos en una cueva con una sola cobija. Él tenía frío, los dragones siempre tienen frío. Se la di.
+{smile} When I woke up it was around both of us. After that night I don't think we ever fought alone again. || Cuando desperté nos cubría a los dos. Desde esa noche, creo que ninguno volvió a pelear solo.
+
+=== arc3 | My Grandmother's Town || El pueblo de mi abuela
+{neutral} I grew up in Celestic Town. It has a few houses, one shrine, and more stories than people. || Crecí en Pueblo Caelestis. Tiene unas cuantas casas, un santuario y más historias que gente.
+{thinking} My grandmother told me one every night. In the oldest one, a single Pokémon made time, and space, and all of us. || Mi abuela me contaba una cada noche. En la más vieja, un solo Pokémon creó el tiempo, el espacio y a todos nosotros.
+- Did you believe it? || ¿Tú lo creías? => {neutral} As a little girl, yes. Then as a scholar, no. Now I'm not so sure of myself. || De niña, sí. Luego, como investigadora, no. Ahora ya no estoy tan segura de nada.
+- Is that why you study myths? || ¿Por eso estudias los mitos? => {smile} I wanted to know how it ended. She always fell asleep before the end. || Quería saber cómo terminaba. Ella siempre se dormía antes del final.
+{serious} I met a man who wanted to use those stories to unmake the world and build one with no feelings in it. || Conocí a un hombre que quería usar esas historias para deshacer el mundo y hacer otro sin sentimientos.
+{neutral} He'd read all the same books as I had. That still bothers me. You can know every word and miss what it says. || Había leído los mismos libros que yo. Eso todavía me inquieta. Uno puede saberse cada palabra y no entender lo que dice.
+
+=== arc4 | Champion on the Outside || Campeona por fuera
+{flustered} If I tell you something, will you promise not to tell the League? || Si te cuento algo, ¿prometes no decírselo a la Liga?
+- I promise. || Lo prometo. => {flustered} I can't find my living room floor. || No encuentro el piso de mi sala.
+- It depends on what it is. || Depende de qué sea. => {smile} Fair enough. It's about the state of my house. || Me parece justo. Es sobre el estado de mi casa.
+{neutral} It's books, mostly. I read one and it sends me to another, and I leave them open so I won't lose the page. || Casi todo son libros. Leo uno, me manda a otro, y los dejo abiertos para no perder la página.
+{happy} A journalist came to photograph "the Champion's elegant home". We did the photos on the balcony. All of them. || Vino un periodista a retratar "la elegante casa de la Campeona". Las fotos fueron en el balcón. Todas.
+{thinking} People need you to be perfect, so you put on the black coat and you stand up straight. It's not a lie. It's just the balcony. || La gente te necesita perfecta, así que te pones el abrigo negro y te paras derecha. No es mentira. Es solo el balcón.
+{smile} I like that you know about the floor. || Me gusta que tú sepas lo del piso.
+
+=== arc5 | Someone at the Top || Alguien allá arriba
+{neutral} Do you want to know what nobody tells you about being Champion? You wait. || ¿Quieres saber lo que nadie te cuenta de ser Campeona? Se espera mucho.
+{thinking} You sit in a beautiful room at the end of a long corridor, hoping that somebody will get there. Most days they don't. || Te sientas en una sala preciosa al final de un pasillo larguísimo, esperando que alguien llegue. Casi nunca llega nadie.
+- That sounds lonely. || Suena solitario. => {neutral} A little. That's why I'm always travelling. The League writes me very patient letters. || Un poco. Por eso siempre ando de viaje. La Liga me escribe cartas muy pacientes.
+- And when somebody does? || ¿Y cuando alguien llega? => {happy} It's the best day of the year! Even if I lose. Especially if it's close. || ¡Es el mejor día del año! Aunque pierda. Sobre todo si es muy parejo.
+{neutral} I gave an egg to a child once because of how gently he spoke to his Pokémon. He reached that room. I was so happy that I forgot my first move. || Una vez le regalé un huevo a un niño por lo bien que les hablaba a sus Pokémon. Llegó a esa sala. Del gusto olvidé mi primer movimiento.
+{smile} I had that same feeling about you, quite early on. I thought you should know. || Contigo tuve esa misma sensación, desde muy pronto. Pensé que debías saberlo.
+
+=== m_turn | The False Letter || La carta falsa
+{serious} I received a letter from a museum that doesn't exist. They wanted to borrow my grandmother's things. All of them. || Me llegó una carta de un museo que no existe. Querían prestadas las cosas de mi abuela. Todas.
+- How did you know it was false? || ¿Cómo supiste que era falsa? => {neutral} They wrote that the paintings show Dialga. No one who has seen them would write that. || Escribieron que las pinturas muestran a Dialga. Nadie que las haya visto pondría eso.
+- It was Don. || Fue Don. => {serious} I think so. The return address was one of his warehouses. || Eso creo. La dirección del remitente era una de sus bodegas.
+{neutral} I went to that address. There was only a guard, very young. We had a cup of tea, and he resigned. || Fui a esa dirección. Solo había un guardia, muy joven. Nos tomamos un té y renunció.
+{smile} He says he took the job because he couldn't find another. Please keep warning people. It's working. || Dice que tomó el trabajo porque no encontraba otro. Sigue avisándole a la gente, por favor. Está funcionando.
+
+=== m_piano | Someone's Listening || Alguien escucha
+{neutral} There's an old piano where I'm staying, so I tried the only song I know. || Hay un piano viejo donde me hospedo, así que toqué la única canción que me sé.
+- How did it go? || ¿Qué tal salió? => {flustered} Milotic left the room. She was very graceful about it. || Milotic se salió del cuarto. Con mucha elegancia.
+- Play it for me! || ¡Tócala para mí! => {happy} Over the phone? All right. ...No. That was the lid. I've hurt my thumb. || ¿Por teléfono? Está bien. ...No. Eso fue la tapa. Me lastimé el pulgar.
+{thinking} It's good to be bad at something. When you win for a living, you forget what it's like to begin. || Es bueno ser mala en algo. Cuando ganar es tu trabajo, se te olvida cómo es empezar.
+
+=== m_night | A Hundred and Eight || Ciento ocho
+when: night
+{thinking} I'm sitting outside with Spiritomb. He likes this hour. || Estoy sentada afuera con Spiritomb. Le gusta esta hora.
+- Isn't he made of spirits? || ¿No está hecho de espíritus? => {neutral} A hundred and eight. When they're all in a good mood it sounds like a choir. || De ciento ocho. Cuando todos están de buenas suena como un coro.
+- That's not very relaxing. || No suena muy relajante. => {smile} You get used to it. He was sealed in a stone for five hundred years. I let him choose the music. || Te acostumbras. Estuvo quinientos años encerrado en una piedra. Lo dejo escoger la música.
+{neutral} I think that all of them only wanted somebody to sit with them. That isn't so strange, is it? || Creo que todos ellos solo querían que alguien se sentara a su lado. No es tan raro, ¿verdad?
+
+=== m_league | Someone Told Me || Me contaron
+when: league
+{happy} I've heard the news! You beat a Champion. A real one, in a real League. || ¡Ya me enteré! Le ganaste a un Campeón. De verdad, en una Liga de verdad.
+- I was shaking the whole time. || Me temblaba todo. => {smile} Good. I still do. The day it stops, I'll retire. || Qué bueno. A mí todavía me pasa. El día que se me quite, me retiro.
+- You're next. || Sigues tú. => {happy} I was hoping you would say that. I'll put my coat on. || Esperaba que dijeras eso. Voy por mi abrigo.
+{neutral} Don't rush off to the next thing. Sit down with your team tonight and tell them how it went. They were too busy to see it. || No corras a lo siguiente. Siéntate hoy con tu equipo y cuéntales cómo estuvo. Estaban muy ocupados para verlo.
+
+=== daily
+I missed my train because I was reading on the platform. / So I read until the next one, and I missed that too. How's your day? || Perdí el tren por estar leyendo en el andén. / Entonces leí hasta el siguiente, y también lo perdí. ¿Cómo va tu día?
+A little girl asked for my autograph and then asked who I was. / I liked her very much. What's new with you? || Una niña me pidió un autógrafo y luego me preguntó quién era yo. / Me cayó muy bien. ¿Qué hay de nuevo?
+Lucario won't let me leave the house without a scarf. / He stands in front of the door. He's quite right, it's freezing. || Lucario no me deja salir de casa sin bufanda. / Se para frente a la puerta. Tiene razón, hace un frío terrible.
+I found an old wall with a carving that nobody has written about. / I sat there until dark. I forgot to eat, so please tell me that you haven't. || Encontré un muro viejo con un grabado del que nadie ha escrito. / Me quedé ahí hasta que oscureció. Olvidé comer. Dime que tú no.
+[rain] It's raining, so I've cancelled everything and made cocoa. / Garchomp has the big cup. How are you? || Está lloviendo, así que cancelé todo e hice chocolate. / Garchomp tiene la taza grande. ¿Cómo estás?
+[shop] Someone on the train was talking about your shop, and I pretended not to know you. / I lasted one station. || En el tren alguien hablaba de tu tienda y fingí que no te conocía. / Aguanté una estación.
+
+=== checkin
+Hello! What a nice surprise. I was only looking at a map upside down. / How are you getting on? || ¡Hola! Qué linda sorpresa. Solo estaba viendo un mapa al revés. / ¿Cómo te va?
+I'm glad it's you. I've been talking to no one but statues all day. / Tell me, what's on your mind? || Me alegra que seas tú. Todo el día he hablado solo con estatuas. / Cuéntame, ¿qué tienes en mente?
+
+=== quiz
+? What can't Cynthia ever decide? || ¿Qué nunca puede decidir Cynthia?
+= An ice cream flavor || Un sabor de helado ; Her first Pokémon || Su primer Pokémon ; A coat || Un abrigo ; A song || Una canción
+? Where did Gible fall asleep? || ¿Dónde se dormía Gible?
+= In her boot || En su bota ; In a drawer || En un cajón ; In a helmet || En un casco ; In a pot || En una olla
+? In which town did she grow up? || ¿En qué pueblo creció?
+= Celestic Town || Pueblo Caelestis ; Twinleaf Town || Pueblo Hojaverde ; Solaceon Town || Pueblo Sosiego ; Floaroma Town || Pueblo Aromaflor
+? Who told her the old stories? || ¿Quién le contaba las historias antiguas?
+= Her grandmother || Su abuela ; Professor Rowan || El profesor Rowan ; Lucario ; A monk || Un monje
+? What covers her living room floor? || ¿Qué cubre el piso de su sala?
+= Books || Libros ; Trophies || Trofeos ; Ice cream || Helado ; Coats || Abrigos
+? What does Garchomp evolve from? || ¿De quién evoluciona Garchomp?
+= Gabite ; Gible ; Fraxure ; Shelgon
+
+=== favours
+@ catch_type dragon 1
+ask: Catch one Dragon type and keep it warm tonight. They'd never admit that they're cold. || Atrapa uno de tipo Dragón y mantenlo abrigado esta noche. Nunca admiten que tienen frío.
+done: You did it. They don't forget that sort of thing, believe me. || Lo hiciste. Ellos no olvidan esas cosas, créeme.
+@ battle_wins 8
+ask: Win eight battles, and lose a few if you must. I'd like to hear about both. || Gana ocho combates, y pierde unos cuantos si hace falta. Quiero que me cuentes de los dos.
+done: Eight wins. And you told me about the losses too. That's how you improve. || Ocho victorias. Y también me contaste las derrotas. Así se mejora.
+@ open_packs 5
+ask: Open five packs and choose your favorite card at once, without thinking. Teach me how. || Abre cinco sobres y escoge tu carta favorita de inmediato, sin pensar. Enséñame cómo.
+done: That fast? I'm impressed. I tried it with a sandwich. It took ten minutes. || ¿Tan rápido? Qué impresión. Lo intenté con un sándwich. Tardé diez minutos.
+@ catch_type ghost 2
+ask: Two Ghost types, please. There's an old story I'd like to check with someone who was there. || Dos de tipo Fantasma, por favor. Hay una historia vieja que quiero confirmar con alguien que estuvo ahí.
+done: They remember it differently from the books. I'll need a new notebook. || La recuerdan distinta a los libros. Voy a necesitar un cuaderno nuevo.
+@ duel_wins 6
+ask: Win six card duels. I'm learning, and I always want to keep every card in my hand. || Gana seis duelos de cartas. Estoy aprendiendo y siempre quiero quedarme con todas las cartas en la mano.
+done: So you have to let some go. I'm beginning to see a pattern in my life. || Así que hay que soltar algunas. Empiezo a notar un patrón en mi vida.
+
+=== banter
+start: Let's think it through together. || Vamos a pensarlo juntos.
+start: A puzzle! This beats answering letters. || ¡Un acertijo! Mejor que contestar cartas.
+start: As long as it isn't about ice cream. || Mientras no sea de helados.
+win: That was lovely thinking. || Qué bonito razonamiento.
+win: Exactly! I felt that one in half a second. || ¡Exacto! Ese lo sentí en medio segundo.
+win: We make a good team. || Hacemos buen equipo.
+lose: What a good question, though. || Qué buena pregunta, eso sí.
+lose: We'll talk about it on the way home. || Lo platicamos de camino a casa.
+lose: It got us. Tomorrow we'll get it. || Nos ganó. Mañana le ganamos.

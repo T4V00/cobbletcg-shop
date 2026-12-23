@@ -86,12 +86,14 @@ public final class Mods {
 
     public static boolean matchesFilter(String filter, ItemStack st, double ratio) {
         String f = filter.toLowerCase(Locale.ROOT);
-        if (f.equals("packs")) return dev.masterball.api.card.CardInfo.isPack(st) || st.is(dev.tcgshop.shop.TcgBlocks.BOOSTER_BOX_ITEM);
+        if (f.equals("packs")) return dev.masterball.api.card.CardInfo.isPack(st) || st.is(dev.tcgshop.shop.TcgBlocks.BOOSTER_BOX_ITEM)
+                || dev.tcgshop.shop.ShopServer.isSealedProduct(st); // 1.7.0: sealed products are pack products too (vaults are not)
         if (f.equals("cards")) return dev.masterball.api.card.CardInfo.isCard(st);
         if (f.equals("fair_price")) return ratio <= 1.0001;
         if (f.equals("newest_set")) return SetHelper.isNewestSet(st);
         if (f.equals("old_sets")) return SetHelper.isOldSet(st);
         if (f.startsWith("set:")) return f.substring(4).equals(SetHelper.setOf(st));
+        if (f.startsWith("species:")) return f.substring(8).equals(dev.tcgshop.collection.Titles.speciesOf(st)); // 2.0.0: card species ("@pick" is resolved by ModifierEffect)
         return false;
     }
 

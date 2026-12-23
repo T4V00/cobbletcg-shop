@@ -5,6 +5,7 @@ import dev.masterball.api.platform.ClientPlatform;
 import dev.tcgshop.casino.CasinoGame;
 import dev.tcgshop.casino.CasinoPayloads;
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.client.screen.Draw;
 import dev.tcgshop.pricing.PriceService;
 import net.minecraft.ChatFormatting;
@@ -117,7 +118,10 @@ public abstract class CasinoScreen extends Screen {
         for (long c : CHIPS) {
             if (c > max) break;
             CasinoDraw.chip(ctx, cx + 9, y + 9, 9, c, false);
-            if (enabled) areas.add(new Area(cx, y, 18, 18, () -> bet = clampBet(bet == min && c > min ? c : bet + c)));
+            if (enabled) {
+                areas.add(new Area(cx, y, 18, 18, () -> bet = clampBet(bet == min && c > min ? c : bet + c)));
+                Hotspots.add(ctx, cx, y, 18, 18); // 2.3.0: controller cursor target (chips are not Ui buttons)
+            }
             cx += 21;
         }
         String[] ops = {"½", "×2", "Min", "Max"};

@@ -21,8 +21,12 @@ import java.util.List;
  * stack, taken only if you lose), the minimum stake and the rules. The server revalidates everything
  * (WanderingDuelistEntity.answer → WanderingDuelists.holdStake).
  */
-public class DuelistStakesScreen extends Screen {
+public class DuelistStakesScreen extends Screen implements dev.tcgshop.client.NpcScreen {
     private final int id;
+
+    /** 2.4.0: the NPC waits while this is open. */
+    @Override
+    public int npcId() { return id; }
     private final String name;
     private final long prize, cap, cash, take, min;
     private final double opened = System.nanoTime() / 1e9;

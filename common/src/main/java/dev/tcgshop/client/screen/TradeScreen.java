@@ -173,6 +173,10 @@ public class TradeScreen extends Screen {
         if (!theirs.isEmpty()) Ui.text(ctx, Component.literal(PriceService.format(theirV)), rx - 20, cy + ch + 12, cw + 40, 10, Ui.GOLD, true);
         if (Ui.in(mouseX, mouseY, lx, cy, cw, ch) && !mine.isEmpty()) hoverCard = mine;
         if (Ui.in(mouseX, mouseY, rx, cy, cw, ch) && !theirs.isEmpty()) hoverCard = theirs;
+        if (!blocked) { // 2.3.0: controller cursor reaches the cards on the table (right-click / X = zoom)
+            if (!mine.isEmpty()) dev.tcgshop.client.gamepad.Hotspots.add(ctx, lx, cy, cw, ch);
+            if (!theirs.isEmpty()) dev.tcgshop.client.gamepad.Hotspots.add(ctx, rx, cy, cw, ch);
+        }
         // center indicator
         boolean both = !mine.isEmpty() && !theirs.isEmpty();
         boolean same = both && Rarity.of(mine).family == Rarity.of(theirs).family;
@@ -236,6 +240,10 @@ public class TradeScreen extends Screen {
                         Component.translatable("tcgshop.zoom.hint").withStyle(ChatFormatting.DARK_GRAY)), mouseX, mouseY);
             }
             if (hover && !finished) areas.add(new Area(tx, ty, tw, th, () -> offer(s)));
+            if (!blocked) { // 2.3.0: controller hotspot, clipped to the visible part of the list
+                int hy0 = Math.max(ty, gy + 15), hy1 = Math.min(ty + th, gy + gh);
+                if (hy1 > hy0) dev.tcgshop.client.gamepad.Hotspots.add(ctx, tx, hy0, tw, hy1 - hy0);
+            }
         }
         ctx.disableScissor();
         if (slots.isEmpty()) Ui.text(ctx, Component.translatable(all.isEmpty() ? "tcgshop.trade.none" : "tcgshop.trader.filter.none"),
@@ -248,7 +256,9 @@ public class TradeScreen extends Screen {
             ctx.drawCenteredString(font, m, width / 2, y + h - 19, finished && !success ? 0xFFFF6B6B : 0xFFFFD34D);
         }
         bar.renderPanel(ctx, mouseX0, mouseY0, delta, width, height);
+        if (summary.isOpen()) dev.tcgshop.client.gamepad.Hotspots.cover(); // 2.3.0: the summary covers the screen: no controller targets underneath
         summary.render(ctx, width, height, mouseX0, mouseY0);
+        if (zoom.isOpen()) dev.tcgshop.client.gamepad.Hotspots.cover(); // 2.3.0: the zoomed card covers the screen: no controller targets underneath
         zoom.render(ctx, width, height, mouseX0, mouseY0);
     }
 

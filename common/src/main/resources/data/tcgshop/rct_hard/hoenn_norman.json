@@ -1,0 +1,228 @@
+{
+  "name": {
+    "literal": "Norman"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 4
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 4
+    }
+  ],
+  "team": [
+    {
+      "species": "kangaskhan",
+      "gender": "FEMALE",
+      "level": 50,
+      "nature": "jolly",
+      "ability": "scrappy",
+      "moveset": [
+        "fakeout",
+        "doubleedge",
+        "lowkick",
+        "suckerpunch"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:kangaskhanite"
+      ]
+    },
+    {
+      "species": "slaking",
+      "gender": "FEMALE",
+      "level": 50,
+      "nature": "adamant",
+      "ability": "truant",
+      "moveset": [
+        "doubleedge",
+        "highhorsepower",
+        "knockoff",
+        "gigaimpact"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "choice_band"
+      ],
+      "gimmicks": {
+        "tera": "ghost"
+      }
+    },
+    {
+      "species": "spinda",
+      "gender": "MALE",
+      "level": 50,
+      "nature": "jolly",
+      "ability": "owntempo",
+      "moveset": [
+        "skillswap",
+        "fakeout",
+        "helpinghand",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "blissey",
+      "gender": "FEMALE",
+      "level": 50,
+      "nature": "bold",
+      "ability": "naturalcure",
+      "moveset": [
+        "helpinghand",
+        "softboiled",
+        "seismictoss",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 252,
+        "spa": 0,
+        "spd": 252,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "porygon2",
+      "gender": "GENDERLESS",
+      "level": 50,
+      "nature": "relaxed",
+      "ability": "download",
+      "moveset": [
+        "trickroom",
+        "triattack",
+        "icebeam",
+        "recover"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 252,
+        "spa": 4,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "eviolite"
+      ]
+    },
+    {
+      "species": "ursaluna",
+      "gender": "FEMALE",
+      "level": 50,
+      "nature": "brave",
+      "ability": "guts",
+      "moveset": [
+        "facade",
+        "headlongrush",
+        "crunch",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "flame_orb"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

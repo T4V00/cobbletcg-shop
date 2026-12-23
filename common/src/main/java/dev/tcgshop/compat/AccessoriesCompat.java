@@ -10,7 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Integration with Accessories (io.wispforest) via reflection. Works on client and server. */
+/**
+ * Integration with Accessories (io.wispforest) via reflection. Works on client and server. 1.5.0: also reads Curios
+ * slots through {@link CuriosCompat} (NeoForge), so every caller treats a Curios slot like an Accessories slot.
+ */
 public final class AccessoriesCompat {
     private static Method getOptionally, getEquipped, entryStack, entryRef, refName, refIndex, refGet, refSet, refOf;
     private static boolean tried;
@@ -50,12 +53,19 @@ public final class AccessoriesCompat {
     /** Equipped stacks of that item in Accessories slots (live: modifying them modifies the equipped one). */
     public static List<ItemStack> equipped(LivingEntity entity, Item item) {
         List<ItemStack> out = new ArrayList<>();
-        if (!init()) return out;
-        try {
-            Optional<?> cap = (Optional<?>) getOptionally.invoke(null, entity);
-            if (cap.isEmpty()) return out;
-            for (Object ref : (List<?>) getEquipped.invoke(cap.get(), item)) out.add((ItemStack) entryStack.invoke(ref));
-        } catch (Throwable ignored) {
+        if (init()) {
+            try {
+                Optional<?> cap = (Optional<?>) getOptionally.invoke(null, entity);
+                if (cap.isPresent())
+                    for (Object ref : (List<?>) getEquipped.invoke(cap.get(), item)) out.add((ItemStack) entryStack.invoke(ref));
+            } catch (Throwable ignored) {
+            }
+        }
+        // 1.5.0: Curios slots too; skip a stack both APIs return (same live object) so nothing counts twice
+        for (ItemStack st : CuriosCompat.equipped(entity, item)) {
+            boolean dup = false;
+            for (ItemStack o : out) if (o == st) { dup = true; break; }
+            if (!dup) out.add(st);
         }
         return out;
     }
@@ -73,10 +83,15 @@ public final class AccessoriesCompat {
      */
     public static List<Taken> take(LivingEntity entity, Item item) {
         List<Taken> out = new ArrayList<>();
-        if (!init()) return out;
+        if (init()) takeAccessories(entity, item, out);
+        out.addAll(CuriosCompat.take(entity, item)); // 1.5.0: Curios slots too (empty when Curios is absent)
+        return out;
+    }
+
+    private static void takeAccessories(LivingEntity entity, Item item, List<Taken> out) {
         try {
             Optional<?> cap = (Optional<?>) getOptionally.invoke(null, entity);
-            if (cap.isEmpty()) return out;
+            if (cap.isEmpty()) return;
             for (Object e : (List<?>) getEquipped.invoke(cap.get(), item)) {
                 ItemStack live = (ItemStack) entryStack.invoke(e);
                 if (live == null || live.isEmpty()) continue;
@@ -100,11 +115,11 @@ public final class AccessoriesCompat {
             }
         } catch (Throwable ignored) {
         }
-        return out;
     }
 
     /** 1.1: puts a stack back into that Accessories slot if it is empty. False when it could not (then use the inventory). */
     public static boolean putBack(LivingEntity entity, String slot, int index, ItemStack stack) {
+        if (slot != null && slot.startsWith(CuriosCompat.PREFIX)) return CuriosCompat.putBack(entity, slot, index, stack); // 1.5.0
         if (slot == null || slot.isEmpty() || index < 0 || !init() || refOf == null) return false;
         try {
             Object ref = refOf.invoke(null, entity, slot, index);

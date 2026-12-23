@@ -96,6 +96,15 @@ public final class Coin3D {
             quad(bb, mat, pr, c0, s0, th / 2, c1, s1, th / 2, c1, s1, -th / 2, c0, s0, -th / 2, c);
         }
 
+        // 2.2.1: collector coins (coins.CoinDesigns) show their own heads / tails art
+        dev.tcgshop.coins.CoinDesigns.Design design = dev.tcgshop.coins.CoinDesigns.byId(st.id());
+        if (design != null) {
+            BufferUploader.drawWithShader(bb.buildOrThrow());
+            texturedFace(mat, pr, th, flip, tilt, r, alpha, design, st, now);
+            RenderSystem.enableCull();
+            return;
+        }
+
         // visible face
         float[] fn = pr.rot(0, 0, 1);
         boolean front = fn[2] >= 0;
@@ -130,6 +139,93 @@ public final class Coin3D {
         }
         BufferUploader.drawWithShader(bb.buildOrThrow());
         RenderSystem.enableCull();
+    }
+
+    /** 2.2.1: heads / tails textures of the collector coins (textures/gui/coin, 128 px, blur via .mcmeta), by design index. */
+    private static net.minecraft.resources.ResourceLocation[][] faceTex;
+
+    private static net.minecraft.resources.ResourceLocation faceTexture(dev.tcgshop.coins.CoinDesigns.Design d, boolean heads) {
+        if (faceTex == null) {
+            var all = dev.tcgshop.coins.CoinDesigns.ALL;
+            faceTex = new net.minecraft.resources.ResourceLocation[all.size()][2];
+            for (var x : all) {
+                faceTex[x.index()][0] = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("tcgshop", "textures/gui/coin/" + x.id() + "_heads.png");
+                faceTex[x.index()][1] = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("tcgshop", "textures/gui/coin/" + x.id() + "_tails.png");
+            }
+        }
+        return faceTex[d.index()][heads ? 0 : 1];
+    }
+
+    /**
+     * 2.2.1: the visible face of a collector coin: its texture on a disc in the same perspective as the edge, lit like
+     * the procedural faces, then the moving gloss and (foil / shiny coins) the sparkles in a colour pass. The tails side
+     * is mapped upside down so it reads upright once the coin has turned 180 degrees around the horizontal axis.
+     */
+    private static void texturedFace(Matrix4f mat, Proj pr, float th, float flip, float tilt, float r, float alpha,
+                                     dev.tcgshop.coins.CoinDesigns.Design d, dev.tcgshop.duel.Cosmetics.Coin st, double now) {
+        float[] fn = pr.rot(0, 0, 1);
+        boolean front = fn[2] >= 0;
+        float z = front ? th / 2 : -th / 2;
+        float[] nn = front ? fn : new float[]{-fn[0], -fn[1], -fn[2]};
+        float lit = 0.62f + 0.38f * Math.max(0, nn[0] * LX + nn[1] * LY + nn[2] * LZ);
+        float ys = front ? 1 : -1;
+        int g = Math.round(255 * Math.min(1f, lit + 0.1f)), a = Math.round(255 * Math.max(0, Math.min(1, alpha)));
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, faceTexture(d, front));
+        BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
+        final int seg = 48;
+        for (int k = 0; k < seg; k++) {
+            double p = k * Math.PI * 2 / seg, q = (k + 1) * Math.PI * 2 / seg;
+            texV(bb, mat, pr, 0, 0, z, ys, r, g, a);
+            texV(bb, mat, pr, (float) Math.cos(p) * r, (float) Math.sin(p) * r, z, ys, r, g, a);
+            texV(bb, mat, pr, (float) Math.cos(q) * r, (float) Math.sin(q) * r, z, ys, r, g, a);
+        }
+        BufferUploader.drawWithShader(bb.buildOrThrow());
+
+        // gloss band (same formula as the procedural faces) + sparkles
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        BufferBuilder gb = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        float gloss = (float) Math.sin(Math.toRadians(flip) * 1.0 + Math.toRadians(tilt) * 2) * 1.1f;
+        final int rings = 6, gs = 32;
+        for (int i = 0; i < rings; i++) {
+            float r0 = r * i / rings, r1 = r * (i + 1) / rings;
+            for (int k = 0; k < gs; k++) {
+                double p = k * Math.PI * 2 / gs, q = (k + 1) * Math.PI * 2 / gs;
+                float px0 = (float) Math.cos(p), py0 = (float) Math.sin(p), qx0 = (float) Math.cos(q), qy0 = (float) Math.sin(q);
+                glossV(gb, mat, pr, px0 * r0, py0 * r0, z, ys, r, gloss, alpha);
+                glossV(gb, mat, pr, px0 * r1, py0 * r1, z, ys, r, gloss, alpha);
+                glossV(gb, mat, pr, qx0 * r1, qy0 * r1, z, ys, r, gloss, alpha);
+                if (i > 0) {
+                    glossV(gb, mat, pr, px0 * r0, py0 * r0, z, ys, r, gloss, alpha);
+                    glossV(gb, mat, pr, qx0 * r1, qy0 * r1, z, ys, r, gloss, alpha);
+                    glossV(gb, mat, pr, qx0 * r0, qy0 * r0, z, ys, r, gloss, alpha);
+                }
+            }
+        }
+        if (st.fx() != dev.tcgshop.duel.Cosmetics.FX_NONE) {
+            Face f = new Face(gb, mat, pr, z, 1, 1f, 99f, alpha, r);
+            for (int k = 0; k < 3; k++) {
+                double cyc = now * 0.8 + k * 0.37, ph = cyc % 1.0, gen = Math.floor(cyc);
+                float s = (float) Math.sin(ph * Math.PI);
+                if (s < 0.05f) continue;
+                double ang = k * 2.1 + gen * 1.7;
+                float rr = r * (0.35f + 0.4f * (float) ((k * 0.31 + gen * 0.27) % 1.0));
+                f.star4((float) Math.cos(ang) * rr, (float) Math.sin(ang) * rr, r * 0.16f * s, r * 0.035f * s, 0xFFFFFFFF);
+            }
+        }
+        BufferUploader.drawWithShader(gb.buildOrThrow());
+    }
+
+    private static void texV(BufferBuilder bb, Matrix4f mat, Proj pr, float x, float y, float z, float ys, float r, int g, int a) {
+        pr.p(x, y * ys, z);
+        bb.addVertex(mat, pr.x, pr.y, 0).setUv(0.5f + x / r * 0.5f, 0.5f + y / r * 0.5f).setColor(g, g, g, a);
+    }
+
+    private static void glossV(BufferBuilder bb, Matrix4f mat, Proj pr, float x, float y, float z, float ys, float r, float gloss, float alpha) {
+        float d = (x / r * 0.7f + y * ys / r * 0.7f) - gloss;
+        float g = 0.32f * (float) Math.exp(-d * d / 0.09f);
+        pr.p(x, y * ys, z);
+        bb.addVertex(mat, pr.x, pr.y, 0).setColor(255, 255, 255, Math.round(255 * g * alpha));
     }
 
     /** Heads emblem (with its embossed shadow). */

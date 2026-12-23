@@ -183,7 +183,7 @@ public class TcgNpcRenderer<T extends Mob & TcgNpc> extends HumanoidMobRenderer<
         matrices.translate(0.4f, entity.getBbHeight() + 0.95f + bob, 0);
         matrices.mulPose(entityRenderDispatcher.cameraOrientation());
         matrices.scale(-0.55f, -0.55f, 0.55f);
-        VertexConsumer vc = consumers.getBuffer(RenderType.entityCutoutNoCull(BUBBLES[emote]));
+        VertexConsumer vc = consumers.getBuffer(dev.masterball.api.client.RenderTypeCache.entityCutoutNoCull(BUBBLES[emote]));
         Matrix4f m = matrices.last().pose();
         vertex(vc, matrices, m, -0.5f, -0.5f, 0f, 0f);
         vertex(vc, matrices, m, -0.5f, 0.5f, 0f, 1f);
@@ -200,7 +200,7 @@ public class TcgNpcRenderer<T extends Mob & TcgNpc> extends HumanoidMobRenderer<
         var cfg = dev.tcgshop.client.ClientSettings.INSTANCE;
         if (!cfg.bubbles) return;
         float now = entity.level().getGameTime() + tickDelta;
-        float alpha = sp.alpha(now);
+        float alpha = sp.alpha(now) * dev.tcgshop.client.hud.Hud.opacity(dev.tcgshop.client.hud.HudElements.BUBBLES); // 2.3.0: HUD layout
         if (alpha <= 0.02f) return;
         Font tr = getFont();
         int w = 0;
@@ -352,7 +352,7 @@ public class TcgNpcRenderer<T extends Mob & TcgNpc> extends HumanoidMobRenderer<
             if (color < 0) return;
             matrices.pushPose();
             getParentModel().body.translateAndRotate(matrices);
-            VertexConsumer vc = consumers.getBuffer(RenderType.entityCutoutNoCull(NpcSkins.backpackTexture(color)));
+            VertexConsumer vc = consumers.getBuffer(dev.masterball.api.client.RenderTypeCache.entityCutoutNoCull(NpcSkins.backpackTexture(color)));
             bag.render(matrices, vc, light, LivingEntityRenderer.getOverlayCoords(entity, 0));
             matrices.popPose();
         }
@@ -403,7 +403,7 @@ public class TcgNpcRenderer<T extends Mob & TcgNpc> extends HumanoidMobRenderer<
     @Override
     protected void renderNameTag(T entity, Component text, PoseStack matrices, MultiBufferSource consumers, int light, float tickDelta) {
         super.renderNameTag(entity, text, matrices, consumers, light, tickDelta);
-        if (entityRenderDispatcher.distanceToSqr(entity) > 32 * 32) return;
+        if (!entity.showsRole() || entityRenderDispatcher.distanceToSqr(entity) > 32 * 32) return;
         Font tr = getFont();
         RoleLine rl = roleLineCached(tr, entity.roleKey(), entity.npcTitle()); // 1.4.0 (O, B6): built once per role / title
         Component line = rl.line();

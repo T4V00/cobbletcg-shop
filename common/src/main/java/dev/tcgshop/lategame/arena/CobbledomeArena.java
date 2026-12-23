@@ -77,6 +77,7 @@ public final class CobbledomeArena implements EmpireSystem {
         MinecraftServer s = p.getServer();
         CompoundTag d = Empire.data(s, p.getUUID(), ID);
         String name = p.getGameProfile().getName();
+        out.putBoolean("tDone", dev.tcgshop.story.StoryLogic.willPlay(dev.tcgshop.story.Story.chapterOf(p)));
         out.putBoolean("dome", DonBuyout.owns(s, p.getUUID(), DonBuyout.COBBLEDOME));
         out.putLong("now", CompeteHub.now(s));
         out.putLong("wallet", EmpireKit.wallet(p));
@@ -118,6 +119,10 @@ public final class CobbledomeArena implements EmpireSystem {
         out.putInt("shows", d.getInt("shows"));
         out.putLong("earned", d.getLong("earned"));
         out.putBoolean("playing", CompeteHub.AiMatch.playing(p.getUUID()));
+        // 2.3.0 (story): the Title Match against Don Cobbledome (why it is locked, "" = open; badges for the checklist)
+        out.putString("tWhy", dev.tcgshop.story.TitleMatch.why(p));
+        out.putInt("tBadges", dev.tcgshop.story.Story.tcgBadgesOf(p));
+        out.putBoolean("tPlaying", dev.tcgshop.story.TitleMatch.playing(p.getUUID()));
     }
 
     static boolean pending(CompoundTag d) {
@@ -131,6 +136,11 @@ public final class CobbledomeArena implements EmpireSystem {
         CompoundTag d = Empire.data(s, p.getUUID(), ID);
         long now = CompeteHub.now(s);
         String op = a.getString("op");
+        if (op.equals("title")) { // 2.3.0 (story): the finale is played from here (or /tcgshop story titlematch)
+            dev.tcgshop.story.TitleMatch.start(p);
+            Empire.send(p);
+            return;
+        }
         if (op.equals("seat") || op.equals("screen") || op.equals("boxes") || op.equals("book")) { // building and booking need a working Cobbledome
             if (!c().arenaEnabled) { PhoneApps.notice(p, "error", title, "tcgshop.cards.err.disabled"); return; }
             if (!DonBuyout.owns(s, p.getUUID(), DonBuyout.COBBLEDOME)) { PhoneApps.notice(p, "error", title, "tcgshop.arena.err.dome"); return; }

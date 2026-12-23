@@ -19,7 +19,7 @@ public class SocialConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = Platform.INSTANCE.configDir().resolve("tcgshop-social.json");
     /** Current file version (bump it and migrate old defaults in {@link #migrate} when a default changes). */
-    public static final int VERSION = 1;
+    public static final int VERSION = 2; // 2.0.0: v2 = friends trading / gifts / shares / Wonder Pick
 
     public static SocialConfig INSTANCE = new SocialConfig();
 
@@ -68,6 +68,24 @@ public class SocialConfig {
     /** Players within this many blocks of the host get the invitation in chat (0 = everyone online; the phone app always lists them). */
     public int tournamentInviteRange = 0;
 
+    // ---- 2.0.0 (Phase 6): friends trading and sharing (social/friends)
+    /** Completed phone (Trade app) trades per player per in-game day. */
+    public int phoneTradesPerDay = 5;
+    /** Most cards on each side of a phone trade. */
+    public int phoneTradeMaxCards = 5;
+    /** Players who are not friends may only phone-trade within this many blocks (same dimension). */
+    public int phoneTradeNearbyRange = 12;
+    /** Gifts a player may send per in-game day (one gift = up to phoneTradeMaxCards cards). */
+    public int giftsPerDay = 3;
+    /** Card / page shares a player may send per in-game day. */
+    public int sharesPerDay = 30;
+    /** Wonder Picks per player per in-game day. */
+    public int wonderPicksPerDay = 1;
+    /** Recent pulls remembered per player for Wonder Pick. */
+    public int wonderPickPool = 20;
+    /** false = the Trade app only works between nearby players (friends or not). */
+    public boolean remoteTradesEnabled = true;
+
     private void sanitize() {
         spectateRange = Math.max(0, Math.min(512, spectateRange));
         spectateNoticeCooldown = Math.max(0, Math.min(3600, spectateNoticeCooldown));
@@ -89,6 +107,13 @@ public class SocialConfig {
         tournamentAiMatchSeconds = Math.max(0, Math.min(120, tournamentAiMatchSeconds));
         tournamentMaxActive = Math.max(1, Math.min(64, tournamentMaxActive));
         tournamentInviteRange = Math.max(0, Math.min(10_000, tournamentInviteRange));
+        phoneTradesPerDay = Math.max(0, Math.min(1000, phoneTradesPerDay)); // 2.0.0
+        phoneTradeMaxCards = Math.max(1, Math.min(9, phoneTradeMaxCards));
+        phoneTradeNearbyRange = Math.max(1, Math.min(256, phoneTradeNearbyRange));
+        giftsPerDay = Math.max(0, Math.min(1000, giftsPerDay));
+        sharesPerDay = Math.max(0, Math.min(10_000, sharesPerDay));
+        wonderPicksPerDay = Math.max(0, Math.min(100, wonderPicksPerDay));
+        wonderPickPool = Math.max(5, Math.min(200, wonderPickPool));
         _help = new LinkedHashMap<>();
         _help.put("apply", "Edit this file and run /tcgshop reload (operator) or restart.");
         _help.put("spectate*", "Pack-opening spectators: when a player opens packs, players within spectateRange blocks (0 = anyone online) and, "
@@ -103,6 +128,13 @@ public class SocialConfig {
                 + "if an AI duelist wins, the prize goes back to the host and that share of each fee is refunded to the entrants instead. "
                 + "With tournamentInviteRange > 0 only players within that range of the host see, are invited to and can join a tournament. A cancelled tournament (host cancel, host leaving before the start, server restart) "
                 + "refunds every fee and returns the prize; payouts for offline players are kept until they join.");
+        _help.put("phoneTrade*", "2.0.0 Trade app: friends who are both online trade from anywhere (remoteTradesEnabled), anyone else only within "
+                + "phoneTradeNearbyRange blocks in the same dimension. 1..phoneTradeMaxCards cards each side, from the inventory or the General "
+                + "Binder; graded / damaged cards only between friends. Both sides are re-checked and swapped in one server tick. "
+                + "phoneTradesPerDay = completed trades per player per in-game day. Every trade is logged.");
+        _help.put("gifts/shares/wonder", "2.0.0: giftsPerDay gifts (friends only, General Binder copies; offline friends get them on join), "
+                + "sharesPerDay card / binder page shares, wonderPicksPerDay Wonder Picks (one of 5 face-down cards from a friend's last "
+                + "wonderPickPool pulls: you get a new copy, the friend loses nothing).");
     }
 
     private static double[] fix(double[] v, double[] def) {

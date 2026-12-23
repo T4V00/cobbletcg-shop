@@ -1,0 +1,45 @@
+{
+  "type": "gym",
+  "order": 3,
+  "format": "standard",
+  "best_of": 1,
+  "fee": 2500,
+  "color": "#2E86DE",
+  "icon": "minecraft:heart_of_the_sea",
+  "requires": [
+    "gym_fire"
+  ],
+  "stages": [
+    {
+      "name": "tcgshop.challenge.gym_water.trainer",
+      "level": 1,
+      "script": "generic",
+      "decks": [
+        [
+          "greninja"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.gym_water.leader",
+      "level": 2,
+      "script": "generic",
+      "decks": [
+        [
+          "greninja",
+          "mega_sharpedo"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 10000,
+    "points": 8,
+    "cosmetics": [
+      "sleeve:gym_water"
+    ],
+    "advancement": "challenge_gym_water",
+    "sealed": 0,
+    "repeat_money": 2500
+  }
+}

@@ -1,0 +1,133 @@
+# NESSA. 2.6.1: every call stands alone; what she tells comes from the games.
+
+=== don | Between Two Shoots || Entre dos sesiones
+[if !known] {neutral} Nessa. I've got ten minutes before my next shoot. Is this about the Gym or the magazine? || Nessa. Tengo diez minutos antes de la siguiente sesión. ¿Es por el Gimnasio o por la revista?
+[if known] {smile} Oh, brilliant, it's you. I'm in a chair with foil in my hair. Talk to me. || Ah, qué bien, eres tú. Estoy en una silla con papel aluminio en el cabello. Platícame.
+- Neither. Don Cobbledome wants to ruin you. || Ninguno. Don Cobbledome te quiere arruinar. => {serious} Cobbledome? I had a contract with him once. For about a day. || ¿Cobbledome? Una vez tuve contrato con él. Me duró como un día.
+- It's about you. Someone wants to hurt you. || Es por ti. Alguien quiere hacerte daño. => {serious} All right. I've told them to wait outside. Go on. || Bueno. Ya les dije que esperen afuera. Sigue.
+{neutral} It was for a campaign. I was supposed to stand there and look sad because I "couldn't get the card I wanted". || Era para una campaña. Tenía que salir triste porque "no conseguía la carta que quería".
+{serious} Then I found out he was the one who'd bought them all. He wanted my face to make people panic. So I walked. || Luego supe que era él quien las había comprado todas. Quería usar mi cara para que la gente se desesperara. Me fui.
+- He's stealing Pokémon now. || Ahora roba Pokémon. => {serious} You're joking. No. You're not. That's vile. || Es broma. No. No es broma. Qué bajo.
+- Did he let you go? || ¿Te dejó ir? => {smile} He said I'd never work again. I worked the next morning. || Me dijo que no volvería a trabajar. Trabajé a la mañana siguiente.
+{neutral} I know a lot of people who owe him favors and hate it. I'll ask around, quietly. You look after yourself, yeah? || Conozco a mucha gente que le debe favores y lo detesta. Voy a preguntar con discreción. Tú cuídate, ¿sí?
+
+=== arc1 | Two Jobs || Dos trabajos
+{flustered} I've just turned up at the Gym in heels, and at the shoot with a fishing net. || Acabo de llegar al Gimnasio en tacones, y a la sesión con una red de pesca.
+- How did they take it? || ¿Cómo lo tomaron? => {smile} The photographer loved the net. It's going on the cover. || Al fotógrafo le encantó la red. Va en la portada.
+- You need a day off. || Necesitas un descanso. => {thinking} I had one. I spent it doing laundry for both jobs. || Tuve uno. Me lo pasé lavando la ropa de los dos trabajos.
+{neutral} Everyone's got an opinion. Models tell me I'll ruin my hands. Trainers tell me I'm not serious. || Todos opinan. Las modelos dicen que voy a arruinarme las manos. Los entrenadores, que no soy seria.
+{thinking} My mum asked me which one I'd choose, if I had to. I thought about it for a week. || Mi mamá me preguntó con cuál me quedaría si tuviera que escoger. Lo pensé una semana.
+{smile} And I realized I didn't have to. Nobody ever asks the sea whether it's for swimming or for looking at. || Y me di cuenta de que no tengo que hacerlo. Nadie le pregunta al mar si es para nadar o para mirarlo.
+
+=== arc2 | Sonia and Me || Sonia y yo
+{happy} I've been laughing for half an hour. Sonia sent me a photo of us at fourteen. || Llevo media hora riéndome. Sonia me mandó una foto de cuando éramos adolescentes.
+- What's in it? || ¿Qué se ve? => {flustered} Fringes. Terrible fringes. We'd cut them ourselves. || Flequillos. Unos flequillos horribles. Nos los cortamos nosotras.
+- Send it to me! || ¡Mándamela! => {flustered} Absolutely not. There are fringes. We'd cut them ourselves. || Ni loca. Salimos con flequillo. Nos lo cortamos nosotras.
+{neutral} She's my best friend. When I got my first big job she drove me there, and I was sick on her shoes. Nerves. || Es mi mejor amiga. Me llevó a mi primer trabajo importante y le vomité los zapatos. Por los nervios.
+{thinking} She was having a hard time then. Everyone expected her to be her gran. She told me I was lucky I'd got two dreams. || Ella la estaba pasando mal. Todos esperaban que fuera como su abuela. Me dijo que yo tenía suerte de tener dos sueños.
+{smile} I told her I'd lend her one until she found hers. She's got her own now. She gave me it back with a bow on. || Le dije que le prestaba uno mientras encontraba el suyo. Ya lo tiene. Me lo devolvió con un moño.
+
+=== arc3 | Being Looked At || Que te miren
+{neutral} Someone wrote that I should smile more. Under a picture of me WINNING. || Alguien escribió que debería sonreír más. Debajo de una foto donde estoy GANANDO.
+- What an idiot. || Qué idiota. => {smile} Thank you. That's what Drednaw said. With a chair. || Gracias. Eso dijo Drednaw. Con una silla.
+- Does it get to you? || ¿Te afecta? => {thinking} Some days. Today, a bit. || Algunos días. Hoy, un poco.
+{neutral} When you're a model they pay you to be looked at. You learn to leave a smile there and go somewhere else in your head. || Cuando eres modelo te pagan por que te miren. Aprendes a dejar la sonrisa ahí y a irte a otra parte en la cabeza.
+{thinking} But in the Gym I need my real one. If I'm angry, I'm angry. My Pokémon can read it. || Pero en el Gimnasio necesito la de verdad. Si me enojo, me enojo. Mis Pokémon la leen.
+{smile} I lost badly last week and I had an ugly cry in front of nine thousand people. Best I've felt in ages. || Hace poco perdí feo y lloré horrible frente a nueve mil personas. Hacía mucho que no me sentía tan bien.
+
+=== arc4 | Hulbury || Pueblo Amura
+{smile} I'm on the pier. You can probably hear the gulls. They're stealing somebody's chips. || Estoy en el muelle. Seguro se oyen las gaviotas. Le están robando las papas a alguien.
+- Sounds like home. || Suena a tu casa. => {neutral} It is. I learned to swim off this one, before I could walk well. || Lo es. Aquí aprendí a nadar, antes de caminar bien.
+- Are they YOUR chips? || ¿Son TUS papas? => {flustered} ...They were. || ...Eran.
+{neutral} I got pulled out by the current when I was six. I wasn't scared, that's the odd thing. Something was holding me up. || De niña me jaló la corriente. No tuve miedo, eso es lo raro. Algo me sostenía.
+{thinking} It was a Chewtle. Tiny. It had my sleeve in its mouth and it was swimming as if it were towing a ship. || Era un Chewtle. Chiquito. Traía mi manga en la boca y nadaba como si remolcara un barco.
+{smile} It wouldn't let go of the sleeve on the beach either. Three hours. That's Drednaw. He's still got a bit of that jumper. || En la playa tampoco soltó la manga. Tres horas. Es Drednaw. Todavía guarda un pedazo de ese suéter.
+
+=== arc5 | Just Nessa || Nessa y ya
+{neutral} I've turned down a job. A big one, abroad. Posters on buildings and everything. || Rechacé un trabajo. Uno grande, en el extranjero. Carteles en edificios y todo.
+- Why? || ¿Por qué? => {thinking} It was a year. A year of being on time and not getting my hair wet. || Era muchísimo tiempo de llegar puntual y no mojarme el cabello.
+- Do you regret it? || ¿Te arrepientes? => {smile} I thought I would. I went swimming in my clothes instead. || Pensé que sí. Mejor me metí a nadar con todo y ropa.
+{thinking} I used to say yes to everything because I was afraid they'd stop asking. That they'd find out that I'm just a girl from a fishing town. || Antes decía que sí a todo por miedo a que dejaran de llamarme. A que descubrieran que solo soy una chica de un pueblo de pescadores.
+{neutral} I AM a girl from a fishing town. It's the best bit. || SÍ soy una chica de un pueblo de pescadores. Es la mejor parte.
+{smile} You've only ever had my voice. No lights, no make-up. And you kept calling. That told me something. || Tú solo has tenido mi voz. Sin luces, sin maquillaje. Y seguiste llamando. Eso me dijo algo.
+
+=== m_turn | Casting Call || Audición
+{serious} A girl I work with got invited to a casting. "Models and their Pokémon." It was at a warehouse, at night. || A una compañera la invitaron a una audición. "Modelos y sus Pokémon". En una bodega, de noche.
+- Don't tell me she went. || No me digas que fue. => {neutral} She was putting her coat on. I took her keys. || Se estaba poniendo el abrigo. Le quité las llaves.
+- That's Don's style. || Así trabaja Don. => {serious} I know. I rang her straight away. She was putting her coat on. || Ya sé. La llamé enseguida. Se estaba poniendo el abrigo.
+{serious} "The Pokémon wait in another room." That's what it said. In tiny letters. Who writes that? || "Los Pokémon esperan en otro cuarto". Eso decía. En letra chiquita. ¿Quién escribe eso?
+{smile} She cried, then she got angry, then she rang everyone in the business. He won't find another model in Galar. || Lloró, luego se enojó y luego llamó a todo el medio. No va a encontrar otra modelo en Galar.
+
+=== m_hat | The Hat || El sombrero
+{flustered} I'm at a shoot in the harbor and a Wingull's stolen my hat. It's a very expensive hat. || Estoy en una sesión en el puerto y un Wingull me robó el sombrero. Es un sombrero carísimo.
+- Go and get it! || ¡Ve por él! => {happy} I did! In the dress! They kept taking pictures! || ¡Fui! ¡Con el vestido! ¡No dejaron de tomar fotos!
+- Let him keep it. || Que se lo quede. => {smile} That's what I said! He looks better in it than me. || ¡Eso dije yo! Le queda mejor que a mí.
+{neutral} The designer's delighted. The new collection's called "Theft". I'm not making it up. || El diseñador está feliz. La nueva colección se llama "Robo". No lo estoy inventando.
+
+=== m_night | Low Tide || Marea baja
+when: night
+{neutral} You're up late. So am I. The tide's out and I've gone for a walk with my shoes in my hand. || Es tarde para los dos. Bajó la marea y salí a caminar con los zapatos en la mano.
+- What's it like? || ¿Qué tal está? => {neutral} Cold and shiny. Like walking on a mirror that squelches. || Frío y brillante. Como caminar en un espejo que hace ruiditos.
+- Aren't you tired? || ¿No tienes sueño? => {smile} Shattered. But this is the only hour that doesn't belong to anybody. || Muchísimo. Pero esta es la única hora que no es de nadie.
+{neutral} Milotic's out there somewhere. I only see her when she wants me to. She's better at that than I am. || Milotic anda por ahí. Solo la veo cuando ella quiere. Eso le sale mejor que a mí.
+
+=== m_rain | Good Hair Day || Buen día para el cabello
+when: rain
+{smile} It's raining on a photo shoot and everyone's crying except me. || Está lloviendo en plena sesión de fotos y todos lloran menos yo.
+- You love it. || Te encanta. => {happy} I LOVE it! I'm standing out here on my own like a lunatic! || ¡Me ENCANTA! ¡Estoy aquí afuera yo sola, como loca!
+- What about the clothes? || ¿Y la ropa? => {flustered} ...Someone else's. I'll write a very nice card. || ...Es prestada. Voy a escribir una tarjeta muy linda.
+{neutral} Barraskewda jumped over the photographer. That's the picture they've chosen. You can't see me in it at all. || Barraskewda saltó por encima del fotógrafo. Esa foto escogieron. Yo ni salgo.
+
+=== daily
+I've been up since five for a photo of a shoe. / I wasn't even in it. It was my foot. How are you? || Me levanté a las cinco para la foto de un zapato. / Yo ni salía. Era mi pie. ¿Cómo estás?
+A lad asked me for my autograph, and then he asked for Drednaw's. / Drednaw bit the pen in half. He was thrilled. How was your day? || Un chico me pidió un autógrafo y luego se lo pidió a Drednaw. / Drednaw partió la pluma de una mordida. El chico quedó feliz. ¿Qué tal tu día?
+I ate an entire fish pie in the make-up chair and nobody dared say anything. / Power. What have you had? || Me comí un pay de pescado entero en la silla de maquillaje y nadie se atrevió a decir nada. / Poder. ¿Tú qué comiste?
+Pelipper delivered a letter to the wrong house and now I've got a pen friend. / He's ninety and very funny. What's new with you? || Pelipper entregó una carta en la casa equivocada y ahora tengo un amigo por correspondencia. / Tiene noventa años y es chistosísimo. ¿Qué hay de nuevo?
+[rain] It's chucking it down and I've got no umbrella and no regrets. / How's your day been? || Llueve a cántaros y no tengo ni paraguas ni remordimientos. / ¿Cómo estuvo tu día?
+[shop] A photographer wants to do a shoot in your shop. "Real light," he said. / I told him to ask you properly and to buy something first. || Un fotógrafo quiere hacer una sesión en tu tienda. "Luz de verdad", dice. / Le dije que te lo pidiera bien y que primero comprara algo.
+
+=== checkin
+Hiya! I was just getting my shoes off. Perfect moment. / What's going on? || ¡Hola! Me estaba quitando los zapatos. Momento perfecto. / ¿Qué pasa?
+Oh good, a voice that doesn't want me to turn my chin to the left. / How are you doing? || Ay, qué bien, una voz que no me pide girar la barbilla a la izquierda. / ¿Cómo estás?
+
+=== quiz
+? What's Nessa's other job? || ¿Cuál es el otro trabajo de Nessa?
+= Modeling || Modelo ; Singing || Cantante ; Cooking || Cocinera ; Teaching || Maestra
+? Who's her best friend? || ¿Quién es su mejor amiga?
+= Sonia ; Marnie ; Elesa ; Skyla
+? Which Pokémon saved her as a child? || ¿Qué Pokémon la salvó de niña?
+= Chewtle ; Magikarp ; Wingull ; Lapras
+? What did a Wingull steal? || ¿Qué le robó un Wingull?
+= Her hat || Su sombrero ; Her shoe || Su zapato ; Her phone || Su teléfono ; Her badge || Su medalla
+? Where's her Gym? || ¿Dónde está su Gimnasio?
+= Hulbury || Pueblo Amura ; Hammerlocke || Ciudad Artejo ; Spikemuth || Crampón ; Wyndon || Ciudad Puntera
+? What did she and Sonia cut themselves? || ¿Qué se cortaron ella y Sonia?
+= Their fringes || El flequillo ; A cake || Un pastel ; Their jeans || Los pantalones ; A rope || Una cuerda
+
+=== favours
+@ catch_type water 4
+ask: Four Water types, please. Any will do. The ones nobody photographs are my favorites. || Cuatro de tipo Agua, por favor. Cualquiera. Mis favoritos son los que nadie fotografía.
+done: Oh, that one's got a wonky fin! He's perfect. He's getting his own portrait. || ¡Ay, ese tiene la aleta chueca! Es perfecto. Le voy a hacer su propio retrato.
+@ battle_wins 6
+ask: Win six battles and don't fix your hair in between. It's very freeing. || Gana seis combates y no te peines entre uno y otro. Se siente una libertad...
+done: You sound wild. Good. That's how winning ought to sound. || Suenas a pura energía. Bien. Así debe sonar una victoria.
+@ open_packs 5
+ask: Open five packs. I want to know who's got the best pose. I'm being professional. || Abre cinco sobres. Quiero saber quién tiene la mejor pose. Es interés profesional.
+done: From below, with the light behind? Whoever did that knows their job. || ¿Desde abajo, con la luz detrás? Quien hizo eso conoce su trabajo.
+@ catch_type ice 1
+ask: One Ice type. My make-up artist says my eyes are puffy, and I'm out of cucumbers. || Uno de tipo Hielo. Mi maquillista dice que tengo los ojos hinchados y ya no hay pepino.
+done: He held my face with his little paws. I've cried and now they're puffy again. || Me sostuvo la cara con sus patitas. Lloré y ahora los tengo hinchados otra vez.
+@ duel_wins 5
+ask: Win five card duels. There's a lot of waiting around at shoots, and I'm tired of losing to the driver. || Gana cinco duelos de cartas. En las sesiones se espera mucho y ya me cansé de perder contra el chofer.
+done: Beat him! He's demanding a rematch. We're forty minutes late! || ¡Le gané! Exige la revancha. ¡Llevamos cuarenta minutos de retraso!
+
+=== banter
+start: Shoulders back. Deep breath. Go. || Hombros atrás. Respira. Va.
+start: Ride it like a wave. || Súbete como a una ola.
+start: Quick, before they call me back in! || ¡Rápido, antes de que me vuelvan a llamar!
+win: Gorgeous! || ¡Precioso!
+win: That's the one! Cover! || ¡Esa es! ¡Portada!
+win: You made that look easy. || Hiciste que pareciera fácil.
+lose: Wipe-out! Up you get. || ¡Revolcón! Arriba.
+lose: The tide goes out. It comes back. || La marea baja. Luego sube.
+lose: Bad angle. Tomorrow, a better one. || Mal ángulo. Mañana, uno mejor.

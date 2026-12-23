@@ -3,6 +3,7 @@ package dev.tcgshop.client.screen;
 import dev.masterball.api.platform.Platform;
 import dev.masterball.api.platform.ClientPlatform;
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.compat.CobbleFurniesCompat;
 import dev.tcgshop.luxury.LuxuryShop;
 import dev.tcgshop.luxury.StatueTier;
@@ -35,8 +36,8 @@ import java.util.Map;
 
 /**
  * Furniture (CobbleFurnies) and plushie shop panel: category rail, buy / sell, search box, paginated
- * grid with icons and prices, quantity and total. Used inside the Furniture Seller's screen
- * (FurnitureScreen), in the Wholesaler's Furniture tab (StoreScreen) and as a phone app (PhoneScreen).
+ * grid with icons and prices, quantity and total. Used inside the Furniture Seller's screen (FurnitureScreen).
+ * 2.4.0: the only place that sells furniture, displays and machines; the Wholesaler's tab and the phone app are gone.
  * The catalog and prices are sent by the server (FurniturePayloads.Open); purchases/sales are validated there.
  */
 public class FurnitureApp {
@@ -65,6 +66,8 @@ public class FurnitureApp {
     @Nullable private String error;
     private long balance = -1;
     private String category = "all";
+    /** 2.4.0: 0 = catalog order, 1 = cheapest first, 2 = dearest first (default, like every catalogue). */
+    private int sort = 2;
     private int page, qty = 1;
     @Nullable private ResourceLocation selected;
     private double pageAt = -10, armedAt = -10;
@@ -91,12 +94,9 @@ public class FurnitureApp {
      */
     private static boolean serverLuxury;
 
-    /**
-     * Is there anything to sell on the phone? CobbleFurnies / Pokéblocks or the server's luxury statues (if not, there's no
-     * app). The Wholesaler doesn't sell statues: its Furniture tab only checks CobbleFurniesCompat.available().
-     */
+    /** Visibility of the phone's Furniture app (BuiltinApps). 2.4.0: retired: furniture is sold by the Furniture Seller only. */
     public static boolean available() {
-        return true; // 1.1: the mod's own decor (CleanBlocks.CATALOG) is always on sale
+        return false;
     }
 
     /** Statue info as reported by the server (tooltip prices included). */
@@ -221,7 +221,7 @@ public class FurnitureApp {
 
     private boolean matches(Entry e, Map<Item, Integer> owned, String cat, String q) {
         if (!cat.equals("all") && !e.cat.equals(cat)) return false;
-        if (selling && owned.getOrDefault(e.stack.getItem(), 0) <= 0) return false;
+        if (selling && (e.sell <= 0 || owned.getOrDefault(e.stack.getItem(), 0) <= 0)) return false;
         return q.isEmpty() || e.name.contains(q) || e.id.getPath().contains(q);
     }
 
@@ -229,6 +229,9 @@ public class FurnitureApp {
         String q = search.getValue().trim().toLowerCase(Locale.ROOT);
         List<Entry> out = new ArrayList<>();
         for (Entry e : entries) if (matches(e, owned, category, q)) out.add(e);
+        java.util.Comparator<Entry> byPrice = java.util.Comparator.comparingLong(e -> selling ? e.sell : e.buy);
+        if (sort == 1) out.sort(byPrice);
+        else if (sort == 2) out.sort(byPrice.reversed());
         return out;
     }
 
@@ -239,9 +242,10 @@ public class FurnitureApp {
         return null;
     }
 
-    private void area(int x, int y, int w, int h, Runnable r) {
+    private void area(GuiGraphics ctx, int x, int y, int w, int h, Runnable r) {
         rects.add(new int[]{x, y, w, h});
         clicks.add(r);
+        Hotspots.add(ctx, x, y, w, h); // 2.3.0: controller snap target (clipped to the scissor in effect)
     }
 
     // ------------------------------------------------------------------ drawing
@@ -266,9 +270,9 @@ public class FurnitureApp {
         String q = search.getValue().trim().toLowerCase(Locale.ROOT);
 
         // ---- category rail (with a count based on the mode and the search)
-        // shorter rows if not all categories fit (14 since Exclusives exists); minimum 11 px
+        // shorter rows if not all categories fit (17 since 2.4.0); minimum 9 px
         int railW = Mth.clamp(w / 5, 74, 104);
-        int rowH = Mth.clamp((h - 11) / FurnitureShop.CATEGORIES.length, 11, 15), textDy = (rowH - 7) / 2;
+        int rowH = Mth.clamp((h - 11) / FurnitureShop.CATEGORIES.length, 9, 15), textDy = (rowH - 7) / 2;
         int rx = x + 4, ry = y + 4;
         Ui.roundGradient(ctx, rx, ry, railW, h - 8, 0x70000000, 0x50000000);
         for (int i = 0; i < FurnitureShop.CATEGORIES.length; i++) {
@@ -292,7 +296,7 @@ public class FurnitureApp {
             ctx.drawString(tr, label, rx + 8, yy + textDy, sel ? 0xFFFFFFFF : hov ? 0xFFE8EAF2 : 0xFFB8BCCB, sel);
             String cnt = String.valueOf(n);
             ctx.drawString(tr, cnt, rx + railW - 6 - tr.width(cnt), yy + textDy, sel ? Ui.GOLD : 0xFF8A8FA8, false);
-            area(rx + 2, yy, railW - 4, rowH - 1, () -> { category = c; page = 0; pageAt = now(); });
+            area(ctx, rx + 2, yy, railW - 4, rowH - 1, () -> { category = c; page = 0; pageAt = now(); });
         }
 
         // ---- header: buy / sell, search box and balance
@@ -300,9 +304,9 @@ public class FurnitureApp {
         Component tBuy = Component.translatable("tcgshop.furn.mode_buy"), tSell = Component.translatable("tcgshop.furn.mode_sell");
         int bw = Math.max(Ui.chipWidth(tBuy), Ui.chipWidth(tSell)) + 4;
         Ui.chip(ctx, cx, hy, bw, 14, tBuy, !selling, Ui.in(mouseX, mouseY, cx, hy, bw, 14), ACCENT, 0);
-        area(cx, hy, bw, 14, () -> setSelling(false));
+        area(ctx, cx, hy, bw, 14, () -> setSelling(false));
         Ui.chip(ctx, cx + bw + 3, hy, bw, 14, tSell, selling, Ui.in(mouseX, mouseY, cx + bw + 3, hy, bw, 14), 0xFF4CAF50, 0);
-        area(cx + bw + 3, hy, bw, 14, () -> setSelling(true));
+        area(ctx, cx + bw + 3, hy, bw, 14, () -> setSelling(true));
         Component bal = balance >= 0 ? Component.translatable("tcgshop.furn.balance", PriceService.format(balance)) : Component.empty();
         int balW = tr.width(bal);
         ctx.drawString(tr, bal, cx + cw - balW, hy + 3, Ui.GOLD, true);
@@ -316,6 +320,7 @@ public class FurnitureApp {
         search.setY(sbY + 3);
         search.setWidth(sbW - 18);
         search.render(ctx, mouseX, mouseY, delta);
+        Hotspots.add(ctx, sbX, sbY, sbW, 14); // 2.3.0: the search box (mouseClicked focuses it)
 
         // ---- paginated grid
         int detailH = 40, pagerH = 14;
@@ -333,7 +338,9 @@ public class FurnitureApp {
         float appear = (float) Mth.clamp((now() - pageAt) / 0.18, 0, 1);
         Entry hovered = null;
         if (vis.isEmpty()) {
-            Ui.text(ctx, Component.translatable(selling ? "tcgshop.furn.nothing_to_sell" : "tcgshop.furn.empty"), gridX, gridY + gridH / 2 - 5, gridW, 10, Ui.MUTED, false);
+            // 2.4.0: says it when the category or the search is what hides everything
+            boolean filtered = !selling && (!q.isEmpty() || !category.equals("all"));
+            Ui.text(ctx, Component.translatable(selling ? "tcgshop.furn.nothing_to_sell" : filtered ? "tcgshop.furn.empty_filtered" : "tcgshop.furn.empty"), gridX, gridY + gridH / 2 - 5, gridW, 10, Ui.MUTED, false);
             if (selling) // why crafted or already-placed items don't show up
                 Ui.text(ctx, Component.translatable("tcgshop.furn.buyback_rule"), gridX, gridY + gridH / 2 + 8, gridW, 10, 0xFF6E7390, false);
         }
@@ -376,7 +383,7 @@ public class FurnitureApp {
             String ps = PriceService.format(price);
             if (tr.width(ps) > TILE_W - 4) ps = compact(price); // 1.000.000.000 ₽ doesn't fit on the tile
             Ui.text(ctx, Component.literal(ps), tx + 1, ty + TILE_H - 13, TILE_W - 2, 10, selling ? 0xFF8BE08B : Ui.GOLD, true);
-            area(tx, ty, TILE_W, TILE_H, () -> {
+            area(ctx, tx, ty, TILE_W, TILE_H, () -> {
                 if (!e.id.equals(selected)) { selected = e.id; qty = 1; armedAt = -10; }
             });
         }
@@ -386,12 +393,18 @@ public class FurnitureApp {
         String pl = (page + 1) + " / " + pages;
         int plw = tr.width(pl), pcx = gridX + gridW / 2;
         Ui.button(ctx, pcx - plw / 2 - 22, py, 16, 12, Component.literal("‹"), mouseX, mouseY, page > 0, 0xFF4A5070);
-        if (page > 0) area(pcx - plw / 2 - 22, py, 16, 12, () -> turn(-1));
+        if (page > 0) area(ctx, pcx - plw / 2 - 22, py, 16, 12, () -> turn(-1));
         ctx.drawString(tr, pl, pcx - plw / 2, py + 2, 0xFFDDE0EA, false);
         Ui.button(ctx, pcx + plw / 2 + 6, py, 16, 12, Component.literal("›"), mouseX, mouseY, page < pages - 1, 0xFF4A5070);
-        if (page < pages - 1) area(pcx + plw / 2 + 6, py, 16, 12, () -> turn(1));
+        if (page < pages - 1) area(ctx, pcx + plw / 2 + 6, py, 16, 12, () -> turn(1));
         Component found = Component.translatable("tcgshop.furn.found", vis.size());
         ctx.drawString(tr, found, gridX + 2, py + 2, 0xFF8A8FA8, false);
+        // 2.4.0: price sort chip
+        int sx = gridX + gridW - 34;
+        boolean sh = Ui.in(mouseX, mouseY, sx, py, 34, 12);
+        Ui.chip(ctx, sx, py, 34, 12, Component.literal(sort == 0 ? "⇅" : sort == 1 ? "₽↑" : "₽↓"), sort != 0, sh, 0xFF6BC5FF, 0);
+        area(ctx, sx, py, 34, 12, () -> { sort = (sort + 1) % 3; page = 0; pageAt = now(); });
+        if (sh) tooltip(List.of(Component.translatable("tcgshop.furn.sort_tip." + sort)));
 
         // ---- detail: quantity, total and button
         detail(ctx, tr, cx, y + h - detailH - 2, cw, detailH - 2, owned, mouseX, mouseY);
@@ -429,6 +442,14 @@ public class FurnitureApp {
                 tooltip(tip);
                 return;
             }
+            if (hovered.sell <= 0) { // 2.4.0: displays, machines and shop gear are not bought back
+                tip.add(Component.translatable("tcgshop.lux.tip_no_resale").withStyle(ChatFormatting.RED));
+                int got = owned.getOrDefault(hovered.stack.getItem(), 0);
+                if (got > 0) tip.add(Component.translatable("tcgshop.furn.owned", got).withStyle(ChatFormatting.GRAY));
+                itemTip(hovered.stack, tip);
+                tooltip(tip);
+                return;
+            }
             tip.add(Component.translatable("tcgshop.furn.tip_sell", PriceService.format(hovered.sell)).withStyle(ChatFormatting.GREEN));
             if (!CobbleFurniesCompat.isPlush(hovered.id))
                 tip.add(Component.translatable("tcgshop.furn.buyback_rule").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
@@ -462,14 +483,14 @@ public class FurnitureApp {
         int qx = x + w - btnW - 8 - ctrlW, qy = y + (h - 16) / 2;
         boolean shift = Screen.hasShiftDown();
         Ui.button(ctx, qx, qy, 16, 16, Component.literal("-"), mouseX, mouseY, qty > 1, 0xFF444A60);
-        area(qx, qy, 16, 16, () -> { qty = Math.max(1, qty - (Screen.hasShiftDown() ? 10 : 1)); armedAt = -10; });
+        area(ctx, qx, qy, 16, 16, () -> { qty = Math.max(1, qty - (Screen.hasShiftDown() ? 10 : 1)); armedAt = -10; });
         Ui.text(ctx, Component.literal("x" + qty), qx + 16, qy, 28, 16, 0xFFFFFFFF, true);
         Ui.button(ctx, qx + 44, qy, 16, 16, Component.literal("+"), mouseX, mouseY, qty < maxQty, 0xFF444A60);
         int mq = maxQty;
-        area(qx + 44, qy, 16, 16, () -> { qty = Math.min(mq, qty + (Screen.hasShiftDown() ? 10 : 1)); armedAt = -10; });
+        area(ctx, qx + 44, qy, 16, 16, () -> { qty = Math.min(mq, qty + (Screen.hasShiftDown() ? 10 : 1)); armedAt = -10; });
         if (selling) {
             Ui.button(ctx, qx + 62, qy, 32, 16, Component.translatable("tcgshop.furn.all"), mouseX, mouseY, qty < maxQty, 0xFF3C6A44);
-            area(qx + 62, qy, 32, 16, () -> { qty = mq; armedAt = -10; });
+            area(ctx, qx + 62, qy, 32, 16, () -> { qty = mq; armedAt = -10; });
         }
         if (shift && Ui.in(mouseX, mouseY, qx, qy, 60, 16))
             tooltip(List.of(Component.translatable("tcgshop.furn.shift_hint")));
@@ -488,7 +509,7 @@ public class FurnitureApp {
             int q = qty;
             boolean sell = selling;
             long confirmedUnit = unit; // the server rejects the purchase if its price is no longer this one
-            area(bx, by, btnW, bh, () -> {
+            area(ctx, bx, by, btnW, bh, () -> {
                 if (big && now() - armedAt >= 3) { armedAt = now(); return; }
                 armedAt = -10;
                 ClientPlatform.INSTANCE.send(new FurniturePayloads.Trade(source, id.toString(), q, sell, confirmedUnit));
@@ -507,6 +528,19 @@ public class FurnitureApp {
         List<FormattedCharSequence> out = new ArrayList<>(lines.size());
         for (Component t : lines) out.add(t.getVisualOrderText());
         screen.setTooltipForNextRenderPass(out, DefaultTooltipPositioner.INSTANCE, true);
+    }
+
+    /** 2.4.0: the item's own description lines (what a display or a tool does) under the price. */
+    private static void itemTip(ItemStack st, List<Component> tip) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        List<Component> own = new ArrayList<>();
+        try {
+            st.getItem().appendHoverText(st, Item.TooltipContext.of(mc.level), own, net.minecraft.world.item.TooltipFlag.NORMAL);
+        } catch (RuntimeException ignored) {
+            return; // only a description
+        }
+        for (int i = 0; i < Math.min(6, own.size()); i++) tip.add(own.get(i));
     }
 
     /** Short price for the tiles: 10k, 1M, 1.000M... */
@@ -564,6 +598,11 @@ public class FurnitureApp {
     }
 
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        // 2.3.0: Page Up / Down (controller LB / RB) turn the page even while typing (the search box has no use for them)
+        if (loaded && (keyCode == GLFW.GLFW_KEY_PAGE_UP || keyCode == GLFW.GLFW_KEY_PAGE_DOWN)) {
+            turn(keyCode == GLFW.GLFW_KEY_PAGE_UP ? -1 : 1);
+            return true;
+        }
         if (search.isFocused()) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_ENTER) {
                 search.setFocused(false);
@@ -572,8 +611,8 @@ public class FurnitureApp {
             search.keyPressed(keyCode, scanCode, modifiers);
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_PAGE_UP) { turn(-1); return true; }
-        if (keyCode == GLFW.GLFW_KEY_RIGHT || keyCode == GLFW.GLFW_KEY_PAGE_DOWN) { turn(1); return true; }
+        if (keyCode == GLFW.GLFW_KEY_LEFT) { turn(-1); return true; }
+        if (keyCode == GLFW.GLFW_KEY_RIGHT) { turn(1); return true; }
         return false;
     }
 

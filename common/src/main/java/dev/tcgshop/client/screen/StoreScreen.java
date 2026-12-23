@@ -13,10 +13,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-/** Mysterious Wholesaler's stall: pack boxes at wholesale price, shop blocks, furniture and tools. */
-public class StoreScreen extends Screen {
+/** Mysterious Wholesaler's stall: pack boxes at wholesale price, shop blocks and tools (2.4.0: no Furniture tab any more). */
+public class StoreScreen extends Screen implements dev.tcgshop.client.NpcScreen {
     private final CatalogPanel panel;
     private final int source;
+
+    /** 2.4.0: the NPC waits while this is open. */
+    @Override
+    public int npcId() { return source; }
     /** The catalog as the server sent it (1.0: «On sale» strip with the store discounts). */
     private final List<ItemStack> goods;
     private final List<Long> prices;
@@ -26,12 +30,15 @@ public class StoreScreen extends Screen {
     private final CardPickGrid sellGrid = new CardPickGrid();
     private final java.util.List<int[]> tabs = new java.util.ArrayList<>();
     private final java.util.List<Runnable> tabActions = new java.util.ArrayList<>();
-    /** Furniture tab (CobbleFurnies / plushies): created the first time it is opened. */
-    private boolean furnitureTab;
-    private FurnitureApp furniture;
+    /** 2.3.0: the top tabs only (Buy / Sell) in drawing order, and which one is selected, for LB / RB (Page Up / Down). */
+    private final java.util.List<Runnable> tabRow = new java.util.ArrayList<>();
+    private int tabSel;
+    /** 2.0.0: a village shopkeeper only sells (the server accepts sales only from the Wholesaler), so no Sell tab. */
+    private final boolean keeper;
 
     public StoreScreen(int source, List<ItemStack> goods, List<Long> prices) {
-        super(Component.translatable("entity.tcgshop.wholesaler"));
+        super(isKeeper(source) ? Component.translatable("entity.tcgshop.shopkeeper") : Component.translatable("entity.tcgshop.wholesaler")); // 1.9.0: village card shop keeper
+        this.keeper = isKeeper(source);
         this.panel = new CatalogPanel(source, goods, prices);
         this.source = source;
         this.goods = goods;
@@ -50,6 +57,12 @@ public class StoreScreen extends Screen {
         sellGrid.includeBinder = true; // Binder cards too
     }
 
+    /** 2.0.0: true when the stall was opened from a village card shop keeper. */
+    private static boolean isKeeper(int source) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        return level != null && level.getEntity(source) instanceof dev.tcgshop.entity.ShopkeeperEntity;
+    }
+
     private int emeralds() {
         if (minecraft == null || minecraft.player == null) return 0;
         int n = 0;
@@ -66,6 +79,8 @@ public class StoreScreen extends Screen {
         Ui.chip(ctx, x, y, w, 15, label, sel, Ui.in(mouseX, mouseY, x, y, w, 15), Ui.GOLD, 0);
         tabs.add(new int[]{x, y, w, 15});
         tabActions.add(r);
+        if (sel) tabSel = tabRow.size(); // 2.3.0
+        tabRow.add(r);
     }
 
     private void renderSell(GuiGraphics ctx, int x, int y, int w, int h, int mouseX, int mouseY) {
@@ -158,48 +173,48 @@ public class StoreScreen extends Screen {
         ctx.disableScissor();
     }
 
+    private void headline(GuiGraphics ctx, Component c, int x, int y, int w, int color, boolean shadow) {
+        float s = Math.max(0.6f, Math.min(1f, w / (float) Math.max(1, font.width(c))));
+        var m = ctx.pose();
+        m.pushPose();
+        m.translate(x, y + (1 - s) * 4, 0);
+        m.scale(s, s, 1);
+        ctx.drawString(font, font.width(c) * s <= w + 1 ? c : Component.literal(Ui.ellipsis(c.getString(), Math.round(w / s))), 0, 0, color, shadow);
+        m.popPose();
+    }
+
     private void renderStall(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
         ctx.fillGradient(0, 0, width, height, 0xB0101018, 0xD0050508);
         int w = Math.min(width - 20, 460), h = height - 20, x = (width - w) / 2, y = 10;
         Ui.leather(ctx, x, y, w, h, 0xFF5B3A1E, 0xFF331F0E);
-        ctx.drawString(font, title.copy().withStyle(ChatFormatting.BOLD), x + 10, y + 8, Ui.GOLD);
-        ctx.drawString(font, Component.translatable("tcgshop.wholesaler.subtitle"), x + 10, y + 19, 0xFFE0C8A8, false);
         tabs.clear();
         tabActions.clear();
-        // the Wholesaler doesn't sell luxury statues: without CobbleFurnies/Pokéblocks there is no Furniture tab (as before 0.9)
-        boolean furn = dev.tcgshop.compat.CobbleFurniesCompat.available();
-        int tw0 = furn ? 60 : 70, tx0 = furn ? x + w / 2 - (tw0 * 3 + 8) / 2 : x + w / 2 - tw0 - 2;
-        tab(ctx, tx0, y + 9, tw0, Component.translatable("tcgshop.sell.tab_buy"), !selling && !furnitureTab, mouseX, mouseY, () -> { selling = false; furnitureTab = false; });
-        tab(ctx, tx0 + tw0 + 4, y + 9, tw0, Component.translatable("tcgshop.sell.tab_sell"), selling && !furnitureTab, mouseX, mouseY, () -> {
-            selling = true;
-            furnitureTab = false;
-            sellGrid.restartAppear();
-        });
-        if (furn) tab(ctx, tx0 + (tw0 + 4) * 2, y + 9, tw0, Component.translatable("tcgshop.furn.tab"), furnitureTab, mouseX, mouseY, this::openFurniture);
-        ctx.fill(x + 6, y + 36, x + w - 6, y + h - 6, 0xFF1A1D2A);
-        if (furnitureTab && furniture != null) {
-            furniture.render(ctx, x + 10, y + 40, w - 20, h - 50, mouseX, mouseY, delta);
-            return;
+        tabRow.clear();
+        int n = keeper ? 1 : 2; // 2.0.0: Buy [+ Sell]
+        // 2.4.0: next to the search box; the title and the subtitle shrink into what is left
+        int tw0 = w < 440 ? 52 : 60, tx0 = x + w - 134 - (tw0 * n + 4 * (n - 1)), tx = tx0;
+        headline(ctx, title.copy().withStyle(ChatFormatting.BOLD), x + 10, y + 8, tx0 - x - 16, Ui.GOLD, true);
+        headline(ctx, Component.translatable("tcgshop.wholesaler.subtitle"), x + 10, y + 20, tx0 - x - 16, 0xFFE0C8A8, false);
+        tab(ctx, tx, y + 9, tw0, Component.translatable("tcgshop.sell.tab_buy"), !selling, mouseX, mouseY, () -> selling = false);
+        tx += tw0 + 4;
+        if (!keeper) { // 2.0.0: the shopkeeper does not buy cards
+            tab(ctx, tx, y + 9, tw0, Component.translatable("tcgshop.sell.tab_sell"), selling, mouseX, mouseY, () -> {
+                selling = true;
+                sellGrid.restartAppear();
+            });
         }
+        ctx.fill(x + 6, y + 36, x + w - 6, y + h - 6, 0xFF1A1D2A);
         if (selling) {
             renderSell(ctx, x + 10, y + 40, w - 20, h - 50, mouseX, mouseY);
             return;
         }
         search.render(ctx, mouseX, mouseY, delta);
+        dev.tcgshop.client.gamepad.Hotspots.add(ctx, search.getX(), search.getY(), search.getWidth(), search.getHeight()); // 2.3.0: controller
         panel.beginFrame();
         int fh = panel.renderFilters(ctx, x + 10, y + 40, w - 20, mouseX, mouseY);
         // 1.0: discounted products (store sale event) above the catalog; nothing is reserved when there is no sale
         fh += dev.tcgshop.client.phone.DiscountTag.strip(ctx, x + 10, y + 42 + fh, w - 20, goods, prices, mouseX, mouseY);
         panel.render(ctx, x + 10, y + 42 + fh, w - 20, h - 52 - fh, mouseX, mouseY, System.nanoTime() / 1e9);
-    }
-
-    /** Furniture tab: requests the catalog with the Wholesaler's prices from the server. */
-    private void openFurniture() {
-        if (furniture == null) furniture = new FurnitureApp(source, this);
-        furnitureTab = true;
-        selling = false; // so the card-selling drag doesn't act on this tab
-        search.setFocused(false);
-        furniture.request();
     }
 
     @Override
@@ -209,7 +224,6 @@ public class StoreScreen extends Screen {
             int[] r = tabs.get(i);
             if (Ui.in(mouseX, mouseY, r[0], r[1], r[2], r[3])) { tabActions.get(i).run(); return true; }
         }
-        if (furnitureTab && furniture != null) return furniture.mouseClicked(mouseX, mouseY, button) || super.mouseClicked(mouseX, mouseY, button);
         if (selling) return sellGrid.click(mouseX, mouseY) || super.mouseClicked(mouseX, mouseY, button);
         if (search.mouseClicked(mouseX, mouseY, button)) { setFocused(search); return true; }
         search.setFocused(false);
@@ -219,7 +233,6 @@ public class StoreScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double h, double v) {
         if (dev.tcgshop.client.phone.PhoneNotices.contains(mouseX, mouseY)) return true;
-        if (furnitureTab && furniture != null) { furniture.mouseScrolled(mouseX, mouseY, v); return true; }
         if (selling) { sellGrid.scroll(v); return true; }
         panel.scroll(v);
         return true;
@@ -227,13 +240,18 @@ public class StoreScreen extends Screen {
 
     @Override
     public boolean charTyped(char chr, int modifiers) {
-        if (furnitureTab && furniture != null) return furniture.charTyped(chr, modifiers);
         return search.isFocused() && search.charTyped(chr, modifiers);
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (furnitureTab && furniture != null && furniture.keyPressed(keyCode, scanCode, modifiers)) return true;
+        // 2.3.0: controller LB / RB (Page Up / Down) switch between the Buy / Sell tabs
+        if ((keyCode == GLFW.GLFW_KEY_PAGE_UP || keyCode == GLFW.GLFW_KEY_PAGE_DOWN) && tabRow.size() > 1) {
+            int n = tabRow.size(), next = Math.floorMod(tabSel + (keyCode == GLFW.GLFW_KEY_PAGE_UP ? -1 : 1), n);
+            search.setFocused(false);
+            tabRow.get(next).run();
+            return true;
+        }
         if (search.isFocused() && keyCode != GLFW.GLFW_KEY_ESCAPE) return search.keyPressed(keyCode, scanCode, modifiers) || true;
         return super.keyPressed(keyCode, scanCode, modifiers);
     }

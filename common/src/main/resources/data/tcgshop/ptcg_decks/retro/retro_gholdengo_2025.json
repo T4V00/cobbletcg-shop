@@ -1,0 +1,28 @@
+{
+ "id": "retro_gholdengo_2025",
+ "name": "Gholdengo ex (2025)",
+ "format": "retro",
+ "tier": 2,
+ "weight": 1,
+ "script": "generic",
+ "source": "MasterBall Traders 1.7 meta deck (2025 G-I)",
+ "cards": [
+  "MEG 67 x4",
+  "PRE 164 x4",
+  "ASC 142 x1",
+  "PAL 189 x4",
+  "PRE 106 x4",
+  "PAF 235 x4",
+  "PAF 80 x3",
+  "MEG 114 x2",
+  "MEG 131 x4",
+  "MEG 167 x4",
+  "MEG 173 x3",
+  "PAR 160 x1",
+  "PRE 119 x1",
+  "PAL 188 x1",
+  "MEG 130 x1",
+  "SVI 182 x1",
+  "MEE 16 x18"
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "id": "pk_pikachu_zebstrika",
+ "name": "Pikachu ex / Zebstrika",
+ "format": "pocket",
+ "tier": 1,
+ "weight": 2,
+ "script": "generic",
+ "source": "play.limitlesstcg.com/decks/pikachu-ex-zebstrika-a1 (POCKET, A1a era tournament list)",
+ "zone": [
+  "lightning"
+ ],
+ "cards": [
+  "A1 105 x2",
+  "A1 106 x2",
+  "A1 96 x2",
+  "A1 104 x1",
+  "A1a 30 x1",
+  "A1a 27 x1",
+  "A1 225 x2",
+  "P-A 7 x2",
+  "A1 223 x1",
+  "P-A 2 x2",
+  "P-A 5 x2",
+  "P-A 1 x2"
+ ]
+}

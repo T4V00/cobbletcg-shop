@@ -17,7 +17,7 @@ import java.util.List;
 public final class PhoneStore {
     private PhoneStore() {}
 
-    public static final String BOUGHT = "bought", NO_MONEY = "no_money", LOCKED = "locked", NO_BANK = "no_bank", UPGRADED = "upgraded";
+    public static final String BOUGHT = "bought", ORDERED = "ordered", NO_MONEY = "no_money", LOCKED = "locked", NO_BANK = "no_bank", UPGRADED = "upgraded";
 
     /** Same arguments as ShopServer.buy (goods = the catalog BEFORE storeView, factor = the base factor). */
     public static void buy(StoreBuyPayload p, ServerPlayer player, List<ItemStack> goods, double factor) {
@@ -28,6 +28,11 @@ public final class PhoneStore {
             return;
         }
         ItemStack item = view.get(p.index()).copy();
+        if (dev.tcgshop.shop.FurnitureShop.isFurnitureGood(item)) { // 2.4.0: furniture and shop gear only from the Furniture Seller
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(dev.tcgshop.shop.FurnitureShop.SELLER_ONLY)
+                    .withStyle(net.minecraft.ChatFormatting.RED), true);
+            return;
+        }
         // 1.0 beta 3: no gambling while a loan is active, so scratch tickets can't be bought from the Wholesaler either
         if (item.getItem() instanceof dev.tcgshop.casino.ScratchCardItem && Loans.blocksPurchase(player, "tcgshop.casino.loan_blocked")) return;
         int qty = Math.max(1, Math.min(64, p.qty()));
@@ -42,7 +47,8 @@ public final class PhoneStore {
         ShopServer.buy(p, player, goods, factor);
         long after = CobbleDollarsBridge.getBalance(player);
         if (locked) sendResult(player, LOCKED, p.source(), item, qty, expected, need, after);
-        else if (after < before || expected <= 0) sendResult(player, BOUGHT, p.source(), item, qty, Math.max(0, before - after), 0, after);
+        else if (after < before || expected <= 0) sendResult(player, p.source() == -1 && dev.tcgshop.delivery.Deliveries.on() ? ORDERED : BOUGHT, p.source(), item, qty,
+                Math.max(0, before - after), 0, after); // 2.4.0: phone purchases come with a courier
         else if (!bank) sendResult(player, NO_BANK, p.source(), item, qty, expected, 0, after);
         else if (before < expected) sendResult(player, NO_MONEY, p.source(), item, qty, expected, 0, after);
         // otherwise ShopServer.buy refused it for another reason: its own chat message explains it
@@ -68,6 +74,7 @@ public final class PhoneStore {
         d.putLong("amount", amount);
         d.putLong("bal", balance);
         d.putInt("tier", tier);
+        if (ORDERED.equals(kind)) d.putInt("eta", dev.tcgshop.delivery.Deliveries.delaySeconds());
         Net.INSTANCE.send(p, new PhonePayloads.Result(d));
     }
 }

@@ -6,6 +6,7 @@ import dev.masterball.api.card.PrintVariant;
 import dev.masterball.api.card.Rarity;
 import dev.tcgshop.client.ClientSettings;
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.grading.Grading;
 import dev.tcgshop.trade.CardFilter;
 import java.util.ArrayList;
@@ -254,6 +255,7 @@ public final class CardFilterBar {
         search.setWidth(ew - 14);
         search.render(ctx, mx, my, delta);
         areas.add(new Area(x, y, ew, 12, () -> focus(search), null));
+        Hotspots.add(ctx, x, y, ew, 12); // 2.3.0: the search field is a controller target (the chips register themselves)
         Ui.chip(ctx, sx, y, sw, 12, Component.literal(Ui.ellipsis(sortL.getString(), sw - 8)), filter.sort != CardFilter.SORT_DEFAULT, Ui.in(mx, my, sx, y, sw, 12), 0xFF6BC5FF, 0);
         areas.add(new Area(sx, y, sw, 12, () -> { filter.sort = (filter.sort + 1) % CardFilter.SORT_KEYS.length; changed(); },
                 () -> { filter.sort = Math.floorMod(filter.sort - 1, CardFilter.SORT_KEYS.length); changed(); }));
@@ -267,6 +269,10 @@ public final class CardFilterBar {
         panelAreas.clear();
         if (!open) return;
         ensure();
+        // 2.3.0: the panel covers the screen (a click outside it only closes it): drop the controller targets under it,
+        // keeping this bar's own areas (clicks there still work while the panel is open)
+        Hotspots.cover();
+        for (Area a : areas) Hotspots.add(ctx, a.x, a.y, a.w, a.h);
         Font tr = font();
         pw = 228;
         ph = 167;
@@ -442,6 +448,7 @@ public final class CardFilterBar {
         f.setWidth(w - 6);
         f.render(ctx, mx, my, delta);
         panelAreas.add(new Area(x, y, w, 12, () -> focus(f), null));
+        Hotspots.add(ctx, x, y, w, 12); // 2.3.0: price fields are controller targets
     }
 
     private void focus(EditBox f) {

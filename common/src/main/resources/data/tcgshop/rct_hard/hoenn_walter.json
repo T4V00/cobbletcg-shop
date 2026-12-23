@@ -1,0 +1,228 @@
+{
+  "name": {
+    "literal": "Walter"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 3
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 3
+    }
+  ],
+  "team": [
+    {
+      "species": "manectric",
+      "gender": "MALE",
+      "level": 36,
+      "nature": "timid",
+      "ability": "lightningrod",
+      "moveset": [
+        "thunderbolt",
+        "snarl",
+        "overheat",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:manectite"
+      ]
+    },
+    {
+      "species": "ampharos",
+      "gender": "FEMALE",
+      "level": 36,
+      "nature": "modest",
+      "ability": "static",
+      "moveset": [
+        "electroweb",
+        "dazzlinggleam",
+        "thunderwave",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "pincurchin",
+      "gender": "MALE",
+      "level": 36,
+      "nature": "modest",
+      "ability": "electricsurge",
+      "moveset": [
+        "risingvoltage",
+        "suckerpunch",
+        "electroweb",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 252,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "electric_seed"
+      ]
+    },
+    {
+      "species": "rotom",
+      "gender": "GENDERLESS",
+      "level": 36,
+      "nature": "modest",
+      "ability": "levitate",
+      "moveset": [
+        "overheat",
+        "voltswitch",
+        "willowisp",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "life_orb"
+      ],
+      "aspects": [
+        "heat-appliance"
+      ]
+    },
+    {
+      "species": "electrode",
+      "gender": "GENDERLESS",
+      "level": 36,
+      "nature": "timid",
+      "ability": "aftermath",
+      "moveset": [
+        "electroweb",
+        "taunt",
+        "foulplay",
+        "explosion"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    },
+    {
+      "species": "zebstrika",
+      "gender": "FEMALE",
+      "level": 36,
+      "nature": "jolly",
+      "ability": "motordrive",
+      "moveset": [
+        "wildcharge",
+        "flamecharge",
+        "voltswitch",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "air_balloon"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

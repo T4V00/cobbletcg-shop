@@ -1,0 +1,33 @@
+{
+ "id": "gym_normal_b",
+ "name": "Blacephalon-GX / Naganadel (Worlds 2019, 2nd)",
+ "format": "unlimited",
+ "tier": 1,
+ "weight": 0,
+ "script": "generic",
+ "source": "limitlesstcg.com/decks/list/2771",
+ "cards": [
+  "LOT 52 x3",
+  "FLI 55 x3",
+  "LOT 107 x1",
+  "LOT 108 x3",
+  "UNM 160 x2",
+  "UNM 25 x2",
+  "UNB 57 x1",
+  "UNB 76 x1",
+  "UNB 189 x4",
+  "UPR 119 x4",
+  "UPR 125 x1",
+  "UNM 200 x1",
+  "LOT 171 x4",
+  "FLI 113 x4",
+  "FLI 102 x3",
+  "UNM 191 x3",
+  "UNM 206 x1",
+  "FLI 115 x2",
+  "LOT 178 x1",
+  "TEU R x14",
+  "TEU P x1",
+  "FLI 117 x1"
+ ]
+}

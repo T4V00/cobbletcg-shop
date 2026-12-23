@@ -37,6 +37,7 @@ public final class UpgradesPanel {
         Font tr = Minecraft.getInstance().font;
         int tier = PhoneClient.tier;
         PhoneTier cur = PhoneTier.of(tier);
+        if (PhoneClient.basic) return renderBasic(ctx, x, y, w, h, mouseX, mouseY, t, sink); // 2.1.1: Basic Phone
         if (!PhoneClient.enabled) {
             Ui.roundedGradient(ctx, x, y, w, 40, 7, SURF2, SURF);
             Ui.text(ctx, Component.translatable("tcgshop.phoneup.disabled"), x, y, w, 40, 0xFFDDE3F0, false);
@@ -90,13 +91,9 @@ public final class UpgradesPanel {
             boolean can = PhoneClient.canCall();
             ctx.drawString(tr, Component.translatable(can ? "tcgshop.phoneup.call.ready" : PhoneClient.calls ? "tcgshop.phoneup.call.used_today" : "tcgshop.phoneup.call.off"),
                     x + 8, by + 11, can ? 0xFF6BE07B : 0xFF9A9FB8, false);
-            int bw = (lw - 20) / 2;
-            Ui.button(ctx, x + 8, by + 26, bw, 18, Component.translatable("tcgshop.phoneup.call.collector"), mouseX, mouseY, can, 0xFF8E44AD);
-            Ui.button(ctx, x + 12 + bw, by + 26, bw, 18, Component.translatable("tcgshop.phoneup.call.wholesaler"), mouseX, mouseY, can, 0xFFB8701E);
-            if (can) {
-                sink.add(x + 8, by + 26, bw, 18, () -> PhoneClient.call("collector"));
-                sink.add(x + 12 + bw, by + 26, bw, 18, () -> PhoneClient.call("wholesaler"));
-            }
+            // 2.4.0: the calls themselves are in the Calls app
+            Ui.button(ctx, x + 8, by + 26, lw - 16, 18, Component.translatable("tcgshop.calls.open"), mouseX, mouseY, true, 0xFF2FA85A);
+            sink.add(x + 8, by + 26, lw - 16, 18, () -> dev.tcgshop.client.screen.PhoneScreen.openTo("calls"));
             if (Ui.in(mouseX, mouseY, x + 8, by + 26, lw - 16, 18))
                 tooltip(tr.split(Component.translatable("tcgshop.phoneup.call.help"), 200));
         } else {
@@ -181,6 +178,63 @@ public final class UpgradesPanel {
         return scroll;
     }
 
+    /**
+     * 2.1.1: the Upgrades app of a Basic Phone: one card, "upgrade to the TCG Phone" (pay its store price, confirm with a
+     * second click within 3 s; the item is swapped and every app unlocks), plus the crafting alternative.
+     */
+    private double renderBasic(GuiGraphics ctx, int x, int y, int w, int h, int mouseX, int mouseY, double t, Sink sink) {
+        Font tr = Minecraft.getInstance().font;
+        int accent = 0xFFB3262E;
+        Ui.roundedGradient(ctx, x, y, w, h, 8, SURF2, SURF);
+        Ui.roundedOutline(ctx, x, y, w, h, 8, LINE);
+        // the two phones: basic (grey) -> TCG (red), with an arrow
+        int ph = 46, pw = 26, py = y + 12, cx = x + w / 2;
+        int bx = cx - pw - 26, fx = cx + 26;
+        Ui.roundedGradient(ctx, bx, py, pw, ph, 5, 0xFF9AA3B5, 0xFF5E6676);
+        Ui.roundedGradient(ctx, bx + 3, py + 5, pw - 6, ph - 14, 2, 0xFF2D5A3A, 0xFF183222);
+        Ui.roundedGradient(ctx, fx, py, pw, ph, 5, Ui.brighten(accent, 40), Ui.darken(accent, 40));
+        Ui.roundedGradient(ctx, fx + 3, py + 5, pw - 6, ph - 12, 2, 0xFF1C2140, 0xFF0B0D1A);
+        float glow = 0.5f + 0.5f * (float) Math.sin(t * 2.2);
+        StylePainter.circle(ctx, fx + pw / 2, py + ph / 2 - 2, 5, withAlpha(accent, 0.35f + 0.3f * glow));
+        Ui.text(ctx, Component.literal("→"), cx - 20, py + ph / 2 - 6, 40, 12, 0xFFDDE3F0, true);
+        int ty = py + ph + 8;
+        Ui.text(ctx, Component.translatable("tcgshop.basicphone.title").withStyle(ChatFormatting.BOLD), x, ty, w, 12, 0xFFFFFFFF, true);
+        ty += 16;
+        for (FormattedCharSequence line : tr.split(Component.translatable("tcgshop.basicphone.body"), w - 24)) {
+            if (ty > y + h - 70) break;
+            ctx.drawString(tr, line, cx - tr.width(line) / 2, ty, 0xFFB8BCCB, false);
+            ty += 10;
+        }
+        long cost = PhoneClient.basicCost;
+        long bal = balance();
+        boolean afford = bal >= cost;
+        int bw = Math.min(160, w - 24), by = y + h - 58, bxx = cx - bw / 2;
+        boolean armed = armedTier == -2 && now() - armedAt < 3;
+        Component label = armed ? Component.translatable("tcgshop.phoneup.confirm")
+                : Component.translatable("tcgshop.basicphone.button", PriceService.format(cost));
+        Ui.button(ctx, bxx, by, bw, 20, label, mouseX, mouseY, afford, armed ? 0xFF2E9C5A : accent);
+        if (afford) {
+            sink.add(bxx, by, bw, 20, () -> {
+                if (armedTier == -2 && now() - armedAt < 3) {
+                    armedTier = -1;
+                    PhoneClient.upgradeBasic();
+                } else {
+                    armedTier = -2;
+                    armedAt = now();
+                }
+            });
+        } else {
+            sink.add(bxx, by, bw, 20, () -> PhoneNotices.push(PhoneNotices.Kind.ERROR, Component.translatable("tcgshop.phone.notice.no_money.title"),
+                    Component.translatable("tcgshop.basicphone.no_money", PriceService.format(cost), PriceService.format(balance()),
+                            PriceService.format(Math.max(0, cost - balance()))),
+                    new net.minecraft.world.item.ItemStack(dev.tcgshop.item.TcgItems.TCG_PHONE)));
+        }
+        // 2.1.1: no craft route to the TCG Phone (it would skip the 5,000 CD sink); the hint now points at the Market
+        Ui.text(ctx, Component.translatable("tcgshop.basicphone.craft"), x + 6, by + 26, w - 12, 10, 0xFF8A8FA8, true);
+        Ui.text(ctx, Component.translatable("tcgshop.basicphone.keeps"), x + 6, by + 38, w - 12, 10, 0xFF6BE07B, true);
+        return 0;
+    }
+
     private static long balance() {
         var c = Minecraft.getInstance();
         return c.player != null && dev.tcgshop.economy.CobbleDollarsBridge.isAvailable() ? dev.tcgshop.economy.CobbleDollarsBridge.getBalance(c.player) : Long.MAX_VALUE;
@@ -205,7 +259,7 @@ public final class UpgradesPanel {
     public static void lockPrompt(GuiGraphics ctx, int sx, int sy, int sw, int sh, String appKey, int mouseX, int mouseY,
                                   Sink sink, Runnable onUpgrades, Runnable onClose) {
         Font tr = Minecraft.getInstance().font;
-        int need = PhoneClient.appTier(appKey); // 1.1: server-side tier for the Furniture Seller call
+        int need = dev.tcgshop.client.phone.home.AppLocks.tier(appKey); // 2.4.0: an add-on app's own minimum tier too
         PhoneTier nt = PhoneTier.of(need);
         // 1.0: own opaque layer: flush the home screen first and raise the card, so its batched text can't show through
         ctx.flush();

@@ -1,0 +1,40 @@
+{
+  "type": "rule",
+  "order": 5,
+  "format": "expanded",
+  "best_of": 3,
+  "fee": 8000,
+  "color": "#1F4E9C",
+  "icon": "minecraft:bookshelf",
+  "stages": [
+    {
+      "name": "tcgshop.challenge.expanded_trial.master",
+      "level": 3,
+      "script": "generic",
+      "decks": [
+        [
+          "exp_regidrago",
+          "regidrago"
+        ],
+        [
+          "exp_snorlax_stall",
+          "snorlax_stall"
+        ],
+        [
+          "exp_lugia_archeops",
+          "lugia_archeops"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 24000,
+    "points": 16,
+    "cosmetics": [
+      "sleeve:expanded"
+    ],
+    "advancement": "challenge_expanded_trial",
+    "sealed": 0,
+    "repeat_money": 6000
+  }
+}

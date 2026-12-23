@@ -1,0 +1,80 @@
+{
+  "type": "elite_four",
+  "order": 1,
+  "format": "standard",
+  "best_of": 1,
+  "fee": 20000,
+  "color": "#4B2A7A",
+  "icon": "minecraft:totem_of_undying",
+  "requires": [
+    "gym_metal"
+  ],
+  "stages": [
+    {
+      "name": "tcgshop.challenge.elite_four.e1",
+      "level": 3,
+      "script": "slowking",
+      "decks": [
+        [
+          "slowking"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.elite_four.e2",
+      "level": 3,
+      "script": "crustle",
+      "decks": [
+        [
+          "crustle",
+          "crustle_stall"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.elite_four.e3",
+      "level": 3,
+      "script": "basic_box",
+      "decks": [
+        [
+          "basic_box",
+          "kangaskhan_box",
+          "mega_kangaskhan"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.elite_four.e4",
+      "level": 3,
+      "script": "zoroark",
+      "decks": [
+        [
+          "zoroark",
+          "ns_zoroark"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.elite_four.champion",
+      "level": 4,
+      "script": "dragapult",
+      "decks": [
+        [
+          "dragapult",
+          "dragapult_ex"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 80000,
+    "points": 40,
+    "cosmetics": [
+      "playmat:elite_four",
+      "binder_cover:champion"
+    ],
+    "advancement": "challenge_elite_four",
+    "sealed": 1,
+    "repeat_money": 15000
+  }
+}

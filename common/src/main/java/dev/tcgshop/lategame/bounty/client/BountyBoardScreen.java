@@ -94,7 +94,8 @@ public class BountyBoardScreen extends Screen {
             Component label = own ? Component.translatable("tcgshop.board.yours") : armedNow ? Component.translatable("tcgshop.empire.kit.sure")
                     : Component.translatable("tcgshop.board.deliver");
             int bx = rx + rw - 100;
-            Ui.button(ctx, bx, yy + 5, 94, 17, label, mx, my, has && !own, armedNow ? 0xFFE0A030 : 0xFF2E8A4A);
+            // 2.3.0: only a fully visible Deliver button is clickable (mouseClicked) and a controller target
+            Ui.button(ctx, bx, yy + 5, 94, 17, label, mx, my, has && !own && yy + 5 >= top && yy + 22 <= bottom, armedNow ? 0xFFE0A030 : 0xFF2E8A4A);
             if (has && !own && yy + 5 >= top && yy + 22 <= bottom) {
                 UUID owner = b.getUUID("owner");
                 int id = b.getInt("id");

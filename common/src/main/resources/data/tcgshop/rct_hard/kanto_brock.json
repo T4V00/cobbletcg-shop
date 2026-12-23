@@ -1,0 +1,225 @@
+{
+  "name": {
+    "literal": "Brock"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 3
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 3
+    }
+  ],
+  "team": [
+    {
+      "species": "hippopotas",
+      "gender": "MALE",
+      "level": 20,
+      "nature": "impish",
+      "ability": "sandstream",
+      "moveset": [
+        "yawn",
+        "rocktomb",
+        "bite",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 252,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "onix",
+      "gender": "FEMALE",
+      "level": 20,
+      "nature": "jolly",
+      "ability": "sturdy",
+      "moveset": [
+        "rockslide",
+        "stealthrock",
+        "dragonbreath",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "eviolite"
+      ]
+    },
+    {
+      "species": "nosepass",
+      "gender": "MALE",
+      "level": 20,
+      "nature": "relaxed",
+      "ability": "sandforce",
+      "moveset": [
+        "wideguard",
+        "thunderwave",
+        "rockslide",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 252,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "rocky_helmet"
+      ]
+    },
+    {
+      "species": "tyrunt",
+      "gender": "FEMALE",
+      "level": 20,
+      "nature": "adamant",
+      "ability": "strongjaw",
+      "moveset": [
+        "bite",
+        "rocktomb",
+        "stomp",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "life_orb"
+      ]
+    },
+    {
+      "species": "rockruff",
+      "gender": "MALE",
+      "level": 20,
+      "nature": "jolly",
+      "ability": "vitalspirit",
+      "moveset": [
+        "rockslide",
+        "bite",
+        "sandattack",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    },
+    {
+      "species": "rhyhorn",
+      "gender": "FEMALE",
+      "level": 20,
+      "nature": "adamant",
+      "ability": "lightningrod",
+      "moveset": [
+        "rockblast",
+        "bulldoze",
+        "stomp",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "hard_stone"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

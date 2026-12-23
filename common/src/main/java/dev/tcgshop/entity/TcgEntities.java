@@ -51,6 +51,11 @@ public final class TcgEntities {
             ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "furniture_seller"),
             EntityType.Builder.of(FurnitureSellerEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
                     .build("furniture_seller"));
+    /** 2.4.0: brings one phone order (delivery.Deliveries); never saved. */
+    public static final EntityType<CourierEntity> COURIER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "courier"),
+            EntityType.Builder.of(CourierEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10).fireImmune().noSave()
+                    .build("courier"));
     // 1.0 onboarding one-time visitors (onboarding/OnboardingVisits)
     public static final EntityType<UniqueCollectorEntity> UNIQUE_COLLECTOR = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "unique_collector"),
@@ -65,6 +70,11 @@ public final class TcgEntities {
             ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "wandering_duelist"),
             EntityType.Builder.of(WanderingDuelistEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
                     .build("wandering_duelist"));
+    // 1.8.0: the weekly Challenger (ptcg/challenge/ChallengerSpawns)
+    public static final EntityType<ChallengerEntity> CHALLENGER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "challenger"),
+            EntityType.Builder.of(ChallengerEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .build("challenger"));
 
     // 1.1 NPC update: the Mayor (npc/TaxOffice) and the CREATive Engineer (only with Create)
     public static final EntityType<MayorEntity> MAYOR = Registry.register(BuiltInRegistries.ENTITY_TYPE,
@@ -96,6 +106,73 @@ public final class TcgEntities {
             ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "park_npc"),
             EntityType.Builder.of(dev.tcgshop.lategame.park.ParkNpcEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
                     .noSave().build("park_npc"));
+    // 1.9.0 (Phase 5): village card shop guards (theft.LcsGuards; never saved)
+    public static final EntityType<LcsGuardEntity> LCS_GUARD = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "lcs_guard"),
+            EntityType.Builder.of(LcsGuardEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("lcs_guard"));
+    // 1.9.0 (Phase 5): the village card shops' keeper (world.npcshop.NpcShops; never saved)
+    public static final EntityType<ShopkeeperEntity> SHOPKEEPER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "shopkeeper"),
+            EntityType.Builder.of(ShopkeeperEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("shopkeeper"));
+    // 1.9.0 (Phase 5): TCG Tower receptionist and Floor Masters (world.tower.Towers; never saved)
+    public static final EntityType<TowerMasterEntity> TOWER_MASTER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "tower_master"),
+            EntityType.Builder.of(TowerMasterEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("tower_master"));
+    // 1.9.0 (Phase 5): TCG Gym leaders and gym trainers (world.gym.Gyms; never saved)
+    public static final EntityType<GymLeaderEntity> GYM_LEADER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "gym_leader"),
+            EntityType.Builder.of(GymLeaderEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("gym_leader"));
+    public static final EntityType<GymTrainerEntity> GYM_TRAINER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "gym_trainer"),
+            EntityType.Builder.of(GymTrainerEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("gym_trainer"));
+    public static final EntityType<RetiredProEntity> RETIRED_PRO = Registry.register(BuiltInRegistries.ENTITY_TYPE, // 2.0.0 (Phase 6): visitors / officer
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "retired_pro"),
+            EntityType.Builder.of(RetiredProEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("retired_pro"));
+    public static final EntityType<CardArtistEntity> CARD_ARTIST = Registry.register(BuiltInRegistries.ENTITY_TYPE, // 2.0.0 (Phase 6): visitors / officer
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "card_artist"),
+            EntityType.Builder.of(CardArtistEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("card_artist"));
+    public static final EntityType<BinderKidEntity> BINDER_KID = Registry.register(BuiltInRegistries.ENTITY_TYPE, // 2.0.0 (Phase 6): visitors / officer
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "binder_kid"),
+            EntityType.Builder.of(BinderKidEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("binder_kid"));
+    public static final EntityType<OfficerEntity> OFFICER = Registry.register(BuiltInRegistries.ENTITY_TYPE, // 2.0.0 (Phase 6): visitors / officer
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "officer"),
+            EntityType.Builder.of(OfficerEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("officer"));
+    public static final EntityType<MonTraderEntity> MON_TRADER = Registry.register(BuiltInRegistries.ENTITY_TYPE, // 2.0.0 (Phase 6): Pokémon trader
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "mon_trader"),
+            EntityType.Builder.of(MonTraderEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("mon_trader"));
+
+    public static final EntityType<PackChallengerEntity> PACK_CHALLENGER = Registry.register(BuiltInRegistries.ENTITY_TYPE, // 2.4.0: battles you for a booster pack
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "pack_challenger"),
+            EntityType.Builder.of(PackChallengerEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("pack_challenger"));
+
+    public static final EntityType<StoryFoeEntity> STORY_FOE = Registry.register(BuiltInRegistries.ENTITY_TYPE, // 2.6.0: Proton, Don Cobbledome, the Sanctuary's guard
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "story_foe"),
+            EntityType.Builder.of(StoryFoeEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("story_foe"));
+
+    public static final EntityType<dev.tcgshop.foes.FoeEntity> FOE = Registry.register(BuiltInRegistries.ENTITY_TYPE, // 2.7.0: Team Rocket, Don's people, the scalpers' gang
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "foe"),
+            EntityType.Builder.of(dev.tcgshop.foes.FoeEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .noSave().build("foe"));
+    public static final EntityType<dev.tcgshop.foes.BrickEntity> BRICK = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "thrown_brick"),
+            EntityType.Builder.<dev.tcgshop.foes.BrickEntity>of(dev.tcgshop.foes.BrickEntity::new, MobCategory.MISC).sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10)
+                    .noSave().build("thrown_brick"));
+    public static final EntityType<dev.tcgshop.folk.TownsfolkEntity> TOWNSFOLK = Registry.register(BuiltInRegistries.ENTITY_TYPE, // 2.7.0: neighbours and travellers
+            ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "townsfolk"),
+            EntityType.Builder.of(dev.tcgshop.folk.TownsfolkEntity::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).clientTrackingRange(10)
+                    .build("townsfolk"));
 
     private TcgEntities() {}
 
@@ -103,6 +180,7 @@ public final class TcgEntities {
     public static void registerAttributes(AttributeSink sink) {
         sink.accept(SCALPER, ScalperEntity.createAttributes());
         sink.accept(WHOLESALER, WholesalerEntity.createAttributes());
+        sink.accept(COURIER, CourierEntity.createAttributes()); // 2.4.0
         sink.accept(TRADER, TraderEntity.createAttributes());
         sink.accept(CUSTOMER, CustomerEntity.createAttributes());
         sink.accept(EMPLOYEE, EmployeeEntity.createAttributes());
@@ -112,11 +190,26 @@ public final class TcgEntities {
         sink.accept(UNIQUE_COLLECTOR, UniqueCollectorEntity.createAttributes());
         sink.accept(RIVAL, RivalTaunterEntity.createAttributes());
         sink.accept(WANDERING_DUELIST, WanderingDuelistEntity.createAttributes());
+        sink.accept(CHALLENGER, ChallengerEntity.createAttributes()); // 1.8.0
         sink.accept(MAYOR, MayorEntity.createAttributes());
         sink.accept(ENGINEER, EngineerEntity.createAttributes());
+        sink.accept(PACK_CHALLENGER, PackChallengerEntity.createAttributes()); // 2.4.0
+        sink.accept(STORY_FOE, StoryFoeEntity.createAttributes()); // 2.6.0
+        sink.accept(FOE, dev.tcgshop.foes.FoeEntity.createAttributes()); // 2.7.0
+        sink.accept(TOWNSFOLK, dev.tcgshop.folk.TownsfolkEntity.createAttributes()); // 2.7.0
         sink.accept(JANITOR, JanitorEntity.createAttributes()); // 1.2
         sink.accept(LATE_STAFF, dev.tcgshop.lategame.staff.LateStaffEntity.createAttributes()); // 1.3 (C4b)
         sink.accept(PARK_NPC, dev.tcgshop.lategame.park.ParkNpcEntity.createAttributes()); // 1.3 (C7)
+        sink.accept(TOWER_MASTER, TowerMasterEntity.createAttributes()); // 1.9.0
+        sink.accept(SHOPKEEPER, ShopkeeperEntity.createAttributes()); // 1.9.0
+        sink.accept(LCS_GUARD, LcsGuardEntity.createAttributes()); // 1.9.0
+        sink.accept(GYM_LEADER, GymLeaderEntity.createAttributes()); // 1.9.0
+        sink.accept(GYM_TRAINER, GymLeaderEntity.createAttributes()); // 1.9.0
+        sink.accept(MON_TRADER, MonTraderEntity.createAttributes()); // 2.0.0 (Phase 6)
+        sink.accept(RETIRED_PRO, dev.tcgshop.visitors.VisitorMob.createAttributes()); // 2.0.0 (Phase 6)
+        sink.accept(CARD_ARTIST, dev.tcgshop.visitors.VisitorMob.createAttributes()); // 2.0.0 (Phase 6)
+        sink.accept(BINDER_KID, dev.tcgshop.visitors.VisitorMob.createAttributes()); // 2.0.0 (Phase 6)
+        sink.accept(OFFICER, LcsGuardEntity.createAttributes()); // 2.0.0 (Phase 6)
     }
 
     @FunctionalInterface
@@ -133,7 +226,8 @@ public final class TcgEntities {
         // 1.1: never on a shop's roof
         Platform.INSTANCE.spawnPlacement(SCALPER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (type, level, reason, pos, random) -> Monster.checkMonsterSpawnRules(type, level, reason, pos, random)
-                        && !dev.tcgshop.shop.ShopZones.isShopRoof(level.getLevel(), pos));
+                        && !dev.tcgshop.shop.ShopZones.isShopRoof(level.getLevel(), pos)
+                        && !dev.tcgshop.story.FairMarket.scalpersBlocked()); // 2.3.0 (story): no scalpers in the Fair Market
         // uncommon: spawns at night or in dark areas of the Overworld
         Platform.INSTANCE.addSpawn(Platform.BiomeFilter.overworld(), MobCategory.MONSTER, SCALPER, 3, 1, 1);
         ServerEvents.LEVEL_TICK_END.register(EngineerEntity::spawner); // 1.1: CREATive Engineer visits (Create installed only)

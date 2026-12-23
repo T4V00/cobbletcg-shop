@@ -155,6 +155,15 @@ public final class WanderingDuelists {
 
     public static long prize() { return Math.max(0, EconomyConfig.INSTANCE.duelistPrize); }
 
+    /**
+     * 1.8.0: the prize scaled by the duelist's AI level (he rolls Normal near spawn since 1.8.0): Normal 0.5x, Hard 1x,
+     * Champion 1.5x of duelistPrize.
+     */
+    public static long prize(int aiLevel) {
+        double k = aiLevel <= 1 ? 0.5 : aiLevel == 2 ? 1.0 : 1.5;
+        return Math.round(prize() * k);
+    }
+
     public static long maxTake() { return Math.max(0, EconomyConfig.INSTANCE.duelistMaxTake); }
 
     /** Smallest stake he accepts from someone who carries cash (never above the cap). */
@@ -286,6 +295,7 @@ public final class WanderingDuelists {
         BlockPos t = new BlockPos(x, y, z);
         if (Math.abs(y - nearY) > 10 || !w.isPositionEntityTicking(t) || !biomeOk(w.getBiome(t))) return null;
         if (nearShop(w, t, 16)) return null;
+        if (dev.tcgshop.world.protect.ProtectedBoxes.intersects(w, new AABB(t).inflate(24))) return null; // 1.9.0: never next to a card shop, tower, gym or prefab site
         // 5×3 footprint: chairs and stand spots along the axis, one block of margin on each side
         for (int i = -2; i <= 2; i++)
             for (int j = -1; j <= 1; j++) {
@@ -453,7 +463,7 @@ public final class WanderingDuelists {
 
     public static PtcgDuels.NpcMatchHook hook(WanderingDuelistEntity e) {
         Ctx c = new Ctx(e.level().dimension(), e.getUUID(), e.table(), e.chairHis(), e.chairTheirs(), e.chairBlock(),
-                e.getName().getString(), prize());
+                e.getName().getString(), prize(e.aiLevel())); // 1.8.0: scaled by his level
         MinecraftServer server = e.getServer();
         return (player, outcome) -> onResult(server, c, player, outcome);
     }
@@ -614,6 +624,7 @@ public final class WanderingDuelists {
     private static boolean stealable(ItemStack st) {
         if (st.isEmpty()) return false;
         if (st.is(TcgItems.GENERAL_BINDER) || st.is(TcgItems.PERSONAL_BINDER) || st.is(TcgItems.TCG_PHONE)) return false;
+        if (st.is(TcgItems.BASIC_PHONE)) return false; // 2.1.1: nor the Basic Phone (a new player's only phone)
         if (st.has(TcgItems.BINDER_TAG)) return false;
         return !st.has(DataComponents.CONTAINER) && !st.has(DataComponents.BUNDLE_CONTENTS);
     }

@@ -25,7 +25,12 @@ public class GeneralBinderItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
-        if (user instanceof ServerPlayer sp) BinderServer.openGeneral(sp, user.getItemInHand(hand));
+        if (user instanceof ServerPlayer sp) {
+            // 2.2.1: Accessories' "use to equip" can move the binder into a belt/charm slot before this runs,
+            // leaving the hand empty: then open the binder the player carries (inventory or accessory slot).
+            ItemStack held = user.getItemInHand(hand);
+            BinderServer.openGeneral(sp, held.is(this) ? held : null);
+        }
         return InteractionResultHolder.sidedSuccess(user.getItemInHand(hand), world.isClientSide);
     }
 

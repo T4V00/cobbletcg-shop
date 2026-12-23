@@ -1,0 +1,231 @@
+{
+  "name": {
+    "literal": "Blaine"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 5
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 5
+    }
+  ],
+  "team": [
+    {
+      "species": "torkoal",
+      "gender": "MALE",
+      "level": 60,
+      "nature": "quiet",
+      "ability": "drought",
+      "moveset": [
+        "eruption",
+        "solarbeam",
+        "bodypress",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 252,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "heat_rock"
+      ],
+      "gimmicks": {
+        "tera": "grass"
+      }
+    },
+    {
+      "species": "charizard",
+      "gender": "FEMALE",
+      "level": 60,
+      "nature": "timid",
+      "ability": "solarpower",
+      "moveset": [
+        "heatwave",
+        "solarbeam",
+        "airslash",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:charizardite_y"
+      ]
+    },
+    {
+      "species": "arcanine",
+      "gender": "MALE",
+      "level": 60,
+      "nature": "careful",
+      "ability": "intimidate",
+      "moveset": [
+        "flareblitz",
+        "extremespeed",
+        "snarl",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 4,
+        "def": 0,
+        "spa": 0,
+        "spd": 252,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "incineroar",
+      "gender": "FEMALE",
+      "level": 60,
+      "nature": "careful",
+      "ability": "intimidate",
+      "moveset": [
+        "fakeout",
+        "flareblitz",
+        "partingshot",
+        "knockoff"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 4,
+        "def": 0,
+        "spa": 0,
+        "spd": 252,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "shuca_berry"
+      ]
+    },
+    {
+      "species": "volcarona",
+      "gender": "MALE",
+      "level": 60,
+      "nature": "timid",
+      "ability": "flamebody",
+      "moveset": [
+        "ragepowder",
+        "quiverdance",
+        "heatwave",
+        "gigadrain"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    },
+    {
+      "species": "typhlosion",
+      "gender": "FEMALE",
+      "level": 60,
+      "nature": "modest",
+      "ability": "frisk",
+      "moveset": [
+        "eruption",
+        "shadowball",
+        "heatwave",
+        "focusblast"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "choice_scarf"
+      ],
+      "aspects": [
+        "hisuian"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

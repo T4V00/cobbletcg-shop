@@ -183,6 +183,7 @@ public class JanitorEntity extends PathfinderMob implements TcgNpc {
         if (z == null || slot >= z.janitorCount()) { discard(); return; }
         if (tickCount % 200 == 0 && duplicate(world, z)) { discard(); return; }
         if (talkCooldown > 0) talkCooldown -= 10;
+        if (NpcAttention.talking(this)) return; // 2.4.0: someone has its window open: mops later
         work(world, z);
     }
 

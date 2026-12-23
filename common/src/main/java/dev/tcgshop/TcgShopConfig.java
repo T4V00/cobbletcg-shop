@@ -42,6 +42,13 @@ public class TcgShopConfig {
     public int marketDayTicks = 24000;
     /** Market seed (generated automatically the first time). Changing it "resets" the trends. */
     public long marketSeed = 0;
+    /**
+     * 1.6.0: server. true = download fresh card prices at most once a day (async; cached in
+     * config/tcgshop-prices-online.json) and use them instead of the bundled snapshot. Off by default.
+     */
+    public boolean onlinePrices = false;
+    /** 1.6.0: where onlinePrices downloads from (https only; a tcgshop_prices JSON file, max 20 MB). */
+    public String onlinePricesUrl = "https://github.com/T4V00/masterball-api/releases/download/prices/prices.json";
     /** Minimum rarity (tier 0-3) to announce the pull in chat. -1 = never. */
     public int announcePullMinTier = 3;
     /** Announcement radius in blocks (0 = whole server). */
@@ -95,6 +102,11 @@ public class TcgShopConfig {
             if (INSTANCE._help == null) INSTANCE._help = new java.util.LinkedHashMap<>();
             INSTANCE._help.clear();
             INSTANCE._help.put("npcNameWeights", "Relative chance that a new NPC (customer, staff, visitor...) gets a full name from each pool: us (500 US English names), latam (300 Latin American Spanish), chinese (100), indian (30), russian (50), japanese (100); defaults are the pool sizes. classic = the old first-name pools from before 1.3.5 (default 0 = off). 0 turns a pool off; negative values become 0; if every weight is 0 the defaults are used. NPCs that already have a name keep it.");
+            // 1.6.0: online price refresh (off by default); an empty URL falls back to the default one
+            if (INSTANCE.onlinePricesUrl == null || INSTANCE.onlinePricesUrl.isBlank())
+                INSTANCE.onlinePricesUrl = new TcgShopConfig().onlinePricesUrl;
+            INSTANCE._help.put("onlinePrices", "Server. false (default): card and sealed prices come from the snapshot bundled with the mod. true: the server downloads fresh prices (TCGplayer market prices, refreshed daily) from onlinePricesUrl at most once a day in the background, caches them in config/tcgshop-prices-online.json and sends them to players. If the download fails the last download (up to 7 days old) or the bundled prices are used. Datapack price overrides always win.");
+            INSTANCE._help.put("onlinePricesUrl", "Server. https URL of the prices file used by onlinePrices (same format as data/tcgshop/tcgshop_prices/cards.json, max 20 MB).");
             INSTANCE._help.put("difficulty", dev.tcgshop.lategame.difficulty.Difficulty.help());
             INSTANCE._help.put("quickStoreCards", "Client. true (default): right-clicking with cards in hand (in the air, or on something that does not use them) asks \"Store N card(s) in your Binder?\" Yes / No. false: right-click does nothing with cards. Dropping cards from the cursor onto a Binder item in the inventory always works.");
             save();

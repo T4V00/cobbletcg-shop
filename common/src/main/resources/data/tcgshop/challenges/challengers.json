@@ -1,0 +1,237 @@
+{
+  "format": "standard",
+  "level": 4,
+  "fee": 15000,
+  "week_offset": 0,
+  "rewards": {
+    "money": 60000,
+    "points": 40,
+    "sealed_sets": [
+      "ani30",
+      "mfb"
+    ],
+    "cosmetics": [
+      "sleeve:challenger"
+    ],
+    "advancement": "challenger_ribbon",
+    "ladder_advancement": "challenger_ladder",
+    "ladder_cosmetics": [
+      "phone_frame:challenger_ladder"
+    ]
+  },
+  "challengers": [
+    {
+      "id": "kael",
+      "name": "Kael",
+      "sex": "m",
+      "species": "dragapult",
+      "script": "dragapult",
+      "decks": [
+        [
+          "dragapult",
+          "dragapult_ex"
+        ],
+        [
+          "basic_box",
+          "kangaskhan_box",
+          "mega_kangaskhan"
+        ],
+        [
+          "slowking"
+        ]
+      ],
+      "cosmetic": "playmat:ch_kael"
+    },
+    {
+      "id": "rina",
+      "name": "Rina",
+      "sex": "f",
+      "species": "kangaskhan",
+      "script": "basic_box",
+      "decks": [
+        [
+          "basic_box",
+          "kangaskhan_box",
+          "mega_kangaskhan"
+        ],
+        [
+          "dragapult",
+          "dragapult_ex"
+        ],
+        [
+          "zoroark",
+          "ns_zoroark"
+        ]
+      ],
+      "cosmetic": "playmat:ch_rina"
+    },
+    {
+      "id": "orin",
+      "name": "Orin",
+      "sex": "m",
+      "species": "slowking",
+      "script": "slowking",
+      "decks": [
+        [
+          "slowking"
+        ],
+        [
+          "alakazam"
+        ],
+        [
+          "excadrill",
+          "mega_excadrill"
+        ]
+      ],
+      "cosmetic": "playmat:ch_orin"
+    },
+    {
+      "id": "vesper",
+      "name": "Vesper",
+      "sex": "f",
+      "species": "zoroark",
+      "script": "zoroark",
+      "decks": [
+        [
+          "zoroark",
+          "ns_zoroark"
+        ],
+        [
+          "dragapult",
+          "dragapult_ex"
+        ],
+        [
+          "crustle",
+          "crustle_stall"
+        ]
+      ],
+      "cosmetic": "playmat:ch_vesper"
+    },
+    {
+      "id": "juno",
+      "name": "Juno",
+      "sex": "f",
+      "species": "alakazam",
+      "script": "alakazam",
+      "decks": [
+        [
+          "alakazam"
+        ],
+        [
+          "festival_lead",
+          "dipplin"
+        ],
+        [
+          "basic_box",
+          "kangaskhan_box"
+        ]
+      ],
+      "cosmetic": "playmat:ch_juno"
+    },
+    {
+      "id": "brask",
+      "name": "Brask",
+      "sex": "m",
+      "species": "excadrill",
+      "script": "excadrill",
+      "decks": [
+        [
+          "excadrill",
+          "mega_excadrill"
+        ],
+        [
+          "zoroark",
+          "ns_zoroark"
+        ],
+        [
+          "hydrapple"
+        ]
+      ],
+      "cosmetic": "playmat:ch_brask"
+    },
+    {
+      "id": "selka",
+      "name": "Selka",
+      "sex": "f",
+      "species": "crustle",
+      "script": "crustle",
+      "decks": [
+        [
+          "crustle",
+          "crustle_stall"
+        ],
+        [
+          "slowking"
+        ],
+        [
+          "dragapult",
+          "dragapult_ex"
+        ]
+      ],
+      "cosmetic": "playmat:ch_selka"
+    },
+    {
+      "id": "tamsin",
+      "name": "Tamsin",
+      "sex": "f",
+      "species": "dipplin",
+      "script": "festival_lead",
+      "decks": [
+        [
+          "festival_lead",
+          "dipplin"
+        ],
+        [
+          "excadrill",
+          "mega_excadrill"
+        ],
+        [
+          "alakazam"
+        ]
+      ],
+      "cosmetic": "playmat:ch_tamsin"
+    },
+    {
+      "id": "corvin",
+      "name": "Corvin",
+      "sex": "m",
+      "species": "hydrapple",
+      "script": "generic",
+      "decks": [
+        [
+          "hydrapple"
+        ],
+        [
+          "basic_box",
+          "kangaskhan_box"
+        ],
+        [
+          "slowking"
+        ]
+      ],
+      "cosmetic": "playmat:ch_corvin"
+    },
+    {
+      "id": "aurelia",
+      "name": "Aurelia",
+      "sex": "f",
+      "species": "rayquaza",
+      "script": "generic",
+      "decks": [
+        [
+          "mega_rayquaza",
+          "rayquaza"
+        ],
+        [
+          "dragapult",
+          "dragapult_ex"
+        ],
+        [
+          "zoroark",
+          "ns_zoroark"
+        ]
+      ],
+      "cosmetic": "playmat:ch_aurelia"
+    }
+  ]
+}

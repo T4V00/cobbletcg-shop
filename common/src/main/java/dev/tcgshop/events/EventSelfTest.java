@@ -39,6 +39,13 @@ public final class EventSelfTest {
         if (noFix > 0) { fails++; log("FAIL: {} negatives with no fix", noFix); }
         if (EventRegistry.all().isEmpty()) { fails++; log("FAIL: there are no events"); }
         log("registered effect types: {}", EffectTypes.types());
+        { // 2.0.0 (Phase 6): schema + lang check of every definition (errors fail, warnings are listed)
+            java.util.List<String> schema = EventSchema.checkAll(src.getServer().getResourceManager(), true);
+            long errs = EventSchema.errors(schema);
+            for (String m : schema) log("  schema {}", m);
+            log("schema: {} errors, {} warnings", errs, schema.size() - errs);
+            if (errs > 0) { fails++; log("FAIL: event schema errors"); }
+        }
 
         // ---- 2. conditions with a made-up shop
         ShopZones.Zone z = new ShopZones.Zone(UUID.randomUUID(), UUID.randomUUID(), "eventtest", w.getSharedSpawnPos(), dev.tcgshop.shop.ShopTier.IRON.rank());

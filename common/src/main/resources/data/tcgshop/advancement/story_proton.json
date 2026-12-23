@@ -1,0 +1,23 @@
+{
+ "display": {
+  "icon": {
+   "id": "minecraft:iron_door"
+  },
+  "title": {
+   "translate": "advancement.tcgshop.story_proton.title"
+  },
+  "description": {
+   "translate": "advancement.tcgshop.story_proton.desc"
+  },
+  "frame": "challenge",
+  "show_toast": true,
+  "announce_to_chat": true,
+  "hidden": true
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "tcgshop:tcg_gym_champion"
+}

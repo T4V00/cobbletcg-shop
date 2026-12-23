@@ -1,48 +1,32 @@
 # MasterBall Traders API
 
-### The Pokémon TCG card library behind **MasterBall Traders Co.**
+**The Pokémon TCG card library behind [MasterBall Traders Co.](https://modrinth.com/mod/masterball-traders-co)** On its own it only adds the card and pack items.
 
-> 🧩 **One project for both loaders:** download the Fabric or the NeoForge file from the Versions tab (Minecraft 1.21.1). Install the mod and the API for the same loader.
+## Direct downloads (1.2.2)
 
-> ✅ **Compatible with COBBLEVERSE 1.8.0** (Cobblemon 1.8.4, Fabric, Minecraft 1.21.1). **NeoForge 1.21.1 is supported since 0.3.0**.
+If your launcher can't download it, click your loader and the file downloads at once. Then put it in your `mods` folder.
 
-This is a **library mod**. On its own it only adds the card and pack items. Install it together with **[MasterBall Traders Co.](https://modrinth.com/mod/masterball-traders-co)**, the Pokémon TCG shop simulator that requires it.
+# 👉 [DOWNLOAD for Fabric](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar)
 
----
+# 👉 [DOWNLOAD for NeoForge](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar)
 
-## Fabric and NeoForge
+## What it has
 
-This Modrinth project has both loaders: pick the Fabric or NeoForge file in the Versions tab. Install the mod and the API **for the same loader**. On CurseForge each loader has its own project.
+- **26,000+ cards from 221 sets**, from Base Set to today, plus TCG Pocket cards as collectibles.
+- **Official rarities**, with each era's holo pattern and print variants.
+- **Sealed packs and products**, with realistic contents.
+- **Original art by default.** No official art is included in the file.
+- **Official art only if you want it.** The API asks first. If you accept, each set downloads from public card sites when you look at it. Choose all sets, some or none.
+- **Your own pictures:** set `imageFolder` in `config/masterball-api.json`.
 
-Source code and every jar: [GitHub release v1.4.0](https://github.com/T4V00/cobbletcg-shop/releases/tag/v1.4.0) · API source: [T4V00/masterball-api](https://github.com/T4V00/masterball-api).
+## What you need
 
-## What it provides
+Minecraft 1.21.1, Java 21 and Fabric (with Fabric API) or NeoForge 21.1+. Install the API and the mod **for the same loader**.
 
-- **11,767 cards and 272 sealed packs from 68 sets**, from Base Set (1999) to the 2026 sets. Only physically sold TCG products are included; there are no TCG Pocket cards.
-- **Official rarities.** There are 42, from Common to Mega Hyper Rare. Each card also has its era's holo pattern and **print variants**: reverse holo, Poké Ball and Master Ball reverse, 1st Edition, Shadowless and more.
-- **Realistic pack contents**: 5 cards drawn by official rarity family, with rare semi-god packs and **god packs that are always full art**.
+Guides and help: **[Install](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/INSTALL.md)** · **[Getting started](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/GETTING_STARTED.md)** · **[Guides](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/GUIDES.md)** · **[Items](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/ITEMS.md)** · **[Progression](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/PROGRESSION.md)** · **[Story, no spoilers](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/STORY.md)** · **[Story with spoilers](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/STORY_SPOILERS.md)** · **[Questions and answers](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/FAQ.md)** · **[Config and commands](https://github.com/T4V00/cobbletcg-shop/blob/main/docs/CONFIG_AND_COMMANDS.md)**
 
-## Card art
+Source code: [GitHub](https://github.com/T4V00/masterball-api)
 
-By default every card gets **original, generated art**: a pixel-art silhouette with a border colored by the card's type, keeping the real card name. No official card art is included in this mod.
+**AI disclosure:** made with the help of Claude (Anthropic): code, procedurally generated textures and texts. The project is directed, play-tested and curated by a human.
 
-**Official art, only if you want it:** the first time you open the game, the API asks whether to download the official card art (about 3 GB, from GitHub). If you say yes, it downloads in the background with a progress bar (title screen, in game and in the options), in resumable, verified parts, and installs it into `resourcepacks/PKMNTCGART` — you don't need to enable that pack. Said no? Press **Y** in game (MasterBall Traders Co. options) and click **Download official art** whenever you like; you can also cancel or delete it there.
-
-Your own images also work: the API reads `PNGS POKEMOMN` in the game directory or the folder set as `imageFolder` in `config/masterball-api.json`.
-
-## Requirements
-
-| | Mod |
-|---|---|
-| **Required (Fabric)** | Fabric API · Fabric Loader 0.16+ · Minecraft 1.21.1 · Java 21 |
-| **Required (NeoForge)** | NeoForge 21.1+ · Minecraft 1.21.1 · Java 21 |
-
-Source code and issues: [GitHub](https://github.com/T4V00/masterball-api)
-
-## AI disclosure
-
-Made with the help of **Claude** (Anthropic). The project was directed, play-tested and curated by a human.
-
-## Disclaimer
-
-<sub>Fan-made project, not affiliated with or endorsed by Nintendo, The Pokémon Company, Game Freak, Creatures or TCGplayer. Pokémon names are trademarks of their owners. Market data from TCGplayer via tcgcsv.com.</sub>
+*Fan-made project, not affiliated with or endorsed by Nintendo, The Pokémon Company, Game Freak, Creatures or TCGplayer.*

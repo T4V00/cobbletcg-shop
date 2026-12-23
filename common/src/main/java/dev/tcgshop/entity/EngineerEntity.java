@@ -124,6 +124,7 @@ public class EngineerEntity extends PathfinderMob implements TcgNpc {
     /** StoreBuyPayload from his window: qty times the product at that index (a stack counts as one). */
     public void buy(ServerPlayer p, int index, int qtyRaw) {
         if (distanceToSqr(p) > 10 * 10 || !isAlive()) return;
+        if (ClosingBell.isLeaving(this)) return; // 2.1.1: rung out: no more business (a window left open, or a forged packet)
         List<EngineerGoods.Offer> cat = EngineerGoods.catalog();
         Integer seen = shown.get(p.getUUID());
         if (seen == null || seen != catalogStamp(cat)) { // /tcgshop reload changed goods or prices since the window opened
@@ -160,6 +161,8 @@ public class EngineerEntity extends PathfinderMob implements TcgNpc {
     public void tick() {
         super.tick();
         if (level().isClientSide) return;
+        if (ClosingBell.tick(this)) return; // 2.1.1: rung out with the Closing Bell: walking away
+        if (NpcAttention.talking(this)) return; // 2.4.0: someone has its window open: the stay does not run out
         if (lifeTicks < 0) lifeTicks = NpcConfig.INSTANCE.engineerStayTicks;
         if (!hasCustomName()) {
             setCustomName(Component.literal(NpcIdentity.randomName(random)));
@@ -241,7 +244,7 @@ public class EngineerEntity extends PathfinderMob implements TcgNpc {
         return null;
     }
 
-    private static boolean nearVillage(ServerLevel w, BlockPos pos) {
+    public static boolean nearVillage(ServerLevel w, BlockPos pos) {
         try {
             return w.getPoiManager().findClosest(h -> h.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.MEETING), pos, 96,
                     net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY).isPresent();
@@ -251,7 +254,7 @@ public class EngineerEntity extends PathfinderMob implements TcgNpc {
     }
 
     @org.jetbrains.annotations.Nullable
-    private static BlockPos ground(ServerLevel world, net.minecraft.world.phys.Vec3 c, int minD, int maxD) {
+    public static BlockPos ground(ServerLevel world, net.minecraft.world.phys.Vec3 c, int minD, int maxD) {
         for (int attempt = 0; attempt < 16; attempt++) {
             double ang = world.random.nextDouble() * Math.PI * 2;
             int dist = minD + world.random.nextInt(Math.max(1, maxD - minD));

@@ -1,0 +1,225 @@
+{
+  "name": {
+    "literal": "Misty"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 3
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 3
+    }
+  ],
+  "team": [
+    {
+      "species": "pelipper",
+      "gender": "MALE",
+      "level": 25,
+      "nature": "modest",
+      "ability": "drizzle",
+      "moveset": [
+        "hurricane",
+        "scald",
+        "tailwind",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "damp_rock"
+      ]
+    },
+    {
+      "species": "starmie",
+      "gender": "GENDERLESS",
+      "level": 25,
+      "nature": "timid",
+      "ability": "analytic",
+      "moveset": [
+        "scald",
+        "psybeam",
+        "icebeam",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "life_orb"
+      ]
+    },
+    {
+      "species": "golduck",
+      "gender": "MALE",
+      "level": 25,
+      "nature": "modest",
+      "ability": "swiftswim",
+      "moveset": [
+        "muddywater",
+        "icebeam",
+        "encore",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "wise_glasses"
+      ]
+    },
+    {
+      "species": "buizel",
+      "gender": "FEMALE",
+      "level": 25,
+      "nature": "jolly",
+      "ability": "swiftswim",
+      "moveset": [
+        "aquajet",
+        "waterfall",
+        "icefang",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mystic_water"
+      ]
+    },
+    {
+      "species": "chinchou",
+      "gender": "MALE",
+      "level": 25,
+      "nature": "modest",
+      "ability": "voltabsorb",
+      "moveset": [
+        "electroweb",
+        "bubblebeam",
+        "thunderwave",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 252,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "eviolite"
+      ]
+    },
+    {
+      "species": "frogadier",
+      "gender": "FEMALE",
+      "level": 25,
+      "nature": "timid",
+      "ability": "protean",
+      "moveset": [
+        "waterpulse",
+        "quickattack",
+        "smokescreen",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

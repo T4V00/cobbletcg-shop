@@ -84,6 +84,12 @@ public final class PokemonRepeller {
     /** Loaded repellers (server thread only), tracked from the block entity's setLevel / setRemoved. */
     private static final Set<PokemonRepellerBlock.RepellerEntity> SERVER = Collections.newSetFromMap(new IdentityHashMap<>());
     /**
+     * 1.5.0: the tick's copy of SERVER (same order as a fresh copy), rebuilt only after SERVER changed instead of a new
+     * list every tick. Never mutated in place, so a repeller (un)tracked during the loop is still safe and seen next tick.
+     */
+    private static PokemonRepellerBlock.RepellerEntity[] serverSnap = new PokemonRepellerBlock.RepellerEntity[0];
+    private static boolean serverDirty;
+    /**
      * Wild Pokémon seen in a protected area: uuid -> {first seen in the area, first seen inside the shop (0 = not), last seen},
      * in overworld game ticks (they stop while the game is paused, frozen or stalled, so a pause never judges them stuck).
      */
@@ -107,6 +113,8 @@ public final class PokemonRepeller {
         });
         ServerEvents.STOPPED.register(s -> {
             SERVER.clear();
+            serverSnap = new PokemonRepellerBlock.RepellerEntity[0]; // 1.5.0: the tick copy must not keep the stopped world alive
+            serverDirty = false;
             SEEN.clear();
             FRESH.clear();
         });
@@ -127,11 +135,12 @@ public final class PokemonRepeller {
     // ------------------------------------------------------------------ tracking
 
     static void track(PokemonRepellerBlock.RepellerEntity be) {
-        SERVER.add(be);
+        if (SERVER.add(be)) serverDirty = true; // 1.5.0: the tick copy is rebuilt
     }
 
     static void untrack(PokemonRepellerBlock.RepellerEntity be) {
-        SERVER.remove(be);
+        if (SERVER.remove(be)) serverDirty = true;
+        if (SERVER.isEmpty()) serverSnap = new PokemonRepellerBlock.RepellerEntity[0]; // 1.5.0: don't keep removed ones (and their level) alive
     }
 
     // ------------------------------------------------------------------ placing
@@ -221,6 +230,20 @@ public final class PokemonRepeller {
 
     // ------------------------------------------------------------------ server tick
 
+    /** 1.5.0: SERVER as the tick walks it: copied only when the set changed (was a new ArrayList every tick). */
+    private static PokemonRepellerBlock.RepellerEntity[] tickCopy() {
+        if (serverDirty) {
+            serverSnap = SERVER.toArray(new PokemonRepellerBlock.RepellerEntity[0]);
+            serverDirty = false;
+        }
+        return serverSnap;
+    }
+
+    /** 1.5.0, for the selftest: the tick copy equals a fresh copy of SERVER (same entries, same order). */
+    static boolean tickCopyMatches() {
+        return java.util.Arrays.asList(tickCopy()).equals(new ArrayList<>(SERVER));
+    }
+
     private static void tick(MinecraftServer server) {
         if (!FRESH.isEmpty()) checkFresh(server);
         if (SERVER.isEmpty()) {
@@ -233,7 +256,7 @@ public final class PokemonRepeller {
         long gt = server.overworld().getGameTime();
         // forget the ones that left the area (or despawned) BEFORE judging anyone, so a stale entry is restarted, not judged
         if (sweep && !SEEN.isEmpty()) SEEN.values().removeIf(t -> gt - t[2] > STALE_TICKS || gt < t[2]);
-        for (PokemonRepellerBlock.RepellerEntity be : new ArrayList<>(SERVER)) {
+        for (PokemonRepellerBlock.RepellerEntity be : tickCopy()) {
             if (be.isRemoved() || !(be.getLevel() instanceof ServerLevel w) || w.getServer() != server) continue;
             // back-off after a failure (kept apart from the rollback guard below; a rolled-back clock ends it early)
             if (be.retryAt != 0) {

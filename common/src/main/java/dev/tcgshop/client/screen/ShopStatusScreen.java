@@ -53,6 +53,9 @@ public class ShopStatusScreen extends Screen {
     private int upX, upY, upW, upH;
     private boolean upArmed;
     private final int[][] tabBox = new int[4][4];
+    /** 2.2.0 (misc): the shop's droppings switch (Staff tab, cleanliness rows) and the mouse position of this frame. */
+    private int dropX, dropY, dropW, dropH;
+    private int frameMx, frameMy;
     private int missionsRowX, missionsRowY, missionsRowW;
 
     public ShopStatusScreen(CompoundTag d) {
@@ -80,6 +83,7 @@ public class ShopStatusScreen extends Screen {
     @Override
     public void render(GuiGraphics ctx, int mx, int my, float delta) {
         super.render(ctx, mx, my, delta);
+        frameMx = mx; frameMy = my; // 2.2.0: tabs without mouse arguments (Staff) use these
         int w = Math.min(width - 16, 460), h = Math.min(height - 16, 290);
         int x = (width - w) / 2, y = (height - h) / 2;
         ctx.fill(x + 3, y + 4, x + w + 3, y + h + 4, 0x66000000);
@@ -183,6 +187,12 @@ public class ShopStatusScreen extends Screen {
         upX = right - left > upW + 40 && by != closeY ? left + (right - left - upW) / 2 : left; // own row: centred
         Component label = upgradeLabel();
         Ui.button(ctx, upX, upY, upW, upH, label, mx, my, ok, upArmed ? 0xFFE0A030 : 0xFF2E8A8A);
+        boolean fakeWarn = ok && d.getBoolean("up_fake_warn"); // 2.2.0: first Netherite shop = counterfeit sellers
+        if (fakeWarn) {
+            // a small red badge on the button, and the full warning block above it while the button is armed
+            ctx.fill(upX + upW - 7, upY + 2, upX + upW - 3, upY + upH - 2, 0xFFE53935);
+            if (upArmed) netheriteWarning(ctx);
+        }
         if (!Ui.in(mx, my, upX, upY, upW, upH)) return null;
         List<Component> tip = new java.util.ArrayList<>();
         int size = d.getInt("up_size");
@@ -193,7 +203,39 @@ public class ShopStatusScreen extends Screen {
         tip.add(Component.translatable("tcgshop.core_upgrade.button_hover", Component.translatable("tcgshop.shop.tier." + to.key), size, size).withStyle(ChatFormatting.GRAY));
         if (!ok) tip.add(Component.translatable("tcgshop.core_upgrade.block." + block, size, size, Component.translatable("tcgshop.shop.tier." + tier.key))
                 .withStyle(ChatFormatting.RED));
+        if (fakeWarn) { // 2.2.0
+            tip.add(Component.empty());
+            tip.add(Component.translatable("tcgshop.fake.netherite.title").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+            for (FormattedCharSequence l : font.split(Component.translatable("tcgshop.fake.netherite.warn"), 240))
+                tip.add(Component.literal(toPlain(l)).withStyle(ChatFormatting.RED));
+            if (!upArmed) tip.add(Component.translatable("tcgshop.fake.netherite.click_twice").withStyle(ChatFormatting.GOLD));
+        }
         return tip;
+    }
+
+    /**
+     * 2.2.0 (misc): the red warning block shown above the armed upgrade button when this upgrade makes the owner's first
+     * Netherite shop: counterfeit sellers start to visit. The second click (the armed button) is the confirmation.
+     */
+    private void netheriteWarning(GuiGraphics ctx) {
+        int bw = Math.min(width - 24, 300);
+        List<FormattedCharSequence> lines = font.split(Component.translatable("tcgshop.fake.netherite.warn"), bw - 16);
+        int bh = 18 + lines.size() * 10 + 12;
+        int bx = Math.max(8, Math.min(width - 8 - bw, upX + upW / 2 - bw / 2)), by = Math.max(4, upY - bh - 4);
+        var m = ctx.pose();
+        m.pushPose();
+        m.translate(0, 0, 300); // above the panels
+        ctx.fill(bx + 3, by + 4, bx + bw + 3, by + bh + 4, 0x88000000);
+        Ui.roundedGradient(ctx, bx, by, bw, bh, 5, 0xF25A1414, 0xF2300808);
+        Ui.roundedOutline(ctx, bx, by, bw, bh, 5, 0xFFE53935);
+        ctx.drawString(font, Component.translatable("tcgshop.fake.netherite.title").withStyle(ChatFormatting.BOLD), bx + 8, by + 6, 0xFFFF6E6E);
+        int ly = by + 18;
+        for (FormattedCharSequence l : lines) {
+            ctx.drawString(font, l, bx + 8, ly, 0xFFFFD6D6, false);
+            ly += 10;
+        }
+        ctx.drawString(font, Component.translatable("tcgshop.fake.netherite.confirm_hint"), bx + 8, ly + 1, 0xFFFFC14D, false);
+        m.popPose();
     }
 
     // ==================================================================== overview
@@ -231,6 +273,7 @@ public class ShopStatusScreen extends Screen {
         if (ly + 11 <= bottom) {
             int tipRowY = ly;
             ly = row(ctx, lx, ly, lw, Component.translatable("tcgshop.status.tips_today"), Component.literal(d.getString("tips_today")), 0xFFE6EE9C);
+            spot(ctx, lx, tipRowY, lw, 11); // 2.3.0: tooltip row
             if (Ui.in(mx, my, lx, tipRowY, lw, 11)) {
                 tooltip = new ArrayList<>();
                 tooltip.add(Component.translatable("tcgshop.status.tips_today").withStyle(ChatFormatting.GOLD));
@@ -250,6 +293,7 @@ public class ShopStatusScreen extends Screen {
         int capRowY = ry;
         ry = row(ctx, rx, ry, rw, Component.translatable("tcgshop.status.capacity"), Component.literal(inside + "/" + cap), inside >= cap ? RED : GREEN);
         if (Ui.in(mx, my, rx, capRowY, rw, 11)) tooltip = capacityTooltip();
+        spot(ctx, rx, capRowY, rw, 11); // 2.3.0: tooltip row
         ry = row(ctx, rx, ry, rw, Component.translatable("tcgshop.status.queue"), Component.literal(queued + "/" + d.getInt("queue_max")), queued > 0 ? ORANGE : Ui.MUTED);
         // flow
         int flow = d.getInt("flow"), flowMax = Math.max(1, d.getInt("flow_max"));
@@ -257,6 +301,7 @@ public class ShopStatusScreen extends Screen {
         ry = row(ctx, rx, ry, rw, Component.translatable("tcgshop.status.flow"), Component.literal(flow + "%"), flow >= 100 ? GREEN : flow >= 70 ? 0xFFFFD34D : ORANGE);
         Ui.progress(ctx, rx + 6, ry - 1, rw - 12, 4, flow / (float) flowMax, flow >= 100 ? 0xFF3FBF5A : 0xFFE0A030);
         ry += 6;
+        spot(ctx, rx, flowRowY, rw, 16); // 2.3.0: tooltip row
         if (Ui.in(mx, my, rx, flowRowY, rw, 16)) {
             tooltip = new ArrayList<>();
             tooltip.add(Component.translatable("tcgshop.status.flow").withStyle(ChatFormatting.GOLD));
@@ -272,6 +317,7 @@ public class ShopStatusScreen extends Screen {
         Ui.progress(ctx, rx + 6, ry - 1, rw - 12, 4, missions < 0 ? 0 : completed / (float) total, 0xFFE0A030);
         ry += 6;
         missionsRowX = rx; missionsRowY = misRowY; missionsRowW = rw;
+        spot(ctx, rx, misRowY, rw, 16); // 2.3.0: clickable row (opens the Missions tab)
         if (Ui.in(mx, my, rx, misRowY, rw, 16)) {
             Ui.rounded(ctx, rx + 2, misRowY - 1, rw - 4, 17, 3, 0x18FFFFFF);
             tooltip = new ArrayList<>();
@@ -284,6 +330,7 @@ public class ShopStatusScreen extends Screen {
         int luckRowY = ry;
         ry = row(ctx, rx, ry, rw, Component.translatable("tcgshop.status.luck"),
                 Component.translatable("tcgshop.status.luck_val", pct(d.getInt("luck_accept")), pct(d.getInt("luck_tip"))), 0xFF9CE89C);
+        spot(ctx, rx, luckRowY, rw, 11); // 2.3.0: tooltip row
         if (Ui.in(mx, my, rx, luckRowY, rw, 11)) {
             tooltip = new ArrayList<>();
             tooltip.add(Component.translatable("tcgshop.status.luck").withStyle(ChatFormatting.GOLD));
@@ -301,6 +348,7 @@ public class ShopStatusScreen extends Screen {
         Ui.progress(ctx, rx + 6, ry - 1, rw - 12, 4, frac, 0xFF9C5CD0);
         ry += 6;
         ry = row(ctx, rx, ry, rw, Component.translatable("tcgshop.status.charisma_bonus"), Component.literal(pct(d.getInt("ch_bonus"))), PURPLE);
+        spot(ctx, rx, chRowY, rw, ry - chRowY); // 2.3.0: tooltip rows
         if (Ui.in(mx, my, rx, chRowY, rw, ry - chRowY)) {
             tooltip = new ArrayList<>();
             tooltip.add(Component.translatable("tcgshop.status.charisma").withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -385,6 +433,7 @@ public class ShopStatusScreen extends Screen {
             String name = Ui.ellipsis(Component.translatable(i < 0 ? "tcgshop.status.cat_all" : "tcgshop.mission.cat." + cats[i].key).getString(), catW - 22 - cw);
             ctx.drawString(font, name, catX + 13, cy + 2, sel ? 0xFFFFFFFF : Ui.TEXT);
             ctx.drawString(font, cnt, catX + catW - 6 - cw, cy + 2, dn >= tt ? GREEN : Ui.MUTED);
+            clipSpot(ctx, catX + 2, cy, catW - 4, 12, catY, catY + catH); // 2.3.0: category filter row
             cy += 12;
         }
         ctx.disableScissor();
@@ -458,6 +507,7 @@ public class ShopStatusScreen extends Screen {
                 String h1 = Component.translatable("tcgshop.mission." + m.key + ".hint").getString();
                 small(ctx, Component.literal(ellipsisScaled(h1, (int) ((rw - 26) / 0.75f))).getVisualOrderText(), rx + 19, iy + 12, Ui.MUTED, 0.75f);
             }
+            clipSpot(ctx, rx + 2, iy, rw - 4, rh, listY, listY + listH); // 2.3.0: mission row (tooltip)
             if (hover) {
                 tooltip = new ArrayList<>();
                 tooltip.add(Component.translatable("tcgshop.mission." + m.key).withStyle(ok ? ChatFormatting.GREEN : ChatFormatting.GOLD));
@@ -514,6 +564,7 @@ public class ShopStatusScreen extends Screen {
         int capRowY = ly;
         ly = row(ctx, lx, ly, lw, Component.translatable("tcgshop.status.capacity"), Component.literal(inside + "/" + cap), inside >= cap ? RED : GREEN);
         if (Ui.in(mx, my, lx, capRowY, lw, 11)) tooltip = capacityTooltip();
+        spot(ctx, lx, capRowY, lw, 11); // 2.3.0: tooltip row
         ly = row(ctx, lx, ly, lw, Component.translatable("tcgshop.status.queue"), Component.literal(queued + "/" + d.getInt("queue_max")), queued > 0 ? ORANGE : Ui.MUTED);
         int ovf = d.getInt("ovf_today"), ovp = d.getInt("ovf_prev");
         ly = row(ctx, lx, ly, lw, Component.translatable("tcgshop.status.overflow"), Component.literal(String.valueOf(ovf)), ovf > 0 ? ORANGE : Ui.MUTED);
@@ -563,6 +614,7 @@ public class ShopStatusScreen extends Screen {
             ctx.drawString(font, Ui.ellipsis(r.name(), rw - 18 - sw), rx + 10 + sw, ry, Ui.TEXT);
             String txt = Component.translatable(r.textKey()).getString();
             small(ctx, Component.literal(ellipsisScaled(txt, (int) ((rw - 14) / 0.75f))).getVisualOrderText(), rx + 8, ry + 10, Ui.MUTED, 0.75f);
+            spot(ctx, rx, ry, rw, 18); // 2.3.0: review (tooltip with the full text)
             if (Ui.in(mx, my, rx, ry, rw, 18)) {
                 tooltip = new ArrayList<>();
                 tooltip.add(Component.literal(r.name() + "  " + stars).withStyle(ChatFormatting.GOLD));
@@ -634,9 +686,31 @@ public class ShopStatusScreen extends Screen {
             int grime = d.getInt("grime");
             ry = row(ctx, rx, ry, rw, Component.translatable("tcgshop.status.grime"), Component.literal(grime + "/100"), grime >= 45 ? RED : grime >= 20 ? ORANGE : GREEN);
         }
+        boolean dropsOn = !d.contains("drop_on") || d.getBoolean("drop_on") && d.getBoolean("drop_global"); // 2.2.0: both switches
         if (d.contains("poops") && ry + 11 <= bottom) {
             int poops = d.getInt("poops");
-            ry = row(ctx, rx, ry, rw, Component.translatable("tcgshop.status.poops"), Component.literal(String.valueOf(poops)), poops > 0 ? RED : GREEN);
+            ry = row(ctx, rx, ry, rw, Component.translatable("tcgshop.status.poops"), dropsOn ? Component.literal(String.valueOf(poops))
+                    : Component.translatable("tcgshop.misc22.poop.value_off"), !dropsOn ? Ui.MUTED : poops > 0 ? RED : GREEN);
+        }
+        // 2.2.0 (misc): "Droppings: On / Off" for this shop (owner or partner; the server checks); greyed when the server turned them off
+        dropW = 0;
+        if (d.contains("drop_on") && d.hasUUID("zone") && ry + 13 <= bottom) {
+            boolean server = d.getBoolean("drop_global"), mine = d.getBoolean("drop_on");
+            Component lbl = Component.translatable(!server ? "tcgshop.misc22.poop.button_server_off"
+                    : mine ? "tcgshop.misc22.poop.button_on" : "tcgshop.misc22.poop.button_off");
+            dropW = rw - 12; dropH = 12; dropX = rx + 6; dropY = ry;
+            Ui.button(ctx, dropX, dropY, dropW, dropH, lbl, frameMx, frameMy, server, mine ? 0xFF8A6A2E : 0xFF2E8A4A);
+            if (!server) dropW = 0; // nothing to click: the server switch wins
+            ry += 14;
+            if (Ui.in(frameMx, frameMy, rx + 6, dropY, rw - 12, 12)) {
+                List<Component> tip = new ArrayList<>();
+                tip.add(Component.translatable("tcgshop.misc22.poop.tip_title").withStyle(ChatFormatting.GOLD));
+                for (FormattedCharSequence l : font.split(Component.translatable(server ? "tcgshop.misc22.poop.tip" : "tcgshop.misc22.poop.tip_server"), 220))
+                    tip.add(Component.literal(toPlain(l)).withStyle(ChatFormatting.GRAY));
+                if (d.getInt("graffiti") > 0 && ry + 11 <= bottom)
+                    row(ctx, rx, ry, rw, Component.translatable("tcgshop.status.graffiti"), Component.literal(String.valueOf(d.getInt("graffiti"))), RED);
+                return tip;
+            }
         }
         if (d.getInt("graffiti") > 0 && ry + 11 <= bottom) // only when there is some (little room left)
             row(ctx, rx, ry, rw, Component.translatable("tcgshop.status.graffiti"), Component.literal(String.valueOf(d.getInt("graffiti"))), RED);
@@ -666,6 +740,17 @@ public class ShopStatusScreen extends Screen {
     }
 
     // ==================================================================== helpers
+
+    /** 2.3.0: controller hotspot for a hover / click area drawn without Ui.button / Ui.chip. */
+    private static void spot(GuiGraphics ctx, int x, int y, int w, int h) {
+        dev.tcgshop.client.gamepad.Hotspots.add(ctx, x, y, w, h);
+    }
+
+    /** 2.3.0: hotspot clipped to a scrolled list's viewport (top..bottom); nothing when the row is out of view. */
+    private static void clipSpot(GuiGraphics ctx, int x, int y, int w, int h, int top, int bottom) {
+        int y0 = Math.max(y, top), y1 = Math.min(y + h, bottom);
+        if (y1 > y0) spot(ctx, x, y0, w, y1 - y0);
+    }
 
     /** Permille as a percentage ("+7.5%"). */
     private static String pct(int permille) {
@@ -724,6 +809,19 @@ public class ShopStatusScreen extends Screen {
             return true;
         }
         upArmed = false;
+        if (tab == TAB_STAFF && dropW > 0 && Ui.in(mouseX, mouseY, dropX, dropY, dropW, dropH)) { // 2.2.0 (misc): droppings switch
+            boolean on = !d.getBoolean("drop_on");
+            CompoundTag a = new CompoundTag();
+            a.putString("a", "shop");
+            a.putUUID("zone", d.getUUID("zone"));
+            a.putBoolean("on", on);
+            if (dev.tcgshop.shop.DroppingsToggle.clientSend(a)) {
+                d.putBoolean("drop_on", on); // the server confirms in the action bar
+                if (!on) d.putInt("poops", 0);
+            }
+            click();
+            return true;
+        }
         if (openW > 0 && Ui.in(mouseX, mouseY, openX, openY, openW, openH)) { // 1.1
             CompoundTag a = new CompoundTag();
             a.putUUID("zone", d.getUUID("zone"));
@@ -770,6 +868,9 @@ public class ShopStatusScreen extends Screen {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (minecraft != null && minecraft.options.keyInventory.matches(keyCode, scanCode)) { onClose(); return true; }
         if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) { setTab((tab + 1) % TAB_KEYS.length); return true; }
+        // 2.3.0: controller LB / RB (Page Up / Down): previous / next tab
+        if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_UP) { setTab(Math.floorMod(tab - 1, TAB_KEYS.length)); return true; }
+        if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_DOWN) { setTab((tab + 1) % TAB_KEYS.length); return true; }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 }

@@ -1,0 +1,132 @@
+# MISTY. 2.6.1: every call stands alone; what she tells comes from the games and the anime.
+
+=== don | He Bought Every Ticket || Compró todos los boletos
+[if !known] {serious} Hello? Who is this? Hardly anyone has this number. || ¿Bueno? ¿Quién habla? Casi nadie tiene este número.
+[if known] {smile} Hey, it's you! What's up? You sound worried. || ¡Hola! ¿Qué pasa? Suenas a que pasó algo.
+- A man called Don gave it to me by mistake. You're on a list of his. || Un tal Don me lo dio por error. Estás en una lista suya. => {flustered} Don? Don Cobbledome? And he gave my number to a stranger? || ¿Don? ¿Don Cobbledome? ¿Y le dio mi número a alguien que ni conoce?
+- Don Cobbledome wants to ruin you, and I thought you should know. || Don Cobbledome te quiere arruinar. Pensé que debías saberlo. => {serious} Cobbledome. Of course it's him. Okay, tell me everything he said. || Cobbledome. Claro que es él. A ver, cuéntame todo lo que dijo.
+{serious} He's the one buying up all the cards so nobody else can have any. He does it with everything, not just cards. || Es el que compra todas las cartas para que nadie más tenga. Y no solo cartas. Hace lo mismo con todo.
+{neutral} Last year he bought every ticket for my sisters' water show and resold them at five times the price. Nobody came. || El año pasado compró todos los boletos del show acuático de mis hermanas y los revendió cinco veces más caros. No fue nadie.
+{serious} And he really has people stealing Pokémon? Then I'm in. Tell me how I can help and I'll do it. || ¿Y de verdad tiene gente robando Pokémon? Entonces cuenta conmigo. Dime cómo ayudo y lo hago.
+- Just be careful if strangers offer you a deal. || Ten cuidado si alguien te ofrece un trato raro. => {smile} Me, careful? Fine. I'll warn my sisters too. Thanks for calling. || ¿Yo, cuidado? Está bien. También les aviso a mis hermanas. Gracias por llamar.
+- I may need somebody to talk to about all this. || Quizá necesite con quién hablar de todo esto. => {happy} Then call me. I mean it. I complain a lot, but I pick up. || Entonces llámame. En serio. Me quejo mucho, pero contesto.
+
+=== arc1 | The Fourth Sister || La cuarta hermana
+{neutral} Do you have brothers or sisters? I have three, all older. Daisy, Violet and Lily. || ¿Tienes hermanos? Yo tengo tres hermanas, todas mayores. Daisy, Violet y Lily.
+{thinking} People in Cerulean call them the Sensational Sisters. Three. I'm the fourth. You can guess how that felt when I was ten. || En Ciudad Celeste les dicen las Hermanas Sensacionales. Tres. Yo soy la cuarta. Imagina cómo me caía eso a los diez años.
+- What did you do about it? || ¿Y qué hiciste? => {smile} I left home and told everyone I'd come back as a great Water trainer. Mostly I was angry. || Me fui de casa y dije que volvería siendo una gran entrenadora de tipo Agua. La verdad, iba enojada.
+- They sound awful. || Suenan insoportables. => {happy} They are! But if anyone else says it, I get mad. That's how sisters work. || ¡Lo son! Pero si lo dice otra persona, me enojo. Así es tener hermanas.
+{neutral} Years later they went off on a trip around the world and left the whole Gym to me. No warning. || Años después se fueron de viaje por el mundo y me dejaron el Gimnasio entero. Sin avisar.
+{smile} I was furious for a week. Then somebody challenged me, I won, and I thought: oh. This one's mine. || Estuve furiosa una semana. Luego vino alguien a retarme, gané y pensé: ah. Esto sí es mío.
+
+=== arc2 | How I Got Psyduck || Cómo conseguí a Psyduck
+{neutral} You know I never actually caught Psyduck, right? || Sabes que en realidad nunca atrapé a Psyduck, ¿verdad?
+{flustered} I dropped a Poké Ball. It rolled, he walked up to it, tapped it, and went in by himself. || Se me cayó una Poké Ball. Rodó, él se acercó, la tocó y se metió solito.
+- So Psyduck caught you. || O sea que Psyduck te atrapó a ti. => {flustered} ...I've never thought about it like that, and I don't like it. || ...Nunca lo había visto así, y no me gusta nada.
+- Did you try to give him back? || ¿Intentaste devolverlo? => {neutral} I thought about it! He comes out when I call somebody else. And he can't swim. A Water type! || ¡Lo pensé! Sale cuando llamo a otro. Y no sabe nadar. ¡Un tipo Agua!
+{smile} But when his headache gets really bad, he becomes the strongest thing I have. Then it passes and he forgets. || Pero cuando le duele mucho la cabeza, se vuelve lo más fuerte que tengo. Luego se le pasa y ni se acuerda.
+{happy} I complained about him for years. If you tell him I said this I'll deny it: I wouldn't trade him. || Me quejé de él durante años. Si le cuentas esto lo niego: no lo cambiaría por nadie.
+
+=== arc3 | Inside a Gyarados || Dentro de un Gyarados
+{neutral} Can I tell you something I don't tell challengers? For years I was scared of Gyarados. || ¿Te cuento algo que no les digo a los retadores? Durante años le tuve miedo a Gyarados.
+{serious} When I was a baby I crawled into one's mouth. I don't remember it. My sisters do, and they told me all about it. || De bebé me metí gateando en la boca de uno. Yo no me acuerdo. Mis hermanas sí, y me lo contaron con lujo de detalles.
+- How did you get over it? || ¿Cómo lo superaste? => {neutral} I had to. There was one at the Gym that nobody could calm down, and I was the only one there. || No me quedó otra. Había uno en el Gimnasio que nadie podía calmar, y solo estaba yo.
+- Did it spit you out? || ¿Te escupió? => {flustered} Clearly it did, I'm talking to you! || ¡Pues claro, si estoy hablando contigo!
+{thinking} I went into the water with him. He was as scared as I was. He just had more teeth. || Me metí al agua con él. Tenía tanto miedo como yo. Nada más que él tenía más dientes.
+{smile} He's my best battler now. So when someone tells me they're afraid of something, I never laugh. Except about bugs. Bugs are real. || Ahora es mi mejor Pokémon en combate. Por eso nunca me burlo del miedo de nadie. Salvo con los bichos. Eso es distinto.
+
+=== arc4 | Togepi || Togepi
+{neutral} I found a photo of Togepi today. The first Pokémon that ever thought I was its mom. || Hoy encontré una foto de Togepi. El primer Pokémon que creyó que yo era su mamá.
+{smile} We were travelling, there was this egg, and everybody argued about who should keep it. Then it hatched and looked straight at me. || Íbamos de viaje con un huevo y todos discutían quién se lo quedaba. Entonces nació y me miró directo a mí.
+- What did you do? || ¿Y tú qué hiciste? => {happy} What could I do? I carried it everywhere. My arms were always tired. || ¿Qué iba a hacer? Lo cargué a todas partes. Siempre me dolían los brazos.
+- Where is it now? || ¿Dónde está ahora? => {thinking} It grew up. It evolved, and it had others to protect that needed it more than I did. || Creció. Evolucionó, y había otros que lo necesitaban más que yo.
+{neutral} When it left, I smiled until it was out of sight. Then I cried in a bush so nobody would see. || Cuando se fue, sonreí hasta que lo perdí de vista. Después lloré detrás de un arbusto para que nadie me viera.
+{smile} I'd do it all again. That's why what Don does makes me so angry. Those Pokémon all have somebody like that. || Lo haría todo otra vez. Por eso me da tanta rabia lo que hace Don. Todos esos Pokémon tienen a alguien así.
+
+=== arc5 | The Cape at Night || El cabo de noche
+{neutral} There's a cape north of Cerulean. Couples go there to watch the sea. I used to say it was silly. || Al norte de Ciudad Celeste hay un cabo. Las parejas van a ver el mar. Yo decía que era una tontería.
+{flustered} Then one day I was there on a date, a real one, and a trainer walked right between us and asked for a Gym battle. || Un día estaba ahí en una cita, una cita de verdad, y alguien se metió entre los dos a pedirme un combate de Gimnasio.
+- What did your date say? || ¿Qué dijo tu cita? => {neutral} He ran off, embarrassed. I went back to the Gym and won my temper back. Not the battle. || Salió corriendo de la pena. Yo volví al Gimnasio y peleé con muchas ganas. Perdí igual.
+- Please tell me you accepted the battle. || Dime que aceptaste el combate. => {happy} Of course I did. First I yelled, then I accepted. || Claro que sí. Primero grité y luego acepté.
+{thinking} I still go up there, usually alone. I used to think being alone there was the sad part. It isn't. || Todavía subo, casi siempre a solas. Antes pensaba que eso era lo triste. Y no.
+{smile} I'm telling you because I don't have to act tough with you. That's rare for me. Okay. Now say something normal. || Te lo cuento porque contigo no tengo que hacerme la fuerte. Me pasa con muy poca gente. Bueno, ya, di algo normal.
+
+=== m_turn | Free Pool Repairs || Reparación gratis
+{serious} You were right to warn me. Two men came to the Gym today offering to fix my pool for free. || Hiciste bien en avisarme. Hoy vinieron dos hombres al Gimnasio a ofrecer arreglarme la piscina gratis.
+{neutral} The contract was nine pages. On page eight, the Gym became theirs. || El contrato tenía nueve páginas. En la ocho, el Gimnasio pasaba a ser suyo.
+- What did you do? || ¿Qué hiciste? => {happy} I asked Gyarados if he wanted to sign. They left. || Le pregunté a Gyarados si quería firmar. Se fueron.
+- Did they mention Don? || ¿Mencionaron a Don? => {serious} Not once. But they knew exactly how much money the Gym had in the bank. || Ni una vez. Pero sabían exactamente cuánto dinero tiene el Gimnasio en el banco.
+{smile} If you hadn't called me that day, I might have been too tired to read it. So, thank you. || Si no me hubieras llamado aquel día, quizá firmaba sin leer por puro cansancio. Así que gracias.
+
+=== m_bugs | Three Things || Tres cosas
+{serious} There are three things in this world I can't stand. Carrots, peppers and bugs. || Hay tres cosas en este mundo que no soporto. Las zanahorias, los pimientos y los bichos.
+{flustered} I found a Caterpie on my towel this morning. On my towel! || Hoy encontré un Caterpie en mi toalla. ¡En mi toalla!
+- They turn into Butterfree, you know. || Luego son Butterfree, ¿sabes? => {neutral} Yes, and a Butterfree is pretty. That doesn't change what happened to my towel. || Sí, y Butterfree es bonito. Eso no cambia lo que le pasó a mi toalla.
+- What did you do with it? || ¿Qué hiciste con él? => {smile} I put it outside. With a stick. A very long stick. || Lo saqué afuera. Con un palo. Un palo muy largo.
+
+=== m_bike | The Bicycle || La bicicleta
+{neutral} Someone rode past the Gym on a red bicycle and I got angry all over again. || Alguien pasó por el Gimnasio en una bicicleta roja y me volví a enojar.
+{serious} When I was ten, a boy borrowed mine to save his Pikachu. He gave it back burned to a crisp. || Cuando tenía diez años, un niño me pidió la mía para salvar a su Pikachu. Me la devolvió hecha carbón.
+- Did he ever pay you back? || ¿Te la pagó alguna vez? => {smile} No. I followed him for years to collect. That's what I told people, anyway. || No. Lo seguí durante años para cobrársela. Eso le decía a la gente, por lo menos.
+- At least the Pikachu was fine. || Al menos el Pikachu se salvó. => {happy} He was. That little guy was worth the bike. Don't ever tell him I said that. || Sí. Ese chiquito valía la bicicleta. Que nunca se entere de que lo dije.
+
+=== m_rain | Rain on the Roof || Lluvia en el techo
+when: rain
+{smile} Is it raining there too? I love this. The Gym roof is glass, so the whole pool sounds like a drum. || ¿Allá también llueve? Me encanta. El techo del Gimnasio es de vidrio y la piscina entera suena como un tambor.
+- I'm soaked, actually. || La verdad, ya me empapé. => {happy} Good! Water never hurt anybody. Well. You know what I mean. || ¡Qué bueno! El agua no le hace daño a nadie. Bueno, tú me entiendes.
+- What are you doing? || ¿Qué haces? => {neutral} Floating on my back with the lights off. Starmie's glowing a little. || Flotando boca arriba con las luces apagadas. Starmie brilla un poquito.
+{thinking} When I was little and my sisters fought, I'd go under the water. You can't hear anything down there except rain. || De chica, cuando mis hermanas peleaban, me metía bajo el agua. Ahí abajo no se oye nada, solo la lluvia.
+
+=== daily
+Hi, it's Misty. I beat three challengers before lunch and my hair is still dry. / That's never happened before. How's your day going? || Hola, soy Misty. Les gané a tres retadores antes de comer y todavía tengo el cabello seco. / Es la primera vez que pasa. ¿Cómo va tu día?
+My sisters want me in their next show as a mermaid. Again. / Last time I did it the audience clapped more for me than for them. They've forgotten that part. || Mis hermanas quieren que salga de sirena en su próximo show. Otra vez. / La última vez me aplaudieron más a mí que a ellas. Esa parte ya se les olvidó.
+I went fishing this morning with the lure I made of myself. / Yes, it looks like me. It's a good lure. Did you do anything fun today? || Hoy fui a pescar con el señuelo que hice con mi figura. / Sí, se parece a mí. Es un buen señuelo. ¿Hiciste algo divertido hoy?
+Psyduck fell in the deep end and I had to jump in with my shoes on. / He looked at me like I was the one with the problem. Anyway, hi. || Psyduck se cayó en la parte honda y tuve que tirarme con zapatos. / Me miró como si la del problema fuera yo. En fin, hola.
+[night] I can't sleep, so I'm feeding Horsea. Don't tell anyone they get two dinners. / You're up late too. Everything okay? || No puedo dormir, así que le estoy dando de comer a Horsea. No le digas a nadie que cena dos veces. / Tú tampoco duermes, por lo que oigo. ¿Todo bien?
+[shop] Violet asked me where I get my cards and I gave her your shop's address. / If she tries to pay with an autograph, say no. || Violet me preguntó dónde compro mis cartas y le di la dirección de tu tienda. / Si te quiere pagar con un autógrafo, dile que no.
+
+=== checkin
+Oh, hi! Good timing, I just got out of the water. / So, how are things going? || ¡Ah, hola! Justo salí del agua. / ¿Y cómo va todo?
+You called me? That's nice. Usually it's people asking if the Gym is open. / It's open. What do you need? || ¿Me llamaste tú? Qué bien. Casi siempre es gente que pregunta si el Gimnasio está abierto. / Está abierto. ¿Qué necesitas?
+
+=== quiz
+? How many sisters does Misty have? || ¿Cuántas hermanas tiene Misty?
+= Three || Tres ; One || Una ; Two || Dos ; Five || Cinco
+? How did Misty get Psyduck? || ¿Cómo consiguió Misty a Psyduck?
+= It went into her ball by itself || Se metió solo en su Poké Ball ; Her sisters gave it to her || Se lo dieron sus hermanas ; She won it in a battle || Lo ganó en un combate ; It hatched from an egg || Nació de un huevo
+? Which Pokémon was Misty afraid of for years? || ¿A qué Pokémon le tuvo miedo Misty durante años?
+= Gyarados ; Tentacruel ; Sharpedo ; Kingler
+? What burned up when Misty was ten? || ¿Qué se quemó cuando Misty tenía diez años?
+= Her bicycle || Su bicicleta ; The Gym || El Gimnasio ; Her fishing rod || Su caña de pescar ; Her tent || Su tienda de campaña
+? Which vegetables can't Misty stand? || ¿Qué verduras no soporta Misty?
+= Carrots and peppers || Zanahorias y pimientos ; Onions and garlic || Cebolla y ajo ; Peas and corn || Chícharos y maíz ; Tomatoes || Tomates
+? Who thought Misty was its mother? || ¿Quién creyó que Misty era su mamá?
+= Togepi ; Psyduck ; Horsea ; Staryu
+
+=== favours
+@ catch_type water 3
+ask: Catch three Water types for me, any three. I want to know what lives in the water near you. || Atrápame tres de tipo Agua, los que sean. Quiero saber qué vive en el agua por allá.
+done: Three already! Be nice to them. They can tell when somebody's in a hurry. || ¡Tres, ya! Trátalos bien. Ellos notan cuando alguien anda con prisa.
+@ battle_wins 6
+ask: Win six battles. I had a bad week at the Gym and I'd like to hear about somebody winning. || Gana seis combates. Tuve una mala semana en el Gimnasio y quiero oír que alguien está ganando.
+done: Six! That cheered me up. I'm going to go and win a few myself. || ¡Seis! Ya me alegraste el día. Voy a ganar unos cuantos yo también.
+@ open_packs 5
+ask: Open five packs and tell me if you get a Starmie. I'm not superstitious. I just want to know. || Abre cinco sobres y dime si te sale un Starmie. No es superstición. Nada más quiero saber.
+done: Five packs, great. Even without a Starmie it's fun hearing you open them. || Cinco sobres, genial. Aunque no salga un Starmie, me divierte que me cuentes.
+@ catch_type electric 3
+ask: Catch three Electric types. I need to practice against them, and I hate practicing against them. || Atrapa tres de tipo Eléctrico. Necesito entrenar contra ellos y odio entrenar contra ellos.
+done: Thanks. I lost twice and won once. That's better than last time. || Gracias. Perdí dos veces y gané una. Es mejor que la última vez.
+@ duel_wins 6
+ask: Win six card duels for me. Violet says cards are just luck and I want to prove her wrong. || Gana seis duelos de cartas por mí. Violet dice que las cartas son pura suerte y quiero callarla.
+done: Six wins isn't luck. She changed the subject, so I count that as a win too. || Seis victorias no son suerte. Violet cambió de tema, así que eso también cuenta como victoria.
+
+=== banter
+start: Okay, I'm ready. Let's do this one together. || Bueno, a la carga. Este lo hacemos juntos.
+start: Take your time. I'm the impatient one, not you. || Tómate tu tiempo. La impaciente soy yo.
+start: If it's a Bug type, you're doing this one alone. || Si es un tipo Bicho, este te toca sin mí.
+win: Yes! See? We're good at this. || ¡Sí! ¿Ves? Somos buenos para esto.
+win: Got it! I was about to say that one. || ¡Eso! Justo iba a decir ese.
+win: Nice! I'm telling my sisters about it. || ¡Bien! Se lo voy a contar a mis hermanas.
+lose: So close! We'll get it tomorrow. || ¡Por poquito! Mañana sale.
+lose: That one was hard. I didn't know it either. || Estaba difícil. Yo tampoco lo sabía.
+lose: Don't worry. I lose too, I'm just louder about it. || No te preocupes. Yo también pierdo, solo que hago más ruido.

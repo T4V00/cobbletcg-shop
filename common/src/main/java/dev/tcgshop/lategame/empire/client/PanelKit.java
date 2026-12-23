@@ -106,6 +106,7 @@ public final class PanelKit {
             Ui.text(ctx, Component.literal(Ui.ellipsis(labels[i].getString(), tw - 6)), tx, y + 2, tw, 10, on ? 0xFFFFFFFF : SOFT, false);
             int idx = i;
             sink.add(tx, y, tw, 14, () -> pick.accept(idx));
+            dev.tcgshop.client.gamepad.Hotspots.add(ctx, tx, y, tw, 14); // 2.3.0: controller snap target
         }
     }
 

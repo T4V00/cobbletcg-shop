@@ -1,0 +1,132 @@
+# SADA. 2.6.1: every call stands alone; what she tells comes from the games and the anime.
+
+=== don | The Lab in the Crater || El laboratorio del cráter
+[if !known] {thinking} This line isn't listed anywhere. You must have reached it by accident. Professor Sada. Go on. || Esta línea no aparece en ningún lado. Debiste llegar por accidente. Profesora Sada. Adelante.
+[if known] {neutral} You again. Good. The silence down here gets loud after a while. || Otra vez tú. Bien. Acá abajo el silencio se vuelve ruidoso después de un rato.
+- Don Cobbledome wants to ruin you. I have the list. || Don Cobbledome la quiere arruinar. Tengo la lista. => {serious} Cobbledome. I turned down his money. It seems he remembers. || Cobbledome. Rechacé su dinero. Parece que no lo olvidó.
+- You're in danger, Professor. || Está en peligro, profesora. => {smile} I live at the bottom of a crater full of ancient Pokémon. You'll have to be more specific. || Vivo en el fondo de un cráter lleno de Pokémon antiguos. Tendrás que ser más específico.
+{neutral} He offered to pay for my research. In return, he'd own whatever I brought back from the past. || Ofreció pagar mi investigación. A cambio, sería dueño de todo lo que yo trajera del pasado.
+{serious} He didn't ask what those creatures eat, or if they were afraid. He asked how many. || No preguntó qué comen esas criaturas, ni si tenían miedo. Preguntó cuántas.
+- He's stealing Pokémon from people. || Le está robando Pokémon a la gente. => {serious} Then he hasn't changed. Only the scale has. || Entonces no ha cambiado. Solo la escala.
+- I wanted you to know. || Quería que lo supiera. => {neutral} Few people would go to the trouble. I'm noting that down. || Poca gente se tomaría la molestia. Lo voy a anotar.
+{neutral} I'll seal the upper gates tonight. And you may use this number. There aren't many who have it. || Esta noche sello las puertas de arriba. Y puedes usar este número. Poca gente lo tiene.
+
+=== arc1 | The Scarlet Book || El Libro Escarlata
+{smile} Do you know why I do this? Because of a book I read under the covers when I was a child. || ¿Sabes por qué me dedico a esto? Por un libro que leía de niña debajo de las cobijas.
+{neutral} It was the diary of an expedition into Area Zero. The explorer drew Pokémon that nobody had ever seen. || Era el diario de una expedición al Área Cero. El explorador dibujó Pokémon que nadie había visto.
+- Did people believe him? || ¿Le creyeron? => {neutral} They laughed at him. He came home a hero, and he died a joke. || Se rieron de él. Volvió como héroe y murió como un chiste.
+- Did you believe him? || ¿Usted le creyó? => {smile} Every word. I slept with it open on my chest. || Cada palabra. Dormía con él abierto sobre el pecho.
+{thinking} There was a page with a great winged beast. He wrote that it looked at him, and that he wasn't afraid. || Había una página con una gran bestia alada. Escribió que ella lo miró y que él no tuvo miedo.
+{happy} And one night, down here, it stepped out of the light and looked at me. He'd got the eyes exactly right. || Y una noche, aquí abajo, salió de la luz y me miró. Había dibujado los ojos tal cual.
+
+=== arc2 | The First Koraidon || El primer Koraidon
+{neutral} The first Koraidon came through the machine soaking wet. It had been raining, wherever he was. Whenever. || El primer Koraidon salió de la máquina empapado. Estaba lloviendo donde él estaba. O cuando.
+{thinking} I had a list of tests ready. He shook himself, and the list was ruined. Then he put his head on my knee. || Yo tenía lista una serie de pruebas. Se sacudió y arruinó la lista. Luego puso la cabeza en mi rodilla.
+- What did you do? || ¿Qué hizo? => {smile} I gave him my sandwich. It wasn't in the procedure. || Le di mi sándwich. No estaba en el procedimiento.
+- He sounds gentle. || Suena muy noble. => {smile} He is. People see the claws. He's afraid of plastic bags. || Lo es. La gente ve las garras. Él le tiene miedo a las bolsas de plástico.
+{serious} Later I brought a second one. It was stronger, and it drove him out of his own home. I had thought they'd be company. || Después traje a otro. Era más fuerte y lo echó de su propia casa. Yo pensé que se harían compañía.
+{thinking} I was so busy asking if I could. I still hear him scratching at the gate some nights, though he's long gone. || Estaba tan ocupada en ver si podía. Algunas noches todavía lo oigo rascar la puerta, aunque hace mucho que se fue.
+
+=== arc3 | Arven || Arven
+{neutral} I have a son. His name is Arven. He cooks. I've been told that he's very good. || Tengo un hijo. Se llama Arven. Cocina. Me dicen que es muy bueno.
+- You've been told? || ¿Le dicen? => {flustered} I haven't tasted it. No. I've been here. || No lo he probado. No. He estado aquí.
+- What does he cook? || ¿Qué cocina? => {thinking} Sandwiches. He started when he was very small, because there was nobody home to do it. || Sándwiches. Empezó de muy chico, porque no había nadie en casa que los hiciera.
+{serious} I told myself it was only until the next result. There's always a next result. || Me decía que era solo hasta el siguiente resultado. Siempre hay un siguiente resultado.
+{thinking} His Mabosstiff was a puppy when I left. I gave it to him so he'd have company. I thought that was a solution. || Su Mabosstiff era un cachorro cuando me fui. Se lo di para que tuviera compañía. Creí que eso lo resolvía.
+{neutral} If you happen to talk to him, don't defend me. Just ask him what he's cooking. He'll like that. || Si llegas a hablar con él, no me defiendas. Solo pregúntale qué está cocinando. Eso le va a gustar.
+
+=== arc4 | A Paradise || Un paraíso
+{thinking} I wanted to build a place where the Pokémon of the past and the present could live together. A paradise. || Quería crear un lugar donde los Pokémon del pasado y del presente vivieran juntos. Un paraíso.
+- That sounds beautiful. || Suena precioso. => {neutral} On paper, it was. The ancient ones don't fight for sport. They fight for food. || En papel lo era. Los antiguos no pelean por deporte. Pelean por comida.
+- Would they get along? || ¿Se llevarían bien? => {serious} No. I knew it before I admitted it. That took me years. || No. Lo supe antes de admitirlo. Eso me tomó años.
+{neutral} One got out of the crater once. It crossed a field of Lechonk in under a minute. A farmer telephoned the academy, crying. || Una vez uno salió del cráter. Cruzó un campo de Lechonk en menos de un minuto. Un granjero llamó llorando a la academia.
+{serious} My colleagues had left by then, one after another. Each of them told me why. I wrote it down, and I didn't read it. || Para entonces mis colegas ya se habían ido, uno por uno. Cada uno me dijo por qué. Lo anoté y no lo leí.
+{thinking} I read it this week. They were kind about it. That was worse. || Lo leí hace poco. Fueron amables. Eso fue peor.
+
+=== arc5 | The Door || La puerta
+{neutral} I went up to the surface today. I hadn't planned to. || Hoy subí a la superficie. No lo tenía planeado.
+- How was it? || ¿Qué tal? => {thinking} Bright. I'd forgotten that wind has a smell. || Luminoso. Había olvidado que el viento huele.
+- What made you go up? || ¿Qué la hizo subir? => {smile} Our calls. You keep mentioning weather. I wanted to check it. || Nuestras llamadas. Siempre me hablas del clima. Quise verificarlo.
+{neutral} I walked to the lighthouse, where we used to live. There was a lunch box on the step. Clean. He still comes by. || Caminé hasta el faro donde vivíamos. Había una lonchera en la entrada. Limpia. Él todavía pasa por ahí.
+{thinking} I stood in front of that door for an hour. I can open a hole in time, and I couldn't knock. || Me quedé una hora frente a esa puerta. Puedo abrir un agujero en el tiempo y no pude tocar.
+{smile} I left a note. It says, "What are you cooking?" It's a start. You taught me that a call can be about nothing. || Dejé una nota. Dice: "¿Qué estás cocinando?". Es un comienzo. Tú me enseñaste que se puede llamar para nada.
+
+=== m_turn | The Buyers || Los compradores
+{serious} There were people at the crater gate this morning. They had cages. Large ones. || Esta mañana había gente en la puerta del cráter. Traían jaulas. Grandes.
+- Don's people? || ¿Gente de Don? => {neutral} They said the academy had sent them. The academy would never misspell "Paldea". || Dijeron que venían de la academia. La academia jamás escribiría mal "Paldea".
+- Did they get in? || ¿Lograron entrar? => {neutral} Four steps. Then something roared, a long way down. || Cuatro pasos. Luego algo rugió, muy abajo.
+{smile} They left the cages behind. Koraidon sleeps in one now. He took the door off first. || Dejaron las jaulas tiradas. Koraidon duerme en una. Primero le arrancó la puerta.
+{serious} Without your call, the gate would have been open, as it always was. I don't like to think what they'd have sold. || Sin tu llamada, la puerta habría estado abierta, como siempre. No quiero ni pensar en lo que habrían vendido.
+
+=== m_sandwich | An Experiment || Un experimento
+{serious} I'm going to describe something, and I need an honest opinion. Bread, jam, pickles, whipped cream. || Voy a describirte algo y necesito una opinión honesta. Pan, mermelada, pepinillos, crema batida.
+- That's a crime. || Eso es un crimen. => {thinking} Koraidon thought so as well. And he's eaten a tire. || Koraidon opinó lo mismo. Y él se comió una llanta.
+- Interesting. How was it? || Interesante. ¿Qué tal sabe? => {flustered} It's still moving. I don't think that it should be moving. || Todavía se mueve. No creo que deba moverse.
+{neutral} I followed the recipe. My son's recipe. I replaced what I didn't have, and I didn't have anything. || Seguí la receta. La receta de mi hijo. Cambié lo que no tenía, y no tenía nada.
+
+=== m_night | Crystals || Cristales
+when: night
+{neutral} The crystals give off light down here, so it's never quite night. I have to ask the clock. || Aquí los cristales dan luz, así que nunca es de noche del todo. Tengo que preguntarle al reloj.
+- It's late, Professor. || Es tarde, profesora. => {smile} So it says. We don't get along. || Eso dice. No nos llevamos bien.
+- It must be beautiful. || Debe ser hermoso. => {neutral} It is. For the first month I hardly looked at my notes. Then I hardly looked at anything else. || Lo es. El primer mes casi no miré mis notas. Después casi no miré otra cosa.
+{thinking} There's a small Glimmet that follows me. She believes I'm some sort of rock. I haven't corrected her. || Hay un Glimmet que me sigue. Cree que soy una especie de roca. No la he corregido.
+
+=== m_fossil | Footprints || Huellas
+{happy} Look at... no, listen to this! I've found footprints. Two sets, side by side. Millions of years old. || ¡Oye esto! Encontré huellas. Dos hileras, una junto a la otra. De hace millones de años.
+- What were they? || ¿De qué eran? => {neutral} A Great Tusk, and something tiny beside it. The big one took short steps. || De un Colmilargo, y algo chiquito a su lado. El grande daba pasos cortos.
+- Were they hunting? || ¿Estaban cazando? => {thinking} That was my first idea. But the big one had shortened its steps. || Eso pensé primero. Pero el grande había acortado el paso.
+{smile} You only do that for someone you're waiting for. I've been sitting here with it for quite a while. || Eso solo se hace por alguien a quien esperas. Llevo un buen rato aquí sentada, mirándolas.
+
+=== daily
+The coffee machine and I have reached an agreement. It works, and I don't touch it. / How are things on the surface? || La cafetera y yo llegamos a un acuerdo. Ella funciona y yo no la toco. / ¿Cómo va todo en la superficie?
+Koraidon learned to open the fridge. Then he learned to close it, so I wouldn't notice. / That's planning. I'm almost proud. || Koraidon aprendió a abrir el refri. Luego aprendió a cerrarlo, para que yo no me diera cuenta. / Eso es planear. Casi me enorgullece.
+I found a tooth as long as my arm. Its owner found me shortly after. / I'm fine. I run faster than I used to. And your day? || Encontré un diente del largo de mi brazo. Poco después su dueño me encontró a mí. / Estoy bien. Ya corro más rápido. ¿Y tu día?
+I said "good morning" to a rock today. It was a Garganacl. It said good morning back, more or less. / It was a pleasant exchange. || Hoy le dije "buenos días" a una roca. Era un Garganacl. Me contestó, más o menos. / Fue una plática agradable.
+[night] I assume it's late, because you sound tired. / I won't keep you. I only wanted to know how it went today. || Supongo que es tarde, porque suenas con sueño. / No te entretengo. Solo quería saber cómo te fue hoy.
+[shop] A pack from your shop reached the crater by delivery. I don't know who sent it. / I opened it over lunch. I ate lunch, for once. So thank you. || Llegó al cráter un sobre de tu tienda. No sé quién lo mandó. / Lo abrí mientras comía. O sea que comí, por una vez. Así que gracias.
+
+=== checkin
+You called. Good. I'd been talking to a fossil. / What is it? || Llamaste. Bien. Estaba hablando con un fósil. / ¿Qué pasa?
+Sada. The connection's clear today. / Tell me something about up there. || Sada. Hoy se oye clara la línea. / Cuéntame algo de allá arriba.
+
+=== quiz
+? What did Sada read as a child? || ¿Qué leía Sada de niña?
+= The Scarlet Book || El Libro Escarlata ; A cookbook || Un recetario ; The newspaper || El periódico ; A map || Un mapa
+? What's her son's name? || ¿Cómo se llama su hijo?
+= Arven ; Turo ; Clavell ; Grusha
+? Where is her laboratory? || ¿Dónde está su laboratorio?
+= In Area Zero || En el Área Cero ; In a tower || En una torre ; By the sea || Junto al mar ; In Levincia || En Leudal
+? What did she give the first Koraidon? || ¿Qué le dio al primer Koraidon?
+= Her sandwich || Su sándwich ; A blanket || Una cobija ; A name || Un nombre ; A berry || Una baya
+? What is Koraidon afraid of? || ¿A qué le tiene miedo Koraidon?
+= Plastic bags || Las bolsas de plástico ; Thunder || Los truenos ; Arven ; The dark || La oscuridad
+? Where do her Pokémon come from? || ¿De dónde vienen sus Pokémon?
+= The past || Del pasado ; The future || Del futuro ; Space || Del espacio ; An island || De una isla
+
+=== favours
+@ catch_type fighting 3
+ask: Catch three Fighting types. Koraidon needs someone to run with, and it can't be me. || Atrapa tres de tipo Lucha. Koraidon necesita con quién correr, y no puedo ser yo.
+done: They haven't stopped since they got here. Neither has he. It's a good noise. || No han parado desde que llegaron. Él tampoco. Es un ruido bonito.
+@ catch_type rock 3
+ask: Three Rock types, please. I'd like to compare them with some older relatives. || Tres de tipo Roca, por favor. Quiero compararlos con unos parientes más antiguos.
+done: The shape barely changed. The temper did. Yours say hello. || La forma casi no cambió. El carácter sí. Los tuyos saludan.
+@ open_packs 4
+ask: Open four packs and read me the oldest Pokémon in them. I'll tell you if the drawing's right. || Abre cuatro sobres y dime cuál es el Pokémon más antiguo. Te digo si el dibujo está bien.
+done: The artist gave it kind eyes. That part's true, you know. || Le dibujaron ojos amables. Esa parte es cierta, ¿sabes?
+@ battle_wins 7
+ask: Win seven battles. I want to know how today's Pokémon fight when they trust someone. || Gana siete combates. Quiero saber cómo pelean los Pokémon de hoy cuando confían en alguien.
+done: Seven. That's what the ancient ones never had. I'll add a column for it. || Siete. Eso es lo que los antiguos nunca tuvieron. Voy a agregar una columna.
+@ duel_wins 5
+ask: Win five card duels. My son used to play. I never learned the rules, and I'd like to. || Gana cinco duelos de cartas. Mi hijo jugaba. Nunca aprendí las reglas y me gustaría.
+done: So that's what he was trying to explain to me. Thank you. || Entonces era eso lo que me quería explicar. Gracias.
+
+=== banter
+start: Let's see what survives. || Veamos qué sobrevive.
+start: Trust your instincts. They're very old. || Confía en tu instinto. Es muy antiguo.
+start: Koraidon's listening too. || Koraidon también está oyendo.
+win: Correct. I felt that one in my bones. || Correcto. Ese lo sentí en los huesos.
+win: Ha! Magnificent. || ¡Ja! Magnífico.
+win: You'd have done well down here. || Aquí abajo te habría ido bien.
+lose: No. It happens to every species. || No. Le pasa a todas las especies.
+lose: We'll dig somewhere else tomorrow. || Mañana excavamos en otro lado.
+lose: A dead end. I know them well. || Un callejón sin salida. Los conozco bien.

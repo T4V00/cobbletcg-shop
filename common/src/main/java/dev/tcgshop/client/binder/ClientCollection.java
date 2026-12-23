@@ -47,6 +47,9 @@ public final class ClientCollection {
 
     public static void apply(CollectionSyncPayload p) {
         revision++;
+        // 2.0.0: "recently obtained" times (counts that went up since the previous sync of this session)
+        boolean hadSync = synced;
+        Map<String, Integer> beforeCounts = counts, beforeSpecials = specialBySig;
         // 1.4.0 (O, A6-08): the payload's own collections are adopted (the server sends snapshots; decoding makes new ones)
         counts = p.counts();
         serverFresh = new HashSet<>(p.fresh());
@@ -57,8 +60,20 @@ public final class ClientCollection {
         titles = p.titles();
         title = p.title();
         setSpecials(p.specials(), p.specialCounts());
+        RecentObtained.onSync(beforeCounts, counts, hadSync); // 2.0.0
+        if (hadSync) noteSpecials(beforeSpecials);
         synced = true;
         hasGeneral = p.hasGeneral();
+    }
+
+    /** 2.0.0: special copies (keys "#" + signature) that went up since the previous sync. */
+    private static void noteSpecials(Map<String, Integer> before) {
+        if (specialBySig == before) return;
+        long now = System.currentTimeMillis();
+        for (Map.Entry<String, Integer> e : specialBySig.entrySet()) {
+            Integer old = before.get(e.getKey());
+            if (e.getValue() != null && e.getValue() > 0 && (old == null || e.getValue() > old)) RecentObtained.note("#" + e.getKey(), now);
+        }
     }
 
     /**
@@ -68,6 +83,8 @@ public final class ClientCollection {
      */
     public static void applyDelta(dev.tcgshop.network.CollectionDeltaPayload p) {
         revision++;
+        RecentObtained.onDelta(counts, p.put()); // 2.0.0: before the counts change
+        Map<String, Integer> beforeSpecials = specialBySig;
         Map<String, Integer> c = new HashMap<>(counts);
         dev.tcgshop.collection.CollectionDelta.apply(c, p.put(), p.removed());
         counts = c;
@@ -78,8 +95,10 @@ public final class ClientCollection {
         wishlist = p.wishlist() != null ? new HashSet<>(p.wishlist()) : new HashSet<>(wishlist);
         titles = p.titles() != null ? p.titles() : new ArrayList<>(titles);
         title = p.title();
-        if (p.specials() != null && p.specialCounts() != null) setSpecials(p.specials(), p.specialCounts());
-        else {
+        if (p.specials() != null && p.specialCounts() != null) {
+            setSpecials(p.specials(), p.specialCounts());
+            if (synced) noteSpecials(beforeSpecials); // 2.0.0
+        } else {
             specials = new ArrayList<>(specials);
             specialCounts = new ArrayList<>(specialCounts);
         }
@@ -170,6 +189,7 @@ public final class ClientCollection {
     }
 
     public static void tick() {
+        RecentObtained.tick(); // 2.0.0: throttled background save
         long now = System.currentTimeMillis();
         if (!pendingSeen.isEmpty() && now - lastSeenFlush > 500) {
             lastSeenFlush = now;

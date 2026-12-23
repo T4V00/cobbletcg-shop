@@ -266,6 +266,7 @@ public class ShopDisplayBlock extends BaseEntityBlock implements ShopFurniture {
             return Put.FAIL;
         }
         if (dev.tcgshop.entity.CollectorTheft.refuseHot(player, stack)) return Put.FAIL; // 1.0 beta 3: a hunted card is not put up for sale
+        if (dev.tcgshop.partners.PartnerGiftPacks.refuse(player, stack)) return Put.FAIL; // 2.3.0: a partner's gift pack is never for sale
         ShopServer.stock(player, be, stack, slot);
         return Put.DONE;
     }
@@ -335,6 +336,7 @@ public class ShopDisplayBlock extends BaseEntityBlock implements ShopFurniture {
             } else sp.displayClientMessage(Component.translatable("tcgshop.home.hint").withStyle(ChatFormatting.GRAY), true);
             return InteractionResult.CONSUME;
         }
+        if (dev.tcgshop.world.npcshop.NpcShopDisplays.onUse(sp, be, slot)) return InteractionResult.CONSUME; // 1.9.0: village card shop display (buy / steal)
         ShopZones.Zone z = ShopZones.get(sw).at(master);
         boolean owner = ShopZones.canManage(sp, z); // 1.2: owner or partner
         if (owner && sp.isShiftKeyDown()) ShopServer.openDisplay(sp, be);
@@ -374,7 +376,16 @@ public class ShopDisplayBlock extends BaseEntityBlock implements ShopFurniture {
             super.onRemove(state, world, pos, newState, moved);
             return;
         }
-        if (world.getBlockEntity(pos) instanceof ShopDisplayBlockEntity be) Containers.dropContents(world, pos, be);
+        // 1.9.0: a village card shop's (NPC-owned) stock is never dropped: only players can break displays legitimately and
+        // NpcShopProtection stops them there, so anything else (Create drills, fire, setBlock) would hand out free cards
+        boolean npc = false;
+        if (world.getBlockEntity(pos) instanceof ShopDisplayBlockEntity be) {
+            npc = dev.tcgshop.world.npcshop.NpcShopState.NPC_SHOP_UUID.equals(be.owner);
+            if (npc) be.clearContent();
+            else Containers.dropContents(world, pos, be);
+        } else if (world.getBlockEntity(master(state, pos)) instanceof ShopDisplayBlockEntity mb) {
+            npc = dev.tcgshop.world.npcshop.NpcShopState.NPC_SHOP_UUID.equals(mb.owner); // a side part went first
+        }
         super.onRemove(state, world, pos, newState, moved);
         if (world.isClientSide) return;
         BlockPos master = master(state, pos);
@@ -384,7 +395,7 @@ public class ShopDisplayBlock extends BaseEntityBlock implements ShopFurniture {
             if (c.equals(pos)) continue;
             BlockState cs = world.getBlockState(c);
             if (cs.is(this) && cs.getValue(FACING) == facing && cs.getValue(PART) == p) {
-                if (p == 0) world.destroyBlock(c, true); // the master drops the fixture and its products
+                if (p == 0) world.destroyBlock(c, !npc); // the master drops the fixture and its products (1.9.0: not an NPC shop's)
                 else world.setBlock(c, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
             }
         }

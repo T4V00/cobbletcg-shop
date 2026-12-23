@@ -1,0 +1,23 @@
+{
+ "display": {
+  "icon": {
+   "id": "tcgshop:delivery_sheet"
+  },
+  "title": {
+   "translate": "advancement.tcgshop.sanctuary.title"
+  },
+  "description": {
+   "translate": "advancement.tcgshop.sanctuary.desc"
+  },
+  "frame": "challenge",
+  "show_toast": true,
+  "announce_to_chat": true,
+  "hidden": true
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "tcgshop:tcg_gym_champion"
+}

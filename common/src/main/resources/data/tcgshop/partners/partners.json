@@ -1,0 +1,8201 @@
+{
+  "_comment": "2.3.0: partner roster (ROADMAP_PARTNERS.md). Card art is drawn ONLY when approved = true (2026-12-20: the user approved all 111 crops; cards are ordered best crop first). video = [u0, v0, uw, vh] fractions of the card image; face = [uc, vc, r] (r = fraction of the card width). 2.3.0 phase 2: voice = {speed: text speed x, ring: 6 notes in semitones above F#3 (0..24), moods: {topic: mood when the partner speaks their own lines}}. 2.3.0 phase 3: quality = crop quality 1..5; reward = the character's most valuable card (max-bond reward); gifts = {loved, liked, disliked} GiftTags tags. 2.3.0 phase 4: deck = TCG gym type whose deck A the practice duel AI plays. 2.3.0 phase 5: v1 = selectable without allPartners; every partner of the roster is (32), each with voice, gifts, chats, cafe and deck. 2.3.0 (bond): mons = the partner's signature Pokemon (species ids; their cards are the partner gifts, unknown species are skipped); badge = optional item id of their COBBLEVERSE Badges badge (a once-only gift at high bond; a missing item is skipped).",
+  "version": 1,
+  "partners": [
+    {
+      "id": "oak",
+      "group": "professor",
+      "region": "kanto",
+      "accent": "#D0503F",
+      "v1": true,
+      "birthday": {
+        "month": 3,
+        "day": 12
+      },
+      "pitch": 0.92,
+      "voice": {
+        "speed": 1.0,
+        "ring": [
+          12,
+          16,
+          19,
+          24,
+          19,
+          16
+        ]
+      },
+      "cards": [
+        {
+          "key": "celebr25/c25024",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0538,
+            0.1302,
+            0.8961,
+            0.3662
+          ],
+          "face": [
+            0.56,
+            0.3,
+            0.21
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "sm12/233",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0502,
+            0.1419,
+            0.8781,
+            0.3589
+          ],
+          "face": [
+            0.744,
+            0.27,
+            0.17
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "baseset/bs073",
+          "mood": "serious",
+          "rarity": "rare",
+          "video": [
+            0.138,
+            0.237,
+            0.765,
+            0.3125
+          ],
+          "face": [
+            0.52,
+            0.365,
+            0.1
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "dp3/122",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.2688,
+            0.1497,
+            0.638,
+            0.2604
+          ],
+          "face": [
+            0.672,
+            0.24,
+            0.085
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "bset2/2bs116",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.188,
+            0.241,
+            0.62,
+            0.2534
+          ],
+          "face": [
+            0.498,
+            0.352,
+            0.12
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "ex6/98",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.169,
+            0.176,
+            0.6,
+            0.2417
+          ],
+          "face": [
+            0.469,
+            0.293,
+            0.08
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "baseset/bs088",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.1254,
+            0.237,
+            0.7527,
+            0.3073
+          ],
+          "face": [
+            0.502,
+            0.39,
+            0.1
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "col1/83",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.1703,
+            0.1484,
+            0.7168,
+            0.293
+          ],
+          "face": [
+            0.54,
+            0.238,
+            0.075
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "bset2/2bs102",
+          "mood": "serious",
+          "rarity": "rare",
+          "video": [
+            0.1756,
+            0.237,
+            0.7007,
+            0.2865
+          ],
+          "face": [
+            0.525,
+            0.371,
+            0.108
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "xy12/84",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.1183,
+            0.2344,
+            0.733,
+            0.2995
+          ],
+          "face": [
+            0.484,
+            0.326,
+            0.09
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "ex15/80",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.161,
+            0.146,
+            0.645,
+            0.264
+          ],
+          "face": [
+            0.494,
+            0.293,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "expedition/exp149",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.1792,
+            0.1758,
+            0.7007,
+            0.2865
+          ],
+          "face": [
+            0.496,
+            0.307,
+            0.08
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "prismaticevolutions/pre122",
+          "mood": "happy",
+          "rarity": "common",
+          "video": [
+            0.085,
+            0.145,
+            0.83,
+            0.339
+          ],
+          "face": [
+            0.529,
+            0.221,
+            0.09
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "trocket/tr076",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.19,
+            0.232,
+            0.733,
+            0.3
+          ],
+          "face": [
+            0.555,
+            0.34,
+            0.1
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "ubounds/unb187",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.0896,
+            0.146,
+            0.82,
+            0.3351
+          ],
+          "face": [
+            0.573,
+            0.241,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm12/201",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.17,
+            0.154,
+            0.681,
+            0.279
+          ],
+          "face": [
+            0.511,
+            0.224,
+            0.081
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "pl4/90",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.35,
+            0.146,
+            0.55,
+            0.2248
+          ],
+          "face": [
+            0.668,
+            0.258,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "celebr25/c25023",
+          "mood": "serious",
+          "rarity": "holo_rare",
+          "video": [
+            0.084,
+            0.146,
+            0.839,
+            0.3428
+          ],
+          "face": [
+            0.385,
+            0.307,
+            0.09
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "hsilver/hgs101",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.197,
+            0.146,
+            0.681,
+            0.2786
+          ],
+          "face": [
+            0.538,
+            0.238,
+            0.075
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "celebr25/c25029",
+          "mood": "serious",
+          "rarity": "classic_collection",
+          "video": [
+            0.2174,
+            0.25,
+            0.5254,
+            0.2122
+          ],
+          "face": [
+            0.522,
+            0.385,
+            0.0815
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a4b/373",
+          "mood": "neutral",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.1,
+            0.162,
+            0.8,
+            0.4286
+          ],
+          "face": [
+            0.49,
+            0.314,
+            0.1375
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_pa/007",
+          "mood": "happy",
+          "rarity": "pocket_diamond_1",
+          "video": [
+            0.2,
+            0.157,
+            0.6,
+            0.3214
+          ],
+          "face": [
+            0.5,
+            0.256,
+            0.0688
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "sm12/233",
+      "gifts": {
+        "loved": [
+          "book",
+          "pokeball"
+        ],
+        "liked": [
+          "card",
+          "fossil",
+          "food"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "normal",
+      "mons": ["tauros", "exeggutor", "arcanine", "gyarados", "dragonite", "bulbasaur", "charmander", "squirtle"]
+    },
+    {
+      "id": "sada",
+      "group": "professor",
+      "region": "paldea",
+      "accent": "#B5523B",
+      "v1": true,
+      "birthday": {
+        "month": 6,
+        "day": 21
+      },
+      "pitch": 0.95,
+      "voice": {
+        "speed": 1.05,
+        "ring": [
+          5,
+          8,
+          12,
+          5,
+          3,
+          0
+        ],
+        "moods": {
+          "stuck_gyms": "serious",
+          "netherite_shop": "serious",
+          "stuck_generic": "serious"
+        }
+      },
+      "cards": [
+        {
+          "key": "sviolet/svi240",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0627,
+            0.1406,
+            0.8835,
+            0.3611
+          ],
+          "face": [
+            0.4211,
+            0.3255,
+            0.1523
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "prift/par256",
+          "mood": "happy",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.0627,
+            0.2083,
+            0.8692,
+            0.3552
+          ],
+          "face": [
+            0.5376,
+            0.293,
+            0.1434
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_b3a/087",
+          "mood": "serious",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0545,
+            0.2057,
+            0.8909,
+            0.3589
+          ],
+          "face": [
+            0.3727,
+            0.2799,
+            0.1727
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "prift/par239",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0636,
+            0.2057,
+            0.8818,
+            0.3552
+          ],
+          "face": [
+            0.5818,
+            0.3125,
+            0.1636
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_b3a/072",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.082,
+            0.154,
+            0.591,
+            0.238
+          ],
+          "face": [
+            0.525,
+            0.24,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sviolet/svi189",
+          "mood": "happy",
+          "rarity": "rare",
+          "video": [
+            0.1183,
+            0.1458,
+            0.7957,
+            0.3255
+          ],
+          "face": [
+            0.504,
+            0.236,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "jtogether/jtg155",
+          "mood": "happy",
+          "rarity": "common",
+          "video": [
+            0.084,
+            0.146,
+            0.839,
+            0.3428
+          ],
+          "face": [
+            0.49,
+            0.25,
+            0.06
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "prismaticevolutions/pre120",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.233,
+            0.146,
+            0.681,
+            0.2786
+          ],
+          "face": [
+            0.611,
+            0.262,
+            0.07
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "pfates/paf087",
+          "mood": "happy",
+          "rarity": "rare",
+          "video": [
+            0.1613,
+            0.1458,
+            0.7168,
+            0.293
+          ],
+          "face": [
+            0.504,
+            0.247,
+            0.075
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "prift/par170",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.2,
+            0.162,
+            0.5,
+            0.2679
+          ],
+          "face": [
+            0.595,
+            0.2776,
+            0.075
+          ],
+          "approved": true,
+          "quality": 3
+        }
+      ],
+      "reward": "tcgp_b3a/087",
+      "gifts": {
+        "loved": [
+          "fossil",
+          "ancient"
+        ],
+        "liked": [
+          "food",
+          "species:koraidon"
+        ],
+        "disliked": [
+          "tech",
+          "junk"
+        ]
+      },
+      "deck": "dragon",
+      "mons": ["roaring-moon", "great-tusk", "scream-tail", "brute-bonnet", "flutter-mane", "slither-wing", "sandy-shocks", "koraidon"]
+    },
+    {
+      "id": "turo",
+      "group": "professor",
+      "region": "paldea",
+      "accent": "#4F6FD0",
+      "v1": true,
+      "birthday": {
+        "month": 9,
+        "day": 3
+      },
+      "pitch": 1.0,
+      "voice": {
+        "speed": 1.0,
+        "ring": [
+          12,
+          19,
+          24,
+          19,
+          12,
+          7
+        ],
+        "moods": {
+          "netherite_shop": "serious",
+          "checkin": "neutral",
+          "intro": "neutral"
+        }
+      },
+      "cards": [
+        {
+          "key": "sviolet/svi241",
+          "mood": "neutral",
+          "rarity": "ultra_rare",
+          "video": [
+            0.055,
+            0.135,
+            0.885,
+            0.3565
+          ],
+          "face": [
+            0.52,
+            0.24,
+            0.15
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "prift/par257",
+          "mood": "serious",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.08,
+            0.2,
+            0.7,
+            0.282
+          ],
+          "face": [
+            0.45,
+            0.29,
+            0.1
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_b3a/088",
+          "mood": "serious",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.1,
+            0.135,
+            0.565,
+            0.2276
+          ],
+          "face": [
+            0.47,
+            0.24,
+            0.16
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "prift/par240",
+          "mood": "thinking",
+          "rarity": "ultra_rare",
+          "video": [
+            0.055,
+            0.195,
+            0.885,
+            0.3578
+          ],
+          "face": [
+            0.4,
+            0.3,
+            0.18
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_b3a/073",
+          "mood": "thinking",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.1455,
+            0.1497,
+            0.7109,
+            0.2865
+          ],
+          "face": [
+            0.5,
+            0.228,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "prift/par171",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.0909,
+            0.1536,
+            0.5636,
+            0.2271
+          ],
+          "face": [
+            0.451,
+            0.215,
+            0.075
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sviolet/svi190",
+          "mood": "serious",
+          "rarity": "rare",
+          "video": [
+            0.2145,
+            0.1432,
+            0.5455,
+            0.2197
+          ],
+          "face": [
+            0.4916,
+            0.235,
+            0.06
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "pfates/paf088",
+          "mood": "serious",
+          "rarity": "rare",
+          "video": [
+            0.085,
+            0.145,
+            0.83,
+            0.339
+          ],
+          "face": [
+            0.487,
+            0.215,
+            0.09
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "prismaticevolutions/pre121",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.081,
+            0.165,
+            0.582,
+            0.238
+          ],
+          "face": [
+            0.47,
+            0.25,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "tcgp_b3a/088",
+      "gifts": {
+        "loved": [
+          "tech"
+        ],
+        "liked": [
+          "gems",
+          "species:miraidon",
+          "card"
+        ],
+        "disliked": [
+          "fossil",
+          "junk"
+        ]
+      },
+      "deck": "steel",
+      "mons": ["iron-moth", "iron-bundle", "iron-hands", "iron-jugulis", "iron-thorns", "iron-valiant", "iron-treads", "miraidon"]
+    },
+    {
+      "id": "magnolia",
+      "group": "professor",
+      "region": "galar",
+      "accent": "#8E6BB8",
+      "v1": true,
+      "birthday": {
+        "month": 11,
+        "day": 8
+      },
+      "pitch": 0.85,
+      "voice": {
+        "speed": 0.85,
+        "ring": [
+          7,
+          11,
+          14,
+          19,
+          14,
+          11
+        ]
+      },
+      "cards": [
+        {
+          "key": "sshield/ssh201",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0753,
+            0.1354,
+            0.853,
+            0.3486
+          ],
+          "face": [
+            0.5018,
+            0.2734,
+            0.1398
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sshield/ssh209",
+          "mood": "happy",
+          "rarity": "secret_rare",
+          "video": [
+            0.0753,
+            0.1354,
+            0.853,
+            0.3486
+          ],
+          "face": [
+            0.5018,
+            0.2799,
+            0.1398
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "swsh35/62",
+          "mood": "neutral",
+          "rarity": "holo_rare",
+          "video": [
+            0.1273,
+            0.1432,
+            0.7273,
+            0.293
+          ],
+          "face": [
+            0.514,
+            0.225,
+            0.07
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "sshield/ssh178",
+          "mood": "neutral",
+          "rarity": "holo_rare",
+          "video": [
+            0.242,
+            0.15,
+            0.5376,
+            0.2197
+          ],
+          "face": [
+            0.511,
+            0.228,
+            0.063
+          ],
+          "approved": true,
+          "quality": 3
+        }
+      ],
+      "reward": "sshield/ssh201",
+      "gifts": {
+        "loved": [
+          "book",
+          "gems"
+        ],
+        "liked": [
+          "sweets",
+          "flowers",
+          "card"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "steel",
+      "mons": ["eternatus", "zacian", "zamazenta", "wooloo", "grookey", "scorbunny", "sobble"]
+    },
+    {
+      "id": "rowan",
+      "group": "professor",
+      "region": "sinnoh",
+      "accent": "#7A68C8",
+      "v1": true,
+      "birthday": {
+        "month": 1,
+        "day": 27
+      },
+      "pitch": 0.78,
+      "voice": {
+        "speed": 0.85,
+        "ring": [
+          0,
+          5,
+          3,
+          7,
+          5,
+          0
+        ],
+        "moods": {
+          "intro": "thinking",
+          "checkin": "thinking",
+          "catch_card_first": "thinking"
+        }
+      },
+      "cards": [
+        {
+          "key": "czenith/crz150",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0538,
+            0.1341,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.514,
+            0.285,
+            0.16
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "dp3/123",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.2043,
+            0.1497,
+            0.7007,
+            0.2865
+          ],
+          "face": [
+            0.672,
+            0.26,
+            0.09
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "dpearl/dpe112",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.281,
+            0.163,
+            0.627,
+            0.256
+          ],
+          "face": [
+            0.672,
+            0.267,
+            0.09
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "bstars/brs147",
+          "mood": "serious",
+          "rarity": "holo_rare",
+          "video": [
+            0.25,
+            0.146,
+            0.55,
+            0.2248
+          ],
+          "face": [
+            0.534,
+            0.252,
+            0.09
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "prismaticevolutions/pre124",
+          "mood": "thinking",
+          "rarity": "common",
+          "video": [
+            0.084,
+            0.146,
+            0.839,
+            0.3428
+          ],
+          "face": [
+            0.607,
+            0.222,
+            0.06
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "czenith/crz150",
+      "gifts": {
+        "loved": [
+          "book",
+          "fossil",
+          "species:staraptor"
+        ],
+        "liked": [
+          "card",
+          "ancient",
+          "species:eevee"
+        ],
+        "disliked": [
+          "junk",
+          "plush"
+        ]
+      },
+      "deck": "normal",
+      "mons": ["staraptor", "turtwig", "chimchar", "piplup", "bidoof", "shinx"]
+    },
+    {
+      "id": "kukui",
+      "group": "professor",
+      "region": "alola",
+      "accent": "#E0A030",
+      "v1": true,
+      "birthday": {
+        "month": 7,
+        "day": 14
+      },
+      "pitch": 0.9,
+      "voice": {
+        "speed": 1.2,
+        "ring": [
+          7,
+          12,
+          14,
+          19,
+          14,
+          12
+        ]
+      },
+      "cards": [
+        {
+          "key": "smoon/sum149",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0251,
+            0.1237,
+            0.9498,
+            0.388
+          ],
+          "face": [
+            0.58,
+            0.27,
+            0.19
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "smoon/sum129",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.18,
+            0.15,
+            0.6,
+            0.2417
+          ],
+          "face": [
+            0.48,
+            0.22,
+            0.1
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "smoon/sum149",
+      "gifts": {
+        "loved": [
+          "species:incineroar",
+          "species:lycanroc",
+          "food"
+        ],
+        "liked": [
+          "card",
+          "fish",
+          "species:rockruff",
+          "species:hawlucha"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "fire",
+      "mons": ["lycanroc", "ninetales", "braviary", "magnezone", "snorlax", "incineroar", "rockruff"]
+    },
+    {
+      "id": "burnet",
+      "group": "professor",
+      "region": "alola",
+      "accent": "#5FB7C9",
+      "v1": true,
+      "birthday": {
+        "month": 5,
+        "day": 30
+      },
+      "pitch": 1.15,
+      "voice": {
+        "speed": 1.15,
+        "ring": [
+          14,
+          19,
+          23,
+          19,
+          14,
+          21
+        ]
+      },
+      "cards": [
+        {
+          "key": "silvertempest/ste241",
+          "mood": "happy",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.0545,
+            0.1367,
+            0.8909,
+            0.3594
+          ],
+          "face": [
+            0.4873,
+            0.2539,
+            0.1545
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "swshp/swsh167",
+          "mood": "happy",
+          "rarity": "promo",
+          "video": [
+            0.3011,
+            0.1458,
+            0.6219,
+            0.2539
+          ],
+          "face": [
+            0.71,
+            0.272,
+            0.065
+          ],
+          "approved": true,
+          "quality": 3
+        }
+      ],
+      "reward": "silvertempest/ste241",
+      "gifts": {
+        "loved": [
+          "gems",
+          "species:dusknoir",
+          "species:nihilego",
+          "species:cosmog"
+        ],
+        "liked": [
+          "book",
+          "card",
+          "tech",
+          "sweets"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "psychic",
+      "mons": ["cosmog", "cosmoem", "solgaleo", "lunala", "nihilego", "dusknoir"]
+    },
+    {
+      "id": "elm",
+      "group": "professor",
+      "region": "johto",
+      "accent": "#3E9E62",
+      "v1": true,
+      "birthday": {
+        "month": 4,
+        "day": 9
+      },
+      "pitch": 1.25,
+      "voice": {
+        "speed": 1.1,
+        "ring": [
+          9,
+          14,
+          12,
+          16,
+          14,
+          9
+        ],
+        "moods": {
+          "stuck_money": "flustered",
+          "stuck_generic": "flustered",
+          "netherite_shop": "flustered"
+        }
+      },
+      "cards": [
+        {
+          "key": "sm8/213",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.045,
+            0.137,
+            0.918,
+            0.37
+          ],
+          "face": [
+            0.62,
+            0.285,
+            0.2
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "ex15/79",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.1792,
+            0.1458,
+            0.733,
+            0.2995
+          ],
+          "face": [
+            0.556,
+            0.254,
+            0.085
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "expedition/exp148",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.179,
+            0.169,
+            0.717,
+            0.293
+          ],
+          "face": [
+            0.556,
+            0.254,
+            0.08
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "ngenesis/nge096",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.269,
+            0.247,
+            0.645,
+            0.2637
+          ],
+          "face": [
+            0.672,
+            0.365,
+            0.085
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "col1/82",
+          "mood": "flustered",
+          "rarity": "uncommon",
+          "video": [
+            0.2091,
+            0.1563,
+            0.6182,
+            0.2487
+          ],
+          "face": [
+            0.513,
+            0.225,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "sm8/188",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.18,
+            0.1458,
+            0.7436,
+            0.2995
+          ],
+          "face": [
+            0.567,
+            0.234,
+            0.08
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "ex10/89",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.269,
+            0.146,
+            0.609,
+            0.249
+          ],
+          "face": [
+            0.564,
+            0.2635,
+            0.09
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "bog/3",
+          "mood": "happy",
+          "rarity": "promo",
+          "video": [
+            0.1,
+            0.233,
+            0.789,
+            0.322
+          ],
+          "face": [
+            0.672,
+            0.358,
+            0.09
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "prismaticevolutions/pre123",
+          "mood": "happy",
+          "rarity": "common",
+          "video": [
+            0.143,
+            0.146,
+            0.753,
+            0.307
+          ],
+          "face": [
+            0.502,
+            0.227,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "hsilver/hgs100",
+          "mood": "flustered",
+          "rarity": "uncommon",
+          "video": [
+            0.2419,
+            0.1458,
+            0.5376,
+            0.2201
+          ],
+          "face": [
+            0.514,
+            0.216,
+            0.047
+          ],
+          "approved": true,
+          "quality": 3
+        }
+      ],
+      "reward": "sm8/213",
+      "gifts": {
+        "loved": [
+          "pokeball",
+          "tech",
+          "species:togepi"
+        ],
+        "liked": [
+          "card",
+          "book",
+          "sweets",
+          "species:cyndaquil",
+          "species:totodile",
+          "species:chikorita"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "fairy",
+      "mons": ["togepi", "chikorita", "cyndaquil", "totodile", "togetic", "pichu"]
+    },
+    {
+      "id": "iono",
+      "group": "gym_leader",
+      "region": "paldea",
+      "accent": "#E85AA8",
+      "v1": true,
+      "birthday": {
+        "month": 8,
+        "day": 1
+      },
+      "pitch": 1.35,
+      "voice": {
+        "speed": 1.3,
+        "ring": [
+          16,
+          19,
+          23,
+          24,
+          23,
+          19
+        ]
+      },
+      "cards": [
+        {
+          "key": "paldeanevolved/pal269",
+          "mood": "happy",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.058,
+            0.1758,
+            0.8841,
+            0.3574
+          ],
+          "face": [
+            0.516,
+            0.345,
+            0.17
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a2b/088",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0636,
+            0.1693,
+            0.8727,
+            0.3516
+          ],
+          "face": [
+            0.518,
+            0.326,
+            0.14
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_b2a/106",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0636,
+            0.1823,
+            0.8727,
+            0.3516
+          ],
+          "face": [
+            0.64,
+            0.34,
+            0.14
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "paldeanevolved/pal254",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.058,
+            0.1823,
+            0.8841,
+            0.3574
+          ],
+          "face": [
+            0.655,
+            0.33,
+            0.14
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "pfates/paf237",
+          "mood": "happy",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.0538,
+            0.1562,
+            0.8817,
+            0.3604
+          ],
+          "face": [
+            0.385,
+            0.332,
+            0.125
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_a4b/340",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.1828,
+            0.1497,
+            0.638,
+            0.2604
+          ],
+          "face": [
+            0.502,
+            0.26,
+            0.065
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "paldeanevolved/pal185",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.217,
+            0.15,
+            0.6,
+            0.2426
+          ],
+          "face": [
+            0.515,
+            0.24,
+            0.1
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a4b/341",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.1613,
+            0.1458,
+            0.681,
+            0.2786
+          ],
+          "face": [
+            0.512,
+            0.273,
+            0.06
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a2b/069",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.233,
+            0.146,
+            0.591,
+            0.2417
+          ],
+          "face": [
+            0.515,
+            0.2736,
+            0.055
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "svp/124",
+          "mood": "happy",
+          "rarity": "promo",
+          "video": [
+            0.0806,
+            0.1367,
+            0.8602,
+            0.3516
+          ],
+          "face": [
+            0.538,
+            0.322,
+            0.1
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "pfates/paf080",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.085,
+            0.145,
+            0.83,
+            0.339
+          ],
+          "face": [
+            0.493,
+            0.228,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_b2a/089",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.145,
+            0.145,
+            0.744,
+            0.3
+          ],
+          "face": [
+            0.52,
+            0.24,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "ascended/asc231",
+          "mood": "happy",
+          "rarity": "illustration_rare",
+          "video": [
+            0.3315,
+            0.254,
+            0.6452,
+            0.2637
+          ],
+          "face": [
+            0.663,
+            0.358,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "jtogether/jtg163",
+          "mood": "happy",
+          "rarity": "illustration_rare",
+          "video": [
+            0.314,
+            0.273,
+            0.645,
+            0.264
+          ],
+          "face": [
+            0.672,
+            0.397,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "jtogether/jtg188",
+          "mood": "happy",
+          "rarity": "hyper_rare",
+          "video": [
+            0.269,
+            0.1198,
+            0.699,
+            0.2856
+          ],
+          "face": [
+            0.749,
+            0.255,
+            0.11
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "jtogether/jtg183",
+          "mood": "happy",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.0394,
+            0.2865,
+            0.5914,
+            0.2422
+          ],
+          "face": [
+            0.197,
+            0.435,
+            0.111
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "jtogether/jtg172",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.4,
+            0.117,
+            0.55,
+            0.2946
+          ],
+          "face": [
+            0.729,
+            0.224,
+            0.15
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "svp/194",
+          "mood": "happy",
+          "rarity": "promo",
+          "video": [
+            0.4,
+            0.132,
+            0.55,
+            0.2946
+          ],
+          "face": [
+            0.76,
+            0.24,
+            0.15
+          ],
+          "approved": true,
+          "quality": 3
+        }
+      ],
+      "reward": "paldeanevolved/pal269",
+      "gifts": {
+        "loved": [
+          "sweets",
+          "species:bellibolt",
+          "species:pikachu",
+          "species:kilowattrel",
+          "species:mismagius"
+        ],
+        "liked": [
+          "tech",
+          "card",
+          "plush"
+        ],
+        "disliked": [
+          "junk",
+          "fish"
+        ]
+      },
+      "deck": "electric",
+      "mons": ["bellibolt", "kilowattrel", "luxray", "mismagius", "wattrel", "tadbulb"]
+    },
+    {
+      "id": "erika",
+      "group": "gym_leader",
+      "region": "kanto",
+      "accent": "#58A85A",
+      "v1": true,
+      "birthday": {
+        "month": 4,
+        "day": 22
+      },
+      "pitch": 1.1,
+      "voice": {
+        "speed": 0.8,
+        "ring": [
+          12,
+          14,
+          16,
+          19,
+          16,
+          14
+        ]
+      },
+      "cards": [
+        {
+          "key": "mew151/mew203",
+          "mood": "happy",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.0627,
+            0.1406,
+            0.8692,
+            0.3552
+          ],
+          "face": [
+            0.4928,
+            0.3411,
+            0.1523
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_a1/266",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0582,
+            0.1406,
+            0.8873,
+            0.3574
+          ],
+          "face": [
+            0.4909,
+            0.2669,
+            0.1636
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "mew151/mew196",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0636,
+            0.1354,
+            0.8818,
+            0.3552
+          ],
+          "face": [
+            0.5673,
+            0.3099,
+            0.1727
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "teamup/teu174",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0502,
+            0.1302,
+            0.9086,
+            0.3713
+          ],
+          "face": [
+            0.5108,
+            0.2839,
+            0.1649
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_a4b/329",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.179,
+            0.146,
+            0.717,
+            0.293
+          ],
+          "face": [
+            0.538,
+            0.234,
+            0.075
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a1/219",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.238,
+            0.15,
+            0.6,
+            0.2452
+          ],
+          "face": [
+            0.538,
+            0.24,
+            0.09
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "mew151/mew160",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.1855,
+            0.1458,
+            0.7109,
+            0.2865
+          ],
+          "face": [
+            0.54,
+            0.228,
+            0.07
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_a4b/328",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.1846,
+            0.1497,
+            0.7007,
+            0.2865
+          ],
+          "face": [
+            0.518,
+            0.237,
+            0.055
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "hfates/hif056",
+          "mood": "happy",
+          "rarity": "rare",
+          "video": [
+            0.085,
+            0.145,
+            0.83,
+            0.339
+          ],
+          "face": [
+            0.487,
+            0.234,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "teamup/teu140",
+          "mood": "happy",
+          "rarity": "holo_rare",
+          "video": [
+            0.125,
+            0.14,
+            0.733,
+            0.3
+          ],
+          "face": [
+            0.49,
+            0.21,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "ascended/asc218",
+          "mood": "happy",
+          "rarity": "illustration_rare",
+          "video": [
+            0.215,
+            0.086,
+            0.5556,
+            0.2271
+          ],
+          "face": [
+            0.493,
+            0.176,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm12/191",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.215,
+            0.15,
+            0.5376,
+            0.2197
+          ],
+          "face": [
+            0.484,
+            0.241,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "gheroes/ghy016",
+          "mood": "happy",
+          "rarity": "holo_rare",
+          "video": [
+            0.233,
+            0.241,
+            0.609,
+            0.249
+          ],
+          "face": [
+            0.535,
+            0.318,
+            0.065
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "gheroes/ghy100",
+          "mood": "happy",
+          "rarity": "rare",
+          "video": [
+            0.111,
+            0.233,
+            0.79,
+            0.3229
+          ],
+          "face": [
+            0.53,
+            0.367,
+            0.07
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "gchallange/gym103",
+          "mood": "neutral",
+          "rarity": "rare",
+          "video": [
+            0.35,
+            0.245,
+            0.55,
+            0.2946
+          ],
+          "face": [
+            0.65,
+            0.395,
+            0.075
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm12/4",
+          "mood": "happy",
+          "rarity": "rare_holo_gx",
+          "video": [
+            0.05,
+            0.165,
+            0.5,
+            0.2679
+          ],
+          "face": [
+            0.28,
+            0.243,
+            0.0813
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "gheroes/ghy109",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.09,
+            0.24,
+            0.5,
+            0.2679
+          ],
+          "face": [
+            0.2,
+            0.36,
+            0.075
+          ],
+          "approved": true,
+          "quality": 2
+        }
+      ],
+      "reward": "teamup/teu174",
+      "gifts": {
+        "loved": [
+          "flowers",
+          "species:vileplume",
+          "species:bellossom",
+          "species:tangela"
+        ],
+        "liked": [
+          "sweets",
+          "berries",
+          "book"
+        ],
+        "disliked": [
+          "junk",
+          "tech"
+        ]
+      },
+      "deck": "bug",
+      "mons": ["victreebel", "tangela", "vileplume", "bellossom", "gloom", "oddish"],
+      "badge": "cobbleversebadges:kanto_rainbow_badge"
+    },
+    {
+      "id": "misty",
+      "group": "gym_leader",
+      "region": "kanto",
+      "accent": "#3C8FE0",
+      "v1": true,
+      "birthday": {
+        "month": 7,
+        "day": 30
+      },
+      "pitch": 1.25,
+      "voice": {
+        "speed": 1.15,
+        "ring": [
+          9,
+          12,
+          16,
+          21,
+          16,
+          12
+        ],
+        "moods": {
+          "stuck_money": "flustered",
+          "stuck_duels": "flustered",
+          "checkin": "flustered"
+        }
+      },
+      "cards": [
+        {
+          "key": "tcgp_a1/267",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.06,
+            0.14,
+            0.88,
+            0.3596
+          ],
+          "face": [
+            0.42,
+            0.27,
+            0.18
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "xy12/108",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.06,
+            0.225,
+            0.88,
+            0.3596
+          ],
+          "face": [
+            0.47,
+            0.36,
+            0.2
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "pblack/pbl111",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.06,
+            0.14,
+            0.88,
+            0.3596
+          ],
+          "face": [
+            0.44,
+            0.3,
+            0.22
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "uminds/unm237",
+          "mood": "flustered",
+          "rarity": "ultra_rare",
+          "video": [
+            0.06,
+            0.135,
+            0.88,
+            0.3596
+          ],
+          "face": [
+            0.45,
+            0.31,
+            0.22
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "xy9/104",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.2218,
+            0.1654,
+            0.6473,
+            0.2604
+          ],
+          "face": [
+            0.545,
+            0.228,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "drivals/dri193",
+          "mood": "happy",
+          "rarity": "illustration_rare",
+          "video": [
+            0.4545,
+            0.254,
+            0.4909,
+            0.1978
+          ],
+          "face": [
+            0.7,
+            0.349,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "xy12/80",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.1364,
+            0.237,
+            0.6909,
+            0.2786
+          ],
+          "face": [
+            0.503,
+            0.361,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a1/220",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.1703,
+            0.1497,
+            0.7007,
+            0.2865
+          ],
+          "face": [
+            0.52,
+            0.254,
+            0.07
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "hfates/hif063",
+          "mood": "serious",
+          "rarity": "holo_rare",
+          "video": [
+            0.085,
+            0.145,
+            0.83,
+            0.339
+          ],
+          "face": [
+            0.43,
+            0.293,
+            0.1
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "pblack/pbl080",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.08,
+            0.142,
+            0.733,
+            0.3
+          ],
+          "face": [
+            0.43,
+            0.245,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "uminds/unm204",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.2688,
+            0.143,
+            0.5735,
+            0.2344
+          ],
+          "face": [
+            0.556,
+            0.293,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "gchallange/gym118",
+          "mood": "flustered",
+          "rarity": "uncommon",
+          "video": [
+            0.099,
+            0.232,
+            0.789,
+            0.323
+          ],
+          "face": [
+            0.34,
+            0.4,
+            0.15
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "gchallange/gym108",
+          "mood": "happy",
+          "rarity": "rare",
+          "video": [
+            0.135,
+            0.234,
+            0.55,
+            0.2248
+          ],
+          "face": [
+            0.384,
+            0.353,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm12/199",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.085,
+            0.25,
+            0.45,
+            0.184
+          ],
+          "face": [
+            0.29,
+            0.37,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "gheroes/ghy114",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.111,
+            0.233,
+            0.79,
+            0.3229
+          ],
+          "face": [
+            0.58,
+            0.341,
+            0.065
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "hfates/hif062",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.1075,
+            0.146,
+            0.681,
+            0.2786
+          ],
+          "face": [
+            0.416,
+            0.301,
+            0.072
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "gheroes/ghy123",
+          "mood": "happy",
+          "rarity": "common",
+          "video": [
+            0.2151,
+            0.2344,
+            0.5018,
+            0.2051
+          ],
+          "face": [
+            0.427,
+            0.348,
+            0.086
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "aradiance/asr229",
+          "mood": "happy",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.05,
+            0.267,
+            0.6,
+            0.3214
+          ],
+          "face": [
+            0.195,
+            0.455,
+            0.085
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "gheroes/ghy018",
+          "mood": "happy",
+          "rarity": "holo_rare",
+          "video": [
+            0.2,
+            0.237,
+            0.55,
+            0.2946
+          ],
+          "face": [
+            0.48,
+            0.335,
+            0.0875
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "gheroes/ghy102",
+          "mood": "happy",
+          "rarity": "rare",
+          "video": [
+            0.25,
+            0.237,
+            0.55,
+            0.2946
+          ],
+          "face": [
+            0.53,
+            0.34,
+            0.085
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "uminds/unm237",
+      "gifts": {
+        "loved": [
+          "fish",
+          "species:starmie",
+          "species:psyduck",
+          "species:gyarados"
+        ],
+        "liked": [
+          "gems",
+          "card"
+        ],
+        "disliked": [
+          "bug",
+          "junk"
+        ]
+      },
+      "deck": "water",
+      "mons": ["staryu", "starmie", "psyduck", "goldeen", "horsea", "gyarados", "politoed", "togepi"],
+      "badge": "cobbleversebadges:kanto_cascade_badge"
+    },
+    {
+      "id": "morty",
+      "group": "gym_leader",
+      "region": "johto",
+      "accent": "#6A4FA0",
+      "v1": true,
+      "birthday": {
+        "month": 10,
+        "day": 31
+      },
+      "pitch": 0.95,
+      "voice": {
+        "speed": 0.9,
+        "ring": [
+          3,
+          7,
+          10,
+          15,
+          10,
+          7
+        ],
+        "moods": {
+          "netherite_shop": "serious",
+          "vevent_announce": "serious",
+          "intro": "thinking"
+        }
+      },
+      "cards": [
+        {
+          "key": "tforces/tef201",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0545,
+            0.1354,
+            0.8909,
+            0.3589
+          ],
+          "face": [
+            0.6273,
+            0.319,
+            0.1727
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_a4a/085",
+          "mood": "serious",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0573,
+            0.1354,
+            0.8853,
+            0.3618
+          ],
+          "face": [
+            0.4122,
+            0.3451,
+            0.1523
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm8/212",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0618,
+            0.1328,
+            0.8836,
+            0.356
+          ],
+          "face": [
+            0.2545,
+            0.319,
+            0.1636
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tforces/tef211",
+          "mood": "thinking",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.0896,
+            0.1354,
+            0.5735,
+            0.2344
+          ],
+          "face": [
+            0.3907,
+            0.2188,
+            0.0986
+          ],
+          "approved": true,
+          "quality": 2
+        },
+        {
+          "key": "tcgp_a4a/071",
+          "mood": "neutral",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.152,
+            0.146,
+            0.717,
+            0.293
+          ],
+          "face": [
+            0.511,
+            0.221,
+            0.075
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tforces/tef155",
+          "mood": "thinking",
+          "rarity": "uncommon",
+          "video": [
+            0.217,
+            0.148,
+            0.6,
+            0.2426
+          ],
+          "face": [
+            0.515,
+            0.24,
+            0.09
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm8/186",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.1792,
+            0.1458,
+            0.7007,
+            0.2865
+          ],
+          "face": [
+            0.53,
+            0.229,
+            0.055
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "bstars/brs192",
+          "mood": "serious",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.5,
+            0.125,
+            0.44,
+            0.2357
+          ],
+          "face": [
+            0.748,
+            0.199,
+            0.1125
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "tforces/tef211",
+      "gifts": {
+        "loved": [
+          "ghostly",
+          "species:gengar",
+          "species:ho-oh"
+        ],
+        "liked": [
+          "book",
+          "gems"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "ghost",
+      "mons": ["gastly", "haunter", "gengar", "misdreavus", "ho-oh"],
+      "badge": "cobbleversebadges:johto_fog_badge"
+    },
+    {
+      "id": "brock",
+      "group": "gym_leader",
+      "region": "kanto",
+      "accent": "#9A7A50",
+      "v1": true,
+      "birthday": {
+        "month": 6,
+        "day": 2
+      },
+      "pitch": 0.88,
+      "voice": {
+        "speed": 1.0,
+        "ring": [
+          5,
+          7,
+          12,
+          7,
+          5,
+          0
+        ],
+        "moods": {
+          "netherite_shop": "serious",
+          "stuck_gyms": "serious",
+          "stuck_duels": "serious"
+        }
+      },
+      "cards": [
+        {
+          "key": "jtogether/jtg179",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0538,
+            0.138,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.555,
+            0.27,
+            0.15
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_a1/271",
+          "mood": "serious",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.05,
+            0.138,
+            0.9,
+            0.3672
+          ],
+          "face": [
+            0.57,
+            0.225,
+            0.14
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "teamup/teu172",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0394,
+            0.132,
+            0.9211,
+            0.3763
+          ],
+          "face": [
+            0.52,
+            0.27,
+            0.16
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "xy12/107",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0455,
+            0.218,
+            0.9091,
+            0.3659
+          ],
+          "face": [
+            0.28,
+            0.34,
+            0.17
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "xy12/74",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.191,
+            0.241,
+            0.6,
+            0.2417
+          ],
+          "face": [
+            0.487,
+            0.319,
+            0.07
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_a1/224",
+          "mood": "serious",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.2364,
+            0.1497,
+            0.5818,
+            0.2344
+          ],
+          "face": [
+            0.514,
+            0.257,
+            0.065
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "jtogether/jtg146",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.085,
+            0.145,
+            0.83,
+            0.339
+          ],
+          "face": [
+            0.502,
+            0.221,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "teamup/teu135",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.117,
+            0.135,
+            0.733,
+            0.3
+          ],
+          "face": [
+            0.485,
+            0.22,
+            0.07
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "gchallange/gym101",
+          "mood": "happy",
+          "rarity": "rare",
+          "video": [
+            0.108,
+            0.236,
+            0.681,
+            0.279
+          ],
+          "face": [
+            0.376,
+            0.31,
+            0.075
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "hfates/hif055",
+          "mood": "happy",
+          "rarity": "holo_rare",
+          "video": [
+            0.086,
+            0.182,
+            0.681,
+            0.2786
+          ],
+          "face": [
+            0.294,
+            0.306,
+            0.072
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "hfates/hif053",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.2509,
+            0.1484,
+            0.4839,
+            0.1979
+          ],
+          "face": [
+            0.5,
+            0.258,
+            0.091
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "gheroes/ghy015",
+          "mood": "neutral",
+          "rarity": "holo_rare",
+          "video": [
+            0.2,
+            0.24,
+            0.55,
+            0.2946
+          ],
+          "face": [
+            0.48,
+            0.3325,
+            0.0813
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "gheroes/ghy098",
+          "mood": "serious",
+          "rarity": "rare",
+          "video": [
+            0.2,
+            0.24,
+            0.55,
+            0.2946
+          ],
+          "face": [
+            0.494,
+            0.365,
+            0.1
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "gheroes/ghy106",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.09,
+            0.245,
+            0.55,
+            0.2946
+          ],
+          "face": [
+            0.255,
+            0.353,
+            0.075
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "teamup/teu172",
+      "gifts": {
+        "loved": [
+          "food",
+          "gems",
+          "species:onix",
+          "species:steelix"
+        ],
+        "liked": [
+          "card",
+          "berries",
+          "fossil",
+          "species:geodude"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "fighting",
+      "mons": ["onix", "geodude", "steelix", "vulpix", "crobat", "sudowoodo", "croagunk"],
+      "badge": "cobbleversebadges:kanto_boulder_badge"
+    },
+    {
+      "id": "surge",
+      "group": "gym_leader",
+      "region": "kanto",
+      "accent": "#D8B530",
+      "v1": true,
+      "birthday": {
+        "month": 11,
+        "day": 11
+      },
+      "pitch": 0.8,
+      "voice": {
+        "speed": 1.1,
+        "ring": [
+          0,
+          5,
+          9,
+          12,
+          12,
+          9
+        ],
+        "moods": {
+          "stuck_generic": "serious",
+          "stuck_duels": "serious",
+          "netherite_shop": "serious"
+        }
+      },
+      "cards": [
+        {
+          "key": "mevolution/meg170",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0538,
+            0.1315,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.573,
+            0.28,
+            0.197
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_a1/273",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0538,
+            0.1328,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.439,
+            0.24,
+            0.15
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "mevolution/meg185",
+          "mood": "happy",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.0896,
+            0.1823,
+            0.7885,
+            0.3223
+          ],
+          "face": [
+            0.48,
+            0.3125,
+            0.108
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_a1/226",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.1577,
+            0.1484,
+            0.6685,
+            0.2734
+          ],
+          "face": [
+            0.493,
+            0.221,
+            0.075
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "gchallange/gym107",
+          "mood": "serious",
+          "rarity": "rare",
+          "video": [
+            0.233,
+            0.234,
+            0.681,
+            0.2783
+          ],
+          "face": [
+            0.573,
+            0.391,
+            0.09
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "hfates/hif060",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.161,
+            0.15,
+            0.645,
+            0.264
+          ],
+          "face": [
+            0.484,
+            0.21,
+            0.07
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "gheroes/ghy112",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.466,
+            0.234,
+            0.45,
+            0.184
+          ],
+          "face": [
+            0.726,
+            0.306,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "mevolution/meg120",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.084,
+            0.146,
+            0.839,
+            0.3428
+          ],
+          "face": [
+            0.516,
+            0.241,
+            0.065
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "ubounds/unb178",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.233,
+            0.1484,
+            0.5197,
+            0.2122
+          ],
+          "face": [
+            0.493,
+            0.237,
+            0.081
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm12/242",
+          "mood": "happy",
+          "rarity": "secret_rare",
+          "video": [
+            0.1,
+            0.132,
+            0.8,
+            0.4286
+          ],
+          "face": [
+            0.436,
+            0.2209,
+            0.1375
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "gheroes/ghy017",
+          "mood": "happy",
+          "rarity": "holo_rare",
+          "video": [
+            0.25,
+            0.237,
+            0.52,
+            0.2786
+          ],
+          "face": [
+            0.516,
+            0.296,
+            0.075
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "gheroes/ghy101",
+          "mood": "serious",
+          "rarity": "rare",
+          "video": [
+            0.2,
+            0.237,
+            0.55,
+            0.2946
+          ],
+          "face": [
+            0.486,
+            0.3408,
+            0.1
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "tcgp_a1/273",
+      "gifts": {
+        "loved": [
+          "tech",
+          "species:raichu",
+          "species:electabuzz"
+        ],
+        "liked": [
+          "card",
+          "food"
+        ],
+        "disliked": [
+          "flowers",
+          "junk"
+        ]
+      },
+      "deck": "electric",
+      "mons": ["raichu", "pikachu", "voltorb", "electrode", "magnemite", "magneton", "electabuzz"],
+      "badge": "cobbleversebadges:kanto_thunder_badge"
+    },
+    {
+      "id": "elesa",
+      "group": "gym_leader",
+      "region": "unova",
+      "accent": "#F2C84B",
+      "v1": true,
+      "birthday": {
+        "month": 2,
+        "day": 14
+      },
+      "pitch": 1.2,
+      "voice": {
+        "speed": 0.95,
+        "ring": [
+          14,
+          19,
+          23,
+          21,
+          19,
+          14
+        ],
+        "moods": {
+          "stuck_shop_tier": "serious",
+          "netherite_shop": "serious",
+          "chapter_6_done": "flustered"
+        }
+      },
+      "cards": [
+        {
+          "key": "tcgp_b4b/422",
+          "mood": "serious",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0545,
+            0.1406,
+            0.8909,
+            0.3594
+          ],
+          "face": [
+            0.5491,
+            0.306,
+            0.1636
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_b3b/083",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0545,
+            0.1406,
+            0.8909,
+            0.3594
+          ],
+          "face": [
+            0.7127,
+            0.2799,
+            0.1545
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "fstrike/fst260",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0538,
+            0.1354,
+            0.5914,
+            0.2422
+          ],
+          "face": [
+            0.4211,
+            0.2344,
+            0.1344
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "czenith/crz147",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0538,
+            0.2083,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.4928,
+            0.319,
+            0.1613
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "fstrike/fst275",
+          "mood": "serious",
+          "rarity": "secret_rare",
+          "video": [
+            0.0538,
+            0.1406,
+            0.5824,
+            0.2383
+          ],
+          "face": [
+            0.448,
+            0.2734,
+            0.1434
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "fstrike/fst233",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.1075,
+            0.1458,
+            0.6093,
+            0.249
+          ],
+          "face": [
+            0.517,
+            0.229,
+            0.055
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_b3b/066",
+          "mood": "flustered",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.0855,
+            0.1484,
+            0.7109,
+            0.2865
+          ],
+          "face": [
+            0.427,
+            0.228,
+            0.065
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "bw11/rc20",
+          "mood": "neutral",
+          "rarity": "common",
+          "video": [
+            0.179,
+            0.163,
+            0.466,
+            0.1904
+          ],
+          "face": [
+            0.401,
+            0.247,
+            0.054
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "silvertempest/ste218",
+          "mood": "neutral",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.42,
+            0.142,
+            0.53,
+            0.2839
+          ],
+          "face": [
+            0.78,
+            0.224,
+            0.1063
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "tcgp_b3b/083",
+      "gifts": {
+        "loved": [
+          "gems",
+          "species:zebstrika",
+          "species:emolga"
+        ],
+        "liked": [
+          "tech",
+          "card",
+          "sweets"
+        ],
+        "disliked": [
+          "junk",
+          "bug"
+        ]
+      },
+      "deck": "electric",
+      "mons": ["emolga", "zebstrika", "flaaffy", "eelektross", "galvantula"]
+    },
+    {
+      "id": "nessa",
+      "group": "gym_leader",
+      "region": "galar",
+      "accent": "#2E9AC8",
+      "v1": true,
+      "birthday": {
+        "month": 8,
+        "day": 19
+      },
+      "pitch": 1.2,
+      "voice": {
+        "speed": 1.15,
+        "ring": [
+          9,
+          14,
+          17,
+          21,
+          17,
+          14
+        ],
+        "moods": {
+          "stuck_shop_tier": "thinking",
+          "stuck_duels": "serious",
+          "netherite_shop": "serious"
+        }
+      },
+      "cards": [
+        {
+          "key": "vvoltage/viv183",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.06,
+            0.128,
+            0.88,
+            0.3596
+          ],
+          "face": [
+            0.627,
+            0.26,
+            0.2
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "lorigin/lor244",
+          "mood": "happy",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.0636,
+            0.1367,
+            0.8818,
+            0.3555
+          ],
+          "face": [
+            0.573,
+            0.25,
+            0.18
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "vvoltage/viv196",
+          "mood": "happy",
+          "rarity": "secret_rare",
+          "video": [
+            0.06,
+            0.128,
+            0.88,
+            0.3596
+          ],
+          "face": [
+            0.627,
+            0.26,
+            0.2
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "czenith/crz136",
+          "mood": "thinking",
+          "rarity": "holo_rare",
+          "video": [
+            0.2,
+            0.15,
+            0.6,
+            0.245
+          ],
+          "face": [
+            0.538,
+            0.254,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "vvoltage/viv157",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.206,
+            0.142,
+            0.611,
+            0.25
+          ],
+          "face": [
+            0.49,
+            0.225,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        }
+      ],
+      "reward": "lorigin/lor244",
+      "gifts": {
+        "loved": [
+          "fish",
+          "species:drednaw",
+          "species:barraskewda"
+        ],
+        "liked": [
+          "gems",
+          "card",
+          "berries"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "water",
+      "mons": ["goldeen", "seaking", "arrokuda", "barraskewda", "chewtle", "drednaw", "golisopod", "pelipper"]
+    },
+    {
+      "id": "raihan",
+      "group": "gym_leader",
+      "region": "galar",
+      "accent": "#4A8C6E",
+      "v1": true,
+      "birthday": {
+        "month": 12,
+        "day": 5
+      },
+      "pitch": 0.9,
+      "voice": {
+        "speed": 1.1,
+        "ring": [
+          4,
+          9,
+          13,
+          16,
+          13,
+          9
+        ],
+        "moods": {
+          "stuck_gyms": "serious",
+          "hard_gym_beaten": "serious",
+          "netherite_shop": "serious"
+        }
+      },
+      "cards": [
+        {
+          "key": "eskies/evs202",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0509,
+            0.1302,
+            0.8982,
+            0.3618
+          ],
+          "face": [
+            0.555,
+            0.247,
+            0.17
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "silvertempest/ste242",
+          "mood": "serious",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.0509,
+            0.1367,
+            0.8982,
+            0.3618
+          ],
+          "face": [
+            0.45,
+            0.325,
+            0.17
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "eskies/evs224",
+          "mood": "happy",
+          "rarity": "secret_rare",
+          "video": [
+            0.0502,
+            0.1302,
+            0.8996,
+            0.3677
+          ],
+          "face": [
+            0.538,
+            0.247,
+            0.17
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "eskies/evs152",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.194,
+            0.148,
+            0.6,
+            0.2452
+          ],
+          "face": [
+            0.49,
+            0.215,
+            0.09
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "czenith/crz140",
+          "mood": "serious",
+          "rarity": "holo_rare",
+          "video": [
+            0.188,
+            0.146,
+            0.5376,
+            0.2197
+          ],
+          "face": [
+            0.457,
+            0.247,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "czenith/crz225",
+          "mood": "happy",
+          "rarity": "galarian_gallery",
+          "video": [
+            0.1,
+            0.142,
+            0.8,
+            0.4286
+          ],
+          "face": [
+            0.458,
+            0.27,
+            0.0938
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "eskies/evs198",
+          "mood": "neutral",
+          "rarity": "ultra_rare",
+          "video": [
+            0.05,
+            0.125,
+            0.63,
+            0.3375
+          ],
+          "face": [
+            0.345,
+            0.205,
+            0.105
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "silvertempest/ste236",
+          "mood": "happy",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.395,
+            0.112,
+            0.265,
+            0.142
+          ],
+          "face": [
+            0.575,
+            0.137,
+            0.05
+          ],
+          "approved": true,
+          "quality": 2
+        }
+      ],
+      "reward": "eskies/evs202",
+      "gifts": {
+        "loved": [
+          "tech",
+          "species:duraludon",
+          "species:flygon"
+        ],
+        "liked": [
+          "card",
+          "gems",
+          "food"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "dragon",
+      "mons": ["flygon", "gigalith", "sandaconda", "duraludon", "goodra", "turtonator"]
+    },
+    {
+      "id": "grusha",
+      "group": "gym_leader",
+      "region": "paldea",
+      "accent": "#7FB8E0",
+      "v1": true,
+      "birthday": {
+        "month": 1,
+        "day": 15
+      },
+      "pitch": 1.0,
+      "voice": {
+        "speed": 0.85,
+        "ring": [
+          19,
+          14,
+          12,
+          7,
+          12,
+          14
+        ],
+        "moods": {
+          "intro": "neutral",
+          "checkin": "neutral",
+          "stuck_money": "thinking",
+          "chapter_6_done": "flustered"
+        }
+      },
+      "cards": [
+        {
+          "key": "paldeanevolved/pal253",
+          "mood": "flustered",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0502,
+            0.1354,
+            0.9086,
+            0.3713
+          ],
+          "face": [
+            0.5735,
+            0.2669,
+            0.1613
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "paldeanevolved/pal268",
+          "mood": "thinking",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.3351,
+            0.3021,
+            0.4891,
+            0.1978
+          ],
+          "face": [
+            0.5761,
+            0.3906,
+            0.0725
+          ],
+          "approved": true,
+          "quality": 2
+        },
+        {
+          "key": "paldeanevolved/pal184",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.1214,
+            0.1458,
+            0.7083,
+            0.2865
+          ],
+          "face": [
+            0.476,
+            0.217,
+            0.055
+          ],
+          "approved": true,
+          "quality": 3
+        }
+      ],
+      "reward": "paldeanevolved/pal268",
+      "gifts": {
+        "loved": [
+          "species:altaria",
+          "species:cetitan",
+          "book"
+        ],
+        "liked": [
+          "card",
+          "sweets"
+        ],
+        "disliked": [
+          "junk",
+          "fish"
+        ]
+      },
+      "deck": "ice",
+      "mons": ["frosmoth", "beartic", "cetitan", "altaria", "cetoddle", "cubchoo"]
+    },
+    {
+      "id": "gardenia",
+      "group": "gym_leader",
+      "region": "sinnoh",
+      "accent": "#6EBF4E",
+      "v1": true,
+      "birthday": {
+        "month": 5,
+        "day": 5
+      },
+      "pitch": 1.25,
+      "voice": {
+        "speed": 1.15,
+        "ring": [
+          12,
+          16,
+          19,
+          21,
+          19,
+          16
+        ],
+        "moods": {
+          "stuck_generic": "neutral",
+          "stuck_money": "neutral",
+          "checkin": "neutral"
+        }
+      },
+      "cards": [
+        {
+          "key": "aradiance/asr184",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.07,
+            0.135,
+            0.86,
+            0.3477
+          ],
+          "face": [
+            0.57,
+            0.27,
+            0.19
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "sm5/149",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.07,
+            0.135,
+            0.86,
+            0.3464
+          ],
+          "face": [
+            0.62,
+            0.25,
+            0.2
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "aradiance/asr202",
+          "mood": "happy",
+          "rarity": "secret_rare",
+          "video": [
+            0.07,
+            0.135,
+            0.86,
+            0.3477
+          ],
+          "face": [
+            0.56,
+            0.27,
+            0.19
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "czenith/crz221",
+          "mood": "neutral",
+          "rarity": "galarian_gallery",
+          "video": [
+            0.15,
+            0.29,
+            0.5,
+            0.2014
+          ],
+          "face": [
+            0.46,
+            0.37,
+            0.08
+          ],
+          "approved": true,
+          "quality": 2
+        },
+        {
+          "key": "aradiance/asr143",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.081,
+            0.146,
+            0.717,
+            0.293
+          ],
+          "face": [
+            0.296,
+            0.247,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm5/124",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.185,
+            0.133,
+            0.591,
+            0.2417
+          ],
+          "face": [
+            0.48,
+            0.195,
+            0.065
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "lorigin/lor219",
+          "mood": "flustered",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.045,
+            0.202,
+            0.5,
+            0.2679
+          ],
+          "face": [
+            0.164,
+            0.3424,
+            0.0938
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "sm5/149",
+      "gifts": {
+        "loved": [
+          "flowers",
+          "species:roserade",
+          "species:cherrim",
+          "species:turtwig"
+        ],
+        "liked": [
+          "berries",
+          "food",
+          "card"
+        ],
+        "disliked": [
+          "ghostly",
+          "junk"
+        ]
+      },
+      "deck": "bug",
+      "mons": ["cherubi", "cherrim", "turtwig", "grotle", "roserade", "budew"],
+      "badge": "cobbleversebadges:sinnoh_forest_badge"
+    },
+    {
+      "id": "skyla",
+      "group": "gym_leader",
+      "region": "unova",
+      "accent": "#4FA8E8",
+      "v1": true,
+      "birthday": {
+        "month": 9,
+        "day": 24
+      },
+      "pitch": 1.25,
+      "voice": {
+        "speed": 1.2,
+        "ring": [
+          14,
+          17,
+          21,
+          24,
+          21,
+          17
+        ],
+        "moods": {
+          "stuck_money": "neutral",
+          "netherite_shop": "neutral"
+        }
+      },
+      "cards": [
+        {
+          "key": "tcgp_b4/192",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0727,
+            0.138,
+            0.8545,
+            0.3442
+          ],
+          "face": [
+            0.5182,
+            0.3451,
+            0.1727
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "swsh45/72",
+          "mood": "neutral",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0609,
+            0.1354,
+            0.871,
+            0.356
+          ],
+          "face": [
+            0.4659,
+            0.306,
+            0.1523
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "bw7/149",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.1075,
+            0.1758,
+            0.7796,
+            0.3186
+          ],
+          "face": [
+            0.3763,
+            0.3906,
+            0.1523
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "xy9/122",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.1075,
+            0.1888,
+            0.7814,
+            0.3193
+          ],
+          "face": [
+            0.4122,
+            0.4167,
+            0.1434
+          ],
+          "approved": true,
+          "quality": 2
+        },
+        {
+          "key": "xy8/148",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.1636,
+            0.1615,
+            0.6782,
+            0.2734
+          ],
+          "face": [
+            0.49,
+            0.247,
+            0.065
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_b4/152",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.0909,
+            0.1458,
+            0.6909,
+            0.2786
+          ],
+          "face": [
+            0.382,
+            0.273,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "bw7/134",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.209,
+            0.1628,
+            0.5818,
+            0.2344
+          ],
+          "face": [
+            0.482,
+            0.2474,
+            0.06
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_b4b/221",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.109,
+            0.15,
+            0.618,
+            0.249
+          ],
+          "face": [
+            0.373,
+            0.255,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "rclash/rcl166",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.108,
+            0.15,
+            0.55,
+            0.2248
+          ],
+          "face": [
+            0.392,
+            0.244,
+            0.08
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_b4b/387",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.127,
+            0.15,
+            0.5455,
+            0.2197
+          ],
+          "face": [
+            0.365,
+            0.29,
+            0.06
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "bw7/149",
+      "gifts": {
+        "loved": [
+          "species:swanna",
+          "species:swoobat",
+          "species:unfezant",
+          "tech"
+        ],
+        "liked": [
+          "card",
+          "sweets",
+          "berries"
+        ],
+        "disliked": [
+          "junk",
+          "fossil"
+        ]
+      },
+      "deck": "flying",
+      "mons": ["swoobat", "unfezant", "swanna", "skarmory", "ducklett", "woobat"]
+    },
+    {
+      "id": "cynthia",
+      "group": "champion",
+      "region": "sinnoh",
+      "accent": "#3A3A48",
+      "v1": true,
+      "birthday": {
+        "month": 2,
+        "day": 26
+      },
+      "pitch": 1.0,
+      "voice": {
+        "speed": 0.95,
+        "ring": [
+          7,
+          10,
+          14,
+          19,
+          17,
+          14
+        ]
+      },
+      "cards": [
+        {
+          "key": "bstars/brs169",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0538,
+            0.1341,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.54,
+            0.22,
+            0.15
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_a2/192",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.055,
+            0.1393,
+            0.89,
+            0.3589
+          ],
+          "face": [
+            0.585,
+            0.21,
+            0.12
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm5/148",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0394,
+            0.1237,
+            0.9211,
+            0.3763
+          ],
+          "face": [
+            0.635,
+            0.26,
+            0.15
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "czenith/crz220",
+          "mood": "thinking",
+          "rarity": "galarian_gallery",
+          "video": [
+            0.2091,
+            0.2669,
+            0.5455,
+            0.2201
+          ],
+          "face": [
+            0.478,
+            0.37,
+            0.06
+          ],
+          "approved": true,
+          "quality": 2
+        },
+        {
+          "key": "sm12/228",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.3943,
+            0.138,
+            0.552,
+            0.2253
+          ],
+          "face": [
+            0.715,
+            0.17,
+            0.12
+          ],
+          "approved": true,
+          "quality": 2
+        },
+        {
+          "key": "pl3/136",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.206,
+            0.146,
+            0.573,
+            0.2344
+          ],
+          "face": [
+            0.502,
+            0.234,
+            0.065
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "drivals/dri184",
+          "mood": "thinking",
+          "rarity": "illustration_rare",
+          "video": [
+            0.163,
+            0.1432,
+            0.7957,
+            0.3255
+          ],
+          "face": [
+            0.636,
+            0.286,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm5/119",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.2509,
+            0.1328,
+            0.466,
+            0.1904
+          ],
+          "face": [
+            0.4913,
+            0.2122,
+            0.045
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "drivals/dri232",
+          "mood": "serious",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.1344,
+            0.1432,
+            0.6057,
+            0.2474
+          ],
+          "face": [
+            0.324,
+            0.185,
+            0.07
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "bstars/brs178",
+          "mood": "happy",
+          "rarity": "secret_rare",
+          "video": [
+            0.1,
+            0.13,
+            0.8,
+            0.327
+          ],
+          "face": [
+            0.52,
+            0.234,
+            0.1
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "hfates/hif151",
+          "mood": "thinking",
+          "rarity": "shiny_rare",
+          "video": [
+            0.152,
+            0.17,
+            0.733,
+            0.3
+          ],
+          "face": [
+            0.52,
+            0.29,
+            0.09
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "dp6/131",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.1075,
+            0.1432,
+            0.6452,
+            0.2637
+          ],
+          "face": [
+            0.42,
+            0.254,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a2/152",
+          "mood": "neutral",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.245,
+            0.15,
+            0.545,
+            0.22
+          ],
+          "face": [
+            0.518,
+            0.215,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "sm12/189",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.17,
+            0.176,
+            0.45,
+            0.184
+          ],
+          "face": [
+            0.356,
+            0.232,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "bstars/brs138",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.215,
+            0.15,
+            0.609,
+            0.2493
+          ],
+          "face": [
+            0.443,
+            0.275,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "ascended/asc244",
+          "mood": "serious",
+          "rarity": "illustration_rare",
+          "video": [
+            0.3943,
+            0.2669,
+            0.5735,
+            0.2344
+          ],
+          "face": [
+            0.78,
+            0.39,
+            0.116
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "aradiance/asr239",
+          "mood": "happy",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.2,
+            0.252,
+            0.6,
+            0.3214
+          ],
+          "face": [
+            0.494,
+            0.4078,
+            0.0875
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "czenith/crz149",
+          "mood": "thinking",
+          "rarity": "ultra_rare",
+          "video": [
+            0.42,
+            0.157,
+            0.5,
+            0.2679
+          ],
+          "face": [
+            0.644,
+            0.2113,
+            0.0875
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "czenith/crz131",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.5,
+            0.162,
+            0.42,
+            0.225
+          ],
+          "face": [
+            0.748,
+            0.242,
+            0.0562
+          ],
+          "approved": true,
+          "quality": 2
+        },
+        {
+          "key": "svp/204",
+          "mood": "neutral",
+          "rarity": "promo",
+          "video": [
+            0.16,
+            0.12,
+            0.555,
+            0.2973
+          ],
+          "face": [
+            0.3,
+            0.195,
+            0.085
+          ],
+          "approved": true,
+          "quality": 2
+        },
+        {
+          "key": "drivals/dri215",
+          "mood": "neutral",
+          "rarity": "ultra_rare",
+          "video": [
+            0.16,
+            0.12,
+            0.555,
+            0.2973
+          ],
+          "face": [
+            0.31,
+            0.195,
+            0.085
+          ],
+          "approved": true,
+          "quality": 2
+        }
+      ],
+      "reward": "sm5/148",
+      "gifts": {
+        "loved": [
+          "ancient",
+          "sweets",
+          "species:garchomp"
+        ],
+        "liked": [
+          "fossil",
+          "book",
+          "card"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "dragon",
+      "mons": ["spiritomb", "roserade", "gastrodon", "lucario", "milotic", "garchomp", "togekiss", "gible"]
+    },
+    {
+      "id": "geeta",
+      "group": "champion",
+      "region": "paldea",
+      "accent": "#6E5A3C",
+      "v1": true,
+      "birthday": {
+        "month": 3,
+        "day": 30
+      },
+      "pitch": 0.9,
+      "voice": {
+        "speed": 0.9,
+        "ring": [
+          0,
+          7,
+          12,
+          7,
+          0,
+          7
+        ],
+        "moods": {
+          "intro": "thinking",
+          "checkin": "thinking"
+        }
+      },
+      "cards": [
+        {
+          "key": "oflames/ofl218",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0538,
+            0.1328,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.296,
+            0.273,
+            0.134
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "oflames/ofl226",
+          "mood": "thinking",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.1455,
+            0.1432,
+            0.7909,
+            0.3186
+          ],
+          "face": [
+            0.545,
+            0.267,
+            0.11
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "oflames/ofl188",
+          "mood": "neutral",
+          "rarity": "rare",
+          "video": [
+            0.1971,
+            0.1458,
+            0.6452,
+            0.2637
+          ],
+          "face": [
+            0.509,
+            0.226,
+            0.06
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "oflames/ofl226",
+      "gifts": {
+        "loved": [
+          "slab",
+          "gems"
+        ],
+        "liked": [
+          "book",
+          "card",
+          "species:glimmora"
+        ],
+        "disliked": [
+          "junk",
+          "plush"
+        ]
+      },
+      "deck": "steel",
+      "mons": ["espathra", "gogoat", "veluza", "avalugg", "kingambit", "glimmora"]
+    },
+    {
+      "id": "leon",
+      "group": "champion",
+      "region": "galar",
+      "accent": "#C8402E",
+      "v1": true,
+      "birthday": {
+        "month": 7,
+        "day": 7
+      },
+      "pitch": 0.92,
+      "voice": {
+        "speed": 1.15,
+        "ring": [
+          7,
+          12,
+          16,
+          19,
+          24,
+          19
+        ]
+      },
+      "cards": [
+        {
+          "key": "vvoltage/viv182",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0538,
+            0.1354,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.4624,
+            0.2344,
+            0.1613
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "vvoltage/viv195",
+          "mood": "happy",
+          "rarity": "secret_rare",
+          "video": [
+            0.0538,
+            0.1354,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.457,
+            0.2344,
+            0.1613
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "czenith/crz134",
+          "mood": "happy",
+          "rarity": "holo_rare",
+          "video": [
+            0.215,
+            0.146,
+            0.6093,
+            0.2487
+          ],
+          "face": [
+            0.482,
+            0.25,
+            0.065
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "vvoltage/viv154",
+          "mood": "happy",
+          "rarity": "holo_rare",
+          "video": [
+            0.2957,
+            0.1497,
+            0.3763,
+            0.1536
+          ],
+          "face": [
+            0.478,
+            0.235,
+            0.047
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "lorigin/lor220",
+          "mood": "happy",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.3,
+            0.113,
+            0.62,
+            0.3321
+          ],
+          "face": [
+            0.65,
+            0.2,
+            0.1
+          ],
+          "approved": true,
+          "quality": 5
+        }
+      ],
+      "reward": "vvoltage/viv182",
+      "gifts": {
+        "loved": [
+          "food",
+          "species:charizard"
+        ],
+        "liked": [
+          "card",
+          "slab",
+          "pack",
+          "species:dragapult"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "fire",
+      "mons": ["charizard", "aegislash", "dragapult", "haxorus", "rhyperior", "seismitoad", "mr-rime", "charmander"]
+    },
+    {
+      "id": "iris",
+      "group": "champion",
+      "region": "unova",
+      "accent": "#A05AC8",
+      "v1": true,
+      "birthday": {
+        "month": 10,
+        "day": 12
+      },
+      "pitch": 1.3,
+      "voice": {
+        "speed": 1.25,
+        "ring": [
+          12,
+          19,
+          17,
+          21,
+          24,
+          19
+        ],
+        "moods": {
+          "netherite_shop": "serious",
+          "stuck_gyms": "serious",
+          "hard_gym_beaten": "serious"
+        }
+      },
+      "cards": [
+        {
+          "key": "ascended/asc292",
+          "mood": "serious",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.055,
+            0.15,
+            0.89,
+            0.3638
+          ],
+          "face": [
+            0.52,
+            0.305,
+            0.19
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_b2b/081",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0636,
+            0.1432,
+            0.8727,
+            0.3516
+          ],
+          "face": [
+            0.41,
+            0.293,
+            0.19
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_b4b/421",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.124,
+            0.247,
+            0.822,
+            0.331
+          ],
+          "face": [
+            0.62,
+            0.4,
+            0.18
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "jtogether/jtg180",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0627,
+            0.2083,
+            0.878,
+            0.359
+          ],
+          "face": [
+            0.32,
+            0.365,
+            0.2
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "bw10/101",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0806,
+            0.2083,
+            0.8244,
+            0.3372
+          ],
+          "face": [
+            0.394,
+            0.371,
+            0.22
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_b2b/067",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.264,
+            0.15,
+            0.6,
+            0.2417
+          ],
+          "face": [
+            0.564,
+            0.26,
+            0.09
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "bw10/81",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.1909,
+            0.1654,
+            0.7109,
+            0.2865
+          ],
+          "face": [
+            0.545,
+            0.26,
+            0.065
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "jtogether/jtg149",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.085,
+            0.145,
+            0.83,
+            0.339
+          ],
+          "face": [
+            0.547,
+            0.26,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_b4b/212",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.17,
+            0.145,
+            0.744,
+            0.3
+          ],
+          "face": [
+            0.56,
+            0.25,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_b4b/378",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.2818,
+            0.145,
+            0.5455,
+            0.2197
+          ],
+          "face": [
+            0.555,
+            0.254,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "ascended/asc190",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.197,
+            0.146,
+            0.681,
+            0.2786
+          ],
+          "face": [
+            0.554,
+            0.281,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "bw10/101",
+      "gifts": {
+        "loved": [
+          "sweets",
+          "species:haxorus",
+          "species:axew",
+          "species:druddigon"
+        ],
+        "liked": [
+          "berries",
+          "food",
+          "card"
+        ],
+        "disliked": [
+          "junk",
+          "book"
+        ]
+      },
+      "deck": "dragon",
+      "mons": ["haxorus", "druddigon", "hydreigon", "aggron", "archeops", "lapras", "axew", "dragonite"]
+    },
+    {
+      "id": "giovanni",
+      "group": "champion",
+      "region": "kanto",
+      "accent": "#5A4A3A",
+      "v1": true,
+      "birthday": {
+        "month": 12,
+        "day": 18
+      },
+      "pitch": 0.75,
+      "voice": {
+        "speed": 0.85,
+        "ring": [
+          0,
+          3,
+          7,
+          6,
+          3,
+          0
+        ],
+        "moods": {
+          "intro": "thinking",
+          "checkin": "thinking",
+          "stuck_money": "thinking",
+          "chapter_6_done": "thinking"
+        }
+      },
+      "cards": [
+        {
+          "key": "drivals/dri238",
+          "mood": "serious",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.0573,
+            0.1432,
+            0.8817,
+            0.3604
+          ],
+          "face": [
+            0.48,
+            0.27,
+            0.19
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_a1/270",
+          "mood": "serious",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0627,
+            0.1367,
+            0.8692,
+            0.3552
+          ],
+          "face": [
+            0.529,
+            0.215,
+            0.17
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "drivals/dri225",
+          "mood": "thinking",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0573,
+            0.1367,
+            0.8817,
+            0.3604
+          ],
+          "face": [
+            0.6,
+            0.26,
+            0.18
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "mew151/mew197",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0573,
+            0.1406,
+            0.8817,
+            0.3604
+          ],
+          "face": [
+            0.38,
+            0.26,
+            0.18
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "mew151/mew204",
+          "mood": "thinking",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.0538,
+            0.1406,
+            0.8817,
+            0.3604
+          ],
+          "face": [
+            0.45,
+            0.234,
+            0.13
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_a1/223",
+          "mood": "serious",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.2025,
+            0.1484,
+            0.6685,
+            0.2734
+          ],
+          "face": [
+            0.516,
+            0.224,
+            0.07
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "mew151/mew161",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.125,
+            0.146,
+            0.717,
+            0.293
+          ],
+          "face": [
+            0.484,
+            0.241,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "xy8/138",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.206,
+            0.1667,
+            0.573,
+            0.2344
+          ],
+          "face": [
+            0.493,
+            0.234,
+            0.065
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a4b/334",
+          "mood": "serious",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.1792,
+            0.1458,
+            0.681,
+            0.2783
+          ],
+          "face": [
+            0.504,
+            0.235,
+            0.065
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a4b/335",
+          "mood": "serious",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.1792,
+            0.1484,
+            0.7007,
+            0.2865
+          ],
+          "face": [
+            0.529,
+            0.221,
+            0.065
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "xy8/162",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.1,
+            0.165,
+            0.7273,
+            0.293
+          ],
+          "face": [
+            0.475,
+            0.322,
+            0.11
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "drivals/dri174",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.2186,
+            0.1458,
+            0.7007,
+            0.2865
+          ],
+          "face": [
+            0.557,
+            0.258,
+            0.065
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "gchallange/gym105",
+          "mood": "serious",
+          "rarity": "rare",
+          "video": [
+            0.323,
+            0.267,
+            0.591,
+            0.242
+          ],
+          "face": [
+            0.683,
+            0.348,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "ascended/asc204",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.36,
+            0.146,
+            0.55,
+            0.2248
+          ],
+          "face": [
+            0.652,
+            0.252,
+            0.08
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "hfates/hif057",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.215,
+            0.146,
+            0.5376,
+            0.2197
+          ],
+          "face": [
+            0.475,
+            0.249,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "ubounds/unb174",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.233,
+            0.146,
+            0.5376,
+            0.22
+          ],
+          "face": [
+            0.477,
+            0.237,
+            0.055
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "hfates/hif067",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.1792,
+            0.1302,
+            0.7168,
+            0.293
+          ],
+          "face": [
+            0.548,
+            0.3,
+            0.168
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "drivals/dri231",
+          "mood": "serious",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.045,
+            0.152,
+            0.65,
+            0.3482
+          ],
+          "face": [
+            0.23,
+            0.247,
+            0.1625
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "rclash/rcl189",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.08,
+            0.142,
+            0.85,
+            0.4554
+          ],
+          "face": [
+            0.49,
+            0.252,
+            0.125
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_b4a/087",
+          "mood": "serious",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.1,
+            0.142,
+            0.8,
+            0.4286
+          ],
+          "face": [
+            0.584,
+            0.229,
+            0.1375
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "drivals/dri203",
+          "mood": "thinking",
+          "rarity": "illustration_rare",
+          "video": [
+            0.4,
+            0.117,
+            0.55,
+            0.2946
+          ],
+          "face": [
+            0.75,
+            0.178,
+            0.1063
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "rclash/rcl154",
+          "mood": "serious",
+          "rarity": "holo_rare",
+          "video": [
+            0.3,
+            0.152,
+            0.6,
+            0.3214
+          ],
+          "face": [
+            0.575,
+            0.217,
+            0.0625
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_b4a/071",
+          "mood": "serious",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.2,
+            0.152,
+            0.6,
+            0.3214
+          ],
+          "face": [
+            0.497,
+            0.2327,
+            0.0625
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "gchallange/gym104",
+          "mood": "serious",
+          "rarity": "rare",
+          "video": [
+            0.25,
+            0.237,
+            0.55,
+            0.2946
+          ],
+          "face": [
+            0.516,
+            0.305,
+            0.075
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "trocket/tr073",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.2,
+            0.237,
+            0.58,
+            0.3107
+          ],
+          "face": [
+            0.477,
+            0.379,
+            0.1875
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "drivals/dri233",
+          "mood": "serious",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.5,
+            0.107,
+            0.45,
+            0.2411
+          ],
+          "face": [
+            0.806,
+            0.137,
+            0.0688
+          ],
+          "approved": true,
+          "quality": 2
+        },
+        {
+          "key": "drivals/dri219",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.18,
+            0.115,
+            0.56,
+            0.3
+          ],
+          "face": [
+            0.36,
+            0.225,
+            0.105
+          ],
+          "approved": true,
+          "quality": 2
+        },
+        {
+          "key": "drivals/dri216",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.17,
+            0.115,
+            0.55,
+            0.2946
+          ],
+          "face": [
+            0.265,
+            0.21,
+            0.08
+          ],
+          "approved": true,
+          "quality": 2
+        }
+      ],
+      "reward": "xy8/162",
+      "gifts": {
+        "loved": [
+          "slab",
+          "gems",
+          "species:persian"
+        ],
+        "liked": [
+          "card",
+          "pack",
+          "species:nidoking",
+          "species:rhydon"
+        ],
+        "disliked": [
+          "junk",
+          "plush"
+        ]
+      },
+      "deck": "fighting",
+      "mons": ["persian", "nidoking", "nidoqueen", "rhydon", "dugtrio", "rhyperior", "mewtwo"],
+      "badge": "cobbleversebadges:kanto_earth_badge"
+    },
+    {
+      "id": "penny",
+      "group": "friend",
+      "region": "paldea",
+      "accent": "#C86AA8",
+      "v1": true,
+      "birthday": {
+        "month": 5,
+        "day": 17
+      },
+      "pitch": 1.2,
+      "voice": {
+        "speed": 1.1,
+        "ring": [
+          19,
+          24,
+          19,
+          16,
+          19,
+          24
+        ],
+        "moods": {
+          "intro": "flustered",
+          "first_shop": "flustered",
+          "end_goal": "flustered",
+          "netherite_shop": "serious"
+        }
+      },
+      "cards": [
+        {
+          "key": "tcgp_b2a/109",
+          "mood": "flustered",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0545,
+            0.1354,
+            0.8909,
+            0.3589
+          ],
+          "face": [
+            0.3273,
+            0.319,
+            0.1818
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_a3b/086",
+          "mood": "serious",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0545,
+            0.1354,
+            0.8909,
+            0.3589
+          ],
+          "face": [
+            0.6455,
+            0.2474,
+            0.1727
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sviolet/svi239",
+          "mood": "neutral",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0584,
+            0.1328,
+            0.8942,
+            0.3589
+          ],
+          "face": [
+            0.3248,
+            0.3125,
+            0.1825
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "pfates/paf239",
+          "mood": "neutral",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.2509,
+            0.1354,
+            0.6918,
+            0.2827
+          ],
+          "face": [
+            0.8065,
+            0.2083,
+            0.1344
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "sviolet/svi252",
+          "mood": "thinking",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.0896,
+            0.1953,
+            0.6452,
+            0.2637
+          ],
+          "face": [
+            0.3584,
+            0.3021,
+            0.0806
+          ],
+          "approved": true,
+          "quality": 2
+        },
+        {
+          "key": "sviolet/svi183",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.17,
+            0.148,
+            0.6,
+            0.2452
+          ],
+          "face": [
+            0.47,
+            0.22,
+            0.09
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a3b/069",
+          "mood": "neutral",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.085,
+            0.148,
+            0.827,
+            0.333
+          ],
+          "face": [
+            0.482,
+            0.254,
+            0.07
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_b2a/092",
+          "mood": "neutral",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.09,
+            0.145,
+            0.744,
+            0.3
+          ],
+          "face": [
+            0.465,
+            0.24,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "sfable/sfa086",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.1,
+            0.202,
+            0.75,
+            0.4018
+          ],
+          "face": [
+            0.503,
+            0.358,
+            0.1187
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "sfable/sfa094",
+          "mood": "neutral",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.14,
+            0.232,
+            0.7,
+            0.375
+          ],
+          "face": [
+            0.494,
+            0.404,
+            0.1
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "sfable/sfa056",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.2,
+            0.162,
+            0.6,
+            0.3214
+          ],
+          "face": [
+            0.513,
+            0.242,
+            0.0688
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "prismaticevolutions/pre137",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.2,
+            0.32,
+            0.48,
+            0.2571
+          ],
+          "face": [
+            0.4,
+            0.49,
+            0.075
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "prismaticevolutions/pre109",
+          "mood": "happy",
+          "rarity": "common",
+          "video": [
+            0.6,
+            0.155,
+            0.315,
+            0.1687
+          ],
+          "face": [
+            0.842,
+            0.234,
+            0.0562
+          ],
+          "approved": true,
+          "quality": 2
+        }
+      ],
+      "reward": "tcgp_b2a/109",
+      "gifts": {
+        "loved": [
+          "species:eevee",
+          "species:sylveon",
+          "species:umbreon",
+          "plush"
+        ],
+        "liked": [
+          "tech",
+          "sweets",
+          "card"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "fairy",
+      "mons": ["eevee", "sylveon", "umbreon", "vaporeon", "jolteon", "flareon", "leafeon", "glaceon"]
+    },
+    {
+      "id": "arven",
+      "group": "friend",
+      "region": "paldea",
+      "accent": "#C8862E",
+      "v1": true,
+      "birthday": {
+        "month": 9,
+        "day": 9
+      },
+      "pitch": 0.95,
+      "voice": {
+        "speed": 1.0,
+        "ring": [
+          12,
+          16,
+          19,
+          21,
+          19,
+          16
+        ],
+        "moods": {
+          "stuck_money": "neutral",
+          "checkin": "neutral"
+        }
+      },
+      "cards": [
+        {
+          "key": "tcgp_b2a/108",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.05,
+            0.14,
+            0.88,
+            0.3545
+          ],
+          "face": [
+            0.53,
+            0.25,
+            0.18
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_b4b/423",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.06,
+            0.135,
+            0.87,
+            0.3505
+          ],
+          "face": [
+            0.46,
+            0.29,
+            0.2
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "sviolet/svi249",
+          "mood": "neutral",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.15,
+            0.16,
+            0.78,
+            0.3188
+          ],
+          "face": [
+            0.6,
+            0.29,
+            0.14
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "pfates/paf235",
+          "mood": "happy",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.05,
+            0.135,
+            0.88,
+            0.3596
+          ],
+          "face": [
+            0.62,
+            0.22,
+            0.16
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_b2a/115",
+          "mood": "happy",
+          "rarity": "pocket_star_3",
+          "video": [
+            0.06,
+            0.14,
+            0.88,
+            0.3545
+          ],
+          "face": [
+            0.62,
+            0.25,
+            0.14
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "oflames/ofl186",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.1756,
+            0.1458,
+            0.6685,
+            0.2734
+          ],
+          "face": [
+            0.5,
+            0.229,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "drivals/dri205",
+          "mood": "flustered",
+          "rarity": "illustration_rare",
+          "video": [
+            0.036,
+            0.195,
+            0.764,
+            0.307
+          ],
+          "face": [
+            0.218,
+            0.378,
+            0.11
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "drivals/dri218",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.418,
+            0.117,
+            0.5455,
+            0.2197
+          ],
+          "face": [
+            0.7,
+            0.195,
+            0.11
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "sviolet/svi166",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.1545,
+            0.1432,
+            0.6545,
+            0.2637
+          ],
+          "face": [
+            0.482,
+            0.231,
+            0.065
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sviolet/svi235",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0982,
+            0.135,
+            0.84,
+            0.3385
+          ],
+          "face": [
+            0.518,
+            0.245,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "drivals/dri235",
+          "mood": "happy",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.1264,
+            0.1628,
+            0.4693,
+            0.1904
+          ],
+          "face": [
+            0.28,
+            0.268,
+            0.065
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_b2a/091",
+          "mood": "serious",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.2145,
+            0.146,
+            0.5455,
+            0.2197
+          ],
+          "face": [
+            0.487,
+            0.234,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_b4b/388",
+          "mood": "serious",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.191,
+            0.15,
+            0.6,
+            0.242
+          ],
+          "face": [
+            0.5,
+            0.243,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_b4b/222",
+          "mood": "serious",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.209,
+            0.147,
+            0.558,
+            0.2248
+          ],
+          "face": [
+            0.497,
+            0.231,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "prismaticevolutions/pre137",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.5,
+            0.24,
+            0.45,
+            0.2411
+          ],
+          "face": [
+            0.82,
+            0.365,
+            0.1
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "prismaticevolutions/pre109",
+          "mood": "happy",
+          "rarity": "common",
+          "video": [
+            0.085,
+            0.155,
+            0.36,
+            0.1929
+          ],
+          "face": [
+            0.158,
+            0.227,
+            0.0562
+          ],
+          "approved": true,
+          "quality": 2
+        }
+      ],
+      "reward": "tcgp_b2a/115",
+      "gifts": {
+        "loved": [
+          "food",
+          "species:mabosstiff"
+        ],
+        "liked": [
+          "berries",
+          "sweets"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "dark",
+      "mons": ["mabosstiff", "maschiff", "greedent", "cloyster", "scovillain", "toedscruel", "garganacl"]
+    },
+    {
+      "id": "nemona",
+      "group": "friend",
+      "region": "paldea",
+      "accent": "#E8A23A",
+      "v1": true,
+      "birthday": {
+        "month": 6,
+        "day": 28
+      },
+      "pitch": 1.3,
+      "voice": {
+        "speed": 1.3,
+        "ring": [
+          12,
+          16,
+          19,
+          24,
+          19,
+          24
+        ],
+        "moods": {
+          "intro": "happy"
+        }
+      },
+      "cards": [
+        {
+          "key": "tcgp_b2a/107",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0618,
+            0.1393,
+            0.8764,
+            0.353
+          ],
+          "face": [
+            0.5273,
+            0.319,
+            0.1636
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "pfates/paf229",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0645,
+            0.1367,
+            0.871,
+            0.356
+          ],
+          "face": [
+            0.5645,
+            0.2995,
+            0.1523
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "pfates/paf238",
+          "mood": "happy",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.0645,
+            0.1367,
+            0.871,
+            0.356
+          ],
+          "face": [
+            0.457,
+            0.3516,
+            0.1523
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sviolet/svi180",
+          "mood": "happy",
+          "rarity": "common",
+          "video": [
+            0.175,
+            0.148,
+            0.6,
+            0.2452
+          ],
+          "face": [
+            0.475,
+            0.22,
+            0.09
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "pfates/paf082",
+          "mood": "happy",
+          "rarity": "common",
+          "video": [
+            0.233,
+            0.146,
+            0.6093,
+            0.2487
+          ],
+          "face": [
+            0.529,
+            0.242,
+            0.055
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_b2a/090",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.236,
+            0.1497,
+            0.5818,
+            0.2344
+          ],
+          "face": [
+            0.527,
+            0.241,
+            0.055
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "prismaticevolutions/pre137",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.25,
+            0.145,
+            0.5,
+            0.2679
+          ],
+          "face": [
+            0.506,
+            0.215,
+            0.0813
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "prismaticevolutions/pre109",
+          "mood": "happy",
+          "rarity": "common",
+          "video": [
+            0.09,
+            0.15,
+            0.4,
+            0.2143
+          ],
+          "face": [
+            0.335,
+            0.255,
+            0.055
+          ],
+          "approved": true,
+          "quality": 2
+        }
+      ],
+      "reward": "tcgp_b2a/107",
+      "gifts": {
+        "loved": [
+          "card",
+          "pack",
+          "species:pawmot"
+        ],
+        "liked": [
+          "food",
+          "sweets",
+          "species:lycanroc",
+          "species:goodra"
+        ],
+        "disliked": [
+          "junk"
+        ]
+      },
+      "deck": "fighting",
+      "mons": ["pawmot", "lycanroc", "goodra", "dudunsparce", "orthworm", "quaquaval", "meowscarada", "skeledirge"]
+    },
+    {
+      "id": "lillie",
+      "group": "friend",
+      "region": "alola",
+      "accent": "#E8E0C8",
+      "v1": true,
+      "birthday": {
+        "month": 3,
+        "day": 3
+      },
+      "pitch": 1.25,
+      "voice": {
+        "speed": 0.9,
+        "ring": [
+          14,
+          17,
+          21,
+          19,
+          17,
+          14
+        ],
+        "moods": {
+          "intro": "flustered",
+          "pick": "flustered",
+          "netherite_shop": "serious"
+        }
+      },
+      "cards": [
+        {
+          "key": "mevolution/meg184",
+          "mood": "flustered",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.0538,
+            0.1406,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.545,
+            0.32,
+            0.17
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "sm5/151",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.06,
+            0.1341,
+            0.9,
+            0.3625
+          ],
+          "face": [
+            0.545,
+            0.25,
+            0.17
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_a3/209",
+          "mood": "happy",
+          "rarity": "pocket_star_3",
+          "video": [
+            0.0727,
+            0.1406,
+            0.8545,
+            0.3438
+          ],
+          "face": [
+            0.39,
+            0.35,
+            0.14
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a4b/374",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.052,
+            0.1393,
+            0.896,
+            0.3659
+          ],
+          "face": [
+            0.45,
+            0.31,
+            0.17
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a3/197",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.1091,
+            0.1693,
+            0.8364,
+            0.3372
+          ],
+          "face": [
+            0.58,
+            0.35,
+            0.16
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a4b/348",
+          "mood": "neutral",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.1364,
+            0.1484,
+            0.7109,
+            0.2865
+          ],
+          "face": [
+            0.498,
+            0.268,
+            0.07
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "sm5/125",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.145,
+            0.146,
+            0.727,
+            0.293
+          ],
+          "face": [
+            0.545,
+            0.234,
+            0.075
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a4b/349",
+          "mood": "flustered",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.1523,
+            0.1497,
+            0.681,
+            0.2783
+          ],
+          "face": [
+            0.487,
+            0.281,
+            0.06
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "svp/195",
+          "mood": "happy",
+          "rarity": "promo",
+          "video": [
+            0.045,
+            0.1172,
+            0.5455,
+            0.2197
+          ],
+          "face": [
+            0.241,
+            0.2576,
+            0.1
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "smoon/sum123",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.1527,
+            0.1563,
+            0.6473,
+            0.2604
+          ],
+          "face": [
+            0.482,
+            0.243,
+            0.045
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "ascended/asc192",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.085,
+            0.145,
+            0.83,
+            0.339
+          ],
+          "face": [
+            0.484,
+            0.247,
+            0.08
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "sm35/62",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.085,
+            0.148,
+            0.827,
+            0.333
+          ],
+          "face": [
+            0.482,
+            0.241,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "ascended/asc280",
+          "mood": "happy",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.224,
+            0.12,
+            0.733,
+            0.3
+          ],
+          "face": [
+            0.59,
+            0.27,
+            0.11
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "sm12/196",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.08,
+            0.142,
+            0.733,
+            0.3
+          ],
+          "face": [
+            0.41,
+            0.235,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm12/230",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.251,
+            0.195,
+            0.681,
+            0.2783
+          ],
+          "face": [
+            0.6,
+            0.326,
+            0.09
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "tcgp_a3/155",
+          "mood": "neutral",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.218,
+            0.15,
+            0.545,
+            0.22
+          ],
+          "face": [
+            0.491,
+            0.279,
+            0.065
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "jtogether/jtg164",
+          "mood": "happy",
+          "rarity": "illustration_rare",
+          "video": [
+            0.05,
+            0.168,
+            0.9,
+            0.3678
+          ],
+          "face": [
+            0.289,
+            0.352,
+            0.13
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "jtogether/jtg184",
+          "mood": "happy",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.039,
+            0.115,
+            0.5735,
+            0.2344
+          ],
+          "face": [
+            0.245,
+            0.212,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "mevolution/meg169",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.1792,
+            0.1406,
+            0.767,
+            0.3135
+          ],
+          "face": [
+            0.586,
+            0.341,
+            0.1
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "mevolution/meg119",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.233,
+            0.1458,
+            0.5018,
+            0.2051
+          ],
+          "face": [
+            0.496,
+            0.265,
+            0.086
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "sm12/216",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.23,
+            0.19,
+            0.56,
+            0.3
+          ],
+          "face": [
+            0.51,
+            0.342,
+            0.0938
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "smoon/sum148",
+          "mood": "neutral",
+          "rarity": "ultra_rare",
+          "video": [
+            0.08,
+            0.132,
+            0.85,
+            0.4554
+          ],
+          "face": [
+            0.522,
+            0.2835,
+            0.1625
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "celebr25/c25013",
+          "mood": "happy",
+          "rarity": "holo_rare",
+          "video": [
+            0.08,
+            0.115,
+            0.5,
+            0.2679
+          ],
+          "face": [
+            0.287,
+            0.18,
+            0.0875
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "jtogether/jtg173",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.045,
+            0.132,
+            0.555,
+            0.2973
+          ],
+          "face": [
+            0.268,
+            0.236,
+            0.1375
+          ],
+          "approved": true,
+          "quality": 3
+        }
+      ],
+      "reward": "sm5/151",
+      "gifts": {
+        "loved": [
+          "flowers",
+          "book",
+          "species:clefairy",
+          "species:cosmog"
+        ],
+        "liked": [
+          "plush",
+          "sweets",
+          "card",
+          "species:ribombee",
+          "species:comfey"
+        ],
+        "disliked": [
+          "junk",
+          "bug"
+        ]
+      },
+      "deck": "fairy",
+      "mons": ["clefairy", "clefable", "vulpix", "ninetales", "ribombee", "comfey", "lilligant", "cosmog"]
+    },
+    {
+      "id": "marnie",
+      "group": "friend",
+      "region": "galar",
+      "accent": "#C84A78",
+      "v1": true,
+      "birthday": {
+        "month": 11,
+        "day": 24
+      },
+      "pitch": 1.1,
+      "voice": {
+        "speed": 0.85,
+        "ring": [
+          5,
+          8,
+          5,
+          3,
+          0,
+          3
+        ],
+        "moods": {
+          "intro": "neutral",
+          "checkin": "neutral",
+          "netherite_shop": "serious",
+          "stuck_gyms": "serious"
+        }
+      },
+      "cards": [
+        {
+          "key": "sshield/ssh200",
+          "mood": "neutral",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0538,
+            0.1328,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.511,
+            0.273,
+            0.2
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "bstars/brs171",
+          "mood": "serious",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0538,
+            0.1341,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.403,
+            0.293,
+            0.197
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sshield/ssh208",
+          "mood": "neutral",
+          "rarity": "secret_rare",
+          "video": [
+            0.0538,
+            0.1328,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.538,
+            0.28,
+            0.2
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "svp/206",
+          "mood": "happy",
+          "rarity": "promo",
+          "video": [
+            0.045,
+            0.091,
+            0.717,
+            0.293
+          ],
+          "face": [
+            0.242,
+            0.182,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "swshp/swsh121",
+          "mood": "serious",
+          "rarity": "promo",
+          "video": [
+            0.06,
+            0.13,
+            0.75,
+            0.3021
+          ],
+          "face": [
+            0.42,
+            0.28,
+            0.12
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "swshp/swsh120",
+          "mood": "happy",
+          "rarity": "promo",
+          "video": [
+            0.0842,
+            0.1458,
+            0.6685,
+            0.2734
+          ],
+          "face": [
+            0.349,
+            0.254,
+            0.07
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "swsh35/56",
+          "mood": "neutral",
+          "rarity": "holo_rare",
+          "video": [
+            0.2036,
+            0.1458,
+            0.6473,
+            0.2604
+          ],
+          "face": [
+            0.533,
+            0.233,
+            0.045
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "ascended/asc287",
+          "mood": "flustered",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.52,
+            0.117,
+            0.45,
+            0.1839
+          ],
+          "face": [
+            0.695,
+            0.194,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sshield/ssh169",
+          "mood": "neutral",
+          "rarity": "holo_rare",
+          "video": [
+            0.2867,
+            0.1458,
+            0.4839,
+            0.1979
+          ],
+          "face": [
+            0.529,
+            0.228,
+            0.045
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "bstars/brs145",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.1254,
+            0.1628,
+            0.4839,
+            0.1979
+          ],
+          "face": [
+            0.352,
+            0.278,
+            0.083
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "silvertempest/ste238",
+          "mood": "serious",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.4,
+            0.26,
+            0.5,
+            0.2679
+          ],
+          "face": [
+            0.637,
+            0.41,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "bstars/brs140",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.5,
+            0.27,
+            0.41,
+            0.2196
+          ],
+          "face": [
+            0.813,
+            0.365,
+            0.0813
+          ],
+          "approved": true,
+          "quality": 3
+        }
+      ],
+      "reward": "sshield/ssh200",
+      "gifts": {
+        "loved": [
+          "sweets",
+          "species:morpeko",
+          "species:grimmsnarl"
+        ],
+        "liked": [
+          "card",
+          "plush",
+          "species:toxtricity",
+          "species:scrafty"
+        ],
+        "disliked": [
+          "junk",
+          "flowers"
+        ]
+      },
+      "deck": "dark",
+      "mons": ["morpeko", "grimmsnarl", "scrafty", "toxicroak", "liepard", "impidimp"]
+    },
+    {
+      "id": "acerola",
+      "group": "friend",
+      "region": "alola",
+      "accent": "#7A5AA8",
+      "v1": true,
+      "birthday": {
+        "month": 10,
+        "day": 4
+      },
+      "pitch": 1.35,
+      "voice": {
+        "speed": 1.15,
+        "ring": [
+          10,
+          13,
+          10,
+          9,
+          13,
+          17
+        ],
+        "moods": {
+          "intro": "happy"
+        }
+      },
+      "cards": [
+        {
+          "key": "sm3/142",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0538,
+            0.1302,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.4032,
+            0.2604,
+            0.1882
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "mevolution/meg183",
+          "mood": "happy",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.0538,
+            0.1406,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.3978,
+            0.2995,
+            0.1703
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "bstars/brs210",
+          "mood": "happy",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.0545,
+            0.1354,
+            0.8909,
+            0.3594
+          ],
+          "face": [
+            0.6545,
+            0.3385,
+            0.2
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "tcgp_a3/190",
+          "mood": "happy",
+          "rarity": "pocket_star_2",
+          "video": [
+            0.0545,
+            0.1367,
+            0.8909,
+            0.3594
+          ],
+          "face": [
+            0.5091,
+            0.293,
+            0.2
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "mevolution/meg165",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0538,
+            0.138,
+            0.8925,
+            0.3646
+          ],
+          "face": [
+            0.4839,
+            0.3255,
+            0.2061
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "ascended/asc180",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.085,
+            0.145,
+            0.83,
+            0.339
+          ],
+          "face": [
+            0.43,
+            0.254,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "bstars/brs129",
+          "mood": "thinking",
+          "rarity": "uncommon",
+          "video": [
+            0.08,
+            0.142,
+            0.733,
+            0.3
+          ],
+          "face": [
+            0.37,
+            0.28,
+            0.08
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "mevolution/meg113",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.17,
+            0.146,
+            0.5376,
+            0.2197
+          ],
+          "face": [
+            0.44,
+            0.254,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "tcgp_a3/148",
+          "mood": "happy",
+          "rarity": "pocket_diamond_2",
+          "video": [
+            0.091,
+            0.154,
+            0.545,
+            0.22
+          ],
+          "face": [
+            0.347,
+            0.282,
+            0.075
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm3/112",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.2,
+            0.13,
+            0.55,
+            0.2248
+          ],
+          "face": [
+            0.488,
+            0.264,
+            0.07
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm12/245",
+          "mood": "happy",
+          "rarity": "secret_rare",
+          "video": [
+            0.05,
+            0.162,
+            0.65,
+            0.3482
+          ],
+          "face": [
+            0.248,
+            0.314,
+            0.15
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "bstars/brs202",
+          "mood": "flustered",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.1,
+            0.122,
+            0.6,
+            0.3214
+          ],
+          "face": [
+            0.342,
+            0.194,
+            0.0813
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "bstars/brs203",
+          "mood": "happy",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.35,
+            0.272,
+            0.6,
+            0.3214
+          ],
+          "face": [
+            0.627,
+            0.4717,
+            0.0875
+          ],
+          "approved": true,
+          "quality": 4
+        }
+      ],
+      "reward": "sm3/142",
+      "gifts": {
+        "loved": [
+          "ghostly",
+          "plush",
+          "species:mimikyu",
+          "species:palossand"
+        ],
+        "liked": [
+          "sweets",
+          "card",
+          "species:gengar",
+          "species:sableye",
+          "species:drifblim"
+        ],
+        "disliked": [
+          "junk",
+          "tech"
+        ]
+      },
+      "deck": "ghost",
+      "mons": ["mimikyu", "palossand", "sableye", "dhelmise", "drifblim", "froslass", "shuppet"]
+    },
+    {
+      "id": "n",
+      "group": "friend",
+      "region": "unova",
+      "accent": "#5A8A5A",
+      "v1": true,
+      "birthday": {
+        "month": 1,
+        "day": 4
+      },
+      "pitch": 1.0,
+      "voice": {
+        "speed": 1.15,
+        "ring": [
+          7,
+          12,
+          14,
+          19,
+          21,
+          19
+        ],
+        "moods": {
+          "intro": "thinking",
+          "checkin": "thinking",
+          "stuck_generic": "thinking",
+          "netherite_shop": "serious"
+        }
+      },
+      "cards": [
+        {
+          "key": "bbolt/blk163",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.054,
+            0.134,
+            0.896,
+            0.366
+          ],
+          "face": [
+            0.654,
+            0.28,
+            0.22
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "bbolt/blk170",
+          "mood": "thinking",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.054,
+            0.137,
+            0.896,
+            0.366
+          ],
+          "face": [
+            0.376,
+            0.293,
+            0.21
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "bw3/101",
+          "mood": "thinking",
+          "rarity": "ultra_rare",
+          "video": [
+            0.1075,
+            0.165,
+            0.7796,
+            0.319
+          ],
+          "face": [
+            0.296,
+            0.29,
+            0.2
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "xy10/105a",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.0896,
+            0.16,
+            0.8244,
+            0.3372
+          ],
+          "face": [
+            0.475,
+            0.26,
+            0.18
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "ascended/asc262",
+          "mood": "neutral",
+          "rarity": "ultra_rare",
+          "video": [
+            0.054,
+            0.137,
+            0.896,
+            0.366
+          ],
+          "face": [
+            0.52,
+            0.456,
+            0.25
+          ],
+          "approved": true,
+          "quality": 1
+        },
+        {
+          "key": "bw3/92",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.3011,
+            0.1654,
+            0.509,
+            0.2083
+          ],
+          "face": [
+            0.556,
+            0.206,
+            0.055
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "ani30/30a176",
+          "mood": "thinking",
+          "rarity": "classic_collection",
+          "video": [
+            0.1,
+            0.2214,
+            0.6909,
+            0.2783
+          ],
+          "face": [
+            0.309,
+            0.332,
+            0.1
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "bw5/96",
+          "mood": "neutral",
+          "rarity": "uncommon",
+          "video": [
+            0.2151,
+            0.1628,
+            0.681,
+            0.2783
+          ],
+          "face": [
+            0.566,
+            0.279,
+            0.06
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "xy10/105",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.1036,
+            0.1654,
+            0.7109,
+            0.2865
+          ],
+          "face": [
+            0.327,
+            0.293,
+            0.065
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "bbolt/blk083",
+          "mood": "serious",
+          "rarity": "uncommon",
+          "video": [
+            0.1902,
+            0.1432,
+            0.5797,
+            0.2344
+          ],
+          "face": [
+            0.525,
+            0.241,
+            0.05
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "svp/189",
+          "mood": "happy",
+          "rarity": "promo",
+          "video": [
+            0.3835,
+            0.1016,
+            0.5735,
+            0.2344
+          ],
+          "face": [
+            0.805,
+            0.212,
+            0.06
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "jtogether/jtg189",
+          "mood": "happy",
+          "rarity": "hyper_rare",
+          "video": [
+            0.415,
+            0.11,
+            0.56,
+            0.229
+          ],
+          "face": [
+            0.783,
+            0.205,
+            0.085
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "bwp/bw100",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.17,
+            0.152,
+            0.5556,
+            0.2271
+          ],
+          "face": [
+            0.414,
+            0.247,
+            0.05
+          ],
+          "approved": true,
+          "quality": 3
+        },
+        {
+          "key": "sm12/232",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.172,
+            0.1367,
+            0.7957,
+            0.3255
+          ],
+          "face": [
+            0.595,
+            0.309,
+            0.11
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "ascended/asc286",
+          "mood": "happy",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.0717,
+            0.293,
+            0.4839,
+            0.1979
+          ],
+          "face": [
+            0.283,
+            0.403,
+            0.076
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm12/200",
+          "mood": "happy",
+          "rarity": "uncommon",
+          "video": [
+            0.2867,
+            0.1458,
+            0.4659,
+            0.1901
+          ],
+          "face": [
+            0.534,
+            0.23,
+            0.073
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "sm12/222",
+          "mood": "neutral",
+          "rarity": "ultra_rare",
+          "video": [
+            0.2,
+            0.167,
+            0.6,
+            0.3214
+          ],
+          "face": [
+            0.505,
+            0.325,
+            0.1
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "bstars/brs191",
+          "mood": "serious",
+          "rarity": "trainer_gallery",
+          "video": [
+            0.25,
+            0.132,
+            0.6,
+            0.3214
+          ],
+          "face": [
+            0.46,
+            0.262,
+            0.065
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "jtogether/jtg185",
+          "mood": "serious",
+          "rarity": "special_illustration_rare",
+          "video": [
+            0.165,
+            0.11,
+            0.6,
+            0.3214
+          ],
+          "face": [
+            0.26,
+            0.1954,
+            0.1125
+          ],
+          "approved": true,
+          "quality": 5
+        },
+        {
+          "key": "jtogether/jtg167",
+          "mood": "neutral",
+          "rarity": "illustration_rare",
+          "video": [
+            0.2,
+            0.132,
+            0.55,
+            0.2946
+          ],
+          "face": [
+            0.5,
+            0.295,
+            0.05
+          ],
+          "approved": true,
+          "quality": 4
+        },
+        {
+          "key": "jtogether/jtg175",
+          "mood": "happy",
+          "rarity": "ultra_rare",
+          "video": [
+            0.45,
+            0.132,
+            0.5,
+            0.2679
+          ],
+          "face": [
+            0.738,
+            0.212,
+            0.125
+          ],
+          "approved": true,
+          "quality": 2
+        }
+      ],
+      "reward": "bw3/101",
+      "gifts": {
+        "loved": [
+          "berries",
+          "species:zekrom",
+          "species:reshiram",
+          "species:zorua"
+        ],
+        "liked": [
+          "card",
+          "flowers",
+          "book",
+          "species:zoroark",
+          "species:klinklang"
+        ],
+        "disliked": [
+          "pokeball",
+          "tech",
+          "junk"
+        ]
+      },
+      "deck": "dragon",
+      "mons": ["zorua", "zoroark", "purrloin", "zekrom", "reshiram", "klinklang", "carracosta", "vanilluxe"]
+    }
+  ]
+}

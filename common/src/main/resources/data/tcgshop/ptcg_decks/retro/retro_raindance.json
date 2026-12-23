@@ -1,0 +1,25 @@
+{
+ "id": "retro_raindance",
+ "name": "Raindance (Base-Fossil)",
+ "format": "retro",
+ "tier": 1,
+ "weight": 2,
+ "script": "generic",
+ "source": "classic 1999 archetype",
+ "cards": [
+  "BS 63 x4",
+  "BS 42 x2",
+  "BS 2 x3",
+  "FO 10 x2",
+  "FO 2 x2",
+  "BS 88 x4",
+  "BS 91 x4",
+  "BS 71 x3",
+  "BS 76 x4",
+  "BS 77 x3",
+  "BS 81 x2",
+  "BS 90 x2",
+  "BS 93 x3",
+  "BS 102 x22"
+ ]
+}

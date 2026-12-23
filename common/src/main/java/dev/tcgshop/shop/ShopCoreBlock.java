@@ -44,7 +44,6 @@ public class ShopCoreBlock extends Block {
     public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(world, pos, state, placer, stack);
         if (!(world instanceof ServerLevel sw) || !(placer instanceof ServerPlayer player)) return;
-        ShopZones zones = ShopZones.get(sw);
         // 1.1: a core dropped by a dormant shop restores it (its owner) or is refused (anyone else); a stale link is a plain core
         switch (ShopOpenClose.tryRestore(sw, pos, player, this, stack)) {
             case RESTORED -> { return; }
@@ -67,13 +66,32 @@ public class ShopCoreBlock extends Block {
             refund(world, pos, player, stack);
             return;
         }
+        // 1.9.0: the zone itself (overlap and protected-structure checks included) is created by createZoneFor (prefab shops reuse it)
+        if (createZoneFor(sw, pos, player, tier) == null) refund(world, pos, player, stack);
+    }
+
+    /**
+     * 1.9.0: creates the shop zone of a core of that tier at core for owner (the tail of setPlacedBy, also used by the prefab
+     * shops once their building is done). The one-shop / shop-cap rules are the caller's job. Refuses (message to the owner,
+     * null) when the zone would overlap another shop or a protected structure (village card shop, TCG Tower, TCG gym,
+     * prefab build site).
+     */
+    @org.jetbrains.annotations.Nullable
+    public static ShopZones.Zone createZoneFor(ServerLevel sw, BlockPos pos, ServerPlayer player, ShopTier tier) {
+        ShopZones zones = ShopZones.get(sw);
         // 1.3 (C1): from Iron up the side is chosen (ShopSizes): the largest one that fits next to other shops, then the selector
         int size = dev.tcgshop.lategame.size.ShopSizes.placementSize(zones, pos, tier);
         if (size < 0) {
             player.displayClientMessage(Component.translatable("tcgshop.shop.overlap").withStyle(ChatFormatting.RED), false);
-            refund(world, pos, player, stack);
-            return;
+            return null;
         }
+        // 1.9.0: never over a village card shop, the TCG Tower, a TCG gym or a prefab shop being built
+        if (dev.tcgshop.world.protect.ProtectedBoxes.intersects(sw, ShopZones.boxFor(pos, size, tier.up), dev.tcgshop.world.protect.ProtectedBoxes.Kind.NPC_SHOP,
+                dev.tcgshop.world.protect.ProtectedBoxes.Kind.TOWER, dev.tcgshop.world.protect.ProtectedBoxes.Kind.GYM, dev.tcgshop.world.protect.ProtectedBoxes.Kind.PREFAB_SITE)) {
+            player.displayClientMessage(Component.translatable("tcgshop.prefab.err_protected").withStyle(ChatFormatting.RED), false);
+            return null;
+        }
+        if (!dev.tcgshop.compat.FtbChunksCompat.canEditBox(player, ShopZones.boxFor(pos, size, tier.up))) { player.displayClientMessage(Component.translatable("tcgshop.compat.ftb.claimed").withStyle(ChatFormatting.RED), false); return null; } // 2.1.0: FTB Chunks claims
         ShopZones.Zone created = new ShopZones.Zone(UUID.randomUUID(), player.getUUID(), player.getName().getString(), pos, tier.rank());
         created.size = size;
         zones.add(created);
@@ -84,9 +102,11 @@ public class ShopCoreBlock extends Block {
         dev.tcgshop.advancement.CardAdvancements.grant(player, "open_shop");
         if (tier == ShopTier.NETHERITE) dev.tcgshop.advancement.CardAdvancements.grant(player, "shop_netherite");
         dev.tcgshop.onboarding.Onboarding.onShopCreated(player);
+        dev.tcgshop.phone.FurnitureWelcome.onShopCreated(player); // 2.4.0: first shop: the Furniture Seller drops by
         ShopZones.notifyMultiShop(sw.getServer(), player.getUUID(), tier);
         ShopServer.syncZones(sw.getServer());
         dev.tcgshop.lategame.size.ShopSizes.offer(player, created, true);
+        return created;
     }
 
     /** "Upgrade instead" hint: mentions the paid direct upgrade only when EconomyConfig.directCoreUpgrade is on (else "_core"). */
@@ -191,6 +211,8 @@ public class ShopCoreBlock extends Block {
                     : CoreUpgrade.reasonText(why, z, to)).copy().withStyle(ChatFormatting.RED), false);
             return ItemInteractionResult.FAIL;
         }
+        // 2.2.0: the first Netherite shop lets counterfeiters in: warn and wait for a second click (10 s) before using the core
+        if (!CoreUpgrade.confirmNetheriteCore(sp, z, to)) return ItemInteractionResult.SUCCESS;
         if (!sp.isCreative()) {
             stack.shrink(1);
             sp.getInventory().placeItemBackInInventory(new ItemStack(asItem()));

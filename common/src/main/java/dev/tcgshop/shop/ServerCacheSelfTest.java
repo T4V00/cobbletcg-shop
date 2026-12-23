@@ -41,9 +41,35 @@ public final class ServerCacheSelfTest {
         int words = digits();
         int orders = orders();
         check(dev.tcgshop.entity.CardPools.matchesFreshScan(), "the NPC card / pack pools differ from a fresh registry scan");
+        tickCopies();
         String world = inWorld(w, near.offset(0, 95, 0));
         return states + " memoized states, " + words + " seat words, " + orders + " order checks, card pools ("
-                + dev.tcgshop.entity.CardPools.cards().size() + " cards) ok, " + world;
+                + dev.tcgshop.entity.CardPools.cards().size() + " cards) ok, machine tick copies ok, " + world;
+    }
+
+    /**
+     * 1.5.0: the repeller / robot server ticks walk a copy kept until their set changes: it must equal a fresh copy before,
+     * after tracking a (level-less, so the ticks skip it) machine and after untracking it again.
+     */
+    private static void tickCopies() {
+        check(PokemonRepeller.tickCopyMatches(), "the repeller tick copy differs from the tracked set");
+        PokemonRepellerBlock.RepellerEntity r = new PokemonRepellerBlock.RepellerEntity(BlockPos.ZERO, PokemonRepeller.BLOCK.defaultBlockState());
+        PokemonRepeller.track(r);
+        try {
+            check(PokemonRepeller.tickCopyMatches(), "the repeller tick copy missed a tracked machine");
+        } finally {
+            PokemonRepeller.untrack(r);
+        }
+        check(PokemonRepeller.tickCopyMatches(), "the repeller tick copy kept an untracked machine");
+        check(CleaningRobot.tickCopyMatches(), "the robot tick copy differs from the tracked set");
+        CleaningRobotBlock.RobotEntity b = new CleaningRobotBlock.RobotEntity(BlockPos.ZERO, CleaningRobot.BLOCK.defaultBlockState());
+        CleaningRobot.track(b, false);
+        try {
+            check(CleaningRobot.tickCopyMatches(), "the robot tick copy missed a tracked machine");
+        } finally {
+            CleaningRobot.untrack(b, false);
+        }
+        check(CleaningRobot.tickCopyMatches(), "the robot tick copy kept an untracked machine");
     }
 
     private static int decorMemo() {

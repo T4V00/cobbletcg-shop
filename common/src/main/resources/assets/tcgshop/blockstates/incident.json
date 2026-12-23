@@ -135,6 +135,23 @@
         "model": "tcgshop:block/incident_package",
         "y": 270
       }
+    ],
+    "kind=graffiti": [
+      {
+        "model": "tcgshop:block/incident_graffiti"
+      },
+      {
+        "model": "tcgshop:block/incident_graffiti",
+        "y": 90
+      },
+      {
+        "model": "tcgshop:block/incident_graffiti",
+        "y": 180
+      },
+      {
+        "model": "tcgshop:block/incident_graffiti",
+        "y": 270
+      }
     ]
   }
 }

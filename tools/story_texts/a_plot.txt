@@ -1,0 +1,139 @@
+# key | EN || ES   (compiled into tools/lang_fragments/zz_story_260.json by tools/story_texts.py)
+@tcgshop.story.
+new.title | What's new in 2.6.0 || Novedades de la 2.6.0
+new.story.desc | A wrong number, card raffles nobody should win, Team Rocket at your door, and one man behind all of it. The story is new from the first call to the last. || Un número equivocado, rifas que nadie debería ganar, el Equipo Rocket en tu puerta y un solo hombre detrás. La historia es nueva de la primera llamada a la última.
+new.games.title | A house with five locks || Una casa con cinco cerraduras
+new.games.desc | After the story, Looker finds one more address. A hundred Pokémon are waiting there for somebody to pull a lever. || Después de la historia, Handsome encuentra una dirección más. Cien Pokémon esperan ahí a que alguien baje una palanca.
+new.challenger.title | Everybody is watching || Todos están pendientes
+new.challenger.desc | Your partner, Oak, Emma, Jenny, Looker and Don notice what you do: gyms, legends, your shop, and the rest of the world. || Tu compañero, Oak, Matière, Jenny, Handsome y Don notan lo que haces: gimnasios, leyendas, tu tienda y el resto del mundo.
+new.keep.desc | No story or partner calls. Everything else in 2.6.0 works. You can turn it on later in Settings. || Sin llamadas de la historia ni de compañeros. Todo lo demás de la 2.6.0 funciona. Puedes activarla luego en Ajustes.
+act.1 | Act I · Empty Houses || Acto I · Casas vacías
+act.2 | Act II · A Lucky Day || Acto II · Un día de suerte
+act.3 | Act III · Full Warehouses || Acto III · Almacenes llenos
+act.4 | Act IV · Not for Sale || Acto IV · No está en venta
+act.5 | Final act · Two Matches || Acto final · Dos combates
+act.6 | Epilogue · Who Wants to Go Home || Epílogo · ¿Quién quiere volver?
+ch.1 | I · A Shop Like Any Other || I · Una tienda cualquiera
+ch.1.desc | You heard something you were not meant to hear. Open a shop, keep the phone on, and tell somebody on that list. || Escuchaste algo que no era para ti. Abre una tienda, deja el teléfono encendido y avísale a alguien de esa lista.
+ch.2 | I · Food Left Out || I · La comida servida
+ch.2.desc | Pokémon vanish from houses where nothing else is touched. People tell a shopkeeper things. Listen to them. || Desaparecen Pokémon de casas donde no tocan nada más. A quien atiende una tienda la gente le cuenta cosas. Escúchala.
+ch.3 | II · Anybody's Voice || II · La voz de cualquiera
+ch.3.desc | Somebody wants his telephone number back. Beat your first TCG gym leader: they hear what goes on around the tables. || Alguien quiere recuperar su número. Vence a tu primer líder de gimnasio TCG: ellos oyen lo que pasa en las mesas.
+ch.4 | II · The Winning Ticket || II · El boleto ganador
+ch.4.desc | Everyone who was robbed had been lucky first. Win TCG badges and collect what each leader knows. || Todos los robados habían tenido suerte antes. Gana medallas TCG y reúne lo que sabe cada líder.
+ch.5 | III · Full to the Roof || III · Hasta el techo
+ch.5.desc | The shelves are empty and his warehouses are not. More leaders, more pieces, and a van that never comes back empty. || Los estantes están vacíos y sus almacenes no. Más líderes, más piezas y una camioneta que nunca vuelve vacía.
+ch.6 | IV · Fifteen Signatures || IV · Quince firmas
+ch.6.desc | Jenny needs the word of all fifteen TCG gym leaders to get through his door. He is about to announce something big. || Jenny necesita la palabra de los quince líderes de gimnasio TCG para entrar en su casa. Él está por anunciar algo grande.
+don.don_noticed | You rang one of them. I see. 300,000 for that telephone number, and I forget that you did. D.C. || Llamaste a uno. Ya veo. 300.000 por ese número de teléfono, y olvido que lo hiciste. D.C.
+don.don_league | I sponsored that League. The programme had somebody else's name on the last page. D.C. || Yo patrociné esa Liga. En la última página del programa estaba el nombre de otra persona. D.C.
+don.don_late | You are now large enough that people will begin to agree with you. It is less pleasant than it sounds. D.C. || Ya eres lo bastante grande para que la gente empiece a darte la razón. Es menos agradable de lo que suena. D.C.
+don.don_heat_1 | You sold below my price again. I had people in that queue. They went home with nothing, and I still pay them. D.C. || Volviste a vender por debajo de mi precio. Yo tenía gente en esa fila. Se fue sin nada, y a mí me toca pagarle igual. D.C.
+don.don_heat_2 | I asked your supplier what you pay. He would not tell me. I have bought his building. D.C. || Le pregunté a tu proveedor cuánto le pagas. No quiso decirme. Le compré el edificio. D.C.
+don.don_heat_3 | You are the only line in my accounts I read twice. I do not enjoy it. D.C. || Eres el único renglón de mis cuentas que leo dos veces. No lo disfruto. D.C.
+don.don_piece_0 | The corner shops. I never went inside one. I am told there was a bell on the door. D.C. || Las tiendas de barrio. Nunca entré en ninguna. Me dicen que tenían una campanita en la puerta. D.C.
+don.don_piece_1 | A warehouse. You will find it has been emptied. I have others, and you do not know where. D.C. || Un almacén. Verás que está vacío. Tengo otros, y no sabes dónde. D.C.
+don.don_piece_2 | Distribution. The drivers liked you already. I should have paid attention to that. D.C. || La distribución. A los conductores ya les caías bien. Debí prestarle atención a eso. D.C.
+don.don_piece_3 | You own my arena. I have rented it back for one evening. You will want to be there. D.C. || Mi arena es tuya. La alquilé por una noche. Te va a convenir estar ahí. D.C.
+don.don_piece_4 | The newspapers. They wrote what I told them. Now you will find out how little that helps. D.C. || Los periódicos. Escribían lo que yo decía. Ahora vas a descubrir lo poco que ayuda. D.C.
+don.don_piece_5 | You have bought everything I was willing to sell. You keep mistaking that for everything. D.C. || Compraste todo lo que yo estaba dispuesto a vender. Sigues confundiendo eso con todo. D.C.
+don.don_dragon | There was only one, and you killed it. I would have kept it. I do not say that would have been kinder. D.C. || Solo había uno, y lo mataste. Yo lo habría conservado. No digo que fuera más amable. D.C.
+don.don_wither | Name a figure for the star. I know you will not. I like to see the word no written down. D.C. || Ponle un precio a la estrella. Sé que no lo harás. Me gusta ver la palabra no por escrito. D.C.
+don.don_credentials | Fifteen. I wrote that rule because I was sure of it. D.C. || Quince. Escribí esa regla porque estaba seguro. D.C.
+don.don_finale | The guests are seated. They have come to see me buy something. Do not keep them waiting. D.C. || Los invitados ya están en sus lugares. Vinieron a verme comprar algo. No los hagas esperar. D.C.
+don.don_lost | You hurried. They saw it, and so did I. Again, when you like. D.C. || Te apresuraste. Ellos lo vieron, y yo también. Otra vez, cuando gustes. D.C.
+don.don_lost_again | Better. The guests are asking who you are. I have not told them. D.C. || Mejor. Los invitados preguntan quién eres. No se lo he dicho. D.C.
+don.don_lost_battle | You beat me at cards and I took that back. Rest your team. I would like to do it properly. D.C. || Me ganaste con las cartas y ya me lo cobré. Deja descansar a tu equipo. Quiero hacerlo bien. D.C.
+don.don_after | They let me keep a pencil. Is the Dragonite eating. You need not answer. D.C. || Me dejaron tener un lápiz. ¿El Dragonite está comiendo? No hace falta que contestes. D.C.
+don.hung_up | We were cut off, or you cut us off. You have a list of names that belong to me. Tear it up, and it was a wrong number. D.C. || Se cortó, o me cortaste tú. Tienes una lista de nombres que es mía. Rómpela, y fue un número equivocado. D.C.
+oak_text.oak_nether | Your phone has just told mine it's 58 degrees where you are. Are you in an oven? Samuel Oak || Tu teléfono le acaba de decir al mío que estás a 58 grados. ¿Estás en un horno? Samuel Oak
+oak_text.oak_end | My map shows you standing in nothing at all. Is that a fault at my end? Please say it is. Samuel Oak || En mi mapa apareces en medio de la nada. ¿Es una falla de mi lado? Por favor, di que sí. Samuel Oak
+raffle.raffle_1 | LUCKY DAY RAFFLES! Shelves empty? Win a sealed booster box! Send name, address and a photo of your team. Everybody plays! || ¡RIFAS DÍA DE SUERTE! ¿Estantes vacíos? ¡Gana una caja sellada! Manda nombre, dirección y una foto de tu equipo. ¡Todos juegan!
+raffle.raffle_2 | LUCKY DAY RAFFLES! %1$s, we noticed you haven't entered! We have your address already, so that's one thing less to fill in! || ¡RIFAS DÍA DE SUERTE! ¡%1$s, notamos que no te inscribiste! Ya tenemos tu dirección, ¡así que es una cosa menos que llenar!
+raffle.raffle_3 | CONGRATULATIONS %1$s! You have WON! The prize must be collected in person. Bring the whole family! Leave the house exactly as it is! || ¡FELICIDADES, %1$s! ¡GANASTE! El premio se recoge en persona. ¡Trae a toda la familia! ¡Deja la casa tal como está!
+arena.title | The Announcement · Don Cobbledome || El anuncio · Don Cobbledome
+arena.req_dome | Finish the six chapters || Termina los seis capítulos
+arena.ready | Cards first, then Pokémon. Bring a healthy team. || Primero cartas, luego Pokémon. Lleva un equipo sano.
+arena.wait | He is talking to his guests. Try again in a few minutes. || Está hablando con sus invitados. Intenta en unos minutos.
+arena.play | Challenge Don Cobbledome || Desafiar a Don Cobbledome
+app.title_match | The Announcement || El anuncio
+title.start | The whole room turns round. Don Cobbledome looks at his guests, and sits down at the table. || Toda la sala se da vuelta. Don Cobbledome mira a sus invitados y se sienta a la mesa.
+title.half | You have beaten him at cards, in front of everyone. He does not get up to shake your hand. || Le ganaste con las cartas, delante de todos. No se levanta para darte la mano.
+title.lost | "Again, when you like." He turns back to his guests. He will play again in %s min. || "Otra vez, cuando gustes". Se vuelve hacia sus invitados. Jugará de nuevo en %s min.
+title.void | The match ended without a result. Nothing was lost. || El duelo terminó sin resultado. No se perdió nada.
+title.err.dome | He will not sit down with you yet. Finish the six chapters of the story first. || Todavía no se va a sentar contigo. Termina primero los seis capítulos de la historia.
+title.err.badges | His own rule: only somebody with all %2$s TCG badges may challenge him. You have %1$s. || Es su propia regla: solo puede desafiarlo quien tenga las %2$s medallas TCG. Tienes %1$s.
+title.err.wait | He is talking to his guests. Try again in %3$s min. || Está hablando con sus invitados. Intenta de nuevo en %3$s min.
+title.err.champion | You have already beaten him, at both. || Ya le ganaste, en las dos cosas.
+champion.broadcast | %s has beaten Don Cobbledome, at cards and in battle. His warehouses are open. || %s venció a Don Cobbledome, con las cartas y en combate. Sus almacenes están abiertos.
+settings.on_hint | Oak, Emma, Jenny, Looker, Don Cobbledome and your partner can ring you. So can Petrel. || Pueden llamarte Oak, Matière, Jenny, Handsome, Don Cobbledome y tu compañero. Petrel también.
+foe.guard.name | House guard || Vigilante de la casa
+foe.not_you | %s is waiting for somebody else. || %s espera a otra persona.
+foe.no_room | There is no room for a battle here. Go somewhere more open and challenge him again. || Aquí no hay espacio para combatir. Ve a un lugar más abierto y vuelve a desafiarlo.
+foe.err.no_pokemon | You need a Pokémon that can battle. || Necesitas un Pokémon que pueda combatir.
+foe.err.busy | You are already in a battle. || Ya estás en un combate.
+foe.err.failed | The battle could not start. Try again. || El combate no pudo empezar. Intenta de nuevo.
+foe.proton.arrive | Somebody opens a door that you had closed. Proton: "Oh. You're supposed to be out collecting your prize." || Alguien abre una puerta que habías cerrado. Protón: "Ah. Se supone que habías salido a recoger tu premio".
+foe.proton.beaten | Proton sits down on the ground. "Nobody told me you could do THAT. It's not on the sheet!" || Protón se sienta en el suelo. "Nadie me dijo que podías hacer ESO. ¡No está en la hoja!"
+foe.proton.lost | Proton: "I'd take one now, but you've made such a noise." He leaves. He will be back in a while. || Protón: "Me llevaría uno, pero hiciste demasiado ruido". Se va. Volverá dentro de un rato.
+foe.don.arrive | Don Cobbledome stands up. "That was a card game. Now we do it with something you cannot replace." || Don Cobbledome se pone de pie. "Eso fue un juego de cartas. Ahora con algo que no puedes reponer".
+foe.don.beaten | He recalls his last Pokémon and looks at the empty seats. In his pocket, a telephone keeps ringing. || Guarda a su último Pokémon y mira los asientos vacíos. En su bolsillo sigue sonando un teléfono.
+foe.don.lost | "Better," he says, and he means himself. Your card win stands: next time you start with the battle. || "Mejor", dice, y habla de él. Tu victoria con las cartas vale: la próxima vez empiezas por el combate.
+foe.guard.beaten | The guard puts his keys on the floor. "He hasn't paid us since they took him. I only stayed to feed them." || El vigilante deja las llaves en el suelo. "No nos paga desde que se lo llevaron. Me quedé solo para darles de comer".
+foe.guard.lost | "Nobody goes through. Those were the last orders I got." || "Nadie pasa. Fue la última orden que me dieron".
+gym.count | The case against Don: %1$s of %2$s leaders have told you what they know. || El caso contra Don: %1$s de %2$s líderes te contaron lo que saben.
+gym.dark | You asked who fills the chairs at my open events. A company pays them by the hour. I kept a payslip. I'd kept it out of spite, honestly. || Me preguntaste quién llena las sillas de mis torneos abiertos. Una empresa les paga por hora. Guardé un recibo. Por puro rencor, la verdad.
+gym.ice | A man offered to buy my practice deck. Then my gym. Then he asked what my Pokémon was worth. I wrote down the number plate. || Un hombre quiso comprar mi mazo de práctica. Luego el gimnasio. Luego preguntó cuánto valía mi Pokémon. Anoté la placa.
+gym.dragon | One of my students won a raffle. When she came home, her Dragonair was gone. I have the ticket. She doesn't want to look at it any more. || Una alumna ganó una rifa. Cuando volvió a casa, su Dragonair ya no estaba. Tengo el boleto. Ella ya no quiere verlo.
+gym.psychic | The prize box from that raffle had a delivery label under the label. I peeled it. Same warehouse as the scalpers. || La caja del premio de esa rifa tenía una etiqueta debajo de la etiqueta. La despegué. Es el mismo almacén de los revendedores.
+gym.water | I was asked to lend my gym's name to Lucky Day Raffles. I read the contract. The company was younger than my coffee. || Me pidieron el nombre del gimnasio para Rifas Día de Suerte. Leí el contrato. La empresa era más joven que mi café.
+gym.ghost | They come at night and pay in cash for every box in town. One of them dropped his instructions. "Leave the shelves empty, not the till." || Vienen de noche y pagan en efectivo todas las cajas del pueblo. A uno se le cayeron las instrucciones: "Vacía los estantes, no la caja".
+gym.normal | I teach children. Three of them filled in that form with a photo of their team. I've asked their parents for copies. All three were robbed. || Doy clases a niños. Tres llenaron ese formulario con una foto de su equipo. Les pedí copias a los padres. A los tres les robaron.
+gym.steel | I used to repair vans. Theirs have the seats out and air holes behind the lamps. Nobody ventilates cardboard. I took photographs. || Antes reparaba camionetas. Las de ellos no tienen asientos y llevan agujeros de aire detrás de los faros. El cartón no respira. Tomé fotos.
+gym.fairy | A family here paid to get their Pokémon back. They've let me copy the letter. It thanks them for their custom. || Una familia de aquí pagó para que le devolvieran a su Pokémon. Me dejaron copiar la carta. Les agradece su preferencia.
+gym.bug | I sort paper for fun. The raffle, the vans and the scalpers send bills to one address. It's an empty room with a letter box. || Ordeno papeles por gusto. La rifa, las camionetas y los revendedores mandan facturas a una sola dirección. Es un cuarto vacío con buzón.
+gym.flying | I travel for tournaments. In every city, the shelves emptied two days before a raffle opened. I have all my old plane tickets. || Viajo por los torneos. En cada ciudad, los estantes se vaciaron dos días antes de que abriera una rifa. Guardo todos mis boletos de avión.
+gym.fire | He invited me to dinner once. There was a glass wall and something behind it, watching me eat. I left early. I'll sign that. || Una vez me invitó a cenar. Había una pared de vidrio y algo detrás que me miraba comer. Me fui temprano. Eso lo firmo.
+gym.poison | I got the engraver. He makes the little brass plates. He thought they were for a zoo. He has a list of every name he's done. || Encontré al grabador. Hace las plaquitas de latón. Creía que eran para un zoológico. Tiene una lista de cada nombre que grabó.
+gym.electric | My cousin wired a house for him. Heating in every room, and locks on the outside. He's drawn me the floor plan from memory. || Un primo mío le hizo la instalación eléctrica de una casa. Calefacción en cada cuarto y cerraduras por fuera. Me dibujó el plano de memoria.
+gym.fighting | I'd told myself it was none of my business. Then you came in and beat me fairly. Put my name down. I saw them load a crate that cried. || Me había dicho que no era asunto mío. Luego llegaste y me ganaste limpio. Anota mi nombre. Los vi cargar una caja que lloraba.
+@tcgshop.
+contact.jenny | Officer Jenny || Agente Jenny
+contact.jenny.place | Police station || Comisaría
+contact.looker | Looker || Handsome
+contact.looker.place | Somebody else's van || Una camioneta ajena
+contact.emma.place | Outside somebody's house || Afuera de una casa
+contact.raffle | Lucky Day Raffles || Rifas Día de Suerte
+role.foe.don.manager | Collector || Coleccionista
+role.foe.proton.black_market | Team Rocket || Equipo Rocket
+role.foe.guard.guard | The last one here || El último que queda
+sanctuary.sheet.tip | It remembers the road. Hold it in the Overworld and use it. || Recuerda el camino. Úsala en el Overworld.
+sanctuary.sheet.blank | The paper shows nothing here. || Aquí el papel no muestra nada.
+sanctuary.sheet.here | The last line of the sheet: "Here. Mind the gate." || Última línea de la hoja: "Aquí. Cuidado con el portón".
+sanctuary.sheet.far | %1$s, about %2$s blocks. || Hacia el %1$s, unos %2$s bloques.
+sanctuary.dir.north | North || norte
+sanctuary.dir.south | South || sur
+sanctuary.dir.east | East || este
+sanctuary.dir.west | West || oeste
+sanctuary.plate.empty | (empty) || (vacío)
+sanctuary.wrong | Something clicks back into place. Start again. || Algo vuelve a su lugar. Empieza de nuevo.
+sanctuary.lock | A lock opens somewhere: %1$s of %2$s || Una cerradura se abre: %1$s de %2$s
+sanctuary.all_locks | The last lock opens. At the end of the hall, the gate is gone. || Se abre la última cerradura. Al fondo del pasillo ya no hay reja.
+sanctuary.released | One after another, a hundred doors open. || Una tras otra, se abren cien puertas.
+sanctuary.tune.start | Nothing happens. The button in front of them plays the tune. || No pasa nada. El botón de enfrente toca la melodía.
+sanctuary.tune.next | That was it. Listen again: %1$s of %2$s || Eso era. Escucha otra vez: %1$s de %2$s
+sanctuary.hint.0 | Don's note: "They are fed by candlelight. One candle first, then two, then three, then four. The Altaria sings when I get it wrong." || Nota de Don: "Comen a la luz de las velas. Primero una vela, luego dos, tres y cuatro. La Altaria canta cuando me equivoco".
+sanctuary.hint.1 | Don's note: "Each lamp wakes its neighbours. The Lapras sleeps only when all nine are lit. It took me an evening." || Nota de Don: "Cada lámpara despierta a sus vecinas. El Lapras solo duerme con las nueve encendidas. Me tomó una noche".
+sanctuary.hint.2 | Don's note: "I had the floor made so that nobody crosses it in a hurry. The way is written above. Nobody ever looks up." || Nota de Don: "Hice este piso para que nadie lo cruce con prisa. El camino está escrito arriba. Nadie mira nunca hacia arriba".
+sanctuary.hint.3 | Don's note: "The Gardevoir hums this before it sleeps. Press, listen, and give it back in the same order. It grows longer each time." || Nota de Don: "La Gardevoir tararea esto antes de dormir. Presiona, escucha y devuélveselo en el mismo orden. Cada vez es más largo".
+sanctuary.hint.4 | Don's note: "The last lock is a man. He was told never to leave. I have forgotten his name, so I cannot tell him to stop." || Nota de Don: "La última cerradura es un hombre. Le ordenaron no irse nunca. Olvidé su nombre, así que no puedo decirle que pare".
+@
+item.tcgshop.delivery_sheet | Looker's Delivery Sheet || Hoja de reparto de Handsome
+entity.tcgshop.story_foe | Story Trainer || Entrenador de la historia
+advancement.tcgshop.story_proton.title | Nobody Was Out || No había salido nadie
+advancement.tcgshop.story_proton.desc | Beat Proton when he comes for your Pokémon || Vence a Protón cuando venga por tus Pokémon
+advancement.tcgshop.sanctuary.title | Who Wants to Go Home? || ¿Quién quiere volver a casa?
+advancement.tcgshop.sanctuary.desc | Pull the lever in Don Cobbledome's second house || Baja la palanca en la segunda casa de Don Cobbledome
+tcgshop.story.list.magnolia | My dear, people ring me every week to say my bank is closing. Let him ring. I'll put him on to the neighbour's Wooloo. || Todas las semanas me llaman para decirme que cierra mi banco. Que llame. Le paso al Wooloo del vecino.
+tcgshop.story.list.elesa | I had a call. Lovely voice, a shoot on a ferry, midnight, no crew. I said the light would be terrible. That's the only reason I said no. || Me llamaron. Voz preciosa, una sesión en un ferri, a medianoche, sin equipo. Dije que la luz iba a ser horrible. Solo por eso dije que no.
+tcgshop.story.list.grusha | Someone rang to say my doctor had new results. My doctor has retired. I let him talk for a minute, to see how much he knew. Too much. || Llamó alguien a decir que mi médico tenía resultados nuevos. Mi médico ya se jubiló. Lo dejé hablar un minuto para ver cuánto sabía. Demasiado.

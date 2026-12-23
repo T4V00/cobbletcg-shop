@@ -119,6 +119,13 @@ public final class ActorEffect implements EventEffect {
     final double leaveChance;
     final int leaveEvery;
     final String leaveKey, reviewTag;
+    // 2.0.0 (Phase 6): hidden until a player comes close, shiny look, and a real trainer battle as the "battle" resolve
+    final boolean hidden, shiny;
+    final int revealRadius;
+    @Nullable final Trainer trainer;
+
+    /** 2.0.0: "trainer": {"name": lang key, "team": ["kecleon level=+2 ...", ...], "skill": 0..5, "advancement": path}. */
+    public record Trainer(String name, List<String> team, int skill, String advancement) {}
 
     public ActorEffect(JsonObject o, String defId) {
         this.defId = defId;
@@ -203,6 +210,59 @@ public final class ActorEffect implements EventEffect {
         leaveKey = lc == null ? "ev_noise" : EventDef.str(lc, "reviewKey", "ev_noise");
         reviewTag = EventDef.str(o, "reviewTag", "");
         if (theft && behaviour != Behaviour.GOTO_DISPLAY) throw new IllegalArgumentException("actor.theft requires behaviour goto_display");
+        hidden = EventDef.bool(o, "hidden", false); // 2.0.0
+        revealRadius = Math.max(1, Math.min(16, EventDef.integer(o, "revealRadius", 5)));
+        shiny = EventDef.bool(o, "shiny", false);
+        if (o.has("trainer")) {
+            JsonObject t = o.getAsJsonObject("trainer");
+            List<String> team = strings(t, "team");
+            if (team.isEmpty() || team.size() > 6) throw new IllegalArgumentException("actor.trainer.team needs 1..6 specs");
+            trainer = new Trainer(EventDef.str(t, "name", ""), List.copyOf(team), Math.max(0, Math.min(5, EventDef.integer(t, "skill", 3))),
+                    EventDef.str(t, "advancement", ""));
+            if (!resolve.contains("battle")) throw new IllegalArgumentException("actor.trainer requires \"battle\" in resolve");
+        } else trainer = null;
+    }
+
+    /**
+     * 2.0.0: trainer team specs with relative levels. In each spec the token {@code level=+N} / {@code level=-N} becomes the
+     * player's best party level plus / minus N, {@code level=N} stays absolute, a spec without a level gets the best level;
+     * all clamped to 1..100, and {@code uncatchable=yes} is added when missing. Pure (selftest).
+     */
+    public static List<String> resolveTeam(List<String> specs, int bestLevel) {
+        List<String> out = new ArrayList<>();
+        int best = Math.max(1, Math.min(100, bestLevel));
+        for (String raw : specs) {
+            if (raw == null || raw.isBlank()) continue;
+            String s = raw.trim();
+            int bar = s.indexOf('|');
+            String props = bar < 0 ? s : s.substring(0, bar), suffix = bar < 0 ? "" : s.substring(bar);
+            StringBuilder b = new StringBuilder();
+            boolean hasLevel = false, hasUncatchable = false;
+            for (String tok : props.trim().split("\\s+")) {
+                if (tok.isEmpty()) continue;
+                if (tok.startsWith("level=")) {
+                    String v = tok.substring(6);
+                    int lv;
+                    try {
+                        lv = v.startsWith("+") ? best + Integer.parseInt(v.substring(1)) : v.startsWith("-") ? best - Integer.parseInt(v.substring(1)) : Integer.parseInt(v);
+                    } catch (NumberFormatException e) {
+                        lv = best;
+                    }
+                    tok = "level=" + Math.max(1, Math.min(100, lv));
+                    hasLevel = true;
+                } else if (tok.startsWith("uncatchable=")) hasUncatchable = true;
+                if (b.length() > 0) b.append(' ');
+                b.append(tok);
+            }
+            if (b.length() == 0) continue;
+            if (!hasLevel) {
+                int sp = b.indexOf(" ");
+                b.insert(sp < 0 ? b.length() : sp, " level=" + best);
+            }
+            if (!hasUncatchable) b.append(" uncatchable=yes");
+            out.add(b + suffix);
+        }
+        return out;
     }
 
     private static List<String> strings(JsonObject o, String k) {
@@ -328,10 +388,12 @@ public final class ActorEffect implements EventEffect {
                     a.putDouble("tz", ts.z);
                 }
             }
+            if (shiny) makeShiny(e); // 2.0.0
+            if (hidden) { e.setInvisible(true); a.putBoolean("hid", true); }
             if (!ActorModule.spawn(w, e, ctx.instance.uid, ctx.index, stays())) continue;
             list.add(a);
-            w.sendParticles(ParticleTypes.CLOUD, spot.x, spot.y + 0.5, spot.z, 10, 0.3, 0.3, 0.3, 0.02);
-            if (cry) CobblemonActors.cry(e);
+            if (!hidden) w.sendParticles(ParticleTypes.CLOUD, spot.x, spot.y + 0.5, spot.z, 10, 0.3, 0.3, 0.3, 0.02);
+            if (cry && !hidden) CobblemonActors.cry(e);
         }
         d.put("a", list);
         if (list.isEmpty()) { d.putBoolean("asap", true); return; }
@@ -439,7 +501,10 @@ public final class ActorEffect implements EventEffect {
             }
             a.putInt("ms", 0);
             any = true;
-            if (ActorModule.inBattle(id)) continue;
+            // 2.0.0: "tb" = in a trainer battle (cleared if the battle is gone, e.g. after a restart)
+            if (a.getBoolean("tb") && !(a.hasUUID("tbp") && dev.tcgshop.compat.TrainerBattle.active(a.getUUID("tbp")))) a.remove("tb");
+            if (ActorModule.inBattle(id) || a.getBoolean("tb")) continue;
+            if (a.getBoolean("hid")) reveal(w, d, a, e); // 2.0.0: hidden until a player is within revealRadius
             // leash: if it has wandered far from the shop, it counts as gone (never brought back or replaced)
             if (!z.box().inflate(ActorConfig.INSTANCE.leashBlocks).contains(e.position())) {
                 a.putString("g", "lost");
@@ -748,6 +813,9 @@ public final class ActorEffect implements EventEffect {
         MutableComponent name = speciesName(d);
         boolean negativeFix = fixWays();
         // battle (sneaking), only if the event allows it
+        if (a.getBoolean("tb")) return false; // 2.0.0: in a trainer battle
+        if (p.isShiftKeyDown() && resolve.contains("battle") && ActorConfig.INSTANCE.allowBattles && trainer != null)
+            return startTrainerBattle(w, inst, d, a, e, p, now); // 2.0.0
         if (p.isShiftKeyDown() && resolve.contains("battle") && ActorConfig.INSTANCE.allowBattles) {
             if (ActorModule.inBattle(e.getUUID())) return false;
             if (ActorModule.startBattle(w, e, p)) {
@@ -818,6 +886,113 @@ public final class ActorEffect implements EventEffect {
         if (pet) { if (k++ > 0) ways.append(" · "); ways.append(Component.translatable("tcgshop.actor.way.pet")); }
         if (k > 0) p.displayClientMessage(Component.translatable("tcgshop.actor.hint", name, ways).withStyle(ChatFormatting.GRAY), true);
         return negativeFix || k > 0;
+    }
+
+    // ------------------------------------------------------------------ 2.0.0 (Phase 6): hidden, shiny and trainer actors
+
+    private static boolean shinyWarned;
+
+    /** Shiny look (Pokemon.setShiny by reflection; Cobblemon 1.7.3 and 1.8.x). Fails soft: warned once, stays normal. */
+    static void makeShiny(Entity e) {
+        try {
+            Object pk = CobblemonActors.pokemonOf(e);
+            if (pk == null) return;
+            pk.getClass().getMethod("setShiny", boolean.class).invoke(pk, true);
+            try { pk.getClass().getMethod("updateAspects").invoke(pk); } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            if (!shinyWarned) {
+                shinyWarned = true;
+                dev.tcgshop.TcgShop.LOGGER.warn("[events] shiny event Pokémon unavailable: {}", t.toString());
+            }
+        }
+    }
+
+    /** A hidden actor shows itself when a (non-spectator) player is within revealRadius. */
+    private void reveal(ServerLevel w, CompoundTag d, CompoundTag a, Entity e) {
+        net.minecraft.world.entity.player.Player near = w.getNearestPlayer(e.getX(), e.getY(), e.getZ(), revealRadius, true);
+        if (near == null) return;
+        e.setInvisible(false);
+        a.remove("hid");
+        w.sendParticles(ParticleTypes.CLOUD, e.getX(), e.getY() + 0.5, e.getZ(), 14, 0.4, 0.4, 0.4, 0.03);
+        w.playSound(null, e.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.NEUTRAL, 0.8f, 1.2f);
+        if (cry) CobblemonActors.cry(e);
+        near.displayClientMessage(Component.translatable("tcgshop.visitor.revealed", speciesName(d)).withStyle(ChatFormatting.GOLD), true);
+    }
+
+    /** The trainer's display name: its lang key on the server (English), else the first team species. */
+    private String trainerName() {
+        String fb = trainer == null || trainer.team().isEmpty() ? "Trainer" : dev.tcgshop.compat.TrainerBattle.parseSpec(trainer.team().get(0)).species();
+        if (!fb.isEmpty()) fb = Character.toUpperCase(fb.charAt(0)) + fb.substring(1);
+        String key = trainer == null ? "" : trainer.name();
+        return key.isEmpty() ? fb : net.minecraft.locale.Language.getInstance().getOrDefault(key, fb);
+    }
+
+    /** Sneak + right click on a trainer actor: a real trainer battle (compat.TrainerBattle) with the relative-level team. */
+    private boolean startTrainerBattle(ServerLevel w, EventInstance inst, CompoundTag d, CompoundTag a, Entity e, ServerPlayer p, long now) {
+        if (now < a.getLong("trt")) {
+            p.displayClientMessage(Component.translatable("tcgshop.visitor.trainer_retry", (a.getLong("trt") - now + 19) / 20).withStyle(ChatFormatting.GRAY), true);
+            return true;
+        }
+        if (!dev.tcgshop.compat.TrainerBattle.available()) {
+            p.displayClientMessage(Component.translatable("tcgshop.actor.battle_cant").withStyle(ChatFormatting.GRAY), true);
+            return true;
+        }
+        EventDef def = EventRegistry.get(inst.defId);
+        int idx = def == null ? -1 : def.effectsFor(inst.variant).indexOf(this);
+        if (idx < 0) return false;
+        List<String> team = resolveTeam(trainer.team(), dev.tcgshop.compat.TrainerBattle.bestPartyLevel(p));
+        long uid = inst.uid;
+        UUID eid = e.getUUID();
+        net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim = w.dimension();
+        String err = dev.tcgshop.compat.TrainerBattle.start(p, e, trainerName(), team, trainer.skill(),
+                (server, player, r, reason) -> trainerOver(server, dim, uid, idx, eid, player, r == dev.tcgshop.compat.TrainerBattle.Result.WIN));
+        if (err == null) {
+            a.putBoolean("tb", true);
+            a.putUUID("tbp", p.getUUID());
+            if (a.getBoolean("hid")) { e.setInvisible(false); a.remove("hid"); }
+            ActorModule.hold(e, w);
+            p.displayClientMessage(Component.translatable("tcgshop.actor.battle_start", speciesName(d)).withStyle(ChatFormatting.GOLD), true);
+            return true;
+        }
+        String key = switch (err) {
+            case dev.tcgshop.compat.TrainerBattle.ERR_NO_POKEMON -> "tcgshop.trainer_battle.no_pokemon";
+            case dev.tcgshop.compat.TrainerBattle.ERR_BUSY -> "tcgshop.trainer_battle.busy";
+            default -> "tcgshop.trainer_battle.failed";
+        };
+        p.displayClientMessage(Component.translatable(key).withStyle(ChatFormatting.RED), true);
+        return true;
+    }
+
+    /** Trainer battle over (TrainerBattle.End, server thread). WIN: the actor leaves and the tick resolves the event. LOSS: retry in 30 s. */
+    private void trainerOver(net.minecraft.server.MinecraftServer server, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,
+                             long uid, int idx, UUID eid, UUID player, boolean won) {
+        EventInstance inst = EventManager.instance(uid);
+        ServerLevel w = server.getLevel(dim);
+        if (inst == null || w == null || !inst.data.contains("e" + idx)) return;
+        CompoundTag d = inst.data.getCompound("e" + idx);
+        ListTag list = d.getList("a", Tag.TAG_COMPOUND);
+        CompoundTag a = null;
+        for (int i = 0; i < list.size(); i++) if (list.getCompound(i).hasUUID("u") && list.getCompound(i).getUUID("u").equals(eid)) a = list.getCompound(i);
+        if (a == null) return;
+        a.remove("tb");
+        Entity e = w.getEntity(eid);
+        ServerPlayer p = server.getPlayerList().getPlayer(player);
+        if (won && a.getString("g").isEmpty()) {
+            a.putString("g", "battle");
+            pend(d, "battle");
+            if (e != null && !e.isRemoved()) ActorModule.vanish(w, e);
+            else ActorModule.forget(w, eid);
+            if (p != null) {
+                p.displayClientMessage(Component.translatable("tcgshop.actor.battle_won", speciesName(d)).withStyle(ChatFormatting.GREEN), false);
+                if (trainer != null && !trainer.advancement().isEmpty()) dev.tcgshop.advancement.CardAdvancements.grant(p, trainer.advancement());
+            }
+        } else if (!won) {
+            a.putLong("trt", w.getGameTime() + 600);
+            if (e != null && !e.isRemoved() && stays()) ActorModule.hold(e, w);
+            else if (e != null) ActorModule.release(e);
+            if (p != null) p.displayClientMessage(Component.translatable("tcgshop.visitor.trainer_lost", speciesName(d)).withStyle(ChatFormatting.GRAY), false);
+        }
+        dev.tcgshop.shop.ShopZones.get(w).setDirty();
     }
 
     /** Battle over (called by ActorModule): won = the Pokémon fainted. */

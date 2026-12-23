@@ -49,8 +49,23 @@ public final class PhoneNotices {
         push(kind, title, body, icon, -1);
     }
 
+    /**
+     * 2.0.0: a notice of a category (messages|shop|social|events|system), hidden when the player turned that category
+     * off in Settings -> Notifications. Errors always show (they answer something the player just did).
+     */
+    public static void push(Kind kind, Component title, Component body, ItemStack icon, String category) {
+        if (kind != Kind.ERROR && !dev.tcgshop.client.phone.home.PhoneClientConfig.notify(category == null ? "system" : category)) return;
+        show(kind, title, body, icon, -1);
+    }
+
     /** Same, linked to a phone message: clicking the notice opens it in the Messages app. */
     public static void push(Kind kind, Component title, Component body, ItemStack icon, long link) {
+        // 2.0.0: message notices are the "messages" category, the rest "system"
+        if (kind != Kind.ERROR && !dev.tcgshop.client.phone.home.PhoneClientConfig.notify(link >= 0 ? "messages" : "system")) return;
+        show(kind, title, body, icon, link);
+    }
+
+    private static void show(Kind kind, Component title, Component body, ItemStack icon, long link) {
         current = new Notice(kind, title, body, icon == null ? ItemStack.EMPTY : icon, now(), kind == Kind.ERROR ? 5.0 : link >= 0 ? 5.0 : 3.8, link);
         // 1.1: a short sound per notice (purchase done / info; errors keep the server's "no" sound)
         Minecraft mc = Minecraft.getInstance();
@@ -133,5 +148,6 @@ public final class PhoneNotices {
         ctx.flush();
         m.popPose();
         rect = new int[]{x, Math.max(yy, y - 2), w, h - Math.max(0, Math.max(yy, y - 2) - yy)};
+        dev.tcgshop.client.gamepad.Hotspots.add(ctx, rect[0], rect[1], rect[2], rect[3]); // 2.3.0: controller hotspot (tap = close)
     }
 }

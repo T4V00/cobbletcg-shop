@@ -183,6 +183,9 @@ public final class TrashLoot {
 
     private static List<Item> packs;
 
+    /** 2.6.0: a sealed pack of ours. */
+    public static boolean isPack(ItemStack s) { return !s.isEmpty() && packs().contains(s.getItem()); }
+
     private static synchronized List<Item> packs() {
         if (packs == null) {
             List<Item> out = new ArrayList<>();

@@ -1,0 +1,139 @@
+# ARVEN. 2.6.1: every call stands alone; what he tells comes from the games.
+
+=== don | Something's Burning || Se me quema
+[if !known] {flustered} Hello? If you're selling something, I'm broke, and my onions are burning. Who's this? || ¿Bueno? Si vendes algo, no tengo dinero, y se me queman las cebollas. ¿Quién habla?
+[if known] {smile} Hey, buddy! Hang on, let me turn the stove down. Okay! What's going on? || ¡Hola! Espera, deja le bajo a la estufa. ¡Listo! ¿Qué pasa?
+- Don Cobbledome wants to ruin you. I've got a list with your name. || Don Cobbledome te quiere arruinar. Tengo una lista con tu nombre. => {flustered} Me? I've got a backpack and a pan! What's he going to take, the pan? || ¿A mí? ¡Tengo una mochila y un sartén! ¿Qué me va a quitar, el sartén?
+- Turn off the stove. This is serious. || Apaga la estufa. Esto es serio. => {serious} ...Okay. It's off. You're scaring me a little. || ...Ya. La apagué. Me estás asustando un poco.
+{thinking} Wait, Cobbledome? He wrote to me about my mom and dad's old lab. He wanted to know if I had a key. || Espera, ¿Cobbledome? Me escribió por el viejo laboratorio de mi familia. Quería saber si yo tenía llave.
+{serious} He said he was "sorry for my situation". I'd been living alone for years. I hung up on him. || Dijo que "lamentaba mi situación". Yo llevaba años viviendo solo. Le colgué.
+- He's stealing Pokémon. || Está robando Pokémon. => {serious} Like Mabosstiff? No. No way. I nearly lost him once already. || ¿Como a Mabosstiff? No. Ni loco. Ya casi lo pierdo una vez.
+- Good for you. || Hiciste bien. => {neutral} Yeah. I ate a whole tortilla afterward, I was so mad. || Sí. Después me comí una tortilla entera del coraje.
+{smile} Listen, whatever you're going to do about him, you're going to need to eat. I'm good at that part. Call me. || Oye, hagas lo que hagas con ese tipo, vas a tener que comer. De eso me encargo yo. Llámame.
+
+=== arc1 | Mabosstiff || Mabosstiff
+{neutral} Mabosstiff's asleep on my foot. I can't feel it any more, and I'm not moving. || Mabosstiff está dormido encima de mi pie. Ya no lo siento, y no me pienso mover.
+- Just wake him up. || Despiértalo y ya. => {serious} No. Not ever. Let me tell you why. || No. Jamás. Te cuento por qué.
+- He sounds spoiled. || Suena consentido. => {smile} He's the most spoiled dog in Paldea. He's earned it. || Es el perro más consentido de Paldea. Se lo ganó.
+{serious} He got hurt really badly, down in Area Zero. He could barely open his eyes. Doctors, Pokémon Centers, nobody could fix it. || Se lastimó muy feo allá abajo, en el Área Cero. Casi no abría los ojos. Doctores, Centros Pokémon, nadie pudo curarlo.
+{neutral} I read in an old book about some herbs that heal anything. Everyone said that it was a fairy tale. || En un libro viejo leí de unas hierbas que lo curan todo. Todos decían que era un cuento.
+{thinking} I'm terrible at battling, so I asked a friend for help. We went after giant Pokémon for five handfuls of leaves. || Soy malísimo peleando, así que le pedí ayuda a alguien. Nos enfrentamos a Pokémon gigantes por cinco puños de hojas.
+{happy} I put them in a sandwich. He ate it, and he stood up and barked. So, no. I'm not moving my foot. || Las puse en un sándwich. Se lo comió, se paró y ladró. Así que no. No voy a mover el pie.
+
+=== arc2 | How I Learned to Cook || Cómo aprendí a cocinar
+{neutral} People always ask who taught me to cook. They picture a grandma. || Siempre me preguntan quién me enseñó a cocinar. Se imaginan a una abuelita.
+- Who was it? || ¿Quién fue? => {thinking} Nobody. A box of crackers ran out. || Nadie. Se acabó una caja de galletas.
+- Your parents? || ¿Tus papás? => {neutral} Ha. No. They were working. || Ja. No. Estaban trabajando.
+{neutral} I was little, and the lighthouse is a long way from any shop. There was bread and a tomato. I got up on a stool. || Era chico y el faro queda lejos de cualquier tienda. Había pan y un tomate. Me subí a un banquito.
+{thinking} I made two sandwiches. One for me, and one for when my family got home. I put a plate on top so it'd stay fresh. || Hice dos sándwiches. Uno para mí y otro para cuando llegara mi familia. Le puse un plato encima para que no se secara.
+{neutral} In the morning it was still there. So Maschiff and I had it for breakfast. || En la mañana seguía ahí. Así que me lo desayuné con Maschiff.
+{smile} But I made two the next day as well. I still do it, I always make an extra one. Somebody always turns up hungry. || Pero al otro día volví a hacer dos. Todavía lo hago, siempre preparo uno de más. Siempre llega alguien con hambre.
+
+=== arc3 | The Worst Battler || El peor entrenador
+{flustered} I lost a battle today. To a Hoppip. || Hoy perdí un combate. Contra un Hoppip.
+- How?! || ¡¿Cómo?! => {flustered} It floated. We couldn't reach it. || Flotaba. No lo alcanzábamos.
+- It happens. || A cualquiera le pasa. => {flustered} It floated away and we STILL lost! || ¡Se fue flotando y AUN ASÍ perdimos!
+{neutral} I know my Pokémon's favorite foods, and what makes them sneeze, and which one snores. Then a battle starts and my head's empty. || Sé qué le gusta comer a cada uno de mis Pokémon, qué los hace estornudar y cuál ronca. Empieza el combate y se me borra todo.
+{thinking} My friend Nemona tried to coach me. She said, "Just do what I do!" What she does is WIN. || Mi amiga Nemona me quiso enseñar. Me dijo: "¡Solo haz lo que yo hago!". Lo que ella hace es GANAR.
+{smile} Then she got hungry, and I had a stew in my bag. She went quiet for ten minutes. Nemona! Quiet! || Luego le dio hambre y yo traía un guiso en la mochila. Se quedó callada diez minutos. ¡Nemona! ¡Callada!
+{neutral} So I figure everyone's got a thing. The strong ones still have to eat. || Así que cada quien tiene lo suyo. Los fuertes también tienen que comer.
+
+=== arc4 | Being Angry || Estar enojado
+{thinking} Do you ever get mad at someone who isn't there? || ¿Alguna vez te enojas con alguien que no está?
+- All the time. || Todo el tiempo. => {neutral} It's stupid, isn't it? They can't even answer. || Qué tontería, ¿no? Ni te pueden contestar.
+- Who are you mad at? || ¿Con quién te enojas? => {serious} My parent. The professor. The genius. || Con quien me crio. O debió. El genio de la familia.
+{serious} There was a Pokémon, the big one from the lab. It got all the attention. I hated it. It was just an animal, and I hated it. || Había un Pokémon, el grande del laboratorio. Se llevaba toda la atención. Lo odiaba. No tenía la culpa de nada y yo lo odiaba.
+{thinking} Then I met it again, years later. It was starving. It put its big stupid head on my lap and ate my entire lunch. || Años después me lo volví a encontrar. Se moría de hambre. Me puso su cabezota en las piernas y se comió todo mi almuerzo.
+{neutral} It'd been left behind too. We'd both been waiting at the same door. || A él también lo habían dejado. Los dos estuvimos esperando en la misma puerta.
+{smile} I'm still mad at my family. I think that's okay. But I pack two lunches when I know I'm going to see that big idiot. || Sigo enojado con mi familia. Creo que está bien. Pero llevo dos almuerzos cuando sé que voy a ver a ese grandote.
+
+=== arc5 | The Table || La mesa
+{happy} I bought a table! || ¡Compré una mesa!
+- ...Congratulations? || ...¿Felicidades? => {happy} Thank you! You don't get it! || ¡Gracias! ¡No entiendes!
+- Is it a nice one? || ¿Está bonita? => {happy} It's wobbly and it's ugly! It's perfect! || ¡Está coja y está fea! ¡Es perfecta!
+{neutral} I've always eaten standing up, or on the floor. There was never any point in having a table for one person. || Siempre he comido de pie o en el piso. No tenía caso una mesa para uno solo.
+{thinking} But the other night they all came over. Nemona, Penny, everyone. They were eating with the plates on their knees. || Pero la otra noche vinieron todos. Nemona, Penny, todos. Comían con el plato en las rodillas.
+{neutral} And I stood there with the spoon, and I thought, "Huh. This is what other people have." || Y yo me quedé ahí con la cuchara, y pensé: "Ah. Esto es lo que tienen los demás".
+{smile} So, a table. It's got six chairs. One's got your name on it. I mean really, I carved it. It's a bit crooked. || Así que una mesa. Tiene seis sillas. Una lleva tu nombre. De verdad, lo tallé. Quedó un poco chueco.
+
+=== m_turn | A Free Vet || Un veterinario gratis
+{serious} Someone came to the lighthouse. He had a white coat, and he said he'd heard about Mabosstiff. || Vino alguien al faro. Traía bata blanca y dijo que había oído de Mabosstiff.
+- What did he want? || ¿Qué quería? => {serious} To take him in for a "checkup". Free. Two nights. || Llevárselo a una "revisión". Gratis. Dos noches.
+- You didn't let him, did you? || No lo dejaste, ¿verdad? => {serious} He said it was a free checkup, two nights. And for a second I thought about it. || Dijo que era una revisión gratis, de dos noches. Y por un segundo lo pensé.
+{thinking} I'd have given anything for a man like that when he was sick. That's what makes me so mad. He knew that. || Cuando estaba enfermo yo habría dado lo que fuera por alguien así. Eso es lo que me enoja. Él lo sabía.
+{neutral} But I remembered your call. So I asked him how you take a dog's pulse, and he grabbed the ear. || Pero me acordé de tu llamada. Le pregunté cómo se le toma el pulso a un perro y le agarró la oreja.
+{smile} Mabosstiff growled. ONCE. I've never seen anybody run like that. I owe you dinner. I owe you, like, nine dinners. || Mabosstiff gruñó. UNA vez. Nunca vi a nadie correr así. Te debo una cena. Te debo como nueve cenas.
+
+=== m_recipe | Taste This || Prueba esto
+{happy} I've got a new sandwich! Ham, banana, a bit of chili. || ¡Tengo un sándwich nuevo! Jamón, plátano, un poco de chile.
+- Banana?! || ¡¿Plátano?! => {smile} Trust me! It's sweet, then salty, then you cry a bit! || ¡Confía en mí! Es dulce, luego salado, ¡y luego lloras tantito!
+- I'd eat that. || Yo sí me lo como. => {happy} See? THAT'S a friend. Penny said she was calling the police. || ¿Ves? ESO es amistad. Penny dijo que iba a llamar a la policía.
+{neutral} The trick's to put the bread on last and not to press it. If you press, everything slides out the back and you get sad. || El truco es poner el pan al final y no aplastarlo. Si lo aplastas, todo se sale por atrás y te pones triste.
+
+=== m_night | Midnight Snack || Antojo de medianoche
+when: night
+{neutral} You're hungry, right? Nobody calls at this hour if they're not hungry. || Tienes hambre, ¿verdad? Nadie llama a esta hora sin hambre.
+- A bit. || Un poco. => {happy} Knew it! Okay, what's in your kitchen? Don't lie. || ¡Lo sabía! A ver, ¿qué hay en tu cocina? Sin mentir.
+- I just wanted to talk. || Solo quería platicar. => {smile} We can do that too. With toast. || También se puede. Con pan tostado.
+{smile} Egg, bread, cheese, low heat, put a lid on it. Four minutes. And we talk while it's cooking. That's the best part. || Huevo, pan, queso, fuego bajo, y lo tapas. Cuatro minutos. Y mientras se hace, platicamos. Es la mejor parte.
+
+=== m_rain | Soup Weather || Clima de sopa
+when: rain
+{smile} It's raining, so I'm making soup. That's not a choice, that's the law. || Está lloviendo, así que hago sopa. No es decisión mía, es la ley.
+- What kind? || ¿De qué? => {neutral} Whatever's left. Two potatoes, half an onion, and something that's green. It was meant to be green. I checked. || De lo que haya. Dos papas, media cebolla y algo verde. Sí debía ser verde. Ya revisé.
+- Save me a bowl! || ¡Guárdame un plato! => {smile} There's always an extra bowl. That's how I cook. || Siempre hay un plato de más. Así cocino.
+{thinking} The roof here leaks into the pot. I used to hate it. Now I just add less water. || Aquí el techo gotea justo en la olla. Antes me chocaba. Ahora le pongo menos agua.
+
+=== daily
+I'm at the market arguing with a man about a tomato. / I'm winning. What are you having for lunch? || Estoy en el mercado, peleándome con un señor por un tomate. / Voy ganando. ¿Tú qué vas a comer?
+Toedscruel walked through the kitchen with muddy feet. All of his feet. He's got loads. / I've mopped three times. How are you, buddy? || Toedscruel pasó por la cocina con las patas llenas de lodo. Todas las patas. Tiene muchísimas. / Ya trapeé tres veces. ¿Cómo estás?
+Mabosstiff chased a leaf for an hour. He caught it! / He carried it home and now it lives here. What's new? || Mabosstiff persiguió una hoja durante una hora. ¡La atrapó! / La trajo a la casa y ahora vive aquí. ¿Qué cuentas?
+I got a C in history and an A in home economics. / I put both on the fridge. What did you do today? || Saqué un seis en historia y un diez en cocina. / Los pegué los dos en el refri. ¿Tú qué hiciste hoy?
+[night] Did you have dinner? A real one? Chips aren't dinner. / Okay, go on, tell me about today. || ¿Ya cenaste? ¿De verdad? Las papitas no son cena. / Bueno, ya, cuéntame de hoy.
+[shop] I dropped off a sandwich for you at the shop. It's in paper, on the counter. / If somebody ate it, tell me who. Seriously. || Te dejé un sándwich en la tienda. Está envuelto en papel, en el mostrador. / Si alguien se lo comió, dime quién. En serio.
+
+=== checkin
+Hey, buddy! My hands are full of flour, but I can talk! / What's up? || ¡Hola! Tengo las manos llenas de harina, ¡pero sí puedo hablar! / ¿Qué pasa?
+There you are! Mabosstiff barked before it even rang. He knows. / How's it going? || ¡Ahí estás! Mabosstiff ladró antes de que sonara. Él sabe. / ¿Cómo vas?
+
+=== quiz
+? Who did Arven save with the herbs? || ¿A quién salvó Arven con las hierbas?
+= Mabosstiff ; Toedscruel ; Nemona ; Koraidon
+? How did he give the herbs? || ¿Cómo le dio las hierbas?
+= In a sandwich || En un sándwich ; In a soup || En una sopa ; In a tea || En un té ; Raw || Crudas
+? Where did he live as a child? || ¿Dónde vivía de niño?
+= By a lighthouse || En un faro ; In a tower || En una torre ; On a farm || En una granja ; In Levincia || En Leudal
+? How many sandwiches does he always make? || ¿Cuántos sándwiches hace siempre?
+= One extra || Uno de más ; Only one || Solo uno ; Ten || Diez ; None || Ninguno
+? Which Pokémon beat him by floating? || ¿Qué Pokémon le ganó flotando?
+= Hoppip ; Drifloon ; Jumpluff ; Wattrel
+? What did he buy with six chairs? || ¿Qué compró con seis sillas?
+= A table || Una mesa ; A car || Un auto ; A tent || Una carpa ; A stove || Una estufa
+
+=== favours
+@ catch_type grass 3
+ask: Can you catch three Grass types? I need basil, and also somebody to tell me when it's ripe. || ¿Atrapas tres de tipo Planta? Necesito albahaca, y alguien que me diga cuándo está lista.
+done: They ate the basil. All of it. ...They said that it was ripe, though. || Se comieron la albahaca. Toda. ...Pero dicen que ya estaba lista.
+@ catch_type water 2
+ask: Two Water types, please! As FRIENDS. I'm not cooking them. Why does everyone ask? || ¡Dos de tipo Agua, por favor! De AMIGOS. No los voy a cocinar. ¿Por qué todos preguntan?
+done: They wash the dishes! I'm not joking! This is the best day of my life! || ¡Lavan los platos! ¡No es broma! ¡Es el mejor día de mi vida!
+@ battle_wins 5
+ask: Win five battles and tell me what you did. Slowly. I'm taking notes. || Gana cinco combates y me cuentas cómo le hiciste. Despacio. Voy a tomar apuntes.
+done: "Look at the other one's feet." Got it. I wrote it next to the lasagna. || "Mírale las patas al otro". Va. Lo anoté junto a la receta de la lasaña.
+@ open_packs 4
+ask: Open four packs. I'll make a snack for every Pokémon you get. || Abre cuatro sobres. Voy a preparar un bocadillo por cada Pokémon que te salga.
+done: What does a Magneton even EAT? I made it a very salty cracker. || ¿Qué COME un Magneton? Le hice una galleta muy salada.
+@ duel_wins 5
+ask: Win five card duels! In that one I can sit down, so I've got a chance. || ¡Gana cinco duelos de cartas! Ahí se puede jugar sentado, así que tengo posibilidades.
+done: I tried your moves and I won one! ONE! I'm baking a cake! || Hice tus jugadas ¡y gané uno! ¡UNO! ¡Voy a hacer un pastel!
+
+=== banter
+start: Okay! Wash your hands first! || ¡Bueno! ¡Primero lávate las manos!
+start: Low heat. Don't rush it. || Fuego bajo. Sin prisa.
+start: Mabosstiff, sit. We're thinking. || Mabosstiff, sentado. Estamos pensando.
+win: Mmm! Perfectly cooked! || ¡Mmm! ¡En su punto!
+win: Yes! Seconds for you! || ¡Eso! ¡Te toca doble porción!
+win: He wagged his tail! That means you're right! || ¡Movió la cola! ¡Eso es que está bien!
+lose: Burned the bottom. It happens. || Se quemó por abajo. Pasa.
+lose: Needs salt. We'll try again tomorrow. || Le falta sal. Mañana otra vez.
+lose: Hey, I lost to a Hoppip. You're fine. || Oye, yo perdí contra un Hoppip. No pasa nada.

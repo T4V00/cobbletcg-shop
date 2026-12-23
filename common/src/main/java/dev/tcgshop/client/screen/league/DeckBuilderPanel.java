@@ -68,8 +68,22 @@ public final class DeckBuilderPanel {
 
     private record Issue(int level, Component text) {} // 0 = ok, 1 = tip, 2 = warning, 3 = error
 
-    private static final int SURF = 0xF0171A26, SURF2 = 0xF01F2333, LINE = 0xFF2C3149;
-    private static final int DECK_SIZE = 60, MAX_COPIES = 4, UNDO_MAX = 40;
+    /** 2.2.1: phone surfaces; the day values, switched to the night palette at the start of each frame ({@link #nightFrame}). */
+    private static int SURF = 0xF0171A26, SURF2 = 0xF01F2333, LINE = 0xFF2C3149;
+
+    /** 2.2.1: night mode: this frame's surface colours (NightPalette PANEL / PANEL_ALT / BORDER; int writes only). */
+    static void nightFrame() {
+        SURF = dev.tcgshop.client.ui.NightMode.color(dev.tcgshop.client.ui.NightPalette.PANEL);
+        SURF2 = dev.tcgshop.client.ui.NightMode.color(dev.tcgshop.client.ui.NightPalette.PANEL_ALT);
+        LINE = dev.tcgshop.client.ui.NightMode.color(dev.tcgshop.client.ui.NightPalette.BORDER);
+    }
+    private static final int UNDO_MAX = 40;
+    /** 2.1.0: deck size and copies per name of the selected format (60 / 4 in paper, 20 / 2 in Pocket; set from the sync). */
+    private int deckSize = 60, maxCopies = 4;
+    /** 2.1.0: the selected format is Pocket (no Energy cards, Energy Zone picker, Pocket cards only). */
+    private boolean pocket;
+    /** 2.1.0: the Pocket deck's Energy Zone being edited (engine ZONE_KEYS, 1-3). */
+    private final List<String> zone = new ArrayList<>();
     private static final String[] CATS = {"all", "pokemon", "trainer", "energy"};
     private static final String[] SORTS = {"stage", "name", "type", "hp", "owned", "set"};
     /** Types (engine CardType) that can be filtered: Grass…Metal, Colorless, Fairy, Dragon. */
@@ -97,6 +111,8 @@ public final class DeckBuilderPanel {
 
     // pending save: the deck stays "unsaved" until the server confirms it (SAVED) or rejects it
     private @Nullable List<String> pendingSave;
+    /** 2.1.0: the Energy Zone sent with the pending Save (a zone toggled while it is in flight stays unsaved). */
+    private List<String> pendingZone = List.of();
     private @Nullable JsonObject saveSentOn; // sync present when Save was pressed (its reply will be a different one)
     private long saveSentAt;
     private String saveError = ""; // engine's reason if it rejected the last Save (cleared on edit)
@@ -131,13 +147,18 @@ public final class DeckBuilderPanel {
     private void reindex(JsonObject L) {
         if (L == indexed) return;
         indexed = L;
+        // 2.1.0: the format's deck rules; Pocket lists only Pocket cards (no Energy cards), paper lists never show them
+        pocket = dev.tcgshop.ptcg.pocket.PocketRules.isPocket(gs(L, "format"));
+        deckSize = pocket ? dev.tcgshop.ptcg.pocket.PocketRules.DECK_SIZE : 60;
+        maxCopies = pocket ? dev.tcgshop.ptcg.pocket.PocketRules.MAX_COPIES : 4;
+        if (!host.dirty()) loadZone(L);
         info.clear();
         owned.clear();
         basicEnergy.clear();
         energyByType.clear();
         searchKey.clear();
         TreeSet<String> s = new TreeSet<>();
-        if (L.has("energies")) for (JsonElement e : L.getAsJsonArray("energies")) {
+        if (!pocket && L.has("energies")) for (JsonElement e : L.getAsJsonArray("energies")) {
             JsonObject o = e.getAsJsonObject();
             String f = gs(o, "f");
             info.put(f, o);
@@ -146,6 +167,7 @@ public final class DeckBuilderPanel {
         }
         if (L.has("pool")) for (JsonElement e : L.getAsJsonArray("pool")) {
             JsonObject o = e.getAsJsonObject();
+            if ((gi(o, "pk") == 1) != pocket) continue; // 2.1.0
             String f = gs(o, "f");
             info.put(f, o);
             owned.put(f, gi(o, "count"));
@@ -158,6 +180,43 @@ public final class DeckBuilderPanel {
     }
 
     private boolean isBasicEnergy(String f) { return basicEnergy.contains(f); }
+
+    /** 2.1.0: the saved Pocket Energy Zone of the sync (cleaned). */
+    private void loadZone(JsonObject L) {
+        zone.clear();
+        List<String> z = new ArrayList<>();
+        if (L.has("pocketZone") && L.get("pocketZone").isJsonArray()) for (JsonElement e : L.getAsJsonArray("pocketZone")) z.add(e.getAsString());
+        zone.addAll(dev.tcgshop.ptcg.pocket.PocketRules.cleanZone(z));
+    }
+
+    /** 2.1.0: texts that name 60 cards / 4 copies / Energy cards have a Pocket wording (20 / 2 / Energy Zone). */
+    private static final Set<String> POCKET_TEXTS = Set.of("why.full", "why.four", "err.missing", "err.extra", "err.copies", "hint.save", "hint.split", "hint.energy");
+
+    private String dbKey(String k) {
+        return (pocket && POCKET_TEXTS.contains(k) ? "tcgshop.league.db.pocket." : "tcgshop.league.db.") + k;
+    }
+
+    /** 2.1.0: a Pocket card whose effects are not implemented yet (the engine refuses it in decks). */
+    private boolean stub(String f) { return gi(info.get(f), "stub") == 1; }
+
+    /** 2.1.0: zone key of an engine CardType ("" for Colorless and the rest). */
+    private static String zoneKey(int type) {
+        List<String> z = dev.tcgshop.ptcg.pocket.PocketRules.ZONE_TYPES;
+        return type >= 1 && type <= z.size() ? z.get(type - 1) : "";
+    }
+
+    /** Sends a deck action; 2.1.0: in Pocket the Energy Zone travels with Save / Check. */
+    private void send(String action, @Nullable List<String> deck) {
+        if (!pocket || deck == null || !(action.equals("save") || action.equals("check"))) { host.send(action, deck); return; }
+        JsonObject o = new JsonObject();
+        o.addProperty("a", action);
+        com.google.gson.JsonArray d = new com.google.gson.JsonArray(), z = new com.google.gson.JsonArray();
+        deck.forEach(d::add);
+        zone.forEach(z::add);
+        o.add("deck", d);
+        o.add("zone", z);
+        ClientPtcg.leagueAction(o);
+    }
 
     /** 1 = Pokémon, 2 = Trainer, 3 = Energy. */
     private int kind(String f) {
@@ -259,10 +318,11 @@ public final class DeckBuilderPanel {
 
     /** Whether one more copy can be added (and if not, why). */
     private @Nullable Component cantAdd(String f, Stats s) {
-        if (s.n >= DECK_SIZE) return Component.translatable("tcgshop.league.db.why.full");
+        if (s.n >= deckSize) return Component.translatable(dbKey("why.full"));
         if (isBasicEnergy(f)) return null;
+        if (pocket && stub(f)) return Component.translatable("tcgshop.league.db.pocket.stub"); // 2.1.0
         if (s.card(f) >= owned(f)) return Component.translatable("tcgshop.league.db.why.owned", owned(f));
-        if (s.nameCount(f) >= MAX_COPIES) return Component.translatable("tcgshop.league.db.why.four", name(f));
+        if (s.nameCount(f) >= maxCopies) return Component.translatable(dbKey("why.four"), name(f));
         return null;
     }
 
@@ -322,7 +382,7 @@ public final class DeckBuilderPanel {
     /** Fills the free slots with Basic Energy split by your Pokémon's types (those that have a Basic Energy). */
     private void fillEnergy() {
         Stats s = new Stats(host.deck());
-        int free = DECK_SIZE - s.n;
+        int free = deckSize - s.n;
         Map<Integer, Integer> weights = new LinkedHashMap<>();
         for (var e : s.pokemonType.entrySet()) if (energyByType.containsKey(e.getKey())) weights.put(e.getKey(), e.getValue());
         if (free <= 0 || weights.isEmpty()) { denied(); return; }
@@ -391,8 +451,12 @@ public final class DeckBuilderPanel {
         saveSentOn = null;
         if (msg.equals("SAVED")) {
             saveError = "";
+            // 2.1.0: the zone the server saved (its suggestion when none was picked), unless you changed the zone while
+            // the reply was on its way: then your zone is kept and stays unsaved
+            boolean zoneSame = !pocket || zone.equals(pendingZone);
+            if (pocket && zoneSame) loadZone(L);
             // if you edited while the reply was on its way, those changes remain unsaved
-            if (deckHash(sent) == deckHash(host.deck())) host.setDirty(false);
+            if (zoneSame && deckHash(sent) == deckHash(host.deck())) host.setDirty(false);
         } else {
             saveError = msg; // the engine rejected it: your edited list is kept and the reason is shown
         }
@@ -402,10 +466,10 @@ public final class DeckBuilderPanel {
         List<Issue> out = new ArrayList<>();
         String valid = gs(L, "valid"), msg = gs(L, "msg");
         boolean dirty = host.dirty();
-        if (s.n < DECK_SIZE) out.add(new Issue(3, Component.translatable("tcgshop.league.db.err.missing", DECK_SIZE - s.n)));
-        else if (s.n > DECK_SIZE) out.add(new Issue(3, Component.translatable("tcgshop.league.db.err.extra", s.n - DECK_SIZE)));
+        if (s.n < deckSize) out.add(new Issue(3, Component.translatable(dbKey("err.missing"), deckSize - s.n)));
+        else if (s.n > deckSize) out.add(new Issue(3, Component.translatable(dbKey("err.extra"), s.n - deckSize)));
         for (var e : s.byName.entrySet())
-            if (e.getValue() > MAX_COPIES) out.add(new Issue(3, Component.translatable("tcgshop.league.db.err.copies", e.getKey(), e.getValue())));
+            if (e.getValue() > maxCopies) out.add(new Issue(3, Component.translatable(dbKey("err.copies"), e.getKey(), e.getValue())));
         for (var e : s.byCard.entrySet()) {
             String f = e.getKey();
             if (isBasicEnergy(f)) continue;
@@ -414,13 +478,23 @@ public final class DeckBuilderPanel {
         }
         if (s.n > 0 && s.basics == 0) out.add(new Issue(3, Component.translatable("tcgshop.league.db.err.basic")));
         if (s.radiant > 1) out.add(new Issue(3, Component.translatable("tcgshop.league.db.err.radiant")));
+        if (pocket) { // 2.1.0: Pocket decks: no Energy cards, unfinished cards, Energy Zone
+            if (s.energy > 0) out.add(new Issue(3, Component.translatable("tcgshop.league.db.pocket.no_energy_cards")));
+            for (String f : s.byCard.keySet()) if (stub(f)) out.add(new Issue(3, Component.translatable("tcgshop.league.db.pocket.stub_in_deck", name(f))));
+            if (zone.isEmpty()) out.add(new Issue(1, Component.translatable("tcgshop.league.db.pocket.zone_auto")));
+            else if (s.pokemon > 0 && s.pokemonType.keySet().stream().noneMatch(t -> zone.contains(zoneKey(t))) && !s.pokemonType.keySet().stream().allMatch(t -> t == 9))
+                out.add(new Issue(2, Component.translatable("tcgshop.league.db.pocket.zone_mismatch")));
+        }
         // engine result (validateDeck): the only thing that knows about ACE SPEC, Star, Prism and banned combinations
         if (dirty && !saveError.isEmpty()) out.add(new Issue(3, Component.translatable("tcgshop.league.db.save_bad", deckErr(saveError))));
+        // 1.8.0: a pre-1.8 deck strict Standard rejects was moved to Unlimited (it is never lost): say so instead of failing silently
+        if (L.has("legacy") && L.get("legacy").getAsBoolean())
+            out.add(new Issue(2, Component.translatable("tcgshop.league.db.legacy", Component.translatable("tcgshop.ptcg.format.unlimited"))));
         if (checked) {
             if (valid.isEmpty()) out.add(new Issue(0, Component.translatable("tcgshop.league.db.engine_ok")));
             else out.add(new Issue(3, Component.translatable("tcgshop.league.db.engine_bad", deckErr(valid))));
         } else if (!dirty) {
-            if (valid.isEmpty() && s.n == DECK_SIZE) out.add(new Issue(0, Component.translatable(msg.equals("SAVED") ? "tcgshop.league.db.saved_ok" : "tcgshop.league.db.stored_ok")));
+            if (valid.isEmpty() && s.n == deckSize) out.add(new Issue(0, Component.translatable(msg.equals("SAVED") ? "tcgshop.league.db.saved_ok" : "tcgshop.league.db.stored_ok")));
             else if (!valid.isEmpty() && !valid.equals("EMPTY")) out.add(new Issue(3, Component.translatable("tcgshop.league.db.engine_bad", deckErr(valid))));
             else if (msg.startsWith("AUTO")) out.add(new Issue(0, Component.translatable("tcgshop.league.db.auto_done")));
         }
@@ -434,10 +508,11 @@ public final class DeckBuilderPanel {
             }
         }
         if (warnEvo > 2) out.add(new Issue(2, Component.translatable("tcgshop.league.db.warn.evo_more", warnEvo - 2)));
-        if (s.pokemon > 0 && s.energy == 0 && s.n >= 20) out.add(new Issue(2, Component.translatable("tcgshop.league.db.warn.no_energy")));
-        else if (s.n == DECK_SIZE && s.energy > 0 && s.energy < 8) out.add(new Issue(1, Component.translatable("tcgshop.league.db.warn.few_energy", s.energy)));
-        else if (s.n == DECK_SIZE && s.energy > 22) out.add(new Issue(1, Component.translatable("tcgshop.league.db.warn.many_energy", s.energy)));
-        if (dirty && !checked && s.n == DECK_SIZE && out.stream().noneMatch(i -> i.level == 3))
+        if (pocket) { /* 2.1.0: Energy comes from the Energy Zone: no Energy count tips */ }
+        else if (s.pokemon > 0 && s.energy == 0 && s.n >= 20) out.add(new Issue(2, Component.translatable("tcgshop.league.db.warn.no_energy")));
+        else if (s.n == deckSize && s.energy > 0 && s.energy < 8) out.add(new Issue(1, Component.translatable("tcgshop.league.db.warn.few_energy", s.energy)));
+        else if (s.n == deckSize && s.energy > 22) out.add(new Issue(1, Component.translatable("tcgshop.league.db.warn.many_energy", s.energy)));
+        if (dirty && !checked && s.n == deckSize && out.stream().noneMatch(i -> i.level == 3))
             out.add(new Issue(1, Component.translatable("tcgshop.league.db.hint_check")));
         if (dirty && saving()) out.add(new Issue(1, Component.translatable("tcgshop.league.db.saving")));
         else if (dirty) out.add(new Issue(1, Component.translatable("tcgshop.league.deck.unsaved")));
@@ -466,6 +541,7 @@ public final class DeckBuilderPanel {
      * card preview.
      */
     public void render(GuiGraphics ctx, JsonObject L, int px, int py, int pw, int ph, int mx, int my, int sx, int sy, int sw, int sh) {
+        nightFrame(); // 2.2.1: night mode surfaces for this frame
         hits.clear();
         tooltip = null;
         lastRender = System.currentTimeMillis();
@@ -478,25 +554,25 @@ public final class DeckBuilderPanel {
 
         // ---- header: live 60 counter and buttons
         int n = s.n;
-        int col = n == DECK_SIZE ? 0xFF6BE07B : n > DECK_SIZE ? 0xFFFF6B6B : 0xFFFFC233;
-        ctx.drawString(tr(), Component.literal(n + "/" + DECK_SIZE).withStyle(ChatFormatting.BOLD), px + 2, py + 3, col, true);
-        int barX = px + 4 + tr().width(n + "/" + DECK_SIZE) + 4;
-        Ui.progress(ctx, barX, py + 4, 52, 6, Math.min(1f, n / (float) DECK_SIZE), col);
+        int col = n == deckSize ? 0xFF6BE07B : n > deckSize ? 0xFFFF6B6B : 0xFFFFC233;
+        ctx.drawString(tr(), Component.literal(n + "/" + deckSize).withStyle(ChatFormatting.BOLD), px + 2, py + 3, col, true);
+        int barX = px + 4 + tr().width(n + "/" + deckSize) + 4;
+        Ui.progress(ctx, barX, py + 4, 52, 6, Math.min(1f, n / (float) deckSize), col);
         boolean errors = issues.stream().anyMatch(i -> i.level == 3);
         String[] ids = {"save", "check", "auto", "energy", "undo", "clear"};
         Component[] labels = {
                 Component.translatable("tcgshop.league.save"),
                 Component.translatable("tcgshop.league.check"),
-                Component.translatable(n > 0 && n < DECK_SIZE ? "tcgshop.league.db.autocomplete" : "tcgshop.league.auto"),
+                Component.translatable(n > 0 && n < deckSize ? "tcgshop.league.db.autocomplete" : "tcgshop.league.auto"),
                 Component.translatable("tcgshop.league.db.fill_energy"),
                 Component.literal("↶"),
                 Component.translatable("tcgshop.league.deck.clear")};
         boolean hasPool = L.has("pool") && L.getAsJsonArray("pool").size() > 0;
         boolean[] enabled = {
-                host.dirty() && n == DECK_SIZE && !errors && !saving(),
-                n == DECK_SIZE && host.dirty() && !checked,
-                hasPool && n < DECK_SIZE,
-                n < DECK_SIZE && s.pokemonType.keySet().stream().anyMatch(energyByType::containsKey),
+                host.dirty() && n == deckSize && !errors && !saving(),
+                n == deckSize && host.dirty() && !checked,
+                hasPool && n < deckSize,
+                !pocket && n < deckSize && s.pokemonType.keySet().stream().anyMatch(energyByType::containsKey), // 2.1.0: no Energy cards in Pocket
                 !undo.isEmpty(),
                 n > 0};
         int[] accents = {0xFF3C8A4A, 0xFF8A7420, 0xFF5A4AA0, 0xFF9C7A12, 0xFF4A5470, 0xFF7A2A3A};
@@ -510,7 +586,7 @@ public final class DeckBuilderPanel {
             int w = Math.max(14, Math.round(widths[i] * shrink));
             bx -= w + 3;
             Ui.button(ctx, bx, py + 1, w, 13, labels[i], mx, my, enabled[i], accents[i]);
-            if (Ui.in(mx, my, bx, py + 1, w, 13)) tip(Component.translatable("tcgshop.league.db.hint." + ids[i]), mx, my);
+            if (Ui.in(mx, my, bx, py + 1, w, 13)) tip(Component.translatable(dbKey("hint." + ids[i])), mx, my);
             if (!enabled[i]) continue;
             String id = ids[i];
             hits.add(new Hit(bx, py + 1, w, 13, (b, sh2) -> {
@@ -520,17 +596,18 @@ public final class DeckBuilderPanel {
                     case "save" -> {
                         // not marked as saved until the server replies (absorbSaveReply)
                         pendingSave = new ArrayList<>(host.deck());
+                        pendingZone = new ArrayList<>(zone);
                         saveSentOn = ClientPtcg.league;
                         saveSentAt = System.currentTimeMillis();
                         saveError = "";
-                        host.send("save", new ArrayList<>(pendingSave));
+                        send("save", new ArrayList<>(pendingSave));
                     }
                     case "check" -> {
                         checkHash = deckHash(host.deck());
                         checkSent = true;
-                        host.send("check", new ArrayList<>(host.deck()));
+                        send("check", new ArrayList<>(host.deck()));
                     }
-                    case "auto" -> { snapshot(); host.setDirty(false); host.send("auto", host.deck().size() < DECK_SIZE ? new ArrayList<>(host.deck()) : null); }
+                    case "auto" -> { snapshot(); host.setDirty(false); host.send("auto", host.deck().size() < deckSize ? new ArrayList<>(host.deck()) : null); }
                     case "energy" -> fillEnergy();
                     case "undo" -> undoLast();
                     default -> clearAll();
@@ -542,7 +619,7 @@ public final class DeckBuilderPanel {
         int colW = Math.round((pw - 6) * 0.58f), dw = pw - 6 - colW, dx = px + colW + 6;
         String[] hover = {null};
         drawPool(ctx, L, s, px, top, colW, h, mx, my, hover);
-        drawDeck(ctx, s, issues, dx, top, dw, h, mx, my, hover);
+        drawDeck(ctx, L, s, issues, dx, top, dw, h, mx, my, hover);
 
         // ---- large preview of the card under the mouse
         if (hover[0] != null) {
@@ -570,6 +647,8 @@ public final class DeckBuilderPanel {
             ctx.drawString(tr(), line3, cx + 4, cy + 21, 0xFFFFD34D, false);
             m.popPose();
         }
+        // 2.3.0: controller hotspots: every hit of this frame (what mouseClicked tests; screen coordinates)
+        for (Hit hit : hits) if (hit.w() >= 3 && hit.h() >= 3) dev.tcgshop.client.gamepad.Hotspots.add(ctx, hit.x(), hit.y(), hit.w(), hit.h());
         // the phone draws this inside its scissor: the tooltip is handed to the screen, which paints it at the end
         if (tooltip != null) deferTooltip(tooltip);
     }
@@ -638,6 +717,7 @@ public final class DeckBuilderPanel {
         String q = norm(query.trim());
         List<String> out = new ArrayList<>();
         for (String f : all) {
+            if (!info.containsKey(f)) continue; // 2.1.0: cards of the other kind (Pocket / paper) are not indexed
             if (cat != 0 && kind(f) != cat) continue;
             if (typeFilter >= 0 && type(f) != typeFilter) continue;
             if (!setFilter.isEmpty() && (isBasicEnergy(f) || !set(f).equals(setFilter))) continue;
@@ -763,7 +843,7 @@ public final class DeckBuilderPanel {
             int hy = Math.max(y0, gy), hh = Math.min(y0 + chh, gy + gh) - hy; // only the visible part is clickable
             if (hh > 0) hits.add(new Hit(x0, hy, cw, hh, (b, shift) -> {
                 if (b == 1) remove(f, shift ? 99 : 1);
-                else add(f, shift ? (energy ? 10 : MAX_COPIES) : 1);
+                else add(f, shift ? (energy ? 10 : maxCopies) : 1);
             }));
         }
         ctx.disableScissor();
@@ -833,21 +913,99 @@ public final class DeckBuilderPanel {
 
     // ------------------------------------------------------------------ right: summary, warnings and deck list
 
-    private void drawDeck(GuiGraphics ctx, Stats s, List<Issue> issues, int dx, int top, int dw, int h, int mx, int my, String[] hover) {
+    /**
+     * 1.8.0: format picker + legality badges. One chip per format: the selected one is highlighted, and a ✔ / ✖ badge says
+     * whether the saved deck (or the list you just checked) is legal there. Each format keeps its own saved deck, so
+     * switching is blocked while there are unsaved edits. Returns the y below the row.
+     */
+    private int drawFormats(GuiGraphics ctx, JsonObject L, int x, int y, int w, int mx, int my) {
+        String[] fs = dev.tcgshop.duel.League.FORMATS;
+        String selected = dev.tcgshop.duel.League.format(gs(L, "format"));
+        boolean checked = engineChecked(L) && L.has("checkedLegal");
+        Set<String> legal = new HashSet<>();
+        boolean known = (checked || !host.dirty()) && L.has(checked ? "checkedLegal" : "legal") && L.get(checked ? "checkedLegal" : "legal").isJsonArray();
+        if (known) for (JsonElement e : L.getAsJsonArray(checked ? "checkedLegal" : "legal")) legal.add(e.getAsString());
+        boolean emptyDeck = host.deck().isEmpty();
+        int gap = 2, cw = (w - gap * (fs.length - 1)) / fs.length;
+        for (int i = 0; i < fs.length; i++) {
+            String f = fs[i];
+            int cx = x + i * (cw + gap);
+            boolean sel = f.equals(selected), hov = Ui.in(mx, my, cx, y, cw, 10);
+            int base = sel ? 0xFF3A5BA0 : 0xFF262B3D;
+            Ui.rounded(ctx, cx, y, cw, 10, 3, hov && !sel ? Ui.brighten(base, 18) : base);
+            if (sel) Ui.roundedOutline(ctx, cx, y, cw, 10, 3, 0xFF8BC8FF);
+            String badge = !known || emptyDeck ? "·" : legal.contains(f) ? "✔" : "✖";
+            int bc = !known || emptyDeck ? 0xFF9AA0B8 : legal.contains(f) ? 0xFF6BE07B : 0xFFFF8A80;
+            String label = Ui.ellipsis(Component.translatable("tcgshop.ptcg.format." + f).getString(), Math.round((cw - 10) / 0.6f));
+            small(ctx, label, cx + 2, y + 2.5f, 0.6f, sel ? 0xFFFFFFFF : 0xFFC8CEE0);
+            small(ctx, badge, cx + cw - 6, y + 2.5f, 0.6f, bc);
+            if (hov) {
+                List<FormattedCharSequence> t = new ArrayList<>(tr().split(Component.translatable("tcgshop.league.db.format.hint." + f), 200));
+                String state = !known ? "tcgshop.league.db.format.unknown" : emptyDeck ? "tcgshop.league.db.format.empty"
+                        : legal.contains(f) ? "tcgshop.league.db.format.legal" : "tcgshop.league.db.format.illegal";
+                t.addAll(tr().split(Component.translatable(state).withStyle(legal.contains(f) && known && !emptyDeck ? ChatFormatting.GREEN : ChatFormatting.GRAY), 200));
+                if (sel) t.addAll(tr().split(Component.translatable("tcgshop.league.db.format.selected").withStyle(ChatFormatting.AQUA), 200));
+                else if (host.dirty()) t.addAll(tr().split(Component.translatable("tcgshop.league.db.format.dirty").withStyle(ChatFormatting.YELLOW), 200));
+                tooltip = t;
+            }
+            if (!sel && !host.dirty())
+                hits.add(new Hit(cx, y, cw, 10, (b, sh2) -> { if (b == 0) { click(); undo.clear(); host.send("format:" + f, null); } }));
+        }
+        return y + 12;
+    }
+
+    /**
+     * 2.1.0: Pocket Energy Zone picker: 8 type chips, 1-3 selected (saved with the deck). Empty = the server suggests the
+     * types the deck's attacks need when it is saved. Returns the y below the row.
+     */
+    private int drawZone(GuiGraphics ctx, int x, int y, int w, int mx, int my) {
+        List<String> keys = dev.tcgshop.ptcg.pocket.PocketRules.ZONE_TYPES;
+        int max = dev.tcgshop.ptcg.pocket.PocketRules.ZONE_MAX;
+        Component label = Component.translatable("tcgshop.league.db.pocket.zone", zone.size(), max);
+        int lw = Math.round(tr().width(label) * 0.6f) + 4;
+        small(ctx, label, x, y + 2.5f, 0.6f, zone.isEmpty() ? 0xFFFFC233 : 0xFFDDE3F0);
+        if (Ui.in(mx, my, x, y, lw, 10)) tip(Component.translatable("tcgshop.league.db.pocket.zone_hint", max), mx, my);
+        int cx0 = x + lw, step = Math.max(9, Math.min(13, (w - lw) / keys.size()));
+        for (int i = 0; i < keys.size(); i++) {
+            String k = keys.get(i);
+            int t = i + 1, cx = cx0 + i * step + step / 2, cy = y + 5, r = Math.max(3, step / 2 - 1);
+            boolean sel = zone.contains(k), hov = Ui.in(mx, my, cx - r - 1, y, r * 2 + 2, 10);
+            if (sel || hov) StylePainter.circle(ctx, cx, cy, r + 1, sel ? 0xFFFFFFFF : 0x88FFFFFF);
+            StylePainter.circle(ctx, cx, cy, r, sel ? ClientPtcg.typeColor(t) : withAlpha(ClientPtcg.typeColor(t), 0.3f));
+            String letter = ClientPtcg.typeLetter(t);
+            small(ctx, letter, cx - tr().width(letter) * 0.25f, cy - 2f, 0.5f, sel ? 0xFF10131C : 0xAAFFFFFF);
+            if (hov) tip(Component.translatable("tcgshop.league.db.type." + t), mx, my);
+            hits.add(new Hit(cx - r - 1, y, r * 2 + 2, 10, (b, sh2) -> {
+                if (b != 0) return;
+                if (zone.contains(k)) zone.remove(k);
+                else if (zone.size() >= max) { denied(); return; }
+                else {
+                    zone.add(k);
+                    zone.sort(Comparator.comparingInt(keys::indexOf)); // stable order (same zone = same list)
+                }
+                changed(dev.tcgshop.TcgSounds.CARD_SLIDE, 1.5f);
+            }));
+        }
+        return y + 12;
+    }
+
+    private void drawDeck(GuiGraphics ctx, JsonObject L, Stats s, List<Issue> issues, int dx, int top, int dw, int h, int mx, int my, String[] hover) {
         Ui.roundGradient(ctx, dx, top, dw, h, SURF2, SURF);
         Ui.outline(ctx, dx, top, dw, h, LINE);
         int x = dx + 4, w = dw - 8, y = top + 3;
+        y = drawFormats(ctx, L, x, y, w, mx, my);
+        if (pocket) y = drawZone(ctx, x, y, w, mx, my); // 2.1.0
         // Pokémon / Trainer / Energy split with a 60 bar
         small(ctx, Component.translatable("tcgshop.league.deck.split", s.pokemon, s.trainer, s.energy), x, y, 0.7f, 0xFFDDE3F0);
         y += 8;
         Ui.rounded(ctx, x, y, w, 5, 2, 0xFF0B0D13);
-        int px1 = Math.round(w * Math.min(1f, s.pokemon / (float) DECK_SIZE));
-        int px2 = Math.round(w * Math.min(1f, (s.pokemon + s.trainer) / (float) DECK_SIZE));
-        int px3 = Math.round(w * Math.min(1f, s.n / (float) DECK_SIZE));
+        int px1 = Math.round(w * Math.min(1f, s.pokemon / (float) deckSize));
+        int px2 = Math.round(w * Math.min(1f, (s.pokemon + s.trainer) / (float) deckSize));
+        int px3 = Math.round(w * Math.min(1f, s.n / (float) deckSize));
         if (px1 > 0) ctx.fill(x, y + 1, x + px1, y + 4, COL_P);
         if (px2 > px1) ctx.fill(x + px1, y + 1, x + px2, y + 4, COL_T);
         if (px3 > px2) ctx.fill(x + px2, y + 1, x + px3, y + 4, COL_E);
-        if (Ui.in(mx, my, x, y - 8, w, 13)) tip(Component.translatable("tcgshop.league.db.hint.split"), mx, my);
+        if (Ui.in(mx, my, x, y - 8, w, 13)) tip(Component.translatable(dbKey("hint.split")), mx, my);
         y += 8;
         // curve: Pokémon stages · Trainer types · Energy by type
         List<int[]> bars = new ArrayList<>(); // value, color
@@ -943,7 +1101,7 @@ public final class DeckBuilderPanel {
             int t = type(f);
             StylePainter.circle(ctx, x + 3, ry + 5, 2, t >= 0 ? ClientPtcg.typeColor(t) : kind(f) == 2 ? COL_T : 0xFFB0B0C0);
             int c = s.card(f);
-            boolean over = !isBasicEnergy(f) && (c > owned(f) || s.nameCount(f) > MAX_COPIES);
+            boolean over = !isBasicEnergy(f) && (c > owned(f) || s.nameCount(f) > maxCopies);
             small(ctx, "×" + c, x + 8, ry + 2.5f, 0.75f, over ? 0xFFFF8A80 : 0xFFFFD34D);
             int nameX = x + 22, btn = 8;
             int nameW = w - 22 - btn * 2 - 4;
@@ -955,7 +1113,7 @@ public final class DeckBuilderPanel {
             miniButton(ctx, bpx, ry + 1, btn, "+", Ui.in(mx, my, bpx, ry + 1, btn, btn), canPlus);
             if (ry >= ly && ry + rowH <= ly + lh) {
                 hits.add(new Hit(bmx, ry + 1, btn, btn, (b, shift) -> remove(f, shift ? 99 : 1)));
-                hits.add(new Hit(bpx, ry + 1, btn, btn, (b, shift) -> add(f, shift ? (isBasicEnergy(f) ? 10 : MAX_COPIES) : 1)));
+                hits.add(new Hit(bpx, ry + 1, btn, btn, (b, shift) -> add(f, shift ? (isBasicEnergy(f) ? 10 : maxCopies) : 1)));
                 hits.add(new Hit(x, ry, w - btn * 2 - 3, rowH, (b, shift) -> {
                     if (b == 1) add(f, 1);
                     else remove(f, shift ? 99 : 1);

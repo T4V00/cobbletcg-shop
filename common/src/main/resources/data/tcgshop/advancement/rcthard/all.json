@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "tcgshop:gym_leader_card",
+      "components": {
+        "minecraft:custom_model_data": 32
+      }
+    },
+    "title": {
+      "translate": "tcgshop.rcthard.adv.all.title"
+    },
+    "description": {
+      "translate": "tcgshop.rcthard.adv.all.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "tcgshop:rcthard/first"
+}

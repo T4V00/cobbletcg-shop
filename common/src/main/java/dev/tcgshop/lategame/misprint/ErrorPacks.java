@@ -96,7 +96,7 @@ public final class ErrorPacks implements EmpireSystem {
             return;
         }
         RandomSource r = p.getRandom();
-        int tier = PackContents.rollTier(r);
+        int tier = PackContents.rollTier(set, r); // 1.6.0: per set (Pocket packs have their own tiers)
         List<ItemStack> raw = PackContents.open(set, tier, r);
         if (raw.isEmpty()) return;
         st.shrink(1);

@@ -1,0 +1,25 @@
+{
+ "replace": false,
+ "values": [
+  "#minecraft:has_structure/village_plains",
+  "#minecraft:has_structure/village_desert",
+  "#minecraft:has_structure/village_savanna",
+  "#minecraft:has_structure/village_snowy",
+  "#minecraft:has_structure/village_taiga",
+  "minecraft:plains",
+  "minecraft:sunflower_plains",
+  "minecraft:meadow",
+  "minecraft:forest",
+  "minecraft:birch_forest",
+  "minecraft:flower_forest",
+  "minecraft:cherry_grove",
+  "minecraft:taiga",
+  "minecraft:savanna",
+  "minecraft:snowy_plains",
+  "minecraft:desert",
+  {
+   "id": "#c:is_plains",
+   "required": false
+  }
+ ]
+}

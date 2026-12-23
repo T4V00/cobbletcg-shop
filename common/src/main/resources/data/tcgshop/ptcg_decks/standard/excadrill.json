@@ -1,0 +1,32 @@
+{
+ "id": "excadrill",
+ "name": "Mega Excadrill ex",
+ "format": "standard",
+ "tier": 1,
+ "weight": 6.3,
+ "script": "excadrill",
+ "source": "limitlesstcg.com/decks/list/32030",
+ "cards": [
+  "TEF 113 x4",
+  "TEF 114 x4",
+  "CRI 61 x2",
+  "PBL 46 x2",
+  "PBL 65 x2",
+  "ASC 142 x2",
+  "BLK 67 x2",
+  "DRI 10 x1",
+  "DRI 176 x4",
+  "MEG 114 x3",
+  "JTG 146 x2",
+  "DRI 178 x4",
+  "CRI 82 x3",
+  "SVI 186 x2",
+  "TEF 144 x1",
+  "SSP 185 x1",
+  "DRI 164 x1",
+  "DRI 180 x2",
+  "TWM 153 x1",
+  "SSP 177 x1",
+  "MEE 16 x16"
+ ]
+}

@@ -84,6 +84,8 @@ public class BeggarEntity extends PathfinderMob implements TcgNpc {
     public void tick() {
         super.tick();
         if (level().isClientSide) return;
+        if (ClosingBell.tick(this)) return; // 2.1.1: rung out with the Closing Bell: walking away
+        if (NpcAttention.talking(this)) return; // 2.4.0: someone has its window open: the stay does not run out
         if (!hasCustomName()) {
             setCustomName(Component.literal(NpcIdentity.randomName(random)));
             setCustomNameVisible(true);
@@ -119,6 +121,7 @@ public class BeggarEntity extends PathfinderMob implements TcgNpc {
     /** Player's answer: give_50 / give_250 / give_1000 / give_card / polite / rude. */
     public void answer(ServerPlayer p, String action) {
         if (distanceToSqr(p) > 8 * 8 || !isAlive()) return;
+        if (ClosingBell.isLeaving(this)) return; // 2.1.1: rung out: a dialog left open does nothing more
         ServerLevel world = p.serverLevel();
         switch (action) {
             case "give_50", "give_250", "give_1000" -> {

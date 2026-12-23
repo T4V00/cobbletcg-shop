@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "tcgshop:block/npc_shop_anchor"
+    }
+  }
+}

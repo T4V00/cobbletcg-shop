@@ -22,6 +22,7 @@ public final class SetHelper {
         if (st == null || st.isEmpty()) return null;
         if (st.is(TcgBlocks.BOOSTER_BOX_ITEM)) return st.getOrDefault(TcgBlocks.BOX_SET, null);
         if (CardInfo.isCard(st) || CardInfo.isPack(st)) return CardInfo.setId(CardInfo.id(st));
+        if (dev.tcgshop.shop.sealed.SealedProducts.is(st)) return dev.tcgshop.shop.sealed.SealedProducts.set(st); // 1.7.0
         return null;
     }
 

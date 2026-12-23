@@ -14,17 +14,62 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** TCG League: ELO rating (starts at 1000), wins / losses, wins against the house and each player's saved deck. */
+/** TCG League: ELO rating (starts at 1000), wins / losses, wins against the house and each player's saved decks (1.8.0: one per format). */
 public final class League extends SavedData {
     private static final Factory<League> TYPE = new Factory<>(League::new, League::fromNbt, null);
     public static final int[] RANK_AT = {0, 1100, 1250, 1400, 1550, 1700};
+    /** 1.8.0: play formats (engine keys); a saved deck per format, standard first (the pre-1.8 deck). */
+    public static final String[] FORMATS = {"standard", "expanded", "unlimited", "glc", "retro", "pocket"}; // 2.1.0: + pocket (appended)
+
+    /** 1.8.0: a known format key, else "standard". */
+    public static String format(@org.jetbrains.annotations.Nullable String f) {
+        if (f != null) for (String k : FORMATS) if (k.equals(f)) return k;
+        return FORMATS[0];
+    }
 
     public static final class Entry {
         public String name = "";
         public int rating = 1000, wins, losses, aiWins;
         /** Best rating reached, current / best win streak and finished matches (any mode). */
         public int peak = 1000, streak, bestStreak, played;
+        /** The saved deck of the selected {@link #format} (the same list object as decks.get(format)). */
         public final List<String> deck = new ArrayList<>();
+        /** 1.8.0: one saved deck per format; the entry of the selected format is {@link #deck} itself. */
+        public final Map<String, List<String>> decks = new java.util.LinkedHashMap<>();
+        /** 1.8.0: the selected format (League play, Check / Save in the deck builder). */
+        public String format = FORMATS[0];
+        /** 2.1.0: Energy Zone types (engine ZONE_KEYS, 1-3) of the Pocket deck (decks.get("pocket")). */
+        public final List<String> pocketZone = new ArrayList<>();
+
+        public Entry() {
+            decks.put(format, deck);
+        }
+
+        /** 1.8.0: the saved deck of a format (a live list for the selected one, empty if none). */
+        public List<String> deckFor(String f) {
+            f = League.format(f);
+            return f.equals(format) ? deck : decks.getOrDefault(f, new ArrayList<>());
+        }
+
+        /** 1.8.0: replaces the saved deck of a format. */
+        public void setDeck(String f, List<String> cards) {
+            f = League.format(f);
+            List<String> copy = new ArrayList<>(cards);
+            if (f.equals(format)) { deck.clear(); deck.addAll(copy); }
+            else decks.put(f, copy);
+        }
+
+        /** 1.8.0: selects a format: {@link #deck} now holds that format's saved deck. Returns false if it was already selected. */
+        public boolean selectFormat(String f) {
+            f = League.format(f);
+            if (f.equals(format)) return false;
+            decks.put(format, new ArrayList<>(deck));
+            deck.clear();
+            deck.addAll(decks.getOrDefault(f, List.of()));
+            decks.put(f, deck);
+            format = f;
+            return true;
+        }
         /** Unlocked ("coin:id" / "board:id") and equipped cosmetics. */
         public final java.util.Set<String> unlocked = new java.util.LinkedHashSet<>();
         public String coin = "gold", board = "classic";
@@ -37,6 +82,18 @@ public final class League extends SavedData {
         public final List<UUID> bonusOpponents = new ArrayList<>();
         public long prizeDay = -1;
         public int prizePaid;
+        /**
+         * 1.8.0: League points won in PvE challenges / the Challenger, kept apart from {@link #rating} (which only matches
+         * change) so they never feed the rank, the season reward or the AI level locks. Shown in the Ranking app.
+         */
+        public int challengePoints;
+        /**
+         * 1.8.0: a pre-1.8 save whose deck still has to be checked against strict Standard (set on load; the first League
+         * sync or match clears it). A copy of that deck is also in the "unlimited" slot so it is never lost.
+         */
+        public boolean legacyCheck;
+        /** 1.8.0: the pre-1.8 deck was not legal in strict Standard: it was moved to Unlimited (deck builder notice until the next Standard save). */
+        public boolean legacyDeck;
 
         /** End of a match for this player (any mode): streak and counter. */
         public void finished(boolean won, boolean ranked) {
@@ -84,10 +141,10 @@ public final class League extends SavedData {
      * League points against the AI: fixed table per level (beating the Champion is worth much more than several easy ones, and losing
      * to the easy one hurts more than losing to the Champion).
      */
-    public static final int[] AI_WIN = {4, 9, 16, 28};
-    public static final int[] AI_LOSS = {16, 12, 10, 10};
+    public static final int[] AI_WIN = {4, 9, 16, 28, 40}; // 1.8.0: 5th entry = Challenger
+    public static final int[] AI_LOSS = {16, 12, 10, 10, 8};
     /** Minimum rank (index into RANK_AT) from which each level is no longer allowed in league matches. */
-    public static final int[] AI_BLOCKED_FROM = {2, 3, 4, 99}; // Gold+ no easy, Platinum+ no normal, Diamond+ Champion only
+    public static final int[] AI_BLOCKED_FROM = {2, 3, 4, 99, 99}; // Gold+ no easy, Platinum+ no normal, Diamond+ Champion / Challenger only
 
     public static boolean aiLevelAllowed(int rating, int level) {
         level = Math.max(0, Math.min(AI_WIN.length - 1, level));
@@ -113,6 +170,54 @@ public final class League extends SavedData {
         return l.subList(0, Math.min(n, l.size()));
     }
 
+    /**
+     * 1.8.0 selftest ("formats"): decks per format survive save / load and format switches, pre-1.8 saves load as the
+     * standard deck, and the AI tables have the Challenger entry. Returns "ok ..." or the first problem.
+     */
+    public static String selfTest() {
+        if (AI_WIN.length != 5 || AI_LOSS.length != 5 || AI_BLOCKED_FROM.length != 5) return "FAIL AI tables need 5 entries";
+        if (AI_WIN[4] != 40 || AI_LOSS[4] != 8 || AI_BLOCKED_FROM[4] != 99) return "FAIL Challenger AI entry";
+        League lg = new League();
+        UUID id = new UUID(18, 0);
+        Entry e = lg.entry(id, "t");
+        e.deck.add("A");
+        if (!e.selectFormat("expanded") || !e.deck.isEmpty()) return "FAIL switching to an empty format";
+        e.deck.add("B");
+        e.setDeck("glc", List.of("G"));
+        if (!e.deckFor("standard").equals(List.of("A")) || !e.deckFor("glc").equals(List.of("G"))) return "FAIL decks of other formats";
+        League back = fromNbt(lg.save(new CompoundTag(), null), null);
+        Entry b = back.players.get(id);
+        if (b == null || !b.format.equals("expanded") || !b.deck.equals(List.of("B")) || b.decks.get("expanded") != b.deck)
+            return "FAIL round trip of the selected format";
+        if (!b.deckFor("standard").equals(List.of("A")) || !b.deckFor("glc").equals(List.of("G"))) return "FAIL round trip of other formats";
+        b.selectFormat("standard");
+        if (!b.deck.equals(List.of("A")) || !b.deckFor("expanded").equals(List.of("B"))) return "FAIL switching back";
+        // a pre-1.8 save: only "deck"
+        CompoundTag old = new CompoundTag(), players = new CompoundTag(), pc = new CompoundTag();
+        ListTag d = new ListTag();
+        d.add(StringTag.valueOf("OLD"));
+        pc.put("deck", d);
+        players.put(id.toString(), pc);
+        old.put("players", players);
+        Entry o = fromNbt(old, null).players.get(id);
+        if (o == null || !o.format.equals("standard") || !o.deck.equals(List.of("OLD"))) return "FAIL old save";
+        // 1.8.0: the old deck is also kept in Unlimited, and the strict Standard check is pending
+        if (!o.deckFor("unlimited").equals(List.of("OLD")) || !o.legacyCheck) return "FAIL old save not migrated to unlimited";
+        // 1.8.0: an unknown "decks" key never replaces the standard deck
+        CompoundTag nw = lg.save(new CompoundTag(), null);
+        nw.getCompound("players").getCompound(id.toString()).getCompound("decks").put("Standard", new ListTag());
+        Entry n = fromNbt(nw, null).players.get(id);
+        if (n == null || !n.deckFor("standard").equals(List.of("A"))) return "FAIL unknown deck key replaced the standard deck";
+        if (!format("nope").equals("standard") || !format("retro").equals("retro")) return "FAIL format keys";
+        // 2.1.0: the Pocket deck and its Energy Zone survive a round trip
+        if (!format("pocket").equals("pocket") || !FORMATS[0].equals("standard")) return "FAIL pocket format key";
+        e.setDeck("pocket", List.of("P1", "P2"));
+        e.pocketZone.add("fire");
+        Entry pk = fromNbt(lg.save(new CompoundTag(), null), null).players.get(id);
+        if (pk == null || !pk.deckFor("pocket").equals(List.of("P1", "P2")) || !pk.pocketZone.equals(List.of("fire"))) return "FAIL pocket deck / zone round trip";
+        return "ok decks per format, old saves, unknown keys, Challenger AI entry, pocket deck + zone";
+    }
+
     private static League fromNbt(CompoundTag nbt, HolderLookup.Provider lookup) {
         League lg = new League();
         CompoundTag p = nbt.getCompound("players");
@@ -127,7 +232,33 @@ public final class League extends SavedData {
             e.losses = c.getInt("losses");
             e.aiWins = c.getInt("ai_wins");
             ListTag d = c.getList("deck", Tag.TAG_STRING);
-            for (int i = 0; i < d.size(); i++) e.deck.add(d.getString(i));
+            // 1.8.0: decks per format; saves without "decks" only have the standard one ("deck")
+            Map<String, List<String>> byFormat = new HashMap<>();
+            if (c.contains("decks")) {
+                CompoundTag ds = c.getCompound("decks");
+                for (String f : ds.getAllKeys()) {
+                    if (!format(f).equals(f)) continue; // 1.8.0: an unknown key (newer version, typo) must not replace the standard deck
+                    ListTag l = ds.getList(f, Tag.TAG_STRING);
+                    List<String> cards = new ArrayList<>();
+                    for (int i = 0; i < l.size(); i++) cards.add(l.getString(i));
+                    byFormat.put(f, cards);
+                }
+            } else {
+                List<String> cards = new ArrayList<>();
+                for (int i = 0; i < d.size(); i++) cards.add(d.getString(i));
+                byFormat.put(FORMATS[0], cards);
+                // 1.8.0: a pre-1.8 deck only had to pass the base rules; keep a copy in Unlimited (legal there) and check
+                // it against strict Standard at the first League sync / match (needs the engine)
+                if (!cards.isEmpty()) {
+                    byFormat.put("unlimited", new ArrayList<>(cards));
+                    e.legacyCheck = true;
+                }
+            }
+            e.decks.clear();
+            e.format = format(c.getString("format"));
+            for (String f : FORMATS) if (byFormat.containsKey(f)) e.decks.put(f, byFormat.get(f));
+            e.deck.addAll(byFormat.getOrDefault(e.format, List.of()));
+            e.decks.put(e.format, e.deck);
             e.peak = Math.max(e.rating, c.contains("peak") ? c.getInt("peak") : 1000);
             e.streak = c.getInt("streak");
             e.bestStreak = c.getInt("best_streak");
@@ -144,6 +275,11 @@ public final class League extends SavedData {
                 for (int i = 0; i < bo.size(); i++) try { e.bonusOpponents.add(UUID.fromString(bo.getString(i))); } catch (IllegalArgumentException ignored) {}
             }
             if (c.contains("prize_rday")) { e.prizeDay = c.getLong("prize_rday"); e.prizePaid = c.getInt("prize_paid"); }
+            e.challengePoints = c.getInt("challenge_points"); // 1.8.0
+            if (c.getBoolean("legacy_check")) e.legacyCheck = true;
+            e.legacyDeck = c.getBoolean("legacy_deck");
+            ListTag pz = c.getList("pocket_zone", Tag.TAG_STRING); // 2.1.0
+            for (int i = 0; i < pz.size(); i++) e.pocketZone.add(pz.getString(i));
             lg.players.put(id, e);
         }
         return lg;
@@ -160,8 +296,17 @@ public final class League extends SavedData {
             c.putInt("losses", e.losses);
             c.putInt("ai_wins", e.aiWins);
             ListTag d = new ListTag();
-            for (String s : e.deck) d.add(StringTag.valueOf(s));
+            for (String s : e.deckFor(FORMATS[0])) d.add(StringTag.valueOf(s)); // 1.8.0: "deck" stays the standard deck (older versions read it)
             c.put("deck", d);
+            CompoundTag ds = new CompoundTag();
+            for (var fd : e.decks.entrySet()) {
+                if (fd.getValue().isEmpty() && !fd.getKey().equals(e.format)) continue;
+                ListTag l = new ListTag();
+                for (String s : fd.getValue()) l.add(StringTag.valueOf(s));
+                ds.put(fd.getKey(), l);
+            }
+            c.put("decks", ds);
+            c.putString("format", e.format);
             c.putInt("peak", e.peak);
             c.putInt("streak", e.streak);
             c.putInt("best_streak", e.bestStreak);
@@ -178,6 +323,14 @@ public final class League extends SavedData {
             c.put("bonus_opps", bo);
             c.putLong("prize_rday", e.prizeDay);
             c.putInt("prize_paid", e.prizePaid);
+            c.putInt("challenge_points", e.challengePoints); // 1.8.0
+            if (e.legacyCheck) c.putBoolean("legacy_check", true);
+            if (e.legacyDeck) c.putBoolean("legacy_deck", true);
+            if (!e.pocketZone.isEmpty()) { // 2.1.0
+                ListTag pz = new ListTag();
+                for (String s : e.pocketZone) pz.add(StringTag.valueOf(s));
+                c.put("pocket_zone", pz);
+            }
             p.put(k.toString(), c);
         });
         nbt.put("players", p);

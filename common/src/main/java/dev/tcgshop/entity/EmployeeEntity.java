@@ -97,6 +97,8 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
     @Override public String npcTitle() { return entityData.get(TITLE); }
     @Override public int npcSkin() { return entityData.get(SKIN); }
     @Override public int emote() { return entityData.get(EMOTE); }
+    /** 2.1.0 (NpcAttention): a cashier walking to / ringing up a customer keeps working instead of stopping to listen. */
+    @Override public boolean holdsForTalk() { return serving == null; }
 
     public void setEmote(int e) { entityData.set(EMOTE, e); }
 
@@ -203,8 +205,10 @@ public class EmployeeEntity extends PathfinderMob implements TcgNpc {
         if (dev.tcgshop.compat.NpcPokemonDuel.busy(this)) return;
         ServerLevel world = (ServerLevel) level();
         ShopZones.Zone z = zoneId == null ? null : ShopZones.get(world).byId(zoneId);
-        if (z == null || (isGuard() ? slot >= z.guardCount() : !z.hasCashier(slot))) { discard(); return; }
-        if (!isGuard() && (z.closed || !dev.tcgshop.shop.ShopServer.onShift(world, z))) { // end of shift (1.1: or shop closed; 1.3 C4b: night shift): goes home
+        boolean talking = NpcAttention.talking(this); // 2.4.0: nobody goes home mid-conversation
+        if (z == null && talking) return;
+        if (z == null || !talking && (isGuard() ? slot >= z.guardCount() : !z.hasCashier(slot))) { discard(); return; }
+        if (!talking && !isGuard() && (z.closed || !dev.tcgshop.shop.ShopServer.onShift(world, z))) { // end of shift (1.1: or shop closed; 1.3 C4b: night shift): goes home
             NpcLines.sayNear(this, "cashier_bye");
             discard();
             return;

@@ -52,6 +52,15 @@ public final class ShopProtection {
         PlayerEvents.USE_BLOCK.register((player, world, hand, hit) -> {
             BlockPos target = hit.getBlockPos();
             if (!(world instanceof ServerLevel sw) || bypass(player)) return InteractionResult.PASS;
+            // 2.1.1: sneak + main-hand click on a village (NPC) shop display is a steal attempt (NpcShopDisplays' listener,
+            // registered later): let it through whatever is held, even shop furniture that couldn't be placed here
+            if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && player.isShiftKeyDown()) {
+                BlockState ts = world.getBlockState(target);
+                if (ts.getBlock() instanceof ShopDisplayBlock tdb && !tdb.home
+                        && world.getBlockEntity(tdb.master(ts, target)) instanceof ShopDisplayBlockEntity tbe
+                        && dev.tcgshop.world.npcshop.NpcShopState.NPC_SHOP_UUID.equals(tbe.owner))
+                    return InteractionResult.PASS;
+            }
             ShopZones zones = ShopZones.get(sw);
             ItemStack held = player.getItemInHand(hand);
 

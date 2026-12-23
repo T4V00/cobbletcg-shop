@@ -298,6 +298,21 @@ public final class Ranking extends SavedData {
         return s;
     }
 
+    /**
+     * 2.2.2: the "don_race" progress metric (the true end goal): DON_CAPITAL once the player has passed Don Cobbledome
+     * (announced pass, bought-out crown, or a capital above his), otherwise the last capital capped just below it.
+     */
+    public static long donRace(MinecraftServer server, UUID id) {
+        Snap s = get(server).players.get(id);
+        return s == null ? 0 : donRace(s.beatDon, s.crown, s.capital);
+    }
+
+    /** donRace from a snapshot's parts (pure, for the selftest). */
+    public static long donRace(boolean beatDon, boolean crown, long capital) {
+        if (beatDon || crown || capital > DON_CAPITAL) return DON_CAPITAL;
+        return Math.max(0, Math.min(capital, DON_CAPITAL - 1));
+    }
+
     /** 1.3: the player's capital as last refreshed (0 if never seen). For the Empire app's progress bar. */
     public static long lastCapital(MinecraftServer server, UUID id) {
         Snap s = get(server).players.get(id);
@@ -326,6 +341,7 @@ public final class Ranking extends SavedData {
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
             p.playNotifySound(net.minecraft.sounds.SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);
             TcgShop.LOGGER.info("Ranking: {} passed Don Cobbledome ({} capital)", s.name, s.capital);
+            dev.tcgshop.partners.PartnerReactions.onDon(p); // 2.3.0 (phase 5): the partner texts
         }
     }
 
@@ -411,6 +427,12 @@ public final class Ranking extends SavedData {
         // 1.3 (C2): franchises (lategame.franchise) and the Don Cobbledome buyout crown
         d.putInt("franchises", dev.tcgshop.lategame.franchise.Franchises.count(server, p.getUUID()));
         d.putLong("frDaily", dev.tcgshop.lategame.franchise.Franchises.expectedDaily(server, p.getUUID()));
+        // 1.8.0: Challenger win streak (current / best)
+        dev.tcgshop.ptcg.challenge.ChallengeState cs = dev.tcgshop.ptcg.challenge.ChallengeState.get(server);
+        d.putInt("challengerStreak", cs.streak(p.getUUID()));
+        d.putInt("challengerBest", cs.bestStreak(p.getUUID()));
+        // 1.8.0: challenge League points (their own counter, not part of the League rating)
+        d.putInt("challengePoints", dev.tcgshop.duel.League.get(server).entry(p.getUUID(), p.getName().getString()).challengePoints);
         if (me.crown) d.putBoolean("crown", true);
         if (rank > 1) {
             Row next = table.get(rank - 2);

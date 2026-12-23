@@ -141,7 +141,12 @@ public final class DecorBlocks {
 
     // ------------------------------------------------------------------ poster
 
-    /** Wall poster with a pack's art. Right-click (zone owner or outside shops): changes the set. */
+    /**
+     * Wall poster. 2.0.0: its block entity is a {@link dev.tcgshop.poster.PosterBlockEntity} (pack art, a Cobblemon
+     * model or a player PNG, backgrounds, shapes, frames, 1x1..3x3), drawn entirely by its renderer. Right-click (zone
+     * owner or outside shops) opens the poster editor. A pre-2.0 {@link DecorEntity} is upgraded (same set) on its
+     * first server tick or use.
+     */
     public static class PosterBlock extends FacingDecor implements ShopFurniture {
         public PosterBlock(Properties s) {
             super(s, Block.box(1, 0, 15, 15, 16, 16), Block.box(1, 0, 0, 15, 16, 1),
@@ -151,21 +156,39 @@ public final class DecorBlocks {
         @Override
         protected MapCodec<? extends BaseEntityBlock> codec() { return simpleCodec(PosterBlock::new); }
 
+        // 2.0.0: the renderer draws frame, art and size (the static 1x1 model would show behind other shapes)
+        @Override
+        protected RenderShape getRenderShape(BlockState state) { return RenderShape.ENTITYBLOCK_ANIMATED; }
+
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new dev.tcgshop.poster.PosterBlockEntity(pos, state); }
+
+        // 2.0.0: an old DecorEntity (pre-2.0 save) gets a one-shot ticker that upgrades it; posters never tick otherwise
+        @Override
+        public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(Level world, BlockState state,
+                net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+            if (world.isClientSide || type != TcgBlocks.DECOR_BE) return null;
+            return (w, p, s, be) -> {
+                if (w instanceof ServerLevel sw && !UPGRADING.contains(be)) {
+                    UPGRADING.add(be);
+                    dev.tcgshop.poster.PosterServer.upgradeLater(sw, p.immutable());
+                }
+            };
+        }
+
+        private static final java.util.Set<BlockEntity> UPGRADING = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
-            if (world instanceof ServerLevel sw && world.getBlockEntity(pos) instanceof DecorEntity be) {
-                ShopZones.Zone z = ShopZones.get(sw).at(pos);
-                if (z == null || z.canManage(player.getUUID())) {
-                    List<String> sets = sets();
-                    if (!sets.isEmpty()) {
-                        int i = sets.indexOf(be.set);
-                        be.set = sets.get((i + (player.isShiftKeyDown() ? sets.size() - 1 : 1)) % sets.size());
-                        be.sync();
-                        world.playSound(null, pos, SoundEvents.PAINTING_PLACE, SoundSource.BLOCKS, 0.7f, 1.2f);
-                    }
-                }
-            }
+            if (!world.isClientSide) dev.tcgshop.poster.PosterServer.use(world, pos, player); // 2.0.0: opens the poster editor
             return InteractionResult.sidedSuccess(world.isClientSide);
+        }
+
+        // 2.0.0: breaking the master removes its poster_part cells (one poster drops from the master's loot table)
+        @Override
+        protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
+            if (!state.is(newState.getBlock())) dev.tcgshop.poster.PosterServer.onMasterRemoved(world, pos, state);
+            super.onRemove(state, world, pos, newState, moved);
         }
     }
 

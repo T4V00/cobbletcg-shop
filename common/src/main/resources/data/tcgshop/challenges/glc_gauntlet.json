@@ -1,0 +1,53 @@
+{
+  "type": "rule",
+  "order": 4,
+  "format": "glc",
+  "best_of": 1,
+  "fee": 5000,
+  "color": "#1F7A70",
+  "icon": "minecraft:book",
+  "stages": [
+    {
+      "name": "tcgshop.challenge.glc_gauntlet.r1",
+      "level": 2,
+      "script": "generic",
+      "decks": [
+        [
+          "glc_fighting"
+        ],
+        [
+          "glc_fire"
+        ],
+        [
+          "glc_lightning"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.glc_gauntlet.r2",
+      "level": 3,
+      "script": "generic",
+      "decks": [
+        [
+          "glc_water"
+        ],
+        [
+          "glc_psychic"
+        ],
+        [
+          "glc_grass"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 16000,
+    "points": 12,
+    "cosmetics": [
+      "phone_frame:glc"
+    ],
+    "advancement": "challenge_glc_gauntlet",
+    "sealed": 0,
+    "repeat_money": 4000
+  }
+}

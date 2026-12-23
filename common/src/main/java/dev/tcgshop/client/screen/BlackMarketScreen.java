@@ -3,6 +3,7 @@ package dev.tcgshop.client.screen;
 import dev.masterball.api.platform.Platform;
 import dev.masterball.api.platform.ClientPlatform;
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.network.UiPayloads;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -87,6 +88,7 @@ public class BlackMarketScreen extends Screen {
             ctx.drawString(font, label, lx + 6, ry + 5, 0xFFFFFFFF, false);
             final int k = i;
             rects.add(new int[]{lx, ry, lw, 18});
+            Hotspots.add(ctx, lx, ry, lw, 18); // 2.3.0: controller hotspot (party row)
             acts.add(() -> { selected = k; confirming = false; });
             ry += 21;
         }

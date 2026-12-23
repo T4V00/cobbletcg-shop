@@ -148,7 +148,9 @@ public final class MessagesApp {
             Component from = m.from().copy().withStyle(ChatFormatting.BOLD);
             ctx.drawString(tr, Component.literal(Ui.ellipsis(from.getString(), w - 30 - ww)).withStyle(ChatFormatting.BOLD), x + 16, ry + 4,
                     m.gold() ? Ui.GOLD : m.read() ? 0xFFCCD2E6 : 0xFFFFFFFF, false);
-            String snippet = m.loanOffer() ? offerLine(m).getString() : m.raiseRequest() ? raiseLine(m).getString() : m.body().getString();
+            MessageKinds.Renderer kr = m.loanOffer() || m.raiseRequest() ? null : MessageKinds.get(m.kind()); // 2.0.0: share/gift/invite/recipe kinds
+            Component ks = kr == null ? null : kr.snippet(m);
+            String snippet = m.loanOffer() ? offerLine(m).getString() : m.raiseRequest() ? raiseLine(m).getString() : ks != null ? ks.getString() : m.body().getString();
             ctx.drawString(tr, Ui.ellipsis(snippet.replace('\n', ' '), w - 24), x + 16, ry + 16, m.loanOffer() ? 0xFFFFE9A8 : m.raiseRequest() ? 0xFFB8E8FF : 0xFF9A9FB8, false);
             final long id = m.id();
             if (ry + rowH > top && ry < top + lh) sink.add(x + 3, Math.max(ry, top), w - 6, Math.min(rowH - 2, top + lh - Math.max(ry, top)), () -> open(id));
@@ -188,6 +190,10 @@ public final class MessagesApp {
         }
         if (m.loanOffer()) ty = offerBox(ctx, m, x + 8, ty + 6, w - 16, mouseX, mouseY, sink);
         if (m.raiseRequest()) ty = raiseBox(ctx, m, x + 8, ty + 6, w - 16, mouseX, mouseY, sink);
+        if (!m.loanOffer() && !m.raiseRequest() && !PhoneMessages.KIND_TEXT.equals(m.kind())) { // 2.0.0 (Phase 6): MessageKinds box
+            MessageKinds.Renderer kr = MessageKinds.get(m.kind());
+            if (kr != null) ty = kr.render(ctx, m, x + 8, ty + 6, w - 16, mouseX, mouseY, sink);
+        }
         ctx.disableScissor();
         // buttons
         String reply = m.replyTo();
@@ -366,6 +372,7 @@ public final class MessagesApp {
         f.setY(y + 4);
         f.setWidth(w - 8);
         f.render(ctx, mouseX, mouseY, delta);
+        dev.tcgshop.client.gamepad.Hotspots.add(ctx, x, y, w, 15); // 2.3.0: controller hotspot (the rect mouseClicked focuses)
     }
 
     private void send() {

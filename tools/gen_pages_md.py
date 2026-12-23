@@ -1,0 +1,162 @@
+import re
+D='https://github.com/T4V00/cobbletcg-shop/blob/main/docs/'
+AF='https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar'
+AN='https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar'
+IMG='https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/'
+docs=f'''**[Install]({D}INSTALL.md)** · **[Getting started]({D}GETTING_STARTED.md)** · **[Guides]({D}GUIDES.md)** · **[Items]({D}ITEMS.md)** · **[Progression]({D}PROGRESSION.md)** · **[Story, no spoilers]({D}STORY.md)** · **[Story with spoilers]({D}STORY_SPOILERS.md)** · **[Questions and answers]({D}FAQ.md)** · **[Config and commands]({D}CONFIG_AND_COMMANDS.md)**'''
+warn=f'''## ⚠️ You need MasterBall Traders API 1.2.2
+
+The mod does not start without it. **If your launcher can't download the API, click your loader and the file downloads at once.** Then put it in your `mods` folder.
+
+# 👉 [DOWNLOAD for Fabric]({AF})
+
+# 👉 [DOWNLOAD for NeoForge]({AN})'''
+feat='''## What you do
+
+- **Run a card shop.** Start with a tiny stall and grow it to a 100×100 store. Set prices, hire staff, serve customers and stop thieves.
+- **Open packs and collect.** 26,000+ cards from 221 sets, with real market prices, binders and grading.
+- **Follow the story.** It starts with a wrong number: Don Cobbledome tells you too much, and you choose who to warn. It is told in phone calls where you decide what to say.
+- **Choose a partner** from the Pokémon world. They call, react, play daily puzzles and send you gifts.
+- **Raise your town.** Buy houses, shops, a clinic, a stadium and statues, and watch them being built.
+- **Defend it.** Team Rocket and the scalpers attack, with their Pokémon.
+- **Play the real TCG** against the AI or your friends, win badges in 15 TCG Gyms and climb the TCG Tower.
+- **Explore.** Card shops near villages, tournaments, wandering duelists and abandoned stores.
+- **Build with Create.** Automatic doors, a lifting castle gate, a windmill and a clock tower.
+- **Grow an empire.** Franchises, a theme park, a museum, a private island and more for the late game.
+- **Play with a controller**, in the game and in every menu.'''
+req='''## What you need
+
+| | Fabric | NeoForge |
+|---|---|---|
+| Minecraft 1.21.1, Java 21 | ✅ | ✅ |
+| MasterBall Traders API 1.2.2 | ✅ | ✅ |
+| Cobblemon 1.7+ | ✅ | ✅ |
+| CobbleDollars | ✅ | ✅ |
+| Fabric API | ✅ | - |
+
+**Optional:** Create, Radical Cobblemon Trainers (Cobbleverse gyms), Legendary Monuments, CobbleFurnies, Pokeblocks, Accessories or Curios, Jade or WTHIT, Xaero's Minimap.
+
+On a server, install the same files on the server and on every client. **Back up your world before updating.**'''
+cred='''## Credits
+
+- Pokémon TCG rules engine from [twinleaf.gg](https://github.com/twinleafgg/twinleafgg), based on [ryuu-play](https://github.com/keeshii/ryuu-play) (MIT, license included).
+- Market data from TCGplayer, via [tcgcsv.com](https://tcgcsv.com).
+- Inspired by TCG Card Shop Simulator and Pokémon TCG Pocket.
+
+**AI disclosure:** made with the help of Claude (Anthropic): code, procedurally generated textures, texts and balancing. The project is directed, play-tested and curated by a human.
+
+*Fan-made project, not affiliated with or endorsed by Nintendo, The Pokémon Company, Game Freak, Creatures or TCGplayer. No official art is included. Prices are for in-game use only.*
+'''
+mod=f'''# MasterBall Traders Co.
+
+**Open your own Pokémon card shop in Minecraft.** Works with **COBBLEVERSE** and other Cobblemon packs, on **Fabric and NeoForge** 1.21.1.
+
+{warn}
+
+## 📚 Documentation
+
+{docs}
+
+---
+
+{feat}
+
+{req}
+
+## Links
+
+Source code, every file and issues: [GitHub](https://github.com/T4V00/cobbletcg-shop)
+
+{cred}'''
+api=f'''# MasterBall Traders API
+
+**The Pokémon TCG card library behind [MasterBall Traders Co.](https://modrinth.com/mod/masterball-traders-co)** On its own it only adds the card and pack items.
+
+## Direct downloads (1.2.2)
+
+If your launcher can't download it, click your loader and the file downloads at once. Then put it in your `mods` folder.
+
+# 👉 [DOWNLOAD for Fabric]({AF})
+
+# 👉 [DOWNLOAD for NeoForge]({AN})
+
+## What it has
+
+- **26,000+ cards from 221 sets**, from Base Set to today, plus TCG Pocket cards as collectibles.
+- **Official rarities**, with each era's holo pattern and print variants.
+- **Sealed packs and products**, with realistic contents.
+- **Original art by default.** No official art is included in the file.
+- **Official art only if you want it.** The API asks first. If you accept, each set downloads from public card sites when you look at it. Choose all sets, some or none.
+- **Your own pictures:** set `imageFolder` in `config/masterball-api.json`.
+
+## What you need
+
+Minecraft 1.21.1, Java 21 and Fabric (with Fabric API) or NeoForge 21.1+. Install the API and the mod **for the same loader**.
+
+Guides and help: {docs}
+
+Source code: [GitHub](https://github.com/T4V00/masterball-api)
+
+**AI disclosure:** made with the help of Claude (Anthropic): code, procedurally generated textures and texts. The project is directed, play-tested and curated by a human.
+
+*Fan-made project, not affiliated with or endorsed by Nintendo, The Pokémon Company, Game Freak, Creatures or TCGplayer.*
+'''
+w=lambda p,t:open(p,'w',encoding='utf-8',newline='\n').write(t)
+w('release/modrinth/mod.md',mod); w('release/modrinth/api.md',api)
+CFM='https://www.curseforge.com/minecraft/mc-mods/'
+tab=lambda m:f'''| Loader | The mod | The API (required) |
+|---|---|---|
+| **Fabric** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.0/masterball-traders-2.7.0.jar) · [CurseForge]({CFM}masterball-traders-co) | **[⬇ DOWNLOAD]({AF})** · [CurseForge]({CFM}masterball-traders-api-fabric) |
+| **NeoForge** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.0/masterball-traders-neoforge-2.7.0.jar) · [CurseForge]({CFM}masterball-traders-co-neoforge) | **[⬇ DOWNLOAD]({AN})** · [CurseForge]({CFM}masterball-traders-api-neoforge) |'''
+rel=lambda t:t.replace(D,'docs/')
+w('README.md',f'''# MasterBall Traders Co.
+
+**Open your own Pokémon card shop in Minecraft.** For Cobblemon worlds, on Fabric and NeoForge 1.21.1. Current version: **2.7.0**.
+
+![A town built with the plans of the mod](docs/images/town.jpg)
+
+## ⚠️ CurseForge can't download the API? Click DOWNLOAD
+
+{tab(0)}
+
+The file downloads at once. Put the mod **and** the API, for the same loader, in your `mods` folder.
+
+## 📚 Documentation
+
+{rel(docs)}
+
+{feat}
+
+| | |
+|---|---|
+| ![The TCG Tower](docs/images/tower.jpg) | ![A raid](docs/images/raid.jpg) |
+| ![A castle gate moved by Create](docs/images/castle_gate.jpg) | ![A village card shop](docs/images/village_shop.jpg) |
+
+{req}
+
+## Building from source
+
+Build the [API](https://github.com/T4V00/masterball-api) first, next to this folder in `../masterball-api`. Then run `./gradlew :fabric:build :neoforge:build`. The files end up in `fabric/build/libs` and `neoforge/build/libs`.
+
+`tools/` has the generators for texts, textures, prices and buildings. `python -X utf8 tools/gen_docs.py` writes the item and progression pages.
+
+{cred}''')
+r=open('../masterball-api/README.md',encoding='utf-8').read()
+a=r.index('**Download:**'); b=r.index('## Images: where they come from')
+r=r[:a]+f'''## ⚠️ CurseForge can't download it? Click DOWNLOAD
+
+{tab(1)}
+
+The file downloads at once. Put it in your `mods` folder, next to the mod for the same loader. Every version: [GitHub releases](https://github.com/T4V00/masterball-api/releases). Guides and help: [documentation]({D}README.md).
+
+## What it provides
+- **26,000+ cards from 221 sets**, from Base Set to today, plus TCG Pocket cards as collectibles, as items.
+- **Official rarities**, each card's era holo pattern and **print variants** (reverse holo, Poké Ball and Master Ball reverse, 1st Edition, Shadowless and more). Data comes from TCGdex and TCGplayer (via tcgcsv.com).
+- **Pack contents** drawn by official rarity family, with rare semi-god and god packs.
+- **Official art, only if you want it.** The API asks first. If you accept, each set downloads from public card sites (TCGdex, pokemontcg.io, TCGplayer, Limitless) into `masterball/art` when you look at it. No official art is included in the file.
+- **Old ScalperTCG worlds** are not converted.
+
+'''+r[b:]
+a=r.index('## Publishing the images'); b=r.index('## Data (tools/)'); r=r[:a]+r[b:]
+r=re.sub(r'In this order:\n1\. .*\n2\. .*\n3\. ',"In this order:\n1. `<game>/masterball/art`: official art, if you accepted it.\n2. `<game>/masterball/images`: images downloaded by older versions.\n3. ",r)
+w('../masterball-api/README.md',r)

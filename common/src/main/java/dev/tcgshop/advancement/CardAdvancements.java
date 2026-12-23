@@ -275,6 +275,7 @@ public final class CardAdvancements {
             }
             if (prices.get(i) >= 100_000) grant(player, "jackpot");
         }
+        dev.tcgshop.pack.PullEvents.fire(player, cards, prices); // 2.0.0 (Phase 6): Wonder Pick recent pulls, party cry...
     }
 
     public static void grant(ServerPlayer player, String path) {

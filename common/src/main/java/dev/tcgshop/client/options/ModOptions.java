@@ -27,6 +27,7 @@ public final class ModOptions {
 
     public static void init() {
         ClientEvents.TICK_END.register(ModOptions::tick);
+        dev.tcgshop.client.ui.NightMode.init(); // 2.2.1: night mode state (Off / On / Auto), worked out once per tick
         ClientEvents.JOIN.register(client -> {
             if (!ClientSettings.INSTANCE.artNoticeShown) noticeIn = 100; // ~5 s after joining, once the world is visible
         });

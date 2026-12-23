@@ -84,8 +84,8 @@ public final class MansionService {
 
     /** Server hooks (called from LuxuryBlocks.register). */
     public static void register() {
+        dev.tcgshop.world.build.TickBuilder.register(); // 1.9.0: the shared build queue runs the mansion builds
         ServerEvents.TICK_END.register(server -> {
-            MansionBuilder.tick(server);
             tickPreviews(server);
             MansionPokemon.tick(server);
         });
@@ -250,6 +250,11 @@ public final class MansionService {
             for (MansionState.Record other : MansionState.get(world).all())
                 if (other != self && other.box().intersects(box)) return Component.translatable("tcgshop.mansion.err_mansion", other.ownerName);
             if (MansionBuilder.overlapsJob(world, box)) return Component.translatable("tcgshop.mansion.err_mansion", "?");
+            // 1.9.0: never over a village card shop, the TCG Tower or a TCG gym
+            if (dev.tcgshop.world.protect.ProtectedBoxes.intersects(world, box, dev.tcgshop.world.protect.ProtectedBoxes.Kind.NPC_SHOP,
+                    dev.tcgshop.world.protect.ProtectedBoxes.Kind.TOWER, dev.tcgshop.world.protect.ProtectedBoxes.Kind.GYM))
+                return Component.translatable("tcgshop.prefab.err_protected");
+            if (!dev.tcgshop.compat.FtbChunksCompat.canEditBox(player, box)) return Component.translatable("tcgshop.compat.ftb.claimed"); // 2.1.0: FTB Chunks claims
         }
         // what construction would erase without a trace: displays, non-empty chests and luxury statues
         int x0 = (int) box.minX, x1 = (int) box.maxX - 1, y0 = (int) box.minY, y1 = (int) box.maxY - 1, z0 = (int) box.minZ, z1 = (int) box.maxZ - 1;

@@ -1,0 +1,133 @@
+# ROWAN. 2.6.1: every call stands alone; what he tells comes from the games and the anime.
+
+=== don | Get to the Point || Al grano
+[if !known] {serious} Rowan. Speak clearly and don't waste time. Who is this? || Rowan. Habla claro y sin perder el tiempo. ¿Quién es?
+[if known] {neutral} Ah. You. Good. What is it? || Ah. Eres tú. Bien. ¿De qué se trata?
+- Don Cobbledome has a list of people to ruin. You're on it. || Don Cobbledome tiene una lista de gente que quiere arruinar. Usted está en ella. => {neutral} Clear and brief. I wish my assistants reported like that. Continue. || Claro y breve. Ojalá mis ayudantes informaran así. Continúa.
+- I'm sorry to bother you, Professor, but it's serious. || Perdone la molestia, profesor, pero es serio. => {serious} Then it isn't a bother. Go on. || Entonces no es molestia. Sigue.
+{serious} I know the man. He offered me a new building with his name over the door. I told him I already had a door. || Conozco a ese hombre. Me ofreció un edificio nuevo con su nombre en la puerta. Le dije que yo ya tenía puerta.
+{serious} He believes a thing has worth only when nobody else can have it. With cards that's greed. With Pokémon it's cruelty. || Cree que algo solo vale si nadie más puede tenerlo. Con las cartas es codicia. Con los Pokémon es crueldad.
+- What do you advise? || ¿Qué me aconseja? => {neutral} Observe. Write down names, places and hours. People like him are undone by details. || Observa. Anota nombres, lugares y horas. A la gente así la hunden los detalles.
+- Are you worried? || ¿Le preocupa? => {neutral} I've been charged by a Tauros at the age of sixty. No. || Me embistió un Tauros a los sesenta años. No.
+{neutral} You did the right thing by calling. That's all. ...Well done. || Hiciste lo correcto al llamar. Es todo. ...Bien hecho.
+
+=== arc1 | The Briefcase || El maletín
+{neutral} I am going to tell you about the most foolish thing I ever did. Pay attention, it's instructive. || Voy a contarte la mayor tontería que he hecho. Pon atención, es instructiva.
+{thinking} I went to Lake Verity to look at the water, and I left my briefcase in the grass. There were three Pokémon in it. || Fui al Lago Veraz a mirar el agua y dejé mi maletín en la hierba. Adentro había tres Pokémon.
+- You forgot it? || ¿Se le olvidó? => {flustered} I set it down for a moment. The moment became twenty minutes. || Lo puse en el suelo un momento. El momento duró veinte minutos.
+- Did somebody steal it? || ¿Se lo robaron? => {neutral} Better than that. || Mejor que eso.
+{neutral} Two children were attacked by wild Starly, found the case, and used my Pokémon to defend themselves. Without permission. || Unos Starly atacaron a dos niños. Ellos encontraron el maletín y usaron a mis Pokémon para defenderse. Sin permiso.
+{serious} They came to confess, shaking. They expected me to shout. People do. It's the eyebrows. || Vinieron a confesar, temblando. Esperaban que gritara. La gente siempre lo espera. Son las cejas.
+{smile} I'd seen how those Pokémon looked at them. I told them to keep them. One of my best decisions, and it began with my mistake. || Vi cómo los miraban esos Pokémon. Les dije que se los quedaran. Una de mis mejores decisiones, y empezó con un error mío.
+
+=== arc2 | What's in the Fridge || Lo que hay en el refri
+{serious} I must ask you something in confidence. Has any of my assistants mentioned the laboratory fridge? || Debo preguntarte algo en confianza. ¿Alguno de mis ayudantes te habló del refrigerador del laboratorio?
+- No. What's in it? || No. ¿Qué tiene? => {flustered} ...Sweets. Only sweets. There was no room for the samples. || ...Dulces. Solo dulces. Ya no cabían las muestras.
+- They say it's full of sweets. || Dicen que está lleno de dulces. => {flustered} I see. Then there's no use in denying it. || Ya veo. Entonces no tiene caso negarlo.
+{neutral} It began with one box, for late nights. Science takes a great many late nights. || Empezó con una caja, para las noches largas. La ciencia tiene muchísimas noches largas.
+{thinking} I've studied Poffins, malasadas and old gateau from Eterna. I keep notes. The notes are very thorough. || He estudiado Poffins, malasadas y el pastel de Ciudad Vetusta. Llevo apuntes. Son muy completos.
+{smile} My assistants say nothing, and I say nothing when a slice goes missing. That's how a team works. || Mis ayudantes no dicen nada, y yo tampoco cuando falta una rebanada. Así funciona un equipo.
+
+=== arc3 | Four Years in Kanto || Cuatro años en Kanto
+{neutral} I once left Sinnoh to do research in Kanto. I said it would be six months. It was four years. || Una vez me fui de Sinnoh a investigar a Kanto. Dije que serían seis meses. Fueron cuatro años.
+- Did you miss home? || ¿Extrañó su casa? => {thinking} The snow. In Kanto it falls, looks around, and leaves. || La nieve. En Kanto cae, mira alrededor y se va.
+- What was so interesting? || ¿Qué era tan interesante? => {neutral} Professor Oak and I argued about one single Eevee for the whole second year. || El profesor Oak y yo discutimos por un solo Eevee durante todo el segundo año.
+{neutral} When I got back I went straight to the lake, before the laboratory. I wanted to see if the Starly had changed. || Al volver fui directo al lago, antes que al laboratorio. Quería ver si los Starly habían cambiado.
+{serious} They hadn't. The boy who used to sweep my steps had grown a beard. That's when I understood four years. || No habían cambiado. El niño que barría mi entrada ya tenía barba. Ahí entendí lo que son cuatro años.
+{neutral} If someone is waiting for you somewhere, ring them this week. It's not advice. It's an observation. || Si alguien te espera en alguna parte, llámalo esta semana. No es un consejo. Es una observación.
+
+=== arc4 | Evolution || Evolución
+{neutral} I have studied how Pokémon evolve all my life. Nearly every one of them is connected to another by it. || He estudiado toda mi vida cómo evolucionan los Pokémon. Casi todos están unidos a otro de esa manera.
+{thinking} And do you know what I still can't explain? The ones that decide not to. || ¿Y sabes qué sigo sin poder explicar? A los que deciden no hacerlo.
+- Do they really decide? || ¿De verdad lo deciden? => {neutral} I've watched it happen. The light begins, and it stops, and it's the Pokémon that stopped it. || Lo he visto. Empieza la luz y se detiene, y quien la detuvo fue el Pokémon.
+- Maybe they like who they are. || Quizá les gusta ser como son. => {smile} That is my best theory after fifty years. You got there in five seconds. || Esa es mi mejor teoría después de cincuenta años. Tú llegaste en cinco segundos.
+{neutral} We used to say that a Pokémon that has not evolved is unfinished. I wrote that myself. It's still in print, I'm sorry to say. || Antes decíamos que un Pokémon sin evolucionar está incompleto. Lo escribí yo mismo. Por desgracia, todavía se imprime.
+{neutral} A Shinx taught me otherwise. She was small, stubborn, and the finest I ever knew. || Una Shinx me enseñó lo contrario. Era chiquita, terca, y no conocí otra mejor.
+
+=== arc5 | The Eyebrows || Las cejas
+{neutral} A new assistant cried today. I had only said good morning. || Hoy lloró una ayudante nueva. Yo solo había dicho buenos días.
+- How did you say it? || ¿Cómo lo dijo? => {flustered} As I always do. Perhaps that's the problem. || Como siempre lo digo. Quizá ese sea el problema.
+- You do sound a bit strict. || Es que suena un poco estricto. => {thinking} So I'm told. My mother said that I was born looking disappointed. || Eso me dicen. Mi madre decía que nací con cara de decepción.
+{neutral} I am not angry, you know. Hardly ever. I'm concentrating, and my face does this by itself. || No estoy enojado, ¿sabes? Casi nunca. Estoy concentrado y la cara me sale así.
+{smile} I left a cake on her desk with a note. It said "Good work." She has shown it to everybody. || Le dejé un pastel en el escritorio con una nota. Decía "Buen trabajo". Ya se la enseñó a todos.
+{neutral} You never seemed to be afraid of me. On the telephone, no one can see the eyebrows. It has been a pleasant change. || Tú nunca pareciste tenerme miedo. Por teléfono no se ven las cejas. Ha sido un cambio agradable.
+
+=== m_turn | A Generous Donation || Un donativo generoso
+{serious} I have received a donation for the laboratory. An absurd sum. It came with one condition. || Me llegó un donativo para el laboratorio. Una suma absurda. Venía con una condición.
+- What condition? || ¿Qué condición? => {serious} That new trainers would get their first Pokémon from Don Cobbledome, for a fee. || Que los nuevos entrenadores recibieran su primer Pokémon de Don Cobbledome, pagando.
+- You sent it back. || Y lo devolvió. => {neutral} In the same envelope. With the spelling corrected. || En el mismo sobre. Con la ortografía corregida.
+{serious} He wanted every child in Sinnoh to begin by owing him money. I haven't been this angry in years. Truly angry. || Quería que cada niño de Sinnoh empezara debiéndole dinero. Hacía años que no me enojaba así. De verdad.
+{neutral} Your warning gave me time to alert the other laboratories. Not one accepted. Good work. I mean that. || Tu aviso me dio tiempo de alertar a los otros laboratorios. Ninguno aceptó. Buen trabajo. Lo digo en serio.
+
+=== m_bidoof | On Bidoof || Sobre Bidoof
+{neutral} The laboratory door doesn't close today. A Bidoof has eaten the frame. || Hoy no cierra la puerta del laboratorio. Un Bidoof se comió el marco.
+- Are you angry? || ¿Está enojado? => {neutral} No. It was a badly made frame. He improved it. || No. Era un marco mal hecho. Él lo mejoró.
+- Why do you put up with it? || ¿Por qué lo aguanta? => {serious} Because people laugh at Bidoof, and Bidoof goes on working. I respect that. || Porque la gente se ríe de Bidoof, y Bidoof sigue trabajando. Eso lo respeto.
+{neutral} I wrote forty pages on them. My publisher asked if I could make it four. I made it fifty. || Escribí cuarenta páginas sobre ellos. Mi editor me pidió que fueran cuatro. Entregué cincuenta.
+
+=== m_night | One Biscuit || Una galleta
+when: night
+{neutral} It's late. You ought to be asleep, and so ought I. || Es tarde. Deberías dormir, y yo también.
+- You first, Professor. || Usted primero, profesor. => {neutral} I'm waiting for my tea to cool. That's a legitimate reason. || Espero a que se enfríe el té. Es una razón legítima.
+- Are you eating something? || ¿Está comiendo algo? => {flustered} A biscuit. ...It's the second. Very well, the fourth. || Una galleta. ...Es la segunda. Está bien, la cuarta.
+{neutral} It's snowing over Sandgem. It makes no sound at all, and yet you can tell. Good night. || Está nevando en Pueblo Arena. No hace nada de ruido y aun así se nota. Buenas noches.
+
+=== m_letter | A Letter from a Child || La carta de un niño
+{neutral} I received a letter from a child. It says, "Dear Professor, what is your favorite Pokémon? Don't say all of them." || Recibí la carta de un niño. Dice: "Querido profesor, ¿cuál es su Pokémon favorito? No diga que todos".
+- And which is it? || ¿Y cuál es? => {thinking} Staraptor. When I was young, one stole my hat every day for a summer. I've never been so fond of anyone. || Staraptor. De joven, uno me robó el sombrero cada día durante todo un verano. Nunca le tuve tanto cariño a nadie.
+- What will you answer? || ¿Qué le va a contestar? => {neutral} The truth. A child who asks a precise question deserves a precise answer. || La verdad. Un niño que hace una pregunta precisa merece una respuesta precisa.
+{smile} I've drawn a small picture at the bottom. It's not good. He won't tell anyone. || Le hice un dibujito al final. No es bueno. No se lo va a contar a nadie.
+
+=== daily
+I gave a lecture this morning. Two hundred people, no questions. / Either I was very clear or they were afraid. How are you? || Di una conferencia esta mañana. Doscientas personas, ninguna pregunta. / O fui muy claro o me tuvieron miedo. ¿Cómo estás?
+An assistant reorganized my desk. I can now find everything. / It's very disturbing. What have you done today? || Un ayudante ordenó mi escritorio. Ahora encuentro todo. / Es muy inquietante. ¿Qué has hecho hoy?
+Piplup refuses to walk behind anyone. He leads the way, even when he doesn't know it. / I've worked with professors like that. And your day? || Piplup se niega a caminar detrás de nadie. Va adelante aunque no sepa el camino. / He trabajado con profesores así. ¿Y tu día?
+I walked round the lake. Forty minutes, as always. I saw nothing new, as always. / I recommend it. It's the best part of my day. || Di la vuelta al lago. Cuarenta minutos, como siempre. No vi nada nuevo, como siempre. / Te lo recomiendo. Es lo mejor de mi día.
+[night] You're awake. I shan't ask why. / I'll just say that things look simpler after sleeping. I've measured it. || No duermes. No voy a preguntar por qué. / Solo diré que todo se ve más simple después de dormir. Lo he medido.
+[shop] I sent an assistant to your shop for cards. He returned with a receipt and the exact change. / I like how you work. || Mandé a un ayudante por cartas a tu tienda. Volvió con el recibo y el cambio exacto. / Me gusta cómo trabajas.
+
+=== checkin
+Rowan speaking. Ah, it's you. I have a few minutes. / Report. || Habla Rowan. Ah, eres tú. Tengo unos minutos. / Infórmame.
+Good. You called at a sensible hour. / What do you need? || Bien. Llamaste a una hora razonable. / ¿Qué necesitas?
+
+=== quiz
+? What did Rowan forget by the lake? || ¿Qué olvidó Rowan junto al lago?
+= His briefcase || Su maletín ; His hat || Su sombrero ; His lunch || Su comida ; His assistant || A su ayudante
+? What fills the laboratory fridge? || ¿De qué está lleno el refri del laboratorio?
+= Sweets || Dulces ; Samples || Muestras ; Berries || Bayas ; Books || Libros
+? How long was he in Kanto? || ¿Cuánto tiempo estuvo en Kanto?
+= Four years || Cuatro años ; Six months || Seis meses ; One week || Una semana ; Ten years || Diez años
+? What does Rowan study? || ¿Qué estudia Rowan?
+= Evolution || La evolución ; Eggs || Los huevos ; Dynamax || Dinamax ; Time travel || Los viajes en el tiempo
+? Why do people think he's angry? || ¿Por qué creen que está enojado?
+= His eyebrows || Por sus cejas ; His shoes || Por sus zapatos ; His letters || Por sus cartas ; His hat || Por su sombrero
+? Which Pokémon ate the door frame? || ¿Qué Pokémon se comió el marco de la puerta?
+= Bidoof ; Shinx ; Piplup ; Starly
+
+=== favours
+@ catch_type normal 3
+ask: Catch three Normal types. Don't sigh. They're the ones we know least about. || Atrapa tres de tipo Normal. Sin suspirar. Son los que menos conocemos.
+done: Thank you. As I suspected, there was nothing normal about them. || Gracias. Como sospechaba, no tenían nada de normales.
+@ battle_wins 6
+ask: Win six battles and note how each one was decided. One line for each is enough. || Gana seis combates y anota cómo se decidió cada uno. Una línea por combate basta.
+done: Six lines, all useful. My assistants need whole pages for that. || Seis líneas, todas útiles. Mis ayudantes necesitan páginas enteras para eso.
+@ catch_type ice 2
+ask: Two Ice types, if you please. It's for a study. There's no dessert involved. || Dos de tipo Hielo, por favor. Es para un estudio. No tiene nada que ver con postres.
+done: Excellent. And if the ice cream now keeps better, that's a coincidence. || Excelente. Y si ahora el helado se conserva mejor, es coincidencia.
+@ open_packs 4
+ask: Open four packs. Tell me which Pokémon appear beside their evolutions. || Abre cuatro sobres. Dime qué Pokémon salen junto con su evolución.
+done: Interesting. I've made a table. I may have enjoyed that. || Interesante. Hice una tabla. Puede que lo haya disfrutado.
+@ duel_wins 5
+ask: Win five card duels. An assistant challenged me, and I don't intend to lose. || Gana cinco duelos de cartas. Un ayudante me retó y no pienso perder.
+done: I lost. But I now understand why. That's worth more. ...Slightly more. || Perdí. Pero ya entiendo por qué. Eso vale más. ...Un poco más.
+
+=== banter
+start: Read it twice. Then answer. || Léelo dos veces. Luego contesta.
+start: No guessing. Observe. || Sin adivinar. Observa.
+start: Begin. || Empieza.
+win: Correct. || Correcto.
+win: Good reasoning. I'd have done it the same way. || Buen razonamiento. Yo lo habría hecho igual.
+win: Hm! Very good. || ¡Mm! Muy bien.
+lose: Incorrect. It's no tragedy. || Incorrecto. No es ninguna tragedia.
+lose: An error. Those are useful too. || Un error. También sirven.
+lose: Tomorrow, with more sleep. || Mañana, con más horas de sueño.

@@ -4,6 +4,7 @@ import dev.masterball.api.platform.Platform;
 import dev.masterball.api.platform.ClientPlatform;
 import dev.masterball.api.card.CardInfo;
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.client.render.ShopRenderers;
 import dev.tcgshop.network.StoreBuyPayload;
 import dev.tcgshop.pricing.PriceService;
@@ -32,23 +33,26 @@ public class CatalogPanel {
     private int selected = -1, qty = 1;
     public String filter = "";
     public String category = "all";
-    public int sort; // 0 = catalog, 1 = price ascending, 2 = descending
-    /** 1.0 (phone Market): 0 = all, 1 = only what your phone tier can buy, 2 = only locked products. */
-    public int lockFilter;
+    /** 0 = catalog, 1 = price ascending, 2 = descending. 2.4.0: every catalogue opens from the dearest to the cheapest. */
+    public int sort = 2;
+    /** 1.0: 0 = all, 1 = only what your phone tier can buy, 2 = only locked products. 2.4.0: opens on 1 (available only). */
+    public int lockFilter = 1;
 
     private boolean passesLock(int i) {
         return lockFilter == 0 || (lockFilter == 1) != locked(i);
     }
 
-    public static final String[] CATEGORIES = {"all", "boxes", "packs", "shop", "furniture", "plush", "tools", "special"};
+    // 1.7.0: "sealed" = sealed products (ETBs, tins, blisters...) and the two vaults
+    public static final String[] CATEGORIES = {"all", "boxes", "sealed", "packs", "shop", "buildings", "tools", "special"}; // 2.4.0: furniture and plushies are only at the Furniture Seller
 
     public static String categoryOf(ItemStack st) {
         if (st.is(TcgBlocks.BOOSTER_BOX_ITEM)) return "boxes";
         if (CardInfo.isPack(st)) return "packs";
-        if (st.is(TcgBlocks.MYSTERY_BOX) || st.is(TcgBlocks.ROULETTE_ITEM)) return "special";
-        if (dev.tcgshop.shop.ShopServer.isPokedoll(st)) return "plush";
+        if (dev.tcgshop.shop.sealed.SealedProducts.is(st) || dev.tcgshop.shop.ShopServer.isVault(st)) return "sealed"; // 1.7.0
+        if (st.is(TcgBlocks.MYSTERY_BOX) ) return "special";
         if (st.getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof dev.tcgshop.shop.ShopCoreBlock) return "shop";
-        if (st.getItem() instanceof net.minecraft.world.item.BlockItem) return "furniture";
+        if (st.getItem() instanceof dev.tcgshop.world.prefab.PrefabShopItem) return "shop"; // 2.4.0: Shop Kits next to the cores
+        if (st.getItem() instanceof dev.tcgshop.world.plan.PlanItem) return "buildings"; // 2.7.0
         return "tools";
     }
 
@@ -57,20 +61,54 @@ public class CatalogPanel {
         Font tr = Minecraft.getInstance().font;
         int cx = x;
         int cy = y;
+        boolean locks = anyLocked();
+        int right = locks ? 58 : 40; // 2.4.0: + the lock filter chip
         for (String c : CATEGORIES) {
+            if (count(c) == 0 && !c.equals("all") && !c.equals(category)) continue; // 2.4.0: no chips for what this stall does not have
             Component label = Component.translatable("tcgshop.cat." + c);
             int cw = Ui.chipWidth(label);
-            if (cx + cw > x + w - 40) { cx = x; cy += 15; }
+            if (cx + cw > x + w - right) { cx = x; cy += 15; }
             Ui.chip(ctx, cx, cy, cw, 13, label, category.equals(c), Ui.in(mouseX, mouseY, cx, cy, cw, 13), 0xFFFFD34D, 0);
             rects.add(new int[]{cx, cy, cw, 13});
             clicks.add(() -> { category = c; scroll = 0; selected = -1; });
             cx += cw + 3;
         }
-        Component sl = Component.literal(sort == 0 ? "⇅" : sort == 1 ? "₽↑" : "₽↓");
-        Ui.chip(ctx, x + w - 34, y, 34, 13, sl, sort != 0, Ui.in(mouseX, mouseY, x + w - 34, y, 34, 13), 0xFF6BC5FF, 0);
-        rects.add(new int[]{x + w - 34, y, 34, 13});
-        clicks.add(() -> sort = (sort + 1) % 3);
+        if (locks) { // 2.4.0: the phone Market's lock filter here too (all / available / locked)
+            int lx = x + w - 54;
+            boolean lh = Ui.in(mouseX, mouseY, lx, y, 17, 13);
+            Ui.chip(ctx, lx, y, 17, 13, Component.empty(), lockFilter != 0, lh, 0xFFFFE680, 0);
+            dev.tcgshop.client.phone.LockIcon.draw(ctx, lx + 4, y + 2, 9, lockFilter == 0 ? 0xFFB8BCCB : lockFilter == 1 ? 0xFF2E7D45 : 0xFF8A2A2A);
+            rects.add(new int[]{lx, y, 17, 13});
+            clicks.add(() -> { lockFilter = (lockFilter + 1) % 3; resetScroll(); });
+            if (lh) tooltip(List.of(Component.translatable("tcgshop.phone.market.lock." + lockFilter),
+                    Component.translatable("tcgshop.store.lock_tip").withStyle(ChatFormatting.GRAY)));
+        }
+        renderSort(ctx, x + w - 34, y, mouseX, mouseY);
         return cy - y + 16;
+    }
+
+    /** The price sort chip (34 x 13): catalog order, cheapest first, dearest first. */
+    public void renderSort(GuiGraphics ctx, int x, int y, int mouseX, int mouseY) {
+        Component sl = Component.literal(sort == 0 ? "⇅" : sort == 1 ? "₽↑" : "₽↓");
+        Ui.chip(ctx, x, y, 34, 13, sl, sort != 0, Ui.in(mouseX, mouseY, x, y, 34, 13), 0xFF6BC5FF, 0);
+        rects.add(new int[]{x, y, 34, 13});
+        clicks.add(() -> sort = (sort + 1) % 3);
+    }
+
+    /** 2.4.0: does this catalogue have products a better phone would unlock? */
+    private boolean anyLocked() {
+        for (int i = 0; i < goods.size(); i++) if (locked(i)) return true;
+        return false;
+    }
+
+    /** 2.4.0: what to say when nothing is listed: hidden by the lock filter, or really nothing. */
+    private Component emptyHint() {
+        if (lockFilter == 0) return Component.translatable("tcgshop.store.empty");
+        String q = filter.trim().toLowerCase(Locale.ROOT);
+        for (int i = 0; i < goods.size(); i++)
+            if ((category.equals("all") || cat(i).equals(category)) && (q.isEmpty() || lowerName(i).contains(q)))
+                return Component.translatable(lockFilter == 1 ? "tcgshop.store.empty_locked" : "tcgshop.store.empty_unlocked");
+        return Component.translatable("tcgshop.store.empty");
     }
 
     public CatalogPanel(int source, List<ItemStack> goods, List<Long> prices) {
@@ -237,10 +275,21 @@ public class CatalogPanel {
                 tooltip(tip);
             }
             final int idx = i;
-            if (ty >= y - tileH) { rects.add(new int[]{tx, Math.max(ty, y), tileW, Math.min(tileH, y + gridH - Math.max(ty, y))}); clicks.add(() -> { selected = idx; qty = 1; }); }
+            if (ty >= y - tileH) {
+                rects.add(new int[]{tx, Math.max(ty, y), tileW, Math.min(tileH, y + gridH - Math.max(ty, y))});
+                clicks.add(() -> { selected = idx; qty = 1; });
+                Hotspots.add(ctx, tx, ty, tileW, tileH); // 2.3.0: controller target (clipped to the grid's scissor)
+            }
         }
         ctx.disableScissor();
-        if (vis.isEmpty()) Ui.text(ctx, Component.translatable("tcgshop.store.empty"), x, y + gridH / 2 - 5, w, 10, Ui.MUTED, false);
+        if (vis.isEmpty()) { // 2.4.0: says when it is the lock filter that hides everything
+            var lines = tr.split(emptyHint(), Math.max(60, w - 16));
+            int ly = y + gridH / 2 - 5 * lines.size();
+            for (var l : lines) {
+                ctx.drawString(tr, l, x + (w - tr.width(l)) / 2, ly, Ui.MUTED, false);
+                ly += 11;
+            }
+        }
 
         if (selected >= 0 && selected < goods.size()) {
             int dy = y + h - detailH + 4;
@@ -268,9 +317,12 @@ public class CatalogPanel {
             String set = st.getOrDefault(TcgBlocks.BOX_SET, "mew151");
             int bh = Math.round(w * 0.7f);
             int by = y + (h - bh) / 2;
-            ctx.fill(x + 2, by + 3, x + w + 2, by + bh + 3, 0x66000000);
-            Draw.texture(ctx, ShopRenderers.packTextureForSet(set), x, by, w, bh, 1f);
-            Ui.outline(ctx, x, by, w, bh, 0xFFFFFFFF);
+            // art: the official booster box photo when the player opted in and it is on disk, else the pack art
+            if (!ShopRenderers.drawBoxPhotoGui(ctx, set, x, by, w, bh)) {
+                ctx.fill(x + 2, by + 3, x + w + 2, by + bh + 3, 0x66000000);
+                Draw.texture(ctx, ShopRenderers.packTextureForSet(set), x, by, w, bh, 1f);
+                Ui.outline(ctx, x, by, w, bh, 0xFFFFFFFF);
+            }
             ctx.drawString(Minecraft.getInstance().font, "x36", x + w - 18, by + bh - 9, 0xFFFFFFFF, true);
         } else if (st.is(TcgBlocks.MYSTERY_BOX)) {
             int s = Math.min(w, h) - 6;
@@ -280,7 +332,9 @@ public class CatalogPanel {
             Ui.text(ctx, Component.literal("?").withStyle(ChatFormatting.BOLD), bx, by, s, s, 0xFFFFFFFF, true);
         } else if (CardInfo.isPack(st)) {
             float pw = h * Draw.PACK_RATIO;
-            Draw.pack(ctx, CardInfo.packTexture(CardInfo.id(st)), st, x + (w - pw) / 2, y, pw, h, 1f);
+            ShopRenderers.drawPackGui(ctx, st, x + (w - pw) / 2, y, pw, h); // art: official wrapper when on disk
+        } else if (dev.tcgshop.shop.sealed.SealedProducts.is(st) && sealedPhoto(ctx, st, x, y, w, h)) {
+            // art: flat official product photo drawn
         } else {
             var m = ctx.pose();
             m.pushPose();
@@ -291,6 +345,16 @@ public class CatalogPanel {
             if (st.getCount() > 1) // 1.1: products sold as a whole stack (CREATive Engineer's basic materials)
                 ctx.drawString(Minecraft.getInstance().font, "x" + st.getCount(), x + w - 4 - Minecraft.getInstance().font.width("x" + st.getCount()), y + h - 10, 0xFFFFFFFF, true);
         }
+    }
+
+    /** art: the sealed product's official photo, flat, when the player opted in and it is on disk (see SealedClient). */
+    private static boolean sealedPhoto(GuiGraphics ctx, ItemStack st, int x, int y, int w, int h) {
+        dev.tcgshop.shop.sealed.SealedKind k = dev.tcgshop.shop.sealed.SealedProducts.kind(st);
+        if (k == null) return false;
+        boolean drew = dev.tcgshop.shop.sealed.client.SealedClient.drawPhotoGui(ctx, dev.tcgshop.shop.sealed.SealedProducts.set(st), k.key, x + 2, y + 2, w - 4, h - 4);
+        if (drew && st.getCount() > 1)
+            ctx.drawString(Minecraft.getInstance().font, "x" + st.getCount(), x + w - 4 - Minecraft.getInstance().font.width("x" + st.getCount()), y + h - 10, 0xFFFFFFFF, true);
+        return drew;
     }
 
     public boolean click(double mx, double my) {

@@ -1,0 +1,211 @@
+@tcgshop.story.echo.
+enchant | You've enchanted something. My grandson did that once and couldn't take the hat off for a week. Samuel Oak || Encantaste algo. Mi nieto lo hizo una vez y no pudo quitarse el sombrero en una semana. Samuel Oak
+cure | you cured a zombie??? with an APPLE??? im telling the boy. hes going to want to try it on his uncle. emma || curaste a un zombi??? con una MANZANA??? se lo voy a contar al niño. va a querer probarlo con su tío. matière
+stronghold | You've found a door under the ground with eyes in it. I'd knock first. Samuel Oak || Encontraste una puerta bajo tierra con ojos. Yo primero tocaría. Samuel Oak
+netherite | A witness has described a shopkeeper in black armour. I've written "no further questions". Jenny || Un testigo describió a alguien de una tienda con armadura negra. Puse "sin más preguntas". Jenny
+bastion | You have entered the house of the pigs? I once hid there as a pig. They gave me a salary. Looker || ¿Entró en la casa de los cerdos? Una vez me escondí ahí disfrazado de cerdo. Me dieron un sueldo. Handsome
+strider | was that you riding a sad red thing across LAVA. i nearly fell off my wall. emma || eras tú montando una cosa roja y triste sobre LAVA?? casi me caigo de la barda. matière
+beacon | There's a light going straight up past my window, and I'm three regions away. Is it yours? It's lovely. Samuel Oak || Hay una luz que sube derecho frente a mi ventana, y estoy a tres regiones. ¿Es tuya? Es preciosa. Samuel Oak
+elytra | You can fly now. I won't tell you to be careful. I'll just leave the word here. Careful. Samuel Oak || Ahora puedes volar. No te voy a pedir cuidado. Solo dejo la palabra aquí. Cuidado. Samuel Oak
+dragon_again | You brought it BACK? I'd only just stopped telling people about the first time. Samuel Oak || ¿La REVIVISTE? Apenas había dejado de contarle a la gente lo de la primera vez. Samuel Oak
+totem | jenny says you died and then you didnt. dont do that. or do the second part again. emma || dice jenny que te moriste y luego no. no hagas eso. o repite solo la segunda parte. matière
+village_hero | A whole village rang my station at once to say thank you, and nobody would say for what. I've guessed. Well done. Jenny || Un pueblo entero llamó a la comisaría para dar las gracias y nadie quiso decir por qué. Me lo imagino. Bien hecho. Jenny
+pillagers | You've annoyed some men with axes. Please don't go near a village until it wears off. I mean it. Jenny || Hiciste enojar a unos hombres con hachas. No te acerques a ninguna aldea hasta que se les pase. En serio. Jenny
+all_biomes | You have been everywhere. I also, but I was following somebody and I looked only at the back of his hat. Looker || Usted estuvo en todas partes. Yo también, pero iba siguiendo a alguien y solo le vi la parte de atrás del sombrero. Handsome
+thunder | Did you call down lightning on purpose? I'm asking as a scientist. As a friend, I'm asking what's wrong with you. Samuel Oak || ¿Llamaste a un rayo a propósito? Como científico, pregunto cómo. Como amigo, pregunto qué te pasa. Samuel Oak
+dig | You've found something very old with a very small brush. That's most of my profession. Welcome. Samuel Oak || Encontraste algo muy viejo con un pincel muy chico. Eso es casi toda mi profesión. Te doy la bienvenida. Samuel Oak
+trial | I know those rooms. The walls breathe out. I was there for a different case, and I solved it by leaving. Looker || Conozco esos cuartos. Las paredes soplan. Estuve ahí por otro caso, y lo resolví saliendo. Handsome
+tame | the boy asked if your pet is allowed in the shop. i said obviously. emma || el niño pregunta si tu mascota puede entrar a la tienda. le dije que obvio. matière
+fishing | You fish? Good. It is the only surveillance where one may bring a sandwich. Looker || ¿Usted pesca? Bien. Es la única vigilancia a la que se puede llevar un sándwich. Handsome
+goat_boat | theres a photo going round of you in a boat with a goat. who took it. was it the goat. emma || anda circulando una foto tuya en un bote con una cabra. quién la tomó. fue la cabra. matière
+hoe | You put the most expensive metal in the world on a hoe. I have been called wasteful. D.C. || Usaste el metal más caro del mundo en una azada. Y a mí me llaman derrochador. D.C.
+first_shop | is that your sign?? i walked past it. its a bit crooked. dont fix it. emma || ese es tu letrero?? pasé por enfrente. está un poco chueco. no lo arregles. matière
+first_sale | Your first sale! I still remember mine. It was a pencil. He brought it back. Samuel Oak || ¡Tu primera venta! Todavía me acuerdo de la mía. Fue un lápiz. Me lo devolvieron. Samuel Oak
+guard | You've hired a guard. Good. Tell him from me that standing still is most of it. Jenny || Contrataste a un guardia. Bien. Dile de mi parte que casi todo consiste en quedarse quieto. Jenny
+god_pack | I am told what came out of that pack. I would like you to know I am not upset. D.C. || Me contaron lo que salió de ese sobre. Quiero que sepas que no estoy molesto. D.C.
+robbery | One robbery stopped, no paperwork left for me. You're my favourite kind of citizen. Jenny || Un robo evitado y ningún papeleo para mí. Eres mi clase favorita de persona. Jenny
+heist | That was a proper crew, and they've asked to be locked up somewhere far from you. Granted. Jenny || Esa era una banda en serio, y pidieron que los encierren lejos de ti. Concedido. Jenny
+scalper | you got one!! they pay those guys to empty shelves. he can go and explain it to his boss. emma || le ganaste a uno!! les pagan por vaciar estantes. que vaya a explicárselo a su jefe. matière
+scalpers | Several of my buyers have handed in their notice. They mention you, and one of them mentions his knee. D.C. || Varios de mis compradores renunciaron. Te mencionan a ti, y uno menciona su rodilla. D.C.
+sales_100 | A hundred sales. That's a hundred people who left with something they wanted. I find that very cheering. Samuel Oak || Cien ventas. Son cien personas que salieron con algo que querían. Eso me alegra mucho. Samuel Oak
+sales_1000 | A thousand customers. I had mine counted too, and then I noticed that I had not met any. D.C. || Mil clientes. Yo también mandé contar los míos, y entonces noté que no conocía a ninguno. D.C.
+million | Your first million. I remember mine. I remember where I put it. I don't remember what for. D.C. || Tu primer millón. Me acuerdo del mío. Me acuerdo de dónde lo guardé. No me acuerdo de para qué. D.C.
+netherite_shop | I have parked before your shop to admire it. I was moved on by your guard. He is very good. Looker || Me estacioné frente a su tienda para admirarla. Su guardia me hizo circular. Es muy bueno. Handsome
+set | A complete set! Don't look at it all at once. Save a page. Samuel Oak || ¡Un set completo! No lo mires todo de golpe. Guárdate una página. Samuel Oak
+jackpot | The casino rang me to ask if you'd cheated. I said no. You didn't, did you? Jenny || Me llamaron del casino para preguntar si hiciste trampa. Dije que no. No hiciste, ¿verdad? Jenny
+tower | You have beaten the whole tower? I was once in that tower for a case. I am still officially on the second floor. Looker || ¿Venció a la torre entera? Una vez estuve en esa torre por un caso. Oficialmente sigo en el segundo piso. Handsome
+reputation | i asked ten people in the street where to buy cards and nine said yours. the tenth was lost. emma || le pregunté a diez personas en la calle dónde comprar cartas y nueve dijeron que contigo. la décima estaba perdida. matière
+all_leaders | All fifteen. I've bought a bigger folder. I'll ring you when the judge has finished with it. Jenny || Los quince. Compré una carpeta más grande. Te llamo cuando el juez la termine. Jenny
+shoplifting | I've had a report about you and a village card shop. I'd like very much for it to be a mistake. Jenny || Me llegó un reporte sobre ti y la tienda de cartas de una aldea. Me gustaría mucho que fuera un error. Jenny
+collector | That man had been taking cards out of houses at night. He won't now. I still need you to fill in a form. Jenny || Ese hombre sacaba cartas de las casas por la noche. Ya no. De todos modos necesito que llenes un formulario. Jenny
+ruined | You ruined a pack? I also. I sat on it. It was evidence. We shall not speak of it. Looker || ¿Arruinó un sobre? Yo también. Me senté encima. Era evidencia. No hablemos de esto. Handsome
+@tcgshop.preact.generic.
+react_diamonds | Diamonds! Did you dig straight down? Don't tell me if you dug straight down. || ¡Diamantes! ¿Cavaste recto hacia abajo? Si cavaste recto hacia abajo, no me lo cuentes.
+react_diamonds~2 | First diamonds. You're allowed to look at them for one full minute before you turn them into a pickaxe. || Tus primeros diamantes. Tienes un minuto entero para mirarlos antes de convertirlos en pico.
+react_enchant | You've enchanted it? What did you get? Please don't say Bane of Arthropods. || ¿Lo encantaste? ¿Qué te salió? Por favor, no digas Perdición de los artrópodos.
+react_enchant~2 | So that's what all the books were for. I thought you'd become a reader. || Así que para eso eran tantos libros. Pensé que te había dado por leer.
+react_cure | You cured somebody instead of hitting them. I'm going to think about that all day. || Curaste a alguien en vez de pegarle. Voy a pensar en eso todo el día.
+react_cure~2 | He'll give you good prices now. I know that's not why you did it. || Ahora te va a dar buenos precios. Ya sé que no lo hiciste por eso.
+react_stronghold | You followed a floating eye across the world to a hole in the ground. I'd have turned back at the eye. || Seguiste un ojo flotante por medio mundo hasta un hoyo en el suelo. Yo me regresaba desde lo del ojo.
+react_stronghold~2 | A library under the ground, and it's full of silverfish. That's a waste of a library. || Una biblioteca bajo tierra, y llena de lepismas. Qué desperdicio de biblioteca.
+react_debris | Ancient Debris! How many beds did you blow up to find it? || ¡Escombros ancestrales! ¿Cuántas camas hiciste explotar para encontrarlos?
+react_debris~2 | All that digging for something that looks like a cinnamon roll. Worth it, though. || Tanto cavar por algo que parece un rollo de canela. Pero valió la pena.
+react_netherite | Full Netherite? Turn round. No, slowly. All right, that's impressive. || ¿Netherita completa? Date la vuelta. No, despacio. Bueno, impresiona.
+react_netherite~2 | You wear that to sell cards? No wonder nobody asks for a discount. || ¿Te pones eso para vender cartas? Con razón nadie pide descuento.
+react_bastion | You walked into a Bastion. Were you wearing something gold? Tell me you were wearing something gold. || Entraste a un bastión. ¿Llevabas algo de oro? Dime que llevabas algo de oro.
+react_bastion~2 | Piglins trade better than some of your customers. They also bite. || Los piglins negocian mejor que algunos de tus clientes. También muerden.
+react_fortress | A Nether Fortress. Bridges with no railings and things that throw fire. Who designed it? || Una fortaleza del Nether. Puentes sin barandal y cosas que lanzan fuego. ¿Quién la diseñó?
+react_fortress~2 | Watch for the tall black skeletons. If you start to feel grey, drink milk. || Cuidado con los esqueletos negros y altos. Si empiezas a verte gris, toma leche.
+react_strider | You rode a Strider with a mushroom on a stick. I need you to know how that sounds. || Montaste un lavagante con un hongo en un palo. Necesito que sepas cómo suena eso.
+react_strider~2 | Is it cold when it's not on lava? It shivers. Did you give it a blanket? || ¿Tiene frío cuando no está en la lava? Tiembla. ¿Le diste una manta?
+react_beacon | A Beacon! People will be able to find your shop from another continent. || ¡Un faro! Van a poder encontrar tu tienda desde otro continente.
+react_beacon~2 | You put a star in a box and switched it on. I just want to repeat that back to you. || Metiste una estrella en una caja y la encendiste. Solo quería repetírtelo.
+react_ghast | You hit its own fireball back at it? I'd have ducked. I'd be proud of ducking. || ¿Le devolviste su propia bola de fuego? Yo me habría agachado. Con orgullo.
+react_ghast~2 | They sound like something crying in a cupboard. Good shot, though. || Suenan como algo que llora dentro de un armario. Pero buen tiro.
+react_elytra | You have WINGS? Come over. No, use the door. || ¿Tienes ALAS? Ven a verme. No, usa la puerta.
+react_elytra~2 | Before you jump off anything high, check they're actually on. || Antes de saltar de algo alto, revisa que las traigas puestas.
+react_end_city | A city at the end of the world and nobody home. Did you leave a card? || Una ciudad en el fin del mundo y nadie en casa. ¿Dejaste una tarjeta?
+react_end_city~2 | Take whatever's in the chests and look for the ship. Mind the ones that make you float. || Llévate lo de los cofres y busca el barco. Cuidado con los que te hacen flotar.
+react_dragon_again | You brought it back so you could beat it again? Do you need to talk? || ¿La reviviste para ganarle otra vez? ¿Necesitas hablar?
+react_dragon_again~2 | Once was history. Twice is a hobby. || Una vez fue historia. Dos veces es un pasatiempo.
+react_levitate | How far up did you float? Were you scared? I'd have closed my eyes. || ¿Hasta dónde flotaste? ¿Te dio miedo? Yo habría cerrado los ojos.
+react_levitate~2 | Going up is the easy half. I hope you had a plan for the other one. || Subir es la mitad fácil. Espero que tuvieras un plan para la otra.
+react_totem | You nearly died. I'm not going to make a joke. Get another Totem. || Casi te mueres. No voy a hacer un chiste. Consigue otro tótem.
+react_totem~2 | That little gold thing is the only reason I'm texting you and not your next of kin. || Esa cosita de oro es la única razón por la que te escribo a ti y no a tu familia.
+react_village_hero | They're throwing you presents? Good. You kept a whole village standing. || ¿Te están lanzando regalos? Bien. Dejaste un pueblo entero en pie.
+react_village_hero~2 | Hero of the Village. Put it on your sign, under the opening hours. || Héroe de la aldea. Ponlo en el letrero, debajo del horario.
+react_bed | You slept in a bed. I'd honestly started to wonder. || Dormiste en una cama. La verdad, ya empezaba a dudarlo.
+react_bed~2 | Good morning. You look better. I can't see you, but you do. || Buenos días. Te ves mejor. No te estoy viendo, pero sí.
+react_pillagers | You beat a captain, and now his friends want a word. Stay out of the villages for a bit. || Venciste a un capitán y ahora sus amigos quieren hablar contigo. Aléjate un rato de las aldeas.
+react_pillagers~2 | Bad omen, they call it. Drink some milk and don't lead them to anybody's house. || Mal presagio, le dicen. Toma leche y no los lleves a casa de nadie.
+react_villager_trade | Your first trade with a villager. Did he say "hmm"? They always say "hmm". || Tu primer trueque con un aldeano. ¿Dijo "mmm"? Siempre dicen "mmm".
+react_villager_trade~2 | Now you know how it feels on the other side of the counter. || Ahora ya sabes qué se siente del otro lado del mostrador.
+react_all_biomes | You've stood in every kind of place there is. Which one did you want to stay in? || Has pisado todos los tipos de lugar que existen. ¿En cuál te habrías quedado?
+react_all_biomes~2 | How many pairs of boots was that? || ¿Cuántos pares de botas fueron?
+react_all_mobs | One of every monster. I hope you never need my address for that list. || Uno de cada monstruo. Espero que nunca necesites mi dirección para esa lista.
+react_all_mobs~2 | There's nothing left out there that you're afraid of, is there? Must be quiet. || Ya no queda nada allá afuera que te asuste, ¿verdad? Debe de ser tranquilo.
+react_thunder | You called lightning down on a villager? What did he charge you? || ¿Le echaste un rayo a un aldeano? ¿Cuánto te cobró?
+react_thunder~2 | A trident, a storm and an idea. Two of those should have stayed at home. || Un tridente, una tormenta y una idea. Dos de esas debieron quedarse en casa.
+react_dig | You brushed sand off a broken pot, and you were careful with it. I like that about you. || Le quitaste la arena a una vasija rota, y lo hiciste con cuidado. Eso me gusta de ti.
+react_dig~2 | Somebody made that and used it for soup, probably. Now you've got a piece. || Alguien la hizo y seguramente la usó para sopa. Ahora tienes un pedazo.
+react_trial | A chamber that counts how many people walk in and sends monsters for each? Rude. || ¿Una cámara que cuenta cuánta gente entra y manda monstruos por cada uno? Qué grosería.
+react_trial~2 | Take breath, food and a friend. In that order, if you have to choose. || Lleva aire, comida y compañía. En ese orden, si tienes que elegir.
+react_vault | You opened a vault with a key you'd won. That's better than most ways of getting a key. || Abriste una bóveda con una llave que ganaste. Hay formas peores de conseguir una llave.
+react_vault~2 | One key, one chest, one try. How was it? || Una llave, un cofre, un intento. ¿Qué tal?
+react_tame | It chose to go home with you. What have you called it? || Decidió irse a casa contigo. ¿Qué nombre le pusiste?
+react_tame~2 | You've got somebody waiting at home now. Don't be late. || Ahora alguien te espera en casa. No llegues tarde.
+react_feast | You've eaten everything that can be eaten? Even the spider eye? || ¿Comiste todo lo que se puede comer? ¿Hasta el ojo de araña?
+react_feast~2 | I was going to invite you to dinner. Now I don't know what to cook. || Te iba a invitar a cenar. Ahora no sé qué cocinar.
+react_breeder | Two of every animal. Should I be worried about rain? || Dos de cada animal. ¿Debería preocuparme por la lluvia?
+react_breeder~2 | How many babies is that? Do they all have names? They should all have names. || ¿Cuántas crías son? ¿Todas tienen nombre? Todas deberían tener nombre.
+react_fishing | You caught a fish! How big? Show me with your hands. No, really. || ¡Pescaste algo! ¿De qué tamaño? Muéstrame con las manos. No, en serio.
+react_fishing~2 | Standing by the water, doing nothing. You needed that. || Al lado del agua, sin hacer nada. Te hacía falta.
+react_goat_boat | You put a goat in a boat. Did it want to go anywhere in particular? || Subiste una cabra a un bote. ¿Quería ir a algún lado en especial?
+react_goat_boat~2 | I've asked everybody I know and nobody can tell me what the goat was for. || Le pregunté a todo el mundo y nadie sabe para qué era la cabra.
+react_hoe | A Netherite hoe. I'm not angry. I just want to understand. || Una azada de netherita. No me enojo. Solo quiero entender.
+react_hoe~2 | Those had better be the best carrots anyone has ever eaten. || Más vale que esas sean las mejores zanahorias de la historia.
+react_music | Music in a meadow. Leave it on for a while. I can nearly hear it from here. || Música en una pradera. Déjala un rato. Casi la oigo desde aquí.
+react_music~2 | Which record? If it's the scary one, I'm hanging up. || ¿Qué disco? Si es el que da miedo, cuelgo.
+react_first_shop | You've got a shop. An actual shop, with a door. How does it feel? || Tienes una tienda. Una tienda de verdad, con puerta. ¿Qué se siente?
+react_first_shop~2 | Write down what's on the shelves today. You'll want to laugh at it later. || Anota lo que hay hoy en los estantes. Después te vas a querer reír.
+react_first_sale | Somebody paid you for something! Who was it? What did they say? || ¡Alguien te pagó por algo! ¿Quién fue? ¿Qué dijo?
+react_first_sale~2 | First sale. Keep that coin and don't spend it. I'll know. || Primera venta. Guarda esa moneda y no la gastes. Me voy a enterar.
+react_cashier | You hired somebody? Learn their name before you teach them the till. || ¿Contrataste a alguien? Apréndete su nombre antes de enseñarle la caja.
+react_cashier~2 | A cashier. So now you can go outside. Do go outside. || Alguien en la caja. O sea que ya puedes salir. Sal, en serio.
+react_guard | A guard at your door. I'll sleep better, and I don't even live there. || Un guardia en tu puerta. Voy a dormir mejor, y ni siquiera vivo ahí.
+react_guard~2 | Good. With what's going round, I'd been meaning to ask who was watching the shop at night. || Bien. Con lo que anda pasando, te iba a preguntar quién cuida la tienda de noche.
+react_binder | A binder! What's going on the first page? Don't say you haven't thought about it. || ¡Una carpeta! ¿Qué va en la primera página? No me digas que no lo has pensado.
+react_binder~2 | Keep one card in there that isn't worth anything. You'll be glad of it. || Guarda ahí una carta que no valga nada. Te va a alegrar tenerla.
+react_god_pack | EVERY card in the pack? Every one? Sit down. Have you sat down? || ¿TODAS las cartas del sobre? ¿Todas? Busca una silla. ¿Ya?
+react_god_pack~2 | People go their whole lives without seeing one of those. Don't you dare sleeve them with wet hands. || Hay quien pasa la vida sin ver uno de esos. Ni se te ocurra enfundarlas con las manos mojadas.
+react_grade_bad | They graded it THAT low? Did they drop it? Did you drop it? || ¿Le pusieron una nota TAN baja? ¿Se les cayó? ¿Se te cayó?
+react_grade_bad~2 | It's still the same card you liked yesterday. It's just got a rude label. || Sigue siendo la carta que te gustaba ayer. Solo que con una etiqueta grosera.
+react_robbery | Somebody tried to rob you? Are you all right? Never mind the cards, are you all right? || ¿Quisieron robarte? ¿Estás bien? Olvida las cartas, ¿estás bien?
+react_robbery~2 | He picked the wrong shop. I'd like to have seen his face. || Eligió mal la tienda. Me habría gustado verle la cara.
+react_heist | A whole gang, and you stopped it? I leave you alone for one afternoon. || ¿Una banda entera, y la detuviste? Te dejo sin supervisión una tarde.
+react_heist~2 | My hands are shaking and I wasn't even there. Lock up. Then eat something. || Me tiemblan las manos y ni siquiera estuve ahí. Cierra con llave. Luego come algo.
+react_thief | You caught a thief! Did you say "stop"? Did it work? || ¡Atrapaste a un ladrón! ¿Le gritaste "alto"? ¿Funcionó?
+react_thief~2 | Check his pockets twice. They always have a second one. || Revísale los bolsillos dos veces. Siempre tienen uno escondido.
+react_scalper | You sent a scalper packing? Was there applause? There should have been. || ¿Echaste a un revendedor? ¿Hubo aplausos? Debió haber.
+react_scalper~2 | Somebody pays him to stand there, you know. Today they wasted their money. || Alguien le paga por estar ahí parado, ¿sabes? Hoy tiraron su dinero.
+react_scalpers | Ten scalpers. They must have your photo on a wall by now. || Diez revendedores. Ya deben de tener tu foto en una pared.
+react_scalpers~2 | I heard they cross the street before your shop now. || Me contaron que ahora cruzan la calle antes de llegar a tu tienda.
+react_robbed | They cleared you out? I'm sorry. Tell me what you need, I'll ask around. || ¿Te dejaron sin nada? Lo siento. Dime qué necesitas y pregunto por ahí.
+react_robbed~2 | Empty shelves today. That's what he wants you to look at. Don't. Order more. || Hoy, estantes vacíos. Eso es lo que él quiere que mires. No lo mires. Pide más.
+react_whale | How much did that customer spend? In one go? Did you carry the bags? || ¿Cuánto gastó ese cliente? ¿De una vez? ¿Le llevaste las bolsas?
+react_whale~2 | Be nice to that one. Then be just as nice to whoever comes in after with three coins. || Con ese, amabilidad. Y la misma para quien entre después con tres monedas.
+react_sales_100 | A hundred sales! Do you remember the first one? Go on, who was it? || ¡Cien ventas! ¿Te acuerdas de la primera? A ver, ¿quién fue?
+react_sales_100~2 | A hundred. You'll need a bigger mat by the door. || Cien. Vas a necesitar un tapete más grande en la entrada.
+react_sales_1000 | A thousand sales. I tried to picture them all standing in a line. I gave up at the corner. || Mil ventas. Quise imaginar a toda esa gente en una fila. Me rendí en la esquina.
+react_sales_1000~2 | When did you last have a day off? I'm not joking. When? || ¿Cuándo fue tu último día libre? No es broma. ¿Cuándo?
+react_million | A million. You. You still count your change twice, don't you? || Un millón. Tú. Todavía cuentas el cambio dos veces, ¿verdad?
+react_million~2 | I'm not going to ask for anything. I'll just mention that I like cake. || No te voy a pedir nada. Solo menciono que me gusta el pastel.
+react_netherite_shop | The biggest shop there is. Can you still see the door from the counter? || La tienda más grande que existe. ¿Todavía se ve la puerta desde el mostrador?
+react_netherite_shop~2 | I remember what it looked like when it was four walls and a hope. || Me acuerdo de cuando eran cuatro paredes y una esperanza.
+react_set | You finished a whole set. What did it feel like, the last one? || Completaste un set entero. ¿Qué sentiste con la última?
+react_set~2 | Every single one. And you opened them yourself, you didn't lock them away. || Todas y cada una. Y las tienes para verlas, no para esconderlas.
+react_thousand_cards | A thousand different cards. Which is the silliest? Send me the silliest. || Mil cartas distintas. ¿Cuál es la más ridícula? Mándame la más ridícula.
+react_thousand_cards~2 | At this point I think the binder should have its own bed. || A estas alturas la carpeta merece su propia cama.
+react_jackpot | You won the JACKPOT? Leave. Leave the building. Right now, with the money. || ¿Ganaste el PREMIO MAYOR? Sal. Sal del edificio. Ahora, con el dinero.
+react_jackpot~2 | I'm very happy for you. Never do it again. || Me alegro muchísimo por ti. No lo vuelvas a hacer.
+react_casino | You won at the casino. That's how it gets you. I'm just saying. || Ganaste en el casino. Así te atrapa. Yo solo digo.
+react_casino~2 | Beginner's luck is real, and it lasts exactly once. || La suerte de principiante existe, y dura exactamente una vez.
+react_tower | All five floors? In one tower? How are your legs? || ¿Los cinco pisos? ¿De una sola torre? ¿Cómo están tus piernas?
+react_tower~2 | You're at the top. Look out of the window for me, would you? || Estás hasta arriba. Mira por la ventana de mi parte, ¿sí?
+react_trade | You traded a card with somebody. Did you both walk away smiling? That's a good trade. || Cambiaste una carta con alguien. ¿Los dos se fueron sonriendo? Entonces fue un buen cambio.
+react_trade~2 | A swap, no money. That's how all of this started, you know. || Un cambio, sin dinero. Así empezó todo esto, ¿sabes?
+react_reputation | Everybody trusts your shop. That's harder to get than any card. || Todos confían en tu tienda. Eso cuesta más que cualquier carta.
+react_reputation~2 | I told someone I know you and they offered me a seat. || Dije que te conocía y me ofrecieron una silla.
+react_rocket_raid | You beat a whole deck of Team Rocket. If only it were always on cardboard. || Le ganaste a un mazo entero del Equipo Rocket. Ojalá siempre fuera de cartón.
+react_rocket_raid~2 | Good practice. I have a feeling you'll meet the other kind. || Buena práctica. Tengo la impresión de que vas a conocer a los otros.
+react_all_leaders | All fifteen leaders. They told you what they know because you beat them fairly. That's all it took. || Los quince líderes. Te contaron lo que saben porque les ganaste limpio. No hizo falta más.
+react_all_leaders~2 | Fifteen badges. By his own rule, he can't refuse you now. I love that it's his own rule. || Quince medallas. Por su propia regla, ya no puede negarse. Me encanta que sea su propia regla.
+react_duels | You're a duel master now? Does that mean you'll stop shuffling at the dinner table? || ¿Ahora eres maestro de duelos? ¿Eso significa que vas a dejar de barajar en la mesa?
+react_duels~2 | I'd play you, but I've got my pride and I'd like to keep it. || Jugaría contra ti, pero tengo mi orgullo y quisiera conservarlo.
+react_shoplifting | You STOLE from a village shop? You, of all people? Take it back. || ¿ROBASTE en la tienda de una aldea? ¿Justo tú? Devuélvelo.
+react_shoplifting~2 | With everything that's going on. I don't know what to say to you today. || Con todo lo que está pasando. Hoy no sé qué decirte.
+react_collector | The one who came at night? He's gone? I've been checking my windows because of you. || ¿El que venía de noche? ¿Ya no está? Llevo días revisando mis ventanas por tu culpa.
+react_collector~2 | He took things from people while they slept. I'm glad it was you who found him. || Les quitaba cosas a las personas mientras dormían. Me alegra que fueras tú quien lo encontró.
+react_ruined | You ruined a pack? Did you cry? You can tell me. || ¿Arruinaste un sobre? ¿Lloraste? A mí me lo puedes decir.
+react_ruined~2 | Scissors, next time. Or patience. Scissors are easier to find. || La próxima vez, tijeras. O paciencia. Las tijeras son más fáciles de conseguir.
+react_poster | You put up a poster! Is it straight? Send a photo. It's not straight. || ¡Pusiste un póster! ¿Está derecho? Manda foto. No está derecho.
+react_poster~2 | Now it looks like somebody lives there. || Ahora sí parece que ahí vive alguien.
+react_raffle | You're going to stay home on purpose, with the lights off, and wait for them? Ring me after. Straight after. || ¿Te vas a quedar en casa a propósito, con la luz apagada, a esperarlos? Llámame después. Enseguida.
+react_raffle~2 | I nearly filled in that form. I had the pen in my hand. || Casi lleno ese formulario. Ya tenía la pluma en la mano.
+react_proton | He came to your HOUSE. I know you won. He still came to your house. || Fue a tu CASA. Ya sé que ganaste. Igual fue a tu casa.
+react_proton~2 | Is everybody still in their Poke Balls? Count them again. For me. || ¿Siguen todos en sus Poké Balls? Cuéntalos otra vez. Por mí.
+react_giovanni | So it was Giovanni behind the thefts. And he rang you himself. What does his voice sound like? || Así que detrás de los robos estaba Giovanni. Y te llamó en persona. ¿Cómo es su voz?
+react_giovanni~2 | He's going to get away, isn't he? People like that always know where the back door is. || Se va a escapar, ¿verdad? Esa gente siempre sabe dónde está la puerta de atrás.
+react_plan | He's sitting on enough cards to sink every shop there is, and he'd do it. Yours too. || Tiene cartas suficientes para hundir todas las tiendas que existen, y lo haría. La tuya también.
+react_plan~2 | He told you in the very first call and we all thought he was showing off. || Te lo dijo en la primera llamada y todos pensamos que presumía.
+react_sponsor | He robbed the man who was paying for it all? He can't stop himself. That's how you'll get him. || ¿Le robó al que le pagaba todo? No puede evitarlo. Por ahí va a caer.
+react_sponsor~2 | An Ampharos since he was seven. I keep thinking about the slippers. || Un Ampharos desde los siete años. No dejo de pensar en las pantuflas.
+react_warrant | You keep him at that table and they go in through his front door. No pressure, then. || Tú lo entretienes en esa mesa y ellos entran por la puerta principal. O sea, sin presión.
+react_warrant~2 | Heal your team. Check your deck. Eat something first. I know you, you won't have eaten. || Cura a tu equipo. Revisa tu mazo. Antes come algo. Te conozco, seguro no has comido.
+react_title_cards | You beat him at cards! Don't look at your phone! Why are you looking at your phone? Pokémon! Now! || ¡Le ganaste con las cartas! ¡No mires el teléfono! ¿Por qué miras el teléfono? ¡Pokémon! ¡Ya!
+react_title_cards~2 | That's half. He's getting up. Heal everybody before you talk to him. || Es la mitad. Se está levantando. Cura a todos antes de hablarle.
+react_second_house | A hundred of them, still behind glass? Go. The shop can look after itself. || ¿Cien, y siguen detrás de un vidrio? Ve. La tienda se cuida sola.
+react_second_house~2 | It's a long way. Pack food. And something for them, if there's room. || Está lejos. Lleva comida. Y algo para ellos, si cabe.
+react_sanctuary | I heard. All hundred. Prof. Oak rang and he couldn't finish his sentence. || Ya supe. Los cien. Llamó el Prof. Oak y no pudo terminar la frase.
+react_sanctuary~2 | You opened every door in that place. Is it noisy? I hope it's really noisy. || Abriste todas las puertas de ese lugar. ¿Hay ruido? Espero que haya muchísimo ruido.
+react_legend | %1$s? THE %1$s? And it's with you? Is it all right? Are you? || ¿%1$s? ¿%1$s, en serio? ¿Y está contigo? ¿Está bien? ¿Y tú?
+react_legend~2 | Don had a plate made for %1$s. Now it'll never have anybody behind it. Good. || Don mandó hacer una placa para %1$s. Ahora nunca va a tener a nadie detrás. Qué bueno.
+react_legend~3 | %1$s could go anywhere in the world and it's in your shop, watching you count coins. || %1$s podría ir a cualquier parte del mundo y está en tu tienda, viéndote contar monedas.
+react_place | You're where they say %1$s lived? What does it smell like? I always wonder that. || ¿Estás donde dicen que vivía %1$s? ¿A qué huele? Siempre me pregunto eso.
+react_place~2 | Don sent people there for %1$s. If you see anything they left behind, take it out. || Don mandó gente ahí por %1$s. Si ves algo que dejaron, sácalo.
+react_tcgbadge~6 | The %1$s leader talked to you, didn't they? That's %2$s now. Jenny must be running out of folders. || Quien lleva el gimnasio de tipo %1$s te contó algo, ¿verdad? Ya van %2$s. A Jenny se le deben de acabar las carpetas.
+react_tcgbadge~7 | The %1$s badge makes %2$s. I like that the way to catch him is to keep winning at cards. || Con la medalla de tipo %1$s ya son %2$s. Me gusta que la forma de atraparlo sea seguir ganando a las cartas.
+react_act_3 | The shelves are empty because he has it all. Now you know where. || Los estantes están vacíos porque él lo tiene todo. Ahora ya sabes dónde.
+react_act_3~2 | You've gone from hearing one phone call to knowing his whole business. || Pasaste de escuchar una llamada a conocer todo su negocio.
+react_act_3~3 | Keep your windows locked. He knows exactly who you are now. || Cierra bien las ventanas. Ya sabe perfectamente quién eres.
+react_act_4 | He's in his arena, in front of everyone he wants to impress. So go and be seen. || Está en su arena, delante de todos los que quiere impresionar. Ve a que te vean.
+react_act_4~2 | Cards first, then Pokémon. You've done both a hundred times. || Primero cartas, luego Pokémon. Has hecho las dos cosas cien veces.
+react_act_4~3 | Fifteen badges and a judge's signature. There's only the evening itself left. || Quince medallas y la firma de un juez. Solo falta la noche en sí.
+react_champion_tcg | You beat him. At both. I shouted so loudly that somebody came to check on me. || Le ganaste. En las dos cosas. Grité tan fuerte que vinieron a ver si estaba bien.
+react_champion_tcg~2 | They're out. All those Pokémon. While he was looking at you, they walked out of the front door. || Ya salieron. Todos esos Pokémon. Mientras él te miraba a ti, salieron por la puerta principal.
+react_champion_tcg~3 | I watched it all and I don't remember a single turn. I only remember your face at the end. || Lo vi todo y no recuerdo ni un turno. Solo me acuerdo de tu cara al final.
+react_champion_tcg~4 | It's over. You can put the phone down. Not on me, though. || Se acabó. Ya puedes colgar el teléfono. Pero a mí no.
+react_titlematch_lost | You lost. They still have time, and so do you. Tell me what he played. || Perdiste. Todavía hay tiempo, para ellos y para ti. Cuéntame qué jugó.
+react_buyout_4 | You own the Cobbledome. So when he makes his big announcement, he'll be paying you rent. || El Cobbledome es tuyo. O sea que, cuando haga su gran anuncio, te va a pagar alquiler.
+react_buyout_4~3 | The arena's yours. He'll still have to stand in it when the day comes. || La arena es tuya. Igual va a tener que pararse ahí cuando llegue el día.
+react_fairmarket | They've opened his warehouses. A kid bought a pack with change. Actual change! || Abrieron sus almacenes. Un niño compró un sobre con monedas. ¡Con monedas!

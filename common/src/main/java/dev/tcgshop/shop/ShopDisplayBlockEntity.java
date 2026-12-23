@@ -184,7 +184,9 @@ public class ShopDisplayBlockEntity extends BlockEntity implements Container {
     }
     @Override public boolean stillValid(Player player) { return false; }
     /** 1.0 beta 3: hoppers can't sneak in a card stolen from a collector who is still hunting for it. */
+    // 2.3.0: nor a partner's gift pack / box (hoppers, the General Manager's restocking): gifts are never for sale
     @Override public boolean canPlaceItem(int slot, ItemStack stack) {
+        if (dev.tcgshop.partners.PartnerGiftPacks.isGift(stack)) return false;
         return level == null || level.isClientSide || !dev.tcgshop.entity.CollectorTheft.isHot(level.getServer(), stack);
     }
     @Override public void clearContent() { items.clear(); itemsVersion++; }

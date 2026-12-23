@@ -1,0 +1,14 @@
+{
+ "structures": [
+  {
+   "structure": "tcgshop:village_card_shop",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 8,
+  "separation": 3,
+  "salt": 718245931
+ }
+}

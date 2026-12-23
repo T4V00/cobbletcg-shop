@@ -1,0 +1,133 @@
+# GIOVANNI. 2.6.1: every call stands alone; what he tells comes from the games and the anime. He says "usted".
+
+=== don | He Copied My Homework || Copió mi tarea
+[if !known] {neutral} This number is known to four people. You are not one of them. Explain yourself. || Este número lo conocen cuatro personas. Usted no es una de ellas. Explíquese.
+[if known] {neutral} You again. Persian had just fallen asleep. This should be worth it. || Usted otra vez. Persian acababa de dormirse. Espero que valga la pena.
+- Don Cobbledome gave it to me by accident. You're on his list. || Don Cobbledome me lo dio por accidente. Usted está en su lista. => {smile} By accident. All these years in business, and he still cannot dial a telephone. || Por accidente. Tantos años en el negocio y todavía no sabe marcar un teléfono.
+- Somebody wants to ruin you. I thought you'd want to know. || Alguien quiere arruinarlo. Pensé que querría saberlo. => {neutral} Somebody always does. This time I suppose it is Cobbledome. || Siempre hay alguien. Esta vez supongo que es Cobbledome.
+{neutral} I will tell you what he is. He buys all of a thing, waits until people are desperate, and sells it back. || Le diré lo que es. Compra todo lo que hay de algo, espera a que la gente se desespere y se lo revende.
+{serious} When I closed Team Rocket, he hired some of the people I let go. So the thefts you describe are familiar to me. || Cuando cerré el Equipo Rocket, él contrató a algunos de los que despedí. Los robos que usted describe me resultan conocidos.
+- You did the same things yourself. || Usted hacía lo mismo. => {serious} Yes. And a child stopped me. I do not pretend otherwise. || Sí. Y un niño me detuvo. No pretendo lo contrario.
+- So will you help me? || ¿Entonces me va a ayudar? => {neutral} I will tell you how such men think. That is worth more than help. || Le diré cómo piensan los hombres así. Eso vale más que la ayuda.
+{neutral} Do not mistake me for a friend. But you called to warn me, and I pay my debts. || No me confunda con un amigo. Pero usted llamó para avisarme, y yo pago mis deudas.
+
+=== arc1 | The Absent Leader || El líder ausente
+{neutral} Did you know that I was a Gym Leader? Viridian City. The last badge in Kanto. || ¿Sabía que fui líder de Gimnasio? Ciudad Verde. La última medalla de Kanto.
+{smile} The door was almost always locked. Children would sit on the steps for days, waiting for the leader to come back. || La puerta casi siempre estaba cerrada. Los niños se sentaban días en los escalones a esperar al líder.
+- Where were you? || ¿Dónde estaba usted? => {neutral} Running Team Rocket. It is difficult to hold two jobs when one of them is illegal. || Dirigiendo el Equipo Rocket. Es difícil tener dos trabajos cuando uno es ilegal.
+- Did nobody suspect? || ¿Nadie sospechaba? => {smile} Everybody said how busy I must be. People are kind to a man in a good suit. || Todos decían que debía estar muy ocupado. La gente es amable con un hombre de buen traje.
+{thinking} And yet I took the battles seriously. When I did stand in that room, I was only a trainer. || Y sin embargo me tomaba en serio los combates. Cuando estaba en esa sala, solo era un entrenador.
+{neutral} I have owned buildings, laboratories and a casino. I think of that room more often than any of them. || He tenido edificios, laboratorios y un casino. Pienso más en esa sala que en todo lo demás.
+
+=== arc2 | A Child of Ten || Un niño de diez años
+{neutral} You have never asked who defeated me. It is polite of you. I shall tell you anyway. || Nunca me ha preguntado quién me derrotó. Es cortés de su parte. Se lo diré igual.
+{serious} A child of about ten. He came to the casino, then to Silph, then to my own Gym. He hardly said a word. || Un niño de unos diez años. Vino al casino, luego a Silph, luego a mi propio Gimnasio. Casi no hablaba.
+- Three times? || ¿Tres veces? => {neutral} Three. After the first I was amused. After the second I was angry. The third was silent. || Tres. La primera me divirtió. La segunda me enojó. La tercera fue en silencio.
+- That must have hurt. || Debió doler. => {neutral} It was instructive. That is what one says when it hurts. || Fue instructivo. Eso se dice cuando duele.
+{thinking} I had hundreds of employees, and he had six Pokémon that would have walked into a fire for him. || Yo tenía cientos de empleados. Él tenía seis Pokémon que habrían entrado al fuego por él.
+{neutral} So I dissolved Team Rocket that same day and left to train. It is the only order I ever gave that nobody expected. || Así que disolví el Equipo Rocket ese mismo día y me fui a entrenar. Es la única orden mía que nadie esperaba.
+
+=== arc3 | Mewtwo || Mewtwo
+{serious} There is a thing I do not discuss. Tonight I am in the mood. We made a Pokémon once. || Hay algo de lo que no hablo. Hoy tengo ganas. Una vez creamos un Pokémon.
+{neutral} The strongest that ever existed. I gave it armour, opponents, everything it needed to win. || El más fuerte que ha existido. Le di una armadura, rivales, todo lo necesario para ganar.
+- Did it want to win? || ¿Quería ganar? => {serious} It asked me why it was alive. I told it: to serve me. A poor answer. || Me preguntó para qué estaba vivo. Le dije: para servirme. Fue una mala respuesta.
+- What happened to it? || ¿Qué pasó con él? => {neutral} It went through the roof of my headquarters. I found that a clear answer. || Atravesó el techo de mi cuartel general. Me pareció una respuesta muy clara.
+{thinking} You can own a building. I learned that you cannot own something that can ask you a question. || Uno puede ser dueño de un edificio. Aprendí que no se puede ser dueño de algo capaz de hacer una pregunta.
+{neutral} Cobbledome has not learned it. He puts them behind glass, and he believes that they are his. || Cobbledome no lo ha aprendido. Los pone detrás de un vidrio y cree que son suyos.
+
+=== arc4 | My Son || Mi hijo
+{thinking} I have a son. Red hair, bad temper. He gets the temper from me. || Tengo un hijo. Pelirrojo, de mal carácter. El carácter lo sacó de mí.
+{neutral} When Team Rocket ended, he shouted at me in the street. He asked why I was running away if I was so strong. || Cuando terminó el Equipo Rocket, me gritó en la calle. Me preguntó por qué huía si era tan fuerte.
+- What did you answer? || ¿Qué le contestó? => {serious} That he would understand one day. It is what a father says when he has nothing to say. || Que algún día lo entendería. Es lo que dice un padre cuando no tiene nada que decir.
+- Do you talk now? || ¿Se hablan ahora? => {neutral} No. I hear about him. That is not the same, as I am sure you know. || No. Me entero de él. No es lo mismo, como usted sabrá.
+{neutral} He swore he would never need anybody. He stole his first Pokémon to prove it. || Juró que nunca iba a necesitar a nadie. Robó su primer Pokémon para demostrarlo.
+{smile} They tell me he has a Crobat now. Those only evolve when they trust their trainer. He did that without me. I am glad. || Me cuentan que tiene un Crobat. Solo evoluciona si confía en su entrenador. Eso lo logró sin mí. Me alegra.
+
+=== arc5 | Persian's Opinion || La opinión de Persian
+{neutral} Persian has sat beside me in every office I ever had. He has heard every plan, good and bad. || Persian se ha sentado a mi lado en todas mis oficinas. Ha oído todos los planes, los buenos y los malos.
+{smile} He yawned at the best one. I should have listened to him. || En el mejor de todos, bostezó. Debí hacerle caso.
+- What does he do when I call? || ¿Qué hace cuando llamo yo? => {flustered} He comes over. It is the voice, I imagine. Do not read anything into it. || Se acerca. Será la voz, imagino. No saque conclusiones.
+- Do you regret any of it? || ¿Se arrepiente de algo? => {thinking} I regret the staircases I did not take. There were several, and they were well lit. || De las salidas que no tomé. Hubo varias, y estaban bien señaladas.
+{serious} I am not a good man, and I will not insult you by claiming it. I would still take the world if it were left unattended. || No soy un buen hombre, y no voy a insultar su inteligencia diciendo que sí. Si dejaran el mundo sin vigilancia, todavía me lo llevaría.
+{neutral} But I do not sell people their own Pokémon back. And when you call, I pick up. Make of that what you like. || Pero no le vendo a la gente sus propios Pokémon. Y cuando usted llama, contesto. Piense de eso lo que quiera.
+
+=== m_turn | An Offer || Una oferta
+{neutral} Cobbledome's people came to see me. They propose a partnership. He keeps the cards, I keep the rest. || Vino a verme la gente de Cobbledome. Proponen una sociedad. Él se queda con las cartas y yo con lo demás.
+- And you're telling me? || ¿Y me lo cuenta a mí? => {neutral} You warned me when it was my name. I pay what I owe. || Usted me avisó cuando era mi nombre. Yo pago lo que debo.
+- Tell me you refused. || Dígame que no aceptó. => {smile} It was a trap, naturally. The police would have been waiting at the signing. || Era una trampa, desde luego. La policía habría estado esperando en la firma.
+{neutral} I declined, and I kept the pen. It was a very good pen. || Me negué y me quedé con la pluma. Era una pluma muy buena.
+{thinking} He used to be more careful. Someone has made him nervous. I believe I am speaking to that person. || Antes era más cuidadoso. Alguien lo puso nervioso. Creo que estoy hablando con esa persona.
+
+=== m_coffee | Bad Coffee || Mal café
+{neutral} I am in a very ordinary café. No one recognises me. I ordered at the counter, like anybody. || Estoy en un café de lo más común. Nadie me reconoce. Pedí en la barra, como cualquiera.
+- How is it? || ¿Y qué tal? => {serious} The coffee is terrible. They wrote "Giovani" on the cup. With one N. || El café es pésimo. Escribieron "Giovani" en el vaso. Con una sola ene.
+- Are you hiding? || ¿Se está escondiendo? => {smile} I am sitting by the window. That is where people who hide never sit. || Estoy junto a la ventana. Ahí nunca se sienta quien se esconde.
+{thinking} I left a tip. I am not sure why I am telling you. || Dejé propina. No sé bien por qué se lo cuento.
+
+=== m_night | The Hour of Business || La hora de los negocios
+when: night
+{neutral} You are awake. Good. The most honest conversations of my career took place at this hour. || Usted no duerme. Bien. Las conversaciones más honestas de mi carrera fueron a esta hora.
+- Honest? You? || ¿Honestas? ¿Usted? => {smile} Two criminals at three in the morning have no reason to lie to each other. || Dos criminales a las tres de la mañana no tienen motivo para mentirse.
+- Can't you sleep either? || ¿Usted tampoco puede dormir? => {neutral} Persian takes the whole bed. I negotiated with governments, and I cannot move a cat. || Persian ocupa toda la cama. Negocié con gobiernos y no puedo mover a un gato.
+{neutral} Go to bed. Tired people sign things. || Vaya a dormir. La gente cansada firma cosas.
+
+=== m_boxes | Three Employees || Tres empleados
+{neutral} I received a postcard. No name, but I know the handwriting. Two agents of mine and a talking Meowth. || Recibí una postal. Sin nombre, pero conozco la letra. Dos agentes míos y un Meowth que habla.
+{thinking} They sent me the same Pikachu for years. On paper. The Pikachu itself never arrived. || Durante años me prometieron el mismo Pikachu. Por escrito. El Pikachu nunca llegó.
+- Why didn't you fire them? || ¿Por qué no los despidió? => {smile} Every report made me laugh. I never told them. It would have spoiled the reports. || Cada informe me hacía reír. Nunca se lo dije. Habría arruinado los informes.
+- What does it say? || ¿Qué dice? => {neutral} That they are well, that they are hungry, and that this time the plan is very good. || Que están bien, que tienen hambre y que esta vez el plan es muy bueno.
+{neutral} I put it in the drawer with the others. There are a great many. || La guardé en el cajón con las demás. Son muchísimas.
+
+=== daily
+I had a free morning. I have not had one since I was twenty. / I ironed a shirt. It took me an hour. How do people do this? || Tuve la mañana libre. No me pasaba desde los veinte años. / Planché una camisa. Tardé una hora. ¿Cómo le hace la gente?
+Persian rejected his breakfast and looked at me for ten minutes. / I have been threatened by professionals with less effect. How are you? || Persian rechazó el desayuno y me miró diez minutos. / Me han amenazado profesionales con menos efecto. ¿Cómo está usted?
+A young man tried to sell me a Magikarp for five hundred. / I bought it. The speech was excellent. One should reward good work. || Un joven intentó venderme un Magikarp por quinientos. / Se lo compré. El discurso era excelente. Hay que premiar el buen trabajo.
+I trained Nidoking until noon. He is slower than he was. So am I. / We agreed not to mention it. What have you done today? || Entrené a Nidoking hasta el mediodía. Está más lento que antes. Yo también. / Acordamos no mencionarlo. ¿Qué ha hecho usted hoy?
+[broke] A word of advice. Money that you lack is a problem. Money that you owe is a leash. / Do not borrow. Work slowly. It returns. || Un consejo. El dinero que falta es un problema. El que se debe es una correa. / No pida prestado. Trabaje con calma. Vuelve solo.
+[shop] I sent someone to buy from your shop, to see what would happen. / They were charged a fair price and wished a good day. I found it unsettling. || Mandé a alguien a comprar a su tienda, para ver qué pasaba. / Le cobraron lo justo y le desearon buen día. Me resultó inquietante.
+
+=== checkin
+You called. I was expecting someone less interesting. / Go on. || Llamó usted. Esperaba a alguien menos interesante. / Continúe.
+Speak freely. This line is clean, I checked it myself. / What do you need? || Hable con confianza. Esta línea es segura, la revisé yo mismo. / ¿Qué necesita?
+
+=== quiz
+? Which Gym did Giovanni lead? || ¿Qué Gimnasio dirigía Giovanni?
+= Viridian City || Ciudad Verde ; Pewter City || Ciudad Plateada ; Cinnabar Island || Isla Canela ; Celadon City || Ciudad Azulona
+? Who defeated Giovanni three times? || ¿Quién derrotó tres veces a Giovanni?
+= A child || Un niño ; The police || La policía ; Professor Oak || El profesor Oak ; Lance
+? What color is his son's hair? || ¿De qué color es el cabello de su hijo?
+= Red || Rojo ; Black || Negro ; Blond || Rubio ; Blue || Azul
+? Which Pokémon left through his roof? || ¿Qué Pokémon se fue por el techo?
+= Mewtwo ; Mew ; Dragonite ; Gengar
+? Who has sat beside him in every office? || ¿Quién lo ha acompañado en todas sus oficinas?
+= Persian ; Nidoqueen ; Rhydon ; Dugtrio
+? What did his two agents always promise him? || ¿Qué le prometían siempre sus dos agentes?
+= A Pikachu || Un Pikachu ; A Mew || Un Mew ; Gold || Oro ; An apology || Una disculpa
+
+=== favours
+@ catch_type ground 3
+ask: Catch three Ground types. I taught them for years, and I am curious how you treat them. || Atrape tres de tipo Tierra. Los entrené durante años y tengo curiosidad por ver cómo los trata usted.
+done: Fed, rested and not afraid of you. I took longer to learn that. || Comidos, descansados y sin miedo. A mí me tomó más tiempo aprenderlo.
+@ battle_wins 8
+ask: Win eight battles. Without tricks. I want to know whether it can still be done. || Gane ocho combates. Sin trampas. Quiero saber si todavía se puede.
+done: So it can. I had begun to wonder. || Entonces se puede. Ya empezaba a dudarlo.
+@ duel_wins 8
+ask: Eight card duels won, if you please. I made a small wager with an old acquaintance. || Ocho duelos de cartas ganados, si es tan amable. Hice una pequeña apuesta con un viejo conocido.
+done: He paid in cash. Your share is my good opinion. It is rarer. || Pagó en efectivo. Su parte es mi buena opinión. Es más escasa.
+@ open_packs 5
+ask: Open five packs and tell me what you feel before the last one. It is professional curiosity. || Abra cinco sobres y dígame qué siente antes del último. Es curiosidad profesional.
+done: Hope. For the price of a coffee. And I built a casino. || Esperanza. Por lo que cuesta un café. Y yo que construí un casino.
+@ catch_type poison 3
+ask: Three Poison types. Nidoqueen would like company, though she would never say so. || Tres de tipo Veneno. A Nidoqueen le gustaría tener compañía, aunque jamás lo diría.
+done: She has moved over to make room for them. For her, that is a speech. || Se hizo a un lado para darles lugar. Viniendo de ella, es un discurso.
+
+=== banter
+start: Let us see what you are made of. || Veamos de qué es usted capaz.
+start: Proceed. I dislike waiting. || Proceda. No me gusta esperar.
+start: I solved harder ones in court. || Resolví cosas peores en un tribunal.
+win: Efficient. I approve. || Eficiente. Lo apruebo.
+win: Correct. I would have hired you. || Correcto. En otros tiempos habría trabajado para mí.
+win: Persian opened one eye. High praise. || Persian abrió un ojo. Es un gran elogio.
+lose: A loss. Learn from it and move on. || Una pérdida. Aprenda y siga adelante.
+lose: It happens. It has happened to me. || Sucede. A mí me ha sucedido.
+lose: We shall not speak of it. || No hablaremos de esto.

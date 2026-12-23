@@ -27,6 +27,8 @@ public final class DiscountTag {
     public static int percent(ItemStack st) {
         if (st == null || st.isEmpty()) return 0;
         if (st.is(dev.tcgshop.shop.TcgBlocks.BOOSTER_BOX_ITEM)) return 0; // ShopServer.storePrice never discounts boxes
+        // 1.7.0: nor sealed products or vaults (same skip as Discounts.pickItem)
+        if (dev.tcgshop.shop.sealed.SealedProducts.is(st) || dev.tcgshop.shop.ShopServer.isVault(st)) return 0;
         try {
             return Math.max(0, Math.min(95, dev.tcgshop.shop.Discounts.percent(st.getItem())));
         } catch (RuntimeException e) {
@@ -102,6 +104,7 @@ public final class DiscountTag {
                 break;
             }
             boolean hover = Ui.in(mouseX, mouseY, cx, y + 2, cw, h - 4);
+            dev.tcgshop.client.gamepad.Hotspots.add(ctx, cx, y + 2, cw, h - 4); // 2.3.0: controller hotspot (tooltip target)
             if (hover) Ui.round(ctx, cx - 2, y + 2, cw, h - 4, 0x33FFFFFF);
             var m = ctx.pose();
             m.pushPose();

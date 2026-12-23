@@ -1,0 +1,46 @@
+{
+  "type": "gym",
+  "order": 6,
+  "format": "standard",
+  "best_of": 1,
+  "fee": 5000,
+  "color": "#B8622A",
+  "icon": "minecraft:iron_sword",
+  "requires": [
+    "gym_psychic"
+  ],
+  "stages": [
+    {
+      "name": "tcgshop.challenge.gym_fighting.trainer",
+      "level": 2,
+      "script": "generic",
+      "decks": [
+        [
+          "terapagos",
+          "mega_lucario"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.gym_fighting.leader",
+      "level": 3,
+      "script": "generic",
+      "decks": [
+        [
+          "mega_lucario",
+          "lucario"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 18000,
+    "points": 12,
+    "cosmetics": [
+      "sleeve:gym_fighting"
+    ],
+    "advancement": "challenge_gym_fighting",
+    "sealed": 0,
+    "repeat_money": 4500
+  }
+}

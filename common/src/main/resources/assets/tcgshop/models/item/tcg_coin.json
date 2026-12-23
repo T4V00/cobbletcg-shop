@@ -1,0 +1,149 @@
+{
+ "parent": "tcgshop:item/tcg_coin_base",
+ "overrides": [
+  {
+   "predicate": {
+    "custom_model_data": 1
+   },
+   "model": "tcgshop:item/coins/tcg_grass"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2
+   },
+   "model": "tcgshop:item/coins/tcg_fire"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 3
+   },
+   "model": "tcgshop:item/coins/tcg_water"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 4
+   },
+   "model": "tcgshop:item/coins/tcg_lightning"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 5
+   },
+   "model": "tcgshop:item/coins/tcg_psychic"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 6
+   },
+   "model": "tcgshop:item/coins/tcg_fighting"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7
+   },
+   "model": "tcgshop:item/coins/tcg_darkness"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 8
+   },
+   "model": "tcgshop:item/coins/tcg_metal"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9
+   },
+   "model": "tcgshop:item/coins/tcg_poke_ball"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 10
+   },
+   "model": "tcgshop:item/coins/tcg_great_ball"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 11
+   },
+   "model": "tcgshop:item/coins/tcg_ultra_ball"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 12
+   },
+   "model": "tcgshop:item/coins/tcg_master_ball"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 13
+   },
+   "model": "tcgshop:item/coins/tcg_gold_foil"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 14
+   },
+   "model": "tcgshop:item/coins/tcg_silver_foil"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 15
+   },
+   "model": "tcgshop:item/coins/tcg_rose_gold"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 16
+   },
+   "model": "tcgshop:item/coins/tcg_pocket"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 17
+   },
+   "model": "tcgshop:item/coins/tcg_gem"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 18
+   },
+   "model": "tcgshop:item/coins/tcg_retro_star"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 19
+   },
+   "model": "tcgshop:item/coins/tcg_galaxy"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 20
+   },
+   "model": "tcgshop:item/coins/tcg_champion_gold"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 21
+   },
+   "model": "tcgshop:item/coins/tcg_shiny_poke_ball"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 22
+   },
+   "model": "tcgshop:item/coins/tcg_shiny_fire"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 23
+   },
+   "model": "tcgshop:item/coins/tcg_shiny_water"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 24
+   },
+   "model": "tcgshop:item/coins/tcg_shiny_lightning"
+  }
+ ]
+}

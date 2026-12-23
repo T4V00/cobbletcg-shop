@@ -107,7 +107,7 @@ public class ShopDoorRenderer implements BlockEntityRenderer<WideDoorBlock.DoorE
         if (yb >= top - 1e-4f) return;
         var atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
         TextureAtlasSprite sp = atlas.apply(panelSprite(door)), gs = atlas.apply(GUIDE_SPRITE);
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutout(InventoryMenu.BLOCK_ATLAS));
+        VertexConsumer vc = buffers.getBuffer(dev.masterball.api.client.RenderTypeCache.entityCutout(InventoryMenu.BLOCK_ATLAS));
         Direction facing = st.getValue(DoorBlock.FACING), side = WideDoorBlock.side(facing);
         BlockPos main = be.getBlockPos();
         m.pushPose();

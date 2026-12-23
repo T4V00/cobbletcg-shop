@@ -4,6 +4,7 @@ import dev.tcgshop.TcgSounds;
 import dev.tcgshop.casino.CasinoGame;
 import dev.tcgshop.casino.DiceMath;
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.client.screen.Draw;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -106,7 +107,10 @@ public class DiceScreen extends CasinoScreen {
             Component pays = Component.translatable("tcgshop.casino.dice.pays", DiceMath.PAYS[b]);
             ctx.drawString(font, pays, bx + bw - 4 - font.width(pays), row + 4, 0xFFD0C8E0);
             final int fb = b;
-            if (can) areas.add(new Area(bx, row, bw, rh - 2, () -> pick = fb));
+            if (can) {
+                areas.add(new Area(bx, row, bw, rh - 2, () -> pick = fb));
+                Hotspots.add(ctx, bx, row, bw, rh - 2); // 2.3.0: controller cursor target
+            }
             row += rh;
         }
         Draw.scaledCentered(ctx, Component.translatable("tcgshop.casino.wheel.rtp", String.format(java.util.Locale.ROOT, "%.1f", DiceMath.rtp(pick) * 100)),

@@ -1,0 +1,134 @@
+# RAIHAN. 2.6.1: every call stands alone; what he tells comes from the games.
+
+=== don | Fan Club? || ¿Club de fans?
+[if !known] {smile} Raihan. If this is the fan club, the photo's coming. If it's Leon, I'm winning next time. || Raihan. Si es el club de fans, ya va la foto. Si es Leon, la próxima gano yo.
+[if known] {smile} Oi oi! Look who it is! Well, hear who it is. What's the story? || ¡Epa! ¡Mira quién es! Bueno, oye quién es. ¿Qué cuentas?
+- Neither. Don Cobbledome wants to ruin you. || Ninguno. Don Cobbledome te quiere arruinar. => {neutral} Cobbledome? Seriously? Hang on, I'm putting my phone down. Not this one. The other one. || ¿Cobbledome? ¿En serio? Espera, voy a soltar el teléfono. Este no. El otro.
+- It's serious. You're on somebody's list. || Es serio. Estás en la lista de alguien. => {neutral} I'm on a lot of lists. "Best smile", mostly. ...You're not laughing. Okay, tell me. || Estoy en muchas listas. "Mejor sonrisa", casi siempre. ...No te ríes. Bueno, dime.
+{neutral} He tried to buy the vault in Hammerlocke. I look after it. There are tapestries in there older than the city. || Quiso comprar el depósito de Artejo. Yo lo cuido. Hay tapices más viejos que la ciudad.
+{serious} He wanted to cut them up and sell the pieces. "More units," he said. I've never wanted so badly to feed somebody to a Duraludon. || Quería cortarlos y vender los pedazos. "Más unidades", dijo. Nunca tuve tantas ganas de echarle a alguien a mi Duraludon.
+- He's taking Pokémon now. || Ahora se lleva Pokémon. => {serious} From kids and that? Right. That's it. I'm not even posting this. That's how serious I am. || ¿A niños y todo? Se acabó. Ni siquiera lo voy a publicar. Así de en serio va.
+- What did you do? || ¿Qué hiciste? => {smile} I smiled. With all my teeth. He remembered he had to be somewhere. || Le sonreí. Con todos los dientes. Se acordó de que tenía prisa.
+{smile} You're all right, you know that? Ring me if he shows up. I'll bring the sandstorm. || Me caes bien, ¿sabes? Llámame si aparece. Yo llevo la tormenta de arena.
+
+=== arc1 | Ten Losses || Diez derrotas
+{neutral} Do you know how many times I've lost to Leon? || ¿Sabes cuántas veces he perdido contra Leon?
+- Three? || ¿Tres? => {smile} You're sweet. Ten. || Qué amable. Diez.
+- Ten? || ¿Diez? => {flustered} ...You didn't have to know it so FAST. || ...No tenías que saberlo tan RÁPIDO.
+{neutral} And I took a photo after every one of them. Ten photos, me losing. I've got a whole album. || Y me tomé una foto después de cada una. Diez fotos mías perdiendo. Tengo un álbum completo.
+{thinking} People think I do it for the likes. The first one, yeah. In the second I look like I'm about to cry. || La gente cree que es por los likes. La primera, sí. En la segunda parece que voy a llorar.
+{smile} In the tenth I'm grinning. I'd nearly had him! You can see it in the picture, how close it was. || En la décima estoy sonriendo. ¡Casi le gano! En la foto se nota lo cerca que estuvo.
+{neutral} So that's what they're for. When I think I'm not getting anywhere, I scroll. || Para eso son. Cuando creo que no avanzo, las voy pasando.
+
+=== arc2 | My Best Side || Mi mejor lado
+{flustered} My phone fell in a puddle. I've got four million followers and no phone! || Se me cayó el teléfono a un charco. ¡Tengo cuatro millones de seguidores y no tengo teléfono!
+- You're talking to me on one. || Estás hablando conmigo por uno. => {flustered} It's Nessa's! She's timing me! || ¡Es de Nessa! ¡Me está tomando el tiempo!
+- How are you coping? || ¿Cómo lo llevas? => {neutral} Badly. I saw a really good cloud and there was nobody to tell. || Mal. Vi una nube buenísima y no tuve a quién contarle.
+{neutral} So I walked home. No phone. An old bloke asked me to help him with his shopping. He'd no idea who I was. || Me fui caminando a casa. Sin teléfono. Un señor me pidió ayuda con sus bolsas. No tenía idea de quién era yo.
+{thinking} He told me about his Skwovet for twenty minutes. I kept reaching into my pocket, and there was nothing there. || Me habló veinte minutos de su Skwovet. Yo metía la mano al bolsillo y no había nada.
+{smile} It was a good afternoon. I've got no proof of it. It's a bit weird, liking that. || Fue una buena tarde. No tengo pruebas. Es raro que me guste eso.
+
+=== arc3 | Weather || El clima
+{smile} You know what I love about storms? Nobody can plan for them. Except me. || ¿Sabes qué me encanta de las tormentas? Que nadie las puede planear. Menos yo.
+- How do you battle in a sandstorm? || ¿Cómo peleas en una tormenta de arena? => {happy} With goggles! And a lot of shouting! || ¡Con lentes protectores! ¡Y a gritos!
+- That sounds exhausting. || Suena agotador. => {smile} There's sand in my ears from about four years ago. || Tengo arena en los oídos desde hace años.
+{neutral} When I was a kid I hated rain, it ruined every match. My Goomy loved it. He'd sit in it with his mouth open. || De chico odiaba la lluvia, me arruinaba los partidos. A mi Goomy le encantaba. Se sentaba con la boca abierta.
+{thinking} One day I sat down with him instead of moaning. And I saw he was faster, and brighter. It wasn't bad weather. It was HIS weather. || Un día me senté con él en vez de quejarme. Y vi que estaba más rápido, más vivo. No era mal clima. Era SU clima.
+{smile} That's my entire strategy. Everybody's got their weather. Find it, and make it rain. || Esa es toda mi estrategia. Cada quien tiene su clima. Lo encuentras y haces que llueva.
+
+=== arc4 | The Vault || El depósito
+{neutral} It's my turn to dust the vault. Yeah, I dust. Don't post that. || Hoy me toca sacudir el depósito. Sí, yo sacudo. No lo publiques.
+- What's in there? || ¿Qué hay ahí? => {neutral} Tapestries. The story of the two heroes who saved Galar. Loads of old stuff. || Tapices. La historia de los dos héroes que salvaron Galar. Mucha cosa antigua.
+- You, dusting? || ¿Tú, sacudiendo? => {flustered} With an apron! It's got little Dreepy on it! || ¡Con delantal! ¡Tiene Dreepy chiquitos!
+{thinking} My gran used to bring me when I was small. She'd make me find the mistakes in the weaving. There are eleven. || De chico me traía mi abuela. Me hacía buscar los errores en el tejido. Hay once.
+{neutral} She said somebody was tired that day, hundreds of years ago, and got one thread wrong. And nobody's ever forgotten them for it. || Decía que hace cientos de años alguien tenía sueño ese día y se equivocó de hilo. Y por eso todavía nos acordamos de esa persona.
+{smile} When I took the job everybody thought it was for the stadium. It was for this room. I know where all eleven are. || Cuando acepté el puesto todos creyeron que era por el estadio. Era por este cuarto. Me sé dónde están los once.
+
+=== arc5 | Not a Rival || Sin rivalidad
+{neutral} Something's bothering me, and I'd rather say it to you than post it. || Algo me da vueltas y prefiero decírtelo a ti que publicarlo.
+- I'm listening. || Te escucho. => {smile} Yeah. You do that. You're good at it. || Sí. Eso haces. Te sale bien.
+- That's a first. || Eso es nuevo. => {smile} Ha! Fair. Let me enjoy it. || ¡Ja! Cierto. Déjame disfrutarlo.
+{thinking} When Leon lost the title I was in the stands. I'd been waiting for that my whole life. And it wasn't me who did it. || Cuando Leon perdió el título yo estaba en las gradas. Llevaba toda la vida esperando eso. Y no fui yo quien lo logró.
+{serious} First thing I thought was, "What do I do now?" Not him. Me. I'd built everything round beating one bloke. || Lo primero que pensé fue: "¿Y ahora qué hago?". No él. Yo. Construí toda mi vida para ganarle a un solo tipo.
+{neutral} I sat with him in the changing room. We didn't talk about it. We argued about curry. || Me senté con él en el vestidor. No hablamos de eso. Discutimos de curry.
+{smile} Since then I've been working out who I am when I'm not in second place. Talking to you helps. You never ask me the score. || Desde entonces trato de averiguar quién soy cuando no soy el segundo lugar. Hablar contigo ayuda. Nunca me preguntas el marcador.
+
+=== m_turn | The Brand Deal || El contrato con la marca
+{serious} Got offered a brand deal. Mad money. All I had to do was post one photo. || Me ofrecieron un contrato con una marca. Dinero de locos. Solo tenía que publicar una foto.
+- Of what? || ¿De qué? => {serious} A "Pokémon hotel". Tell my followers to leave their Pokémon there. || De un "hotel para Pokémon". Decirles a mis seguidores que dejaran ahí a sus Pokémon.
+- What was the catch? || ¿Cuál era la trampa? => {serious} It was for a "Pokémon hotel". Four million people, leaving their Pokémon with him. || Era para un "hotel para Pokémon". Cuatro millones de personas dejándole a sus Pokémon.
+{thinking} I'd have done it, before. I wouldn't even have read it. I'd have picked the filter and gone to lunch. || Antes lo habría hecho. Ni lo habría leído. Escojo el filtro y me voy a comer.
+{smile} So I posted something else. Me, no filter, looking serious. "Don't trust this man." It's got more likes than my abs. || Publiqué otra cosa. Yo, sin filtro, serio. "No confíen en este hombre". Tiene más likes que mis abdominales.
+
+=== m_curry | The Curry Argument || La discusión del curry
+{serious} Settle something for me. It's important. Does curry go beside the rice or on top of it? || Resuélveme algo. Es importante. ¿El curry va junto al arroz o encima?
+- Beside. || Junto. => {happy} THANK you! Leon pours it on top like a savage! || ¡GRACIAS! ¡Leon lo echa encima como un salvaje!
+- On top. || Encima. => {flustered} Not you as well! You sound just like Leon! || ¡No, tú también! ¡Suenas igual que Leon!
+{smile} We haven't spoken for an hour because of this. He's in my kitchen. He got lost looking for the plates. || Llevamos una hora sin hablarnos por esto. Está en mi cocina. Se perdió buscando los platos.
+
+=== m_night | No Filter || Sin filtro
+when: night
+{neutral} You awake? Good. I'm on the castle wall. You can see the whole Wild Area from up here. || ¿No duermes? Qué bien. Estoy en la muralla del castillo. De aquí se ve toda el Área Silvestre.
+- Take a photo. || Tómale foto. => {neutral} I did. It came out black. Some things only work if you're there. || Ya. Salió negra. Hay cosas que solo funcionan si estás ahí.
+- What are you doing up there? || ¿Qué haces ahí arriba? => {smile} Flygon wanted some air. And I wanted some quiet. We're both getting it. || Flygon quería aire. Y yo quería silencio. Los dos salimos ganando.
+{neutral} There's a storm far off. No sound yet, only the light. I'm counting the seconds. || Hay una tormenta a lo lejos. Todavía no se oye, solo se ve la luz. Voy contando los segundos.
+
+=== m_goodra | A Hug || Un abrazo
+{flustered} Goodra hugged me five minutes before an interview. || Goodra me abrazó cinco minutos antes de una entrevista.
+- Oh no. || Ay, no. => {neutral} I'm covered in slime. My hair's slime. I did the interview like that. || Estoy lleno de baba. Mi cabello es baba. Así di la entrevista.
+- Your hair! || ¡Tu cabello! => {flustered} There's no hair! There's only slime! I did the interview like that! || ¡Ya no hay cabello! ¡Solo hay baba! ¡Así di la entrevista!
+{smile} Everyone's asking me what gel I use. I've got three offers. Goodra wants a percentage. || Todos preguntan qué gel uso. Tengo tres ofertas. Goodra quiere un porcentaje.
+
+=== daily
+Took forty selfies this morning and I had spinach in my teeth in all of them. / Thirty-nine are up. How are you? || Me tomé cuarenta selfis en la mañana y en todas tenía espinaca en los dientes. / Ya publiqué treinta y nueve. ¿Cómo estás?
+Duraludon leaned on my car. I now have a very flat car. / He says sorry. He doesn't, but I can tell. How's your day? || Duraludon se recargó en mi auto. Ahora tengo un auto muy plano. / Dice que perdón. No lo dice, pero se le nota. ¿Cómo va tu día?
+A kid beat me at a video game and then asked me for an autograph. / "For my mum," he said. Brutal. What've you been up to? || Un niño me ganó en un videojuego y luego me pidió un autógrafo. / "Es para mi mamá", dijo. Brutal. ¿Tú qué has hecho?
+Trying to teach Turtonator not to explode when someone knocks. / I've ordered a new door. And you, all right? || Le enseño a Turtonator a no explotar cuando tocan la puerta. / Ya pedí una puerta nueva. ¿Y tú, todo bien?
+[rain] It's raining! Everyone's running and I'm standing in it like an idiot. / Goodra's idea. How're things? || ¡Está lloviendo! Todos corren y yo estoy aquí parado como tonto. / Idea de Goodra. ¿Cómo va todo?
+[shop] I took a selfie outside your shop, and now my followers want to know where it is. / I told them. You're welcome. Buy more chairs. || Me tomé una selfi afuera de tu tienda y ahora mis seguidores quieren saber dónde queda. / Ya les dije. De nada. Compra más sillas.
+
+=== checkin
+Oi! You rang me and not Leon. Good taste. / What's up? || ¡Epa! Me llamaste a mí y no a Leon. Buen gusto. / ¿Qué pasa?
+There you are! I was getting bored of my own face. / Never thought I'd say that. What's new? || ¡Ahí estás! Ya me estaba cansando de mi propia cara. / Nunca pensé decir eso. ¿Qué hay?
+
+=== quiz
+? How many times has he lost to Leon? || ¿Cuántas veces ha perdido contra Leon?
+= Ten || Diez ; Three || Tres ; None || Ninguna ; Fifty || Cincuenta
+? What does he do after each loss? || ¿Qué hace después de cada derrota?
+= Takes a photo || Se toma una foto ; Sleeps || Duerme ; Cooks || Cocina ; Cuts his hair || Se corta el pelo
+? What does he look after in Hammerlocke? || ¿Qué cuida en Artejo?
+= The vault || El depósito ; The zoo || El zoológico ; A farm || Una granja ; The station || La estación
+? What does he argue with Leon about? || ¿De qué discute con Leon?
+= Curry || De curry ; Shoes || De zapatos ; Money || De dinero ; Films || De películas
+? Who hugged him before an interview? || ¿Quién lo abrazó antes de una entrevista?
+= Goodra ; Flygon ; Leon ; Duraludon
+? How many mistakes are in the tapestries? || ¿Cuántos errores hay en los tapices?
+= Eleven || Once ; None || Ninguno ; Two || Dos ; Forty || Cuarenta
+
+=== favours
+@ catch_type dragon 2
+ask: Two Dragon types. They'll act tough. Scratch them under the chin. || Dos de tipo Dragón. Se van a hacer los duros. Ráscales debajo de la barbilla.
+done: See? Big babies. Every one of them. Don't tell them I said so. || ¿Ves? Unos bebés. Todos. No les digas que dije eso.
+@ battle_wins 8
+ask: Eight wins. And one photo, of whichever you're proudest of. For you, not for anyone else. || Ocho victorias. Y una foto de la que más te enorgullezca. Para ti, no para nadie más.
+done: Keep that photo. Look at it when you've had a bad week. || Guarda esa foto. Mírala cuando tengas una mala racha.
+@ catch_type ground 3
+ask: Three Ground types. Flygon misses the desert, and he won't say so. || Tres de tipo Tierra. Flygon extraña el desierto y no lo quiere decir.
+done: My living room's a dune. He's asleep in it. I'll sweep some day. || Mi sala es una duna. Está dormido en ella. Ya barreré algún día.
+@ open_packs 6
+ask: Open six packs. If I'm in one, check the hair. I have to approve the hair. || Abre seis sobres. Si salgo en alguno, fíjate en el cabello. Tengo que aprobar el cabello.
+done: And? The hair? ...You took too long to answer. || ¿Y? ¿El cabello? ...Tardaste mucho en contestar.
+@ duel_wins 6
+ask: Win six card duels. I'm going to challenge Leon to something he hasn't won at yet. || Gana seis duelos de cartas. Voy a retar a Leon en algo que todavía no haya ganado.
+done: I BEAT HIM! ONE! I've framed the card! I'm getting it tattooed! || ¡LE GANÉ! ¡UNA! ¡Enmarqué la carta! ¡Me la voy a tatuar!
+
+=== banter
+start: Go on then. Impress me. || A ver. Sorpréndeme.
+start: Feel the wind first. || Primero siente el viento.
+start: Whatever happens, we take the photo. || Pase lo que pase, nos tomamos la foto.
+win: Get in! || ¡Eso es todo!
+win: That's going in the album! || ¡Esa va al álbum!
+win: Oh, that was CLEAN. || Uf, qué LIMPIO.
+lose: Smile. Click. Next one. || Sonríe. Clic. La que sigue.
+lose: That's one. I'm on ten. || Llevas una. Yo voy en diez.
+lose: Bad weather. It'll change. || Mal clima. Ya cambiará.

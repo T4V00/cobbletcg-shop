@@ -1,0 +1,97 @@
+@tcgshop.pline.
+acerola.react_sanctuary.1 | A hundred doors, all at once? I told the kids and now they're opening every cupboard in the house. || ¿Cien puertas, todas a la vez? Se lo conté a los niños y ahora están abriendo todos los muebles de la casa.
+acerola.react_sanctuary.2 | Was any of them scared? You waited with the last ones, right? You did. I knew it. || ¿Alguno tenía miedo? Esperaste a los últimos, ¿verdad? Sí. Lo sabía.
+acerola.react_giovanni.1 | Giovanni rang YOU? I've had ghosts on this line, and none of them scared me like that. || ¿Giovanni TE llamó? He tenido fantasmas en esta línea y ninguno me dio tanto miedo.
+arven.react_sanctuary.1 | They're out? All of them? Did anybody feed them first? Sorry. That's just where my head goes. || ¿Ya salieron? ¿Todos? ¿Alguien les dio de comer antes? Perdón. Es lo primero que pienso.
+arven.react_sanctuary.2 | Mabosstiff's asleep on my foot. I keep thinking about somebody getting theirs back tonight. || Mabosstiff está dormido sobre mi pie. No dejo de pensar en quién va a recuperar al suyo esta noche.
+arven.react_giovanni.1 | The big boss himself rang you. Did you eat before? You can't do that on an empty stomach. || Te llamó el jefe en persona. ¿Habías comido? Eso no se hace con el estómago vacío.
+brock.react_sanctuary.1 | You let them go home. Give me a second. No, I'm fine. It's onions. || Los dejaste volver a casa. Dame un segundo. No, estoy bien. Es la cebolla.
+brock.react_sanctuary.2 | Check the small ones' feet, if any are still around. Glass floors are hard on them. || Si queda alguno por ahí, revísales las patas a los pequeños. Un cuarto así se las lastima.
+brock.react_giovanni.1 | He was a gym leader, you know. Same meetings as me. He always took the chair by the door. || Fue líder de gimnasio, ¿sabes? Iba a las mismas juntas que yo. Siempre se sentaba junto a la puerta.
+burnet.react_sanctuary.1 | I saw it on my instruments! A hundred little signals, all moving outward. It looked like breathing. || ¡Lo vi en mis instrumentos! Cien señales pequeñas, todas moviéndose hacia afuera. Parecía una respiración.
+burnet.react_sanctuary.2 | Kukui asked why I was crying at a graph. I couldn't explain it either. || Kukui me preguntó por qué lloraba con una gráfica. Yo tampoco supe explicarlo.
+burnet.react_giovanni.1 | He telephoned you himself? Then something in his plan has slipped. People like him send others. || ¿Te llamó él mismo? Entonces algo se le salió del plan. La gente como él manda a otros.
+cynthia.react_sanctuary.1 | All of them walked out. I put down my book for this, and I don't do that. || Salieron todos. Cerré mi libro por esto, y yo no hago eso.
+cynthia.react_sanctuary.2 | I looked for that house too. I never found the door. I'm glad it was you. || Yo también busqué esa casa. Nunca encontré la puerta. Me alegra que fueras tú.
+cynthia.react_giovanni.1 | So he admits it. Men like that only tell you the truth when it has stopped being useful. || Así que lo admite. Los hombres así solo dicen la verdad cuando ya no les sirve callarla.
+elesa.react_sanctuary.1 | You opened everything. I've stood under a lot of lights, and I'd have traded them all to see that. || Lo abriste todo. He estado bajo muchas luces, y las cambiaría todas por haber visto eso.
+elesa.react_sanctuary.2 | They were shown to one man for so long. Now nobody gets to look unless they want it. Good. || Tanto tiempo expuestos para un solo hombre. Ahora nadie los mira si ellos no quieren. Bien.
+elesa.react_giovanni.1 | What was he like? No, don't tell me. Expensive suit, and he never raised his voice. || ¿Cómo es? No, no me digas. Traje caro, y nunca levantó la voz.
+elm.react_sanctuary.1 | A hundred! I dropped my tea. It's fine, it was cold, I'd forgotten it. A HUNDRED! || ¡Cien! Se me cayó el té. No importa, estaba frío, se me había olvidado. ¡CIEN!
+elm.react_sanctuary.2 | I've offered Professor Oak my kitchen, for the ones who need a night on the way. || Le ofrecí mi cocina al profesor Oak, para los que necesiten pasar una noche en el camino.
+elm.react_giovanni.1 | He rang you? I'd have hung up by accident. I hang up on my wife by accident. || ¿Te llamó? Yo le habría colgado sin querer. A mi esposa le cuelgo sin querer.
+erika.react_sanctuary.1 | They are outdoors? Oh, how lovely. I hope somebody finds a sunny patch and simply lies down in it. || ¿Ya están al aire libre? Ay, qué hermoso. Ojalá alguno encuentre un rincón con sol y se eche ahí.
+erika.react_sanctuary.2 | I nodded off after the news. I slept better than I have in a long time. || Me quedé dormida después de la noticia. Hacía mucho que no dormía tan bien.
+erika.react_giovanni.1 | His people once had the whole cellar under our Game Corner. I smelled it before I saw it. || Su gente ocupó una vez todo el sótano del casino de mi ciudad. Lo olí antes de verlo.
+gardenia.react_sanctuary.1 | You got them OUT! I ran round the greenhouse twice! I knocked over a fern! It's all right! || ¡Los SACASTE! ¡Le di dos vueltas corriendo al invernadero! ¡Tiré un helecho! ¡Está bien!
+gardenia.react_sanctuary.2 | Nothing grows right behind glass if nobody ever opens a window. You opened a hundred. || Nada crece bien detrás de un vidrio si nadie abre nunca la ventana. Tú abriste cien.
+gardenia.react_giovanni.1 | He called you? Him? I'd have told him exactly what I think! And then hidden in a bush! || ¿Te llamó? ¿Él? ¡Yo le habría dicho lo que pienso! ¡Y luego me escondía en un arbusto!
+geeta.react_sanctuary.1 | I have read the report twice. One hundred released, none hurt. I have nothing to correct. || Leí el informe dos veces. Cien liberados, ninguno herido. No tengo nada que corregir.
+geeta.react_sanctuary.2 | Please take tomorrow off. That is not a suggestion. I shall do the same. Perhaps. || Tómese libre el día de mañana. No es una sugerencia. Yo haré lo mismo. Quizás.
+geeta.react_giovanni.1 | He contacted you directly. Write down every word while you remember it. Then have some water. || Se comunicó con usted directamente. Anote cada palabra mientras la recuerda. Después tome agua.
+giovanni.react_sanctuary.1 | I am told every door is open. I supplied some of those rooms. I never asked to see them. || Me dicen que todas las puertas están abiertas. Yo llené algunos de esos cuartos. Nunca pedí verlos.
+giovanni.react_sanctuary.2 | Persian has not left the window today. I mention it. That is all. || Persian no se ha movido de la ventana en todo el día. Lo menciono. Nada más.
+giovanni.react_giovanni.1 | You picked up. I had wondered whether you would, now that you know. || Contestó. Me preguntaba si lo haría, ahora que lo sabe.
+grusha.react_sanctuary.1 | You did it. ...I read the message four times. I thought I had it wrong. || Lo hiciste. ...Leí el mensaje cuatro veces. Pensé que lo había entendido mal.
+grusha.react_sanctuary.2 | There were ones from the snow in there, weren't there? I hope they get the real thing. || Había Pokémon de nieve ahí adentro, ¿no? Espero que les toque nieve de verdad.
+grusha.react_giovanni.1 | He rang you up just to talk? That's colder than anything I've got up here. || ¿Te llamó solo para hablar? Eso es más frío que todo lo que tengo aquí arriba.
+iono.react_sanctuary.1 | A HUNDRED Pokémon, freed, and you weren't STREAMING?! I'm crying! These are real! No filter! || ¿¡CIEN Pokémon libres y no estabas EN VIVO!? ¡Estoy llorando! ¡Son de verdad! ¡Sin filtro!
+iono.react_sanctuary.2 | I'm not posting it. They've been looked at enough. That's just between us, 'kay? || No lo voy a publicar. Ya los miraron demasiado. Esto queda entre tú y yo, ¿sale?
+iono.react_giovanni.1 | GIOVANNI is in your call history?! Do NOT screenshot it. ...Did you screenshot it? || ¿¡GIOVANNI está en tu historial de llamadas!? NO le tomes captura. ...¿Le tomaste captura?
+iris.react_sanctuary.1 | You let them ALL out! Haxorus and I roared! Everybody in the village roared! || ¡Los soltaste a TODOS! ¡Haxorus y yo rugimos! ¡Todo el pueblo rugió!
+iris.react_sanctuary.2 | Did the dragons go first? I bet they did. No, I bet they waited for the little ones. || ¿Los dragones salieron primero? Seguro que sí. No, seguro que esperaron a los chiquitos.
+iris.react_giovanni.1 | He steals Pokémon and he's got a phone voice? I don't like that he's got a phone voice. || ¿Roba Pokémon y tiene voz de teléfono? No me gusta que tenga voz de teléfono.
+kukui.react_sanctuary.1 | A hundred of 'em, out the door! That's the biggest move I've ever heard of, yeah! || ¡Cien, y todos por la puerta! ¡Es el movimiento más grande del que he oído, claro que sí!
+kukui.react_sanctuary.2 | Burnet's hugging the monitor. I'm hugging Burnet. Lycanroc's hugging my leg. With teeth. || Burnet abraza el monitor. Yo abrazo a Burnet. Lycanroc me abraza la pierna. Con los dientes.
+kukui.react_giovanni.1 | Team Rocket's boss, on your phone. Alola's had its share of bad teams, and none of them rang first. || El jefe del Equipo Rocket, en tu teléfono. En Alola tuvimos equipos malos, y ninguno llamaba antes.
+leon.react_sanctuary.1 | You found that place and got all of them out? I can't find my own kitchen. You're incredible! || ¿Encontraste ese lugar y los sacaste a todos? Yo no encuentro ni mi cocina. ¡Increíble!
+leon.react_sanctuary.2 | Charizard went straight up and did a lap. I didn't ask him to. He just knew. || Charizard subió directo y dio una vuelta. Yo no se lo pedí. Él ya sabía.
+leon.react_giovanni.1 | He called to tell you he'd be leaving by the back. A champion walks out of the front, win or lose. || Te llamó para avisar que se irá por atrás. Un campeón sale por el frente, gane o pierda.
+lillie.react_sanctuary.1 | They're really free? All of them? I'm sorry, I... I need to sit down for a moment. || ¿De verdad están libres? ¿Todos? Perdón, es que... necesito sentarme un momento.
+lillie.react_sanctuary.2 | My mother kept Pokémon like that once. In the cold. Nobody pulled a lever for them. You did. || Mi madre tuvo Pokémon así una vez. En el frío. Nadie jaló una palanca por ellos. Tú sí.
+lillie.react_giovanni.1 | He was polite, wasn't he? That's what frightened me most, with people like that. How polite they were. || Fue amable, ¿verdad? Eso era lo que más miedo me daba de la gente así. Lo amables que eran.
+magnolia.react_sanctuary.1 | Every one of them, dear? Say it again, a little louder, I want Sonia to hear it. || ¿Todos, cielo? Dilo otra vez, un poco más fuerte, quiero que lo oiga Sonia.
+magnolia.react_sanctuary.2 | I shall put the kettle on. You needn't come. I just like to have it on when there's news. || Voy a poner la tetera. No hace falta que vengas. Es que me gusta tenerla puesta cuando hay noticias.
+magnolia.react_giovanni.1 | He telephoned, did he? I hope you let him finish. They always say one thing too many. || Conque te llamó. Espero que lo dejaras terminar. Siempre dicen una cosa de más.
+marnie.react_sanctuary.1 | You got 'em all out. Morpeko's doin' laps of the kitchen. I'm smilin'. You can't prove it. || Los sacaste a todos. Morpeko le está dando vueltas a la cocina. Estoy sonriendo. No puedes probarlo.
+marnie.react_sanctuary.2 | Team Yell heard. That's what the noise is. Sorry about your neighbours. || El Team Yell ya se enteró. De ahí viene el ruido. Perdón por tus vecinos.
+marnie.react_giovanni.1 | Proper villain, him. Ours only shout. His lot don't make a sound, an' that's worse. || Ese sí es un villano. Los míos solo gritan. Los suyos no hacen ruido, y eso es peor.
+misty.react_sanctuary.1 | All of them! Even the water ones? Good! Somebody tell me they got a whole lake! || ¡Todos! ¿También los de agua? ¡Bien! ¡Que alguien me diga que les tocó un lago entero!
+misty.react_sanctuary.2 | Keeping a water Pokémon in a tank to look at. I'd have pushed him in it. || Tener un Pokémon de agua en un tanque solo para mirarlo. Yo lo habría empujado adentro a él.
+misty.react_giovanni.1 | GIOVANNI? He handed out badges in the same region as me! I've shaken that man's hand! || ¿GIOVANNI? ¡Daba medallas en la misma región que yo! ¡Le di la mano a ese hombre!
+morty.react_sanctuary.1 | I felt it before the phone rang. A hundred candles going out, because nobody needed them any more. || Lo sentí antes de que sonara el teléfono. Cien velas que se apagan porque ya nadie las necesita.
+morty.react_sanctuary.2 | Gengar's gone to look at the empty rooms. He says they're very quiet. He likes it. || Gengar fue a ver los cuartos vacíos. Dice que hay mucho silencio. Le gusta.
+morty.react_giovanni.1 | I'd seen a man in a dark room with a cat. I thought it was a bad dream. It was only an address. || Había visto a un hombre en un cuarto oscuro con un gato. Creí que era una pesadilla. Era solo una dirección.
+n.react_sanctuary.1 | They've stopped asking when. I could hear them from very far away. Now I can't. Thank you. || Ya no preguntan cuándo. Los oía desde muy lejos. Ahora ya no. Gracias.
+n.react_sanctuary.2 | You didn't keep a single one. My friends noticed that. They notice everything. || No te quedaste con ninguno. Mis amigos se dieron cuenta. Se dan cuenta de todo.
+n.react_giovanni.1 | I grew up with a man who used beautiful words. Yours doesn't even use beautiful words. || Yo crecí con un hombre que usaba palabras hermosas. El tuyo ni siquiera usa palabras hermosas.
+nemona.react_sanctuary.1 | You did FIVE locks and a guard and then freed a hundred Pokémon? I've gone for a run! I'm still running! || ¿CINCO cerraduras, un vigilante y cien Pokémon libres? ¡Salí a correr! ¡Sigo corriendo!
+nemona.react_sanctuary.2 | Okay. I've stopped. I'm crying at a bus stop. A lady gave me a tissue. || Bueno. Ya paré. Estoy llorando en una parada de autobús. Una señora me dio un pañuelo.
+nemona.react_giovanni.1 | He ran a gym and he never once enjoyed it. Who has a gym and doesn't ENJOY it? || Tuvo un gimnasio y nunca lo disfrutó. ¿Quién tiene un gimnasio y no lo DISFRUTA?
+nessa.react_sanctuary.1 | They're out! I've been standing on the pier shouting it at boats. The boats honked back. || ¡Ya salieron! Estoy en el muelle gritándoselo a los barcos. Los barcos contestaron con la bocina.
+nessa.react_sanctuary.2 | If any of them want the sea, I've got loads. I'm serious. Tell Oak. || Si alguno quiere mar, aquí me sobra. En serio. Dile a Oak.
+nessa.react_giovanni.1 | He rang you? Block him. No, wait, don't block him. Tell Jenny. THEN block him. || ¿Te llamó? Bloquéalo. No, espera, no lo bloquees. Dile a Jenny. DESPUÉS lo bloqueas.
+oak.react_sanctuary.1 | It's me again. I rang as a professor before. Now I'm ringing because I wanted to hear your voice. || Soy yo otra vez. Antes llamé como profesor. Ahora llamo porque quería oír tu voz.
+oak.react_sanctuary.2 | Seven have been collected already. I've run out of cups. Isn't that wonderful? || Ya vinieron por siete. Me quedé sin tazas. ¿No es maravilloso?
+oak.react_giovanni.1 | Giovanni rang you. I'd like to say I'm calm. I've sharpened eleven pencils. || Giovanni te llamó. Quisiera decir que estoy tranquilo. Le saqué punta a once lápices.
+penny.react_sanctuary.1 | You opened, um, all of them. I had the news on and I just... Yeah. Good. Really good. || Abriste, eh, todas. Tenía puestas las noticias y yo... Sí. Bien. Muy bien.
+penny.react_sanctuary.2 | Every Eevee I've got is on my bed right now. I'm not moving. This is a holiday. || Tengo a todos mis Eevee encima de la cama. No me voy a mover. Hoy es feriado.
+penny.react_giovanni.1 | I looked him up. There's, um, nothing. Nobody has nothing. That's how you know. || Lo busqué. No hay, eh, nada. Nadie tiene cero resultados. Así se sabe.
+raihan.react_sanctuary.1 | Every door in the place. I had my phone out to post it, and I put it away again. || Todas las puertas del lugar. Ya tenía el teléfono listo para publicarlo, y lo guardé.
+raihan.react_sanctuary.2 | Duraludon's been standing outside facing your way for ten minutes. I'm calling that a salute. || Duraludon lleva diez minutos afuera, mirando hacia donde estás. Yo digo que es un saludo.
+raihan.react_giovanni.1 | He told you he's going to run? The cheek of it. I almost respect it. I don't, though. || ¿Te avisó que se va a escapar? Qué descaro. Casi lo respeto. Casi.
+rowan.react_sanctuary.1 | One hundred. I had them read me the figure again. Well done. I do not say that often. || Cien. Pedí que me repitieran la cifra. Bien hecho. No lo digo a menudo.
+rowan.react_sanctuary.2 | I have sent Oak a crate of sweets. For the Pokémon. Mostly for the Pokémon. || Le mandé a Oak una caja de dulces. Para los Pokémon. Sobre todo para los Pokémon.
+rowan.react_giovanni.1 | He owned up to it over the telephone. Hm. A coward's confession is still a confession. || Lo confesó por teléfono. Hm. La confesión de un cobarde sigue siendo una confesión.
+sada.react_sanctuary.1 | A hundred, out in the open. Koraidon heard me shout and came running through the door. The closed one. || Cien, al aire libre. Koraidon me oyó gritar y entró corriendo por la puerta. Estaba cerrada.
+sada.react_sanctuary.2 | I've kept things behind glass for the sake of science. I went and checked mine, just now. || Yo también guardé cosas detrás de un vidrio, por la ciencia. Acabo de ir a revisar las mías.
+sada.react_giovanni.1 | He explained himself? I've written that sort of letter. You only write it when you know you're wrong. || ¿Se justificó? Yo he escrito cartas así. Solo las escribes cuando sabes que hiciste mal.
+skyla.react_sanctuary.1 | They're loose! I saw wings! I was up there and I saw actual WINGS coming out of the trees! || ¡Están libres! ¡Vi alas! ¡Estaba allá arriba y vi ALAS saliendo de entre los árboles!
+skyla.react_sanctuary.2 | I've told Professor Oak my plane's free. Anywhere they live, I'll fly them. No charge. || Le dije al profesor Oak que mi avión está libre. Vivan donde vivan, los llevo. Gratis.
+skyla.react_giovanni.1 | If he's running, he'll need a plane. I've rung every tower I know. He's not getting one from us. || Si se va a escapar, necesita un avión. Llamé a todas las torres que conozco. Aquí no consigue uno.
+surge.react_sanctuary.1 | A hundred prisoners out, zero casualties. I've read that report three times, standing up. || Cien prisioneros afuera, cero bajas. Leí ese informe tres veces, de pie.
+surge.react_sanctuary.2 | You sent the guard home too? Good. A man left at his post by nobody. That happens. || ¿También mandaste a casa al vigilante? Bien. Un hombre al que olvidaron en su puesto. Eso pasa.
+surge.react_giovanni.1 | He ran the last gym in Kanto and I saluted him. I'd like that salute back. || Tenía el último gimnasio de Kanto y yo le hice el saludo militar. Quiero que me lo devuelva.
+turo.react_sanctuary.1 | One hundred out of one hundred. I never see a clean result. I checked it three times. || Cien de cien. Nunca veo un resultado limpio. Lo revisé tres veces.
+turo.react_sanctuary.2 | Then I went outside. I don't usually. It's bright out here, isn't it? || Después salí. No suelo hacerlo. Hay mucha luz aquí afuera, ¿no?
+turo.react_giovanni.1 | He told you his exit in advance. Either he's certain, or he wants to be stopped. I can't tell. || Te dijo su salida por adelantado. O tiene total seguridad, o quiere que lo detengan. No sé cuál.

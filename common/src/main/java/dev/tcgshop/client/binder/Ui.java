@@ -2,6 +2,7 @@ package dev.tcgshop.client.binder;
 
 import static dev.tcgshop.client.screen.Draw.withAlpha;
 
+import dev.tcgshop.client.screen.Draw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -56,6 +57,8 @@ public final class Ui {
             ctx.fill(x + 3, j, x + 4, j + 3, 0x55FFFFFF);
             ctx.fill(x + w - 4, j, x + w - 3, j + 3, 0x55FFFFFF);
         }
+        // 2.2.1: night mode dims the frame (stores, wholesaler, trader, binders...); the content is drawn over it afterwards
+        dev.tcgshop.client.ui.NightMode.veil(ctx, x, y, w, h);
     }
 
     // ------------------------------------------------------------------ truly rounded corners
@@ -79,6 +82,10 @@ public final class Ui {
     /** Rectangle with corners of radius r and a vertical gradient. */
     public static void roundedGradient(GuiGraphics ctx, int x, int y, int w, int h, int r, int top, int bottom) {
         if (w <= 0 || h <= 0) return;
+        Draw.managed(ctx, () -> roundedGradientFills(ctx, x, y, w, h, r, top, bottom)); // 1.5.0: its 2r+1 fills in one draw call
+    }
+
+    private static void roundedGradientFills(GuiGraphics ctx, int x, int y, int w, int h, int r, int top, int bottom) {
         r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
         if (r <= 1) { roundGradient(ctx, x, y, w, h, top, bottom); return; }
         if (h - 2 * r > 0) ctx.fillGradient(x, y + r, x + w, y + h - r, lerpC(top, bottom, r / (float) h), lerpC(top, bottom, (h - r) / (float) h));
@@ -92,6 +99,10 @@ public final class Ui {
     /** 1 px border with corners of radius r. */
     public static void roundedOutline(GuiGraphics ctx, int x, int y, int w, int h, int r, int color) {
         if (w <= 1 || h <= 1) return;
+        Draw.managed(ctx, () -> roundedOutlineFills(ctx, x, y, w, h, r, color)); // 1.5.0: its 4r fills in one draw call
+    }
+
+    private static void roundedOutlineFills(GuiGraphics ctx, int x, int y, int w, int h, int r, int color) {
         r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
         if (r <= 1) { outline(ctx, x, y, w, h, color); return; }
         ctx.fill(x + inset(r, 0), y, x + w - inset(r, 0), y + 1, color);
@@ -109,6 +120,10 @@ public final class Ui {
 
     /** Covers the corners outside the radius with a color (to clip already-drawn content to a rounded shape). */
     public static void cornerMask(GuiGraphics ctx, int x, int y, int w, int h, int r, int color) {
+        Draw.managed(ctx, () -> cornerMaskFills(ctx, x, y, w, h, r, color)); // 1.5.0: its 4r fills in one draw call
+    }
+
+    private static void cornerMaskFills(GuiGraphics ctx, int x, int y, int w, int h, int r, int color) {
         r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
         for (int i = 0; i < r; i++) {
             int in = inset(r, i);
@@ -122,13 +137,21 @@ public final class Ui {
 
     /** Glass panel: translucent white gradient, highlight on top and a soft border. */
     public static void glass(GuiGraphics ctx, int x, int y, int w, int h, int r) {
-        roundedGradient(ctx, x, y, w, h, r, 0x3CFFFFFF, 0x14FFFFFF);
-        ctx.fill(x + r, y + 1, x + w - r, y + 2, 0x30FFFFFF);
-        roundedOutline(ctx, x, y, w, h, r, 0x2EFFFFFF);
+        Draw.managed(ctx, () -> { // 1.5.0: the whole panel in one draw call (the nested helpers join this block)
+            roundedGradient(ctx, x, y, w, h, r, 0x3CFFFFFF, 0x14FFFFFF);
+            ctx.fill(x + r, y + 1, x + w - r, y + 2, 0x30FFFFFF);
+            roundedOutline(ctx, x, y, w, h, r, 0x2EFFFFFF);
+        });
     }
 
     /** Selectable tab / chip with an optional notification badge. */
     public static void chip(GuiGraphics ctx, int x, int y, int w, int h, Component label, boolean selected, boolean hover, int accent, int badge) {
+        chip(ctx, x, y, w, h, label, selected, hover, accent, badge, true);
+    }
+
+    /** 2.3.0: same, clickable = false for a chip that does nothing when clicked (not a controller snap target). */
+    public static void chip(GuiGraphics ctx, int x, int y, int w, int h, Component label, boolean selected, boolean hover, int accent, int badge,
+                            boolean clickable) {
         int r = Math.min(h / 2, 6);
         if (selected) {
             rounded(ctx, x - 1, y - 1, w + 2, h + 2, r + 1, withAlpha(accent, 0.25f));
@@ -138,6 +161,7 @@ public final class Ui {
         roundedOutline(ctx, x, y, w, h, r, selected ? withAlpha(0xFFFFFFFF, 0.85f) : withAlpha(accent, hover ? 0.9f : 0.55f));
         text(ctx, label, x, y, w, h, selected ? 0xFF15151C : TEXT, !selected);
         if (badge > 0) badge(ctx, x + w - 4, y - 3, badge);
+        if (clickable) dev.tcgshop.client.gamepad.Hotspots.add(ctx, x, y, w, h); // 2.3.0: controller snap target
     }
     /** Text centered in a box; if it does not fit, it is scaled down so it is never cut off. */
     public static void text(GuiGraphics ctx, Component label, int x, int y, int w, int h, int color, boolean shadow) {
@@ -184,10 +208,15 @@ public final class Ui {
         }
         roundedOutline(ctx, x, y + dy, w, h, r, !enabled ? 0xFF16161A : hover ? withAlpha(0xFFFFFFFF, 0.8f) : withAlpha(darken(accent, 75), 0.95f));
         text(ctx, label, x, y + dy, w, h, enabled ? 0xFFFFFFFF : 0xFF77777F, enabled);
+        if (enabled) dev.tcgshop.client.gamepad.Hotspots.add(ctx, x, y, w, h); // 2.3.0: controller snap target
         return hover;
     }
 
     public static void progress(GuiGraphics ctx, int x, int y, int w, int h, float f, int color) {
+        Draw.managed(ctx, () -> progressFills(ctx, x, y, w, h, f, color)); // 1.5.0: fill-only, one draw call
+    }
+
+    private static void progressFills(GuiGraphics ctx, int x, int y, int w, int h, float f, int color) {
         int r = Math.max(1, h / 2);
         roundedGradient(ctx, x, y, w, h, r, 0xFF0B0D13, 0xFF1A1D27);
         int fw = Math.round((w - 2) * Math.max(0, Math.min(1, f)));

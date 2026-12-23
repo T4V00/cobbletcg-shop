@@ -25,7 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
  * free tickets when a draw opens or when their membership starts (Membership.lotteryTickets). Jackpot = lotterySeed +
  * lotteryPotShare of the ticket money + what rolled over. At the draw one ticket wins among all players' tickets and
  * lotteryNpcTickets NPC tickets: a player wins the whole jackpot (paid at once, or on their next join while offline,
- * announced to the server); an NPC ticket rolls the jackpot over to the next draw. Turning the lottery off refunds the
+ * announced to the entrants of the draw only since 2.1.1); an NPC ticket rolls the jackpot over to the next draw. Turning the lottery off refunds the
  * paid tickets of the running draw. Save: LifeState (lottery fields).
  */
 public final class Lottery {
@@ -142,17 +142,59 @@ public final class Lottery {
                     ? s.getProfileCache().get(winner).map(com.mojang.authlib.GameProfile::getName).orElse("?") : "?";
             st.lastWinner = name;
             CompeteHub.payout(s, winner, pot, HighRoller.TITLE, "tcgshop.lottery.won", st.drawNo, PriceService.format(pot));
-            EmpireKit.broadcast(s, Component.translatable("tcgshop.lottery.announce_win", name, PriceService.format(pot), st.drawNo).withStyle(ChatFormatting.GOLD));
+            // 2.1.1: only the entrants of this draw hear the result (was a server-wide broadcast)
+            tellEntrants(s, recipients(st.tickets, winner),
+                    Component.translatable("tcgshop.lottery.announce_win", name, PriceService.format(pot), st.drawNo).withStyle(ChatFormatting.GOLD));
             st.pot = 0;
             TcgShop.LOGGER.info("[lottery] draw {}: {} won {}", st.drawNo, name, pot);
         } else {
             st.lastWinner = "";
-            EmpireKit.broadcast(s, Component.translatable("tcgshop.lottery.announce_roll", st.drawNo, PriceService.format(pot)).withStyle(ChatFormatting.YELLOW));
+            // 2.1.1: only the entrants of this draw hear the roll-over (was a server-wide broadcast)
+            tellEntrants(s, recipients(st.tickets, null),
+                    Component.translatable("tcgshop.lottery.announce_roll", st.drawNo, PriceService.format(pot)).withStyle(ChatFormatting.YELLOW));
             TcgShop.LOGGER.info("[lottery] draw {}: an NPC ticket won, {} rolls over", st.drawNo, pot);
         }
         for (UUID u : st.tickets.keySet())
             if (!u.equals(winner)) CompeteHub.tell(s, u, "info", HighRoller.TITLE, "tcgshop.lottery.lost", st.drawNo, st.tickets.get(u));
         open(s, st);
+    }
+
+    /**
+     * 2.1.1: who hears a draw's announcement: every player holding at least one ticket of that draw, plus the winner
+     * (null = an NPC ticket won). Pure, so the selftest can check it. Non-entrants get nothing; they still see the
+     * running draw and the last result when they open the lottery tab of the high-roller panel.
+     */
+    public static java.util.Set<UUID> recipients(Map<UUID, Integer> tickets, @org.jetbrains.annotations.Nullable UUID winner) {
+        java.util.Set<UUID> out = new java.util.LinkedHashSet<>();
+        for (Map.Entry<UUID, Integer> e : tickets.entrySet())
+            if (e.getKey() != null && e.getValue() != null && e.getValue() > 0) out.add(e.getKey());
+        if (winner != null) out.add(winner);
+        return out;
+    }
+
+    /** 2.1.1: sends a draw announcement to the online entrants only (replaces EmpireKit.broadcast). */
+    private static void tellEntrants(MinecraftServer s, java.util.Set<UUID> to, Component msg) {
+        for (UUID u : to) {
+            ServerPlayer p = s.getPlayerList().getPlayer(u);
+            if (p != null) p.sendSystemMessage(msg);
+        }
+    }
+
+    /** 2.1.1: selftest "lottery_recipients" (pure): only ticket holders + the winner get draw messages. */
+    public static String selfTestRecipients() {
+        UUID a = new UUID(0, 1), b = new UUID(0, 2), c = new UUID(0, 3), w = new UUID(0, 4);
+        Map<UUID, Integer> t = new java.util.HashMap<>();
+        t.put(a, 3);
+        t.put(b, 0); // zero tickets = not entered
+        t.put(c, 1);
+        java.util.Set<UUID> r = recipients(t, null);
+        if (!r.equals(java.util.Set.of(a, c))) throw new IllegalStateException("roll-over recipients " + r);
+        r = recipients(t, a);
+        if (!r.equals(java.util.Set.of(a, c))) throw new IllegalStateException("winner among entrants " + r);
+        r = recipients(t, w); // defensive: a winner always hears it
+        if (!r.equals(java.util.Set.of(a, c, w))) throw new IllegalStateException("winner added " + r);
+        if (!recipients(new java.util.HashMap<>(), null).isEmpty()) throw new IllegalStateException("empty draw must reach nobody");
+        return "entrants-only OK (4 cases)";
     }
 
     static void write(MinecraftServer s, UUID player, CompoundTag out) {

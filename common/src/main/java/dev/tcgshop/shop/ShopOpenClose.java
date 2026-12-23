@@ -88,7 +88,9 @@ public final class ShopOpenClose {
     public static int sendCustomersAway(ServerLevel w, ShopZones.Zone z) {
         int n = 0;
         List<CustomerEntity> cs = w.getEntitiesOfClass(CustomerEntity.class, z.box().inflate(64), c -> c.isAlive() && z.id.equals(c.zoneId()));
-        for (CustomerEntity c : cs) if (c.leaveForClosing()) n++;
+        for (CustomerEntity c : cs)
+            if (dev.tcgshop.entity.NpcAttention.screenOpen(c)) n++; // 2.4.0: leaves by itself when the window with it closes (CustomerEntity.tick)
+            else if (c.leaveForClosing()) n++;
         return n;
     }
 

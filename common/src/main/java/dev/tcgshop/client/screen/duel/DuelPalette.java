@@ -21,7 +21,7 @@ public final class DuelPalette {
     // ------------------------------------------------------------------ health
     public static final int HP_HIGH = 0xFF2FCB6E, HP_MID = 0xFFFFC234, HP_LOW = 0xFFFF4545;
     /** "Ghost" bar that lags behind when taking damage, and the one that moves ahead when healing. */
-    public static final int HP_GHOST = 0xFFFFE7A8, HP_HEAL = 0xFFB9F5CF;
+    public static final int HP_GHOST = 0xFFFFE7A8, HP_HEAL = 0xFEB9F5CF; // 2.2.1: alpha 0xFE = kept as is by night mode
 
     /** Green (full health) → yellow (half) → red (nearly K.O.), with a smooth transition. */
     public static int hp(float frac) {
@@ -43,7 +43,7 @@ public final class DuelPalette {
             0xFFB86B34, // Fighting: brown
             0xFF1F5E63, // Darkness: dark teal
             0xFF8C9AAB, // Metal: steel
-            0xFFD9DEE5, // Colorless: light gray
+            0xFED9DEE5, // Colorless: light gray (2.2.1: alpha 0xFE = kept as is by night mode)
             0xFFF27DB6, // Fairy: pink
             0xFFC9A227  // Dragon: gold
     };
@@ -51,7 +51,9 @@ public final class DuelPalette {
     public static int energy(int type) { return type >= 0 && type < ENERGY.length ? ENERGY[type] : ENERGY[0]; }
 
     /** Readable text over the type color (dark on Lightning / Colorless, white on the rest). */
-    public static int energyInk(int type) { return type == 4 || type == 9 ? 0xFF2A2F3A : 0xFFFFFFFF; }
+    public static int energyInk(int type) { // 2.2.1: kept as is by night mode (dark ink stays on the bright type colour)
+        return type == 4 || type == 9 ? dev.tcgshop.client.ui.NightPalette.keep(0xFF2A2F3A) : 0xFFFFFFFF; // 2.2.1: white ink is never lifted, no marker needed
+    }
 
     // ------------------------------------------------------------------ log
     public static final int LOG_ME = ME_DARK, LOG_OPP = OPP_DARK;

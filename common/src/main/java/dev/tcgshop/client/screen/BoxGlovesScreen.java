@@ -47,8 +47,11 @@ public class BoxGlovesScreen extends Screen {
         Draw.scaledCentered(ctx, title.copy().withStyle(ChatFormatting.BOLD), x + w / 2f, y + 8, 1.2f, Ui.GOLD);
         // the box art
         int bw = 60, bh = 38, bx = x + (w - bw) / 2, by = y + 24;
-        Draw.texture(ctx, ShopRenderers.packTextureForSet(set), bx, by, bw, bh, 1f);
-        Ui.outline(ctx, bx, by, bw, bh, 0xFFFFFFFF);
+        // art: the official booster box photo when the player opted in and it is on disk, else the pack art
+        if (!ShopRenderers.drawBoxPhotoGui(ctx, set, bx, by, bw, bh)) {
+            Draw.texture(ctx, ShopRenderers.packTextureForSet(set), bx, by, bw, bh, 1f);
+            Ui.outline(ctx, bx, by, bw, bh, 0xFFFFFFFF);
+        }
         Component name = BoosterBox.of(set).getHoverName();
         Ui.text(ctx, name, x + 6, by + bh + 4, w - 12, 10, Ui.TEXT, true);
         if (binder) Ui.text(ctx, Component.translatable("tcgshop.box_gloves.question", packs), x + 6, by + bh + 16, w - 12, 10, 0xFFDDE3F0, false);

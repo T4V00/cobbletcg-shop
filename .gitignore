@@ -17,3 +17,5 @@ common/src/main/resources/data/cobbletcg/
 .idea/
 *.iml
 .vscode/
+!common/src/main/java/dev/tcgshop/world/build/
+__pycache__/

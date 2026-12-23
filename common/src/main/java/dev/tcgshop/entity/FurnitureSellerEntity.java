@@ -92,6 +92,9 @@ public class FurnitureSellerEntity extends PathfinderMob implements TcgNpc {
 
     public void setForPlayer(@Nullable UUID id) { forPlayer = id; }
 
+    /** 2.1.1 (Closing Bell): the player he was called / sent for, or null. */
+    @Nullable public UUID forPlayer() { return forPlayer; }
+
     /** Stays wandering near this point (the player's shop). */
     public void setHome(BlockPos pos) {
         home = pos.immutable();
@@ -118,6 +121,8 @@ public class FurnitureSellerEntity extends PathfinderMob implements TcgNpc {
     public void tick() {
         super.tick();
         if (level().isClientSide) return;
+        if (ClosingBell.tick(this)) return; // 2.1.1: rung out with the Closing Bell: walking away
+        if (NpcAttention.talking(this)) return; // 2.4.0: someone has its window open: the stay does not run out
         if (!hasCustomName()) {
             setCustomName(Component.literal(NpcIdentity.randomName(random)));
             setCustomNameVisible(true);
@@ -224,6 +229,9 @@ public class FurnitureSellerEntity extends PathfinderMob implements TcgNpc {
         if (!world.getEntitiesOfClass(FurnitureSellerEntity.class, p.getBoundingBox().inflate(96), e -> true).isEmpty()) return "tcgshop.phoneup.furn_call.already_near";
         if (!world.getEntitiesOfClass(FurnitureSellerEntity.class, AABB.ofSize(center, 192, 192, 192), e -> true).isEmpty()) return "tcgshop.phoneup.furn_call.near_shop";
         BlockPos pos = groundNear(world, center, shop != null ? 5 : 8, shop != null ? 14 : 18);
+        // 2.4.0: caves, roofed bases, the Nether: any free ground near the shop or next to the player
+        if (pos == null) pos = dev.tcgshop.delivery.Deliveries.spot(world, BlockPos.containing(center), 3, 12);
+        if (pos == null) pos = dev.tcgshop.delivery.Deliveries.spot(world, p.blockPosition(), 2, 8);
         if (pos == null) return "tcgshop.phoneup.call.no_room";
         FurnitureSellerEntity s = TcgEntities.FURNITURE_SELLER.create(world);
         if (s == null) return "tcgshop.phoneup.call.no_room";

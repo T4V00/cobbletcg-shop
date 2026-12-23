@@ -13,8 +13,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /** A Scalper's offer: buy the pack at an inflated price or refuse it (and it turns hostile). */
-public class ScalperOfferScreen extends Screen {
+public class ScalperOfferScreen extends Screen implements dev.tcgshop.client.NpcScreen {
     private final int entityId;
+
+    /** 2.4.0: the NPC waits while this is open. */
+    @Override
+    public int npcId() { return entityId; }
     private final ItemStack pack;
     private final long price, market;
     private boolean answered;

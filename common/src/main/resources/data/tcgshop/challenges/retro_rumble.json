@@ -1,0 +1,38 @@
+{
+  "type": "rule",
+  "order": 3,
+  "format": "retro",
+  "best_of": 3,
+  "fee": 5000,
+  "color": "#6E8C94",
+  "icon": "minecraft:clock",
+  "stages": [
+    {
+      "name": "tcgshop.challenge.retro_rumble.veteran",
+      "level": 3,
+      "script": "generic",
+      "decks": [
+        [
+          "retro_haymaker"
+        ],
+        [
+          "retro_raindance"
+        ],
+        [
+          "retro_charizard_2025",
+          "retro_gardevoir_2025"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 18000,
+    "points": 12,
+    "cosmetics": [
+      "playmat:retro"
+    ],
+    "advancement": "challenge_retro_rumble",
+    "sealed": 0,
+    "repeat_money": 4000
+  }
+}

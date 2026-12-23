@@ -65,6 +65,8 @@ public final class PopBountyPanel implements EmpirePanel {
             PanelKit.small(ctx, Component.literal(src), x + w - 4 - (int) (PanelKit.font().width(src) * 0.75f), yy + 6, 80, PanelKit.SOFT);
             int idx = i;
             PanelKit.clipped(sink, x, yy, w, 18, top, bottom, () -> pick.accept(idx));
+            if (Math.min(yy + 18, bottom) > Math.max(yy, top)) // 2.3.0: controller hotspot (visible part)
+                dev.tcgshop.client.gamepad.Hotspots.add(ctx, x, Math.max(yy, top), w, Math.min(yy + 18, bottom) - Math.max(yy, top));
         }
         return yy;
     }
@@ -107,6 +109,8 @@ public final class PopBountyPanel implements EmpirePanel {
             String price = PanelKit.money(total);
             ctx.drawString(PanelKit.font(), price, x + w - 5 - PanelKit.font().width(price), yy + 8, PanelKit.GOLD, false);
             PanelKit.clipped(sink, x, yy, w, 24, top, bottom, () -> scout = ss);
+            if (Math.min(yy + 24, bottom) > Math.max(yy, top)) // 2.3.0: controller hotspot (visible part)
+                dev.tcgshop.client.gamepad.Hotspots.add(ctx, x, Math.max(yy, top), w, Math.min(yy + 24, bottom) - Math.max(yy, top));
         }
         CompoundTag c = scout < sc.size() ? sc.getCompound(scout) : new CompoundTag();
         long total = value + Math.round(value * c.getDouble("comm"));

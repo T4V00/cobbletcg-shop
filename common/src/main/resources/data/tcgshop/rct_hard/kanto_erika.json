@@ -1,0 +1,225 @@
+{
+  "name": {
+    "literal": "Erika"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 4
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 4
+    }
+  ],
+  "team": [
+    {
+      "species": "venusaur",
+      "gender": "MALE",
+      "level": 40,
+      "nature": "modest",
+      "ability": "chlorophyll",
+      "moveset": [
+        "sleeppowder",
+        "gigadrain",
+        "sludgebomb",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 4
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:venusaurite"
+      ]
+    },
+    {
+      "species": "ninetales",
+      "gender": "FEMALE",
+      "level": 40,
+      "nature": "timid",
+      "ability": "drought",
+      "moveset": [
+        "heatwave",
+        "encore",
+        "willowisp",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "heat_rock"
+      ]
+    },
+    {
+      "species": "amoonguss",
+      "gender": "MALE",
+      "level": 40,
+      "nature": "relaxed",
+      "ability": "regenerator",
+      "moveset": [
+        "ragepowder",
+        "spore",
+        "pollenpuff",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 172,
+        "spa": 0,
+        "spd": 84,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "rocky_helmet"
+      ]
+    },
+    {
+      "species": "bellossom",
+      "gender": "FEMALE",
+      "level": 40,
+      "nature": "modest",
+      "ability": "chlorophyll",
+      "moveset": [
+        "quiverdance",
+        "energyball",
+        "moonblast",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "jumpluff",
+      "gender": "MALE",
+      "level": 40,
+      "nature": "jolly",
+      "ability": "chlorophyll",
+      "moveset": [
+        "sleeppowder",
+        "encore",
+        "tailwind",
+        "acrobatics"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mental_herb"
+      ]
+    },
+    {
+      "species": "victreebel",
+      "gender": "FEMALE",
+      "level": 40,
+      "nature": "modest",
+      "ability": "chlorophyll",
+      "moveset": [
+        "weatherball",
+        "sludgebomb",
+        "gigadrain",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "life_orb"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

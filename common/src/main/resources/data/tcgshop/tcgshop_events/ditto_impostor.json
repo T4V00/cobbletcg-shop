@@ -1,0 +1,48 @@
+{
+  "_comment": "2.0.0 (Phase 6): a Ditto disguised as merchandise: some display slots look wrong and nobody buys from them. Shoo it or defeat it.",
+  "category": "negative",
+  "tier": "uncommon",
+  "template": "ditto",
+  "duration": {
+    "ticks": [
+      5000,
+      8000
+    ]
+  },
+  "conditions": {
+    "minDisplays": 2
+  },
+  "effects": [
+    {
+      "type": "actor",
+      "species": "ditto",
+      "level": [
+        10,
+        25
+      ],
+      "behaviour": "goto_display",
+      "disable": "slots",
+      "disableCount": [
+        2,
+        4
+      ],
+      "resolve": [
+        "shoo",
+        "battle"
+      ],
+      "shooHits": 4,
+      "reviewTag": "pkmn_thief"
+    }
+  ],
+  "review": {
+    "tag": "broken",
+    "chance": 0.4,
+    "mood": -1,
+    "fixedChance": 0.3
+  },
+  "notify": {
+    "lines": "v_ditto",
+    "count": 6,
+    "chance": 0.3
+  }
+}

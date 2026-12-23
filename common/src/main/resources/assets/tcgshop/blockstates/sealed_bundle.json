@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tcgshop:block/sealed/particle"
+    },
+    "facing=east": {
+      "model": "tcgshop:block/sealed/particle"
+    },
+    "facing=south": {
+      "model": "tcgshop:block/sealed/particle"
+    },
+    "facing=west": {
+      "model": "tcgshop:block/sealed/particle"
+    }
+  }
+}

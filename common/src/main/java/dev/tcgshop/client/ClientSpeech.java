@@ -152,7 +152,7 @@ public final class ClientSpeech {
         SoundEvent sound;
         float base, volume = 0.55f;
         if (who instanceof ScalperEntity) { sound = SoundEvents.PILLAGER_AMBIENT; base = 0.95f + Math.floorMod(h, 20) / 100f; }
-        else if (who instanceof WholesalerEntity) { sound = SoundEvents.WANDERING_TRADER_AMBIENT; base = 0.95f + Math.floorMod(h, 15) / 100f; }
+        else if (who instanceof WholesalerEntity || who instanceof dev.tcgshop.entity.CourierEntity) { sound = SoundEvents.WANDERING_TRADER_AMBIENT; base = 0.95f + Math.floorMod(h, 15) / 100f; }
         else if (who instanceof dev.tcgshop.entity.FurnitureSellerEntity) { sound = SoundEvents.WANDERING_TRADER_AMBIENT; base = 1.08f + Math.floorMod(h, 15) / 100f; }
         else if (!(who instanceof TcgNpc)) { sound = SoundEvents.CAT_AMBIENT; base = 1.15f; volume = 0.35f; } // the tutorial Meowth
         else {
@@ -230,7 +230,7 @@ public final class ClientSpeech {
                                   MultiBufferSource consumers, Quaternionf cameraRotation) {
         var cfg = ClientSettings.INSTANCE;
         float now = who.level().getGameTime() + tickDelta;
-        float alpha = sp.alpha(now);
+        float alpha = sp.alpha(now) * dev.tcgshop.client.hud.Hud.opacity(dev.tcgshop.client.hud.HudElements.BUBBLES); // 2.3.0: HUD layout
         if (alpha <= 0.02f) return false;
         int w = 0;
         for (String l : sp.lines) w = Math.max(w, tr.width(l));

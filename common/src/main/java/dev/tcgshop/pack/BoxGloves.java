@@ -51,6 +51,8 @@ public final class BoxGloves {
         ItemStack box = p.getItemInHand(hand);
         String set = d.getString("set");
         if (!box.is(TcgBlocks.BOOSTER_BOX_ITEM) || !set.equals(box.getOrDefault(TcgBlocks.BOX_SET, "mew151"))) return; // the hand changed meanwhile
+        // 2.1.1: a stolen (hot) box is never opened, whatever the mode (the answer re-reads the hand and may be forged)
+        if (dev.tcgshop.entity.CollectorTheft.refuseHot(p, box)) return;
         int mode = d.getInt("mode");
         if (mode == 0) { // no: the plain 36 packs, as without gloves
             BoosterBox.BoxItem.openToPacks(p, box);

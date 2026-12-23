@@ -81,7 +81,7 @@ public final class CustomerSelfTest {
                     String.format("%.2f", walled), String.format("%.2f", open), String.format("%.2f", furnished), onRoof, inside, outside,
                     upperFloor, eaves, beyond, pct, gotPts10, Math.round(expectPts * 10), pedestalCopies, statue);
             if (furnished > 0.15) throw new IllegalStateException("displays and counters with no walls counted as walls: " + furnished);
-            if (upperFloor || !eaves || beyond) throw new IllegalStateException("roof overhang / upper floor: upper=" + upperFloor + " eaves=" + eaves + " beyond=" + beyond);
+            if (upperFloor || !eaves || beyond) throw new IllegalStateException("roof overhang / upper floor: upper=" + upperFloor + " eaves=" + eaves + " beyond=" + beyond + topOf(w, origin, 1, 1) + topOf(w, origin, edge + ShopZones.ROOF_OVERHANG - 1, 0) + " zones " + zones.all().size());
             if (gotPts10 != Math.round(expectPts * 10) || pedestalCopies != 2)
                 throw new IllegalStateException("decor points over the zone's height: " + gotPts10 + " vs " + Math.round(expectPts * 10) + ", pedestals " + pedestalCopies);
             if (walled < 0.9) throw new IllegalStateException("a wall with windows and a hole should still count: " + walled);
@@ -128,6 +128,12 @@ public final class CustomerSelfTest {
             clear(w, origin, 7);
             zones.remove(z);
         }
+    }
+
+    /** What is highest over a spot: something hanging there from another test hides the roof from the check. */
+    private static String topOf(ServerLevel w, BlockPos o, int dx, int dz) {
+        int y = w.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, o.getX() + dx, o.getZ() + dz);
+        return "; top at " + (o.getX() + dx) + "," + (o.getZ() + dz) + " is y " + (y - 1) + " " + w.getBlockState(new BlockPos(o.getX() + dx, y - 1, o.getZ() + dz)) + " (room at y " + o.getY() + ")";
     }
 
     /** Logic with no world. */

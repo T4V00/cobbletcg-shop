@@ -9,6 +9,7 @@ import dev.tcgshop.lategame.empire.Empire;
 import dev.tcgshop.lategame.peak.ShopPeak;
 import dev.tcgshop.phone.PhoneApps;
 import dev.tcgshop.pricing.PriceService;
+import dev.tcgshop.shop.ShopTier;
 import dev.tcgshop.shop.ShopZones;
 import dev.tcgshop.shop.StaffRaises;
 import java.util.ArrayList;
@@ -40,6 +41,12 @@ public final class StaffHub {
     public static final String ROLE_EXPERT = "expert";
 
     @Nullable private static MinecraftServer server;
+
+    /** 2.2.0: the running server (null between worlds); status-info writers without a level use it. */
+    @Nullable
+    public static MinecraftServer server() {
+        return server;
+    }
 
     static StaffConfig c() {
         return StaffConfig.INSTANCE;
@@ -191,10 +198,33 @@ public final class StaffHub {
             return;
         }
         if (t == CustomerEntity.Type.SELLER && c().counterfeitsEnabled && c().counterfeitChance > 0) {
-            if (c().counterfeitLateGameOnly && !Empire.reached(w.getServer(), z.owner)) return;
+            // 2.2.0: Netherite-only (default) replaces the late-game rule; the late-game check only runs when it matters
+            ShopTier best = c().counterfeitNetheriteOnly ? ShopZones.highestOwned(w.getServer(), z.owner) : null;
+            boolean late = !c().counterfeitNetheriteOnly && c().counterfeitLateGameOnly && Empire.reached(w.getServer(), z.owner);
+            if (!counterfeitAllowed(best, late, c())) return;
             long market = c.singleCardOffer();
             if (market >= c().counterfeitMinValue && w.random.nextDouble() < c().counterfeitChance) c.makeCounterfeit(c().counterfeitPriceMult);
         }
+    }
+
+    /**
+     * 2.2.0: may counterfeit sellers visit this owner? Pure: bestTier = the best tier among the owner's shops (null = none),
+     * lateGame = the owner reached the late game. Netherite-only (default) wins over the late-game rule.
+     */
+    public static boolean counterfeitAllowed(@Nullable ShopTier bestTier, boolean lateGame, StaffConfig cfg) {
+        if (cfg == null || !cfg.counterfeitsEnabled || cfg.counterfeitChance <= 0) return false;
+        if (cfg.counterfeitNetheriteOnly) return bestTier == ShopTier.NETHERITE;
+        return !cfg.counterfeitLateGameOnly || lateGame;
+    }
+
+    /**
+     * 2.2.0: should upgrading one of this owner's shops to Netherite warn about counterfeiters? Only while the Netherite rule is
+     * on and counterfeits can happen, and only for the owner's first Netherite shop (after that nothing changes).
+     */
+    public static boolean netheriteWarnNeeded(MinecraftServer server, UUID owner) {
+        StaffConfig cfg = c();
+        if (!cfg.counterfeitsEnabled || cfg.counterfeitChance <= 0 || !cfg.counterfeitNetheriteOnly) return false;
+        return ShopZones.highestOwned(server, owner) != ShopTier.NETHERITE;
     }
 
     /** You bought a counterfeit (CustomerEntity.acceptDeal): the card is already marked; record and tell. */

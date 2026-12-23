@@ -56,7 +56,10 @@ public final class Card3D {
         Matrix4f mat = ctx.pose().last().pose();
         Proj pr = new Proj(rx, ry, w, h);
         float hw = w / 2f, hh = h / 2f;
-        float b = Math.max(1f, w * 0.035f), rad = Math.max(1.5f, w * 0.06f);
+        // 2.2.0 (pocketlook): TCG Pocket cards are digital: a thin silver-cyan rim instead of the white printed frame,
+        // corners 1.6x rounder, a moving holographic sweep on every card and a POCKET pill on big cards
+        boolean pocket = dev.masterball.api.client.PocketLook.isPocketTexture(tex);
+        float b = pocket ? Math.max(1f, w * 0.03f) : Math.max(1f, w * 0.035f), rad = pocket ? Math.max(2.4f, w * 0.096f) : Math.max(1.5f, w * 0.06f);
         float tilt = Math.min(1f, (float) Math.sqrt(rx * rx + ry * ry) / 22f);
         float light = 1f - 0.12f * tilt;
 
@@ -77,9 +80,9 @@ public final class Card3D {
         BufferBuilder f = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         float thick = Math.max(1.2f, w * 0.03f);
         if (tilt > 0.02f) {
-            for (int k = 3; k >= 1; k--) fan(f, mat, pr, hw + b, hh + b, rad, -thick * k / 3f, Draw.withAlpha(shade(0xFFA9B4C2, 0.85f + 0.05f * k), alpha));
+            for (int k = 3; k >= 1; k--) fan(f, mat, pr, hw + b, hh + b, rad, -thick * k / 3f, Draw.withAlpha(shade(pocket ? 0xFF6F8FB0 : 0xFFA9B4C2, 0.85f + 0.05f * k), alpha));
         }
-        fan(f, mat, pr, hw + b, hh + b, rad, 0, Draw.withAlpha(shade(0xFFFFFFFF, light * (1 - dim * 0.35f)), alpha));
+        fan(f, mat, pr, hw + b, hh + b, rad, 0, Draw.withAlpha(shade(pocket ? dev.masterball.api.client.PocketLook.POCKET_RIM : 0xFFFFFFFF, light * (1 - dim * 0.35f)), alpha));
         BufferUploader.drawWithShader(f.buildOrThrow());
 
         // image on a subdivided mesh, shaded by depth
@@ -104,21 +107,26 @@ public final class Card3D {
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         float gx = 0.5f + Mth.clamp(ry / 26f, -1, 1) * 0.55f, gy = 0.42f - Mth.clamp(rx / 22f, -1, 1) * 0.55f;
         float gStr = (0.07f + 0.30f * tilt) * alpha * (1 - dim * 0.7f);
-        int fx = foil > 0 ? Math.max(nx, 8) : nx, fy = foil > 0 ? Math.max(ny, 11) : ny;
+        int fx = foil > 0 || pocket ? Math.max(nx, 8) : nx, fy = foil > 0 || pocket ? Math.max(ny, 11) : ny;
         BufferBuilder s = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (int j = 0; j < fy; j++) {
             for (int i = 0; i < fx; i++) {
                 float u0 = i / (float) fx, u1 = (i + 1) / (float) fx, v0 = j / (float) fy, v1 = (j + 1) / (float) fy;
-                shineV(s, mat, pr, hw, hh, u0, v0, gx, gy, gStr, foil, rx, ry, tilt, alpha, t);
-                shineV(s, mat, pr, hw, hh, u0, v1, gx, gy, gStr, foil, rx, ry, tilt, alpha, t);
-                shineV(s, mat, pr, hw, hh, u1, v1, gx, gy, gStr, foil, rx, ry, tilt, alpha, t);
-                shineV(s, mat, pr, hw, hh, u1, v0, gx, gy, gStr, foil, rx, ry, tilt, alpha, t);
+                shineV(s, mat, pr, hw, hh, u0, v0, gx, gy, gStr, foil, rx, ry, tilt, alpha, t, pocket);
+                shineV(s, mat, pr, hw, hh, u0, v1, gx, gy, gStr, foil, rx, ry, tilt, alpha, t, pocket);
+                shineV(s, mat, pr, hw, hh, u1, v1, gx, gy, gStr, foil, rx, ry, tilt, alpha, t, pocket);
+                shineV(s, mat, pr, hw, hh, u1, v0, gx, gy, gStr, foil, rx, ry, tilt, alpha, t, pocket);
             }
         }
         BufferUploader.drawWithShader(s.buildOrThrow());
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableCull();
         RenderSystem.setShaderColor(1, 1, 1, 1);
+        // 2.2.0 (pocketlook): format pill (cyan POCKET / gold TCG) at the projected top-right corner of big cards
+        if (w >= 70 && alpha > 0.6f && dim < 0.3f) {
+            pr.p(hw + b, -hh - b, 0);
+            dev.tcgshop.client.pocket.PocketBadges.formatPill(ctx, pocket, pr.x, pr.y);
+        }
     }
 
     /** Soft shadow cast under the card; lift (0..1+) separates and blurs it more. */
@@ -159,11 +167,26 @@ public final class Card3D {
     }
 
     private static void shineV(BufferBuilder s, Matrix4f mat, Proj pr, float hw, float hh, float u, float v, float gx, float gy, float gStr, int foil,
-                               float rx, float ry, float tilt, float alpha, double t) {
+                               float rx, float ry, float tilt, float alpha, double t, boolean pocket) {
         pr.p(-hw + u * hw * 2, -hh + v * hh * 2, 0);
         float dx = (u - gx) * 1.1f, dy = v - gy;
         float glare = gStr * (float) Math.exp(-(dx * dx + dy * dy) / 0.07f);
         float r = 1, g = 1, b = 1, a = glare;
+        if (pocket) {
+            // 2.2.0: the Pocket sweep: a soft diagonal band crossing the card every 4.2 s, tinted cyan -> violet
+            float pos = (float) ((t / 4.2) % 1.0) * 2.4f - 0.7f;
+            float d = (u * 0.55f + v * 0.85f) - pos;
+            float band = 0.16f * (float) Math.exp(-(d * d) / 0.006f) * alpha;
+            if (band > 0.001f) {
+                float tint = Mth.clamp(v, 0, 1);
+                float pr2 = 0.75f + 0.2f * tint, pg = 0.92f - 0.25f * tint, pb = 1f;
+                float tot = a + band;
+                r = (r * a + pr2 * band) / tot;
+                g = (g * a + pg * band) / tot;
+                b = (b * a + pb * band) / tot;
+                a = tot;
+            }
+        }
         if (foil > 0) {
             float hue = (float) (((u * 0.55f + v * 0.85f + ry * 0.013f - rx * 0.011f + t * 0.03) % 1.0 + 1.0) % 1.0);
             float band = 0.5f + 0.5f * (float) Math.sin((u * 1.4f + v * 2.1f) * Math.PI * 3.2f + (ry - rx) * 0.12f);

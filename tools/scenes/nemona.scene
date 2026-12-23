@@ -1,0 +1,137 @@
+# NEMONA. 2.6.1: every call stands alone; what she tells comes from the games.
+
+=== don | Do You Battle? || ¿Combates?
+[if !known] {happy} Hi! Nemona! I don't know you! Do you battle? Please say you battle! || ¡Hola! ¡Soy Nemona! ¡No te conozco! ¿Combates? ¡Por favor, dime que sí!
+[if known] {happy} It's you! Hi! Are you calling about a battle? You are, aren't you? || ¡Eres tú! ¡Hola! ¿Llamas para un combate? ¿Verdad que sí?
+- I do, but that's not why I'm calling. Don Cobbledome wants to ruin you. || Sí, pero no llamo por eso. Don Cobbledome te quiere arruinar. => {thinking} Ruin me? In a battle? Oh. Not in a battle. That's a lot less fun. || ¿Arruinarme? ¿En un combate? Ah. No en un combate. Eso es mucho menos divertido.
+- It's bad news, Nemona. You're on a list. || Son malas noticias, Nemona. Estás en una lista. => {serious} Okay. Okay, sorry. I'm listening. I'm sitting on my hands so I'll listen. || Ya. Ya, perdón. Te escucho. Me senté sobre las manos para poner atención.
+{neutral} I know that name. My family makes phones, and he wanted to buy every single one, so nobody else could sell any. || Conozco ese nombre. Mi familia hace teléfonos y él quiso comprarlos todos, para que nadie más pudiera venderlos.
+{neutral} Dad said no. I asked if he wanted to settle it with a battle. He'd never had a Pokémon! Not one! Can you imagine? || Mi papá dijo que no. Yo le propuse arreglarlo con un combate. ¡Nunca ha tenido un Pokémon! ¡Ni uno! ¿Te imaginas?
+- Now he's stealing them. || Ahora los roba. => {serious} He steals them? But then those trainers can't battle. They can't do anything. That's awful. || ¿Los roba? Pero entonces esa gente no puede combatir. No puede hacer nada. Es horrible.
+- Maybe that's why he's like that. || Quizá por eso es así. => {thinking} Maybe. I'd still have lent him one. For a day. With supervision. || Quizá. Yo le habría prestado uno. Un día. Con supervisión.
+{happy} I'm in! I'm student council president, I can put up posters! And afterwards we battle! Us two! Deal? || ¡Cuenta conmigo! ¡Soy la presidenta del consejo estudiantil, puedo poner carteles! ¡Y después combatimos tú y yo! ¿Va?
+
+=== arc1 | Can't Throw || No sé lanzar
+{flustered} I have a secret and it's really embarrassing. I can't throw. || Tengo un secreto y me da mucha pena. No sé lanzar.
+- Throw what? || ¿Lanzar qué? => {flustered} Poké Balls! I'm a Champion and I can't throw Poké Balls! || ¡Poké Balls! ¡Soy Campeona y no sé lanzar Poké Balls!
+- But you're a Champion! || ¡Pero si eres Campeona! => {flustered} I KNOW! And I throw like this! ...You can't see it. It's bad! || ¡YA SÉ! ¡Y lanzo así! ...No se oye. ¡Pero está feo!
+{neutral} It goes sideways. Once it went backward. I've hit two teachers and a statue. || Se me van de lado. Una vez se fue para atrás. Le he dado a dos maestros y a una estatua.
+{thinking} So I've got this glove that helps me, and I don't catch many. The ones I have, I raised from zero, so I really know them. || Uso un guante que me ayuda, y atrapo poquitos. A los que tengo los crie desde cero, así que los conozco muy bien.
+{happy} My Pawmot thinks I do it to be funny! He runs to get the ball and brings it back! || ¡Mi Pawmot cree que lo hago de broma! ¡Corre por la Poké Ball y me la trae!
+
+=== arc2 | Nobody Wanted a Rematch || Nadie quería la revancha
+{neutral} Can I ask you something? When someone beats you, do you want to battle them again? || ¿Te pregunto algo? Cuando alguien te gana, ¿quieres volver a combatir?
+- Of course. || Claro. => {happy} Right?! Me too! Right away! || ¿Verdad que sí? ¡Yo también! ¡En ese momento!
+- Maybe the next day. || Quizá al otro día. => {smile} Okay, yeah. Sleep first. That's what normal people say. || Bueno, sí. Primero dormir. Eso dice la gente normal.
+{thinking} When I was new at school I battled everybody. I'd win, and I'd say, "Again!" And they'd say, "Maybe later." || Cuando llegué a la escuela combatí con todos. Ganaba y decía: "¡Otra vez!". Y me decían: "Luego".
+{neutral} Then when I came into the classroom, they'd look at their books. All of them at once. I thought that they were studying. || Después, cuando yo entraba al salón, todos miraban sus libros. Todos juntos. Yo creía que estaban estudiando.
+{thinking} It took me ages to get it. They weren't having fun. I was having so much fun that I hadn't looked. || Tardé muchísimo en entenderlo. No se estaban divirtiendo. Yo me divertía tanto que no me había fijado.
+{smile} So now I ask, "Did you enjoy it?" before I say "again". It's hard! But I ask! || Así que ahora pregunto "¿te gustó?" antes de decir "otra vez". ¡Cuesta trabajo! ¡Pero pregunto!
+
+=== arc3 | Out of Breath || Sin aire
+{flustered} Hi... wait... stairs... || Hola... espera... escaleras...
+- Are you dying? || ¿Te estás muriendo? => {flustered} No... the academy has... so many... stairs... || No... la academia tiene... muchísimas... escaleras...
+- Breathe. || Respira. => {flustered} I'm breathing... it isn't... helping... || Estoy respirando... no... ayuda...
+{smile} ...Okay! I'm back! I'm terrible at running. I can battle for ten hours, but don't ask me to go up a hill. || ...¡Ya! ¡Volví! Soy malísima para correr. Aguanto diez horas de combate, pero no me pidas subir una loma.
+{neutral} The first time I went into Area Zero with my friends, they had to wait for me at every corner. || La primera vez que fui al Área Cero con mis amigos, tenían que esperarme en cada vuelta.
+{thinking} I'm always the one who's ahead, you know? In battles. I'd never had anybody turn around and say, "Take your time." || Yo siempre voy adelante, ¿sabes? En los combates. Nunca nadie se había volteado a decirme: "Con calma".
+{smile} Arven carried my bag. He complained the entire way. I'll remember it forever. || Arven me cargó la mochila. Se quejó todo el camino. No se me va a olvidar nunca.
+
+=== arc4 | The Big House || La casa grande
+{neutral} I'm at my parents' house. There's an echo. Listen. Hellooo! ...Did you hear? || Estoy en casa de mis papás. Hay eco. Oye. ¡Holaaa! ...¿Oíste?
+- That's a big house. || Qué casa tan grande. => {neutral} Yeah. My dad's a big boss at the company that makes Rotom Phones. He's usually on one. || Sí. Mi papá es jefe en la compañía que hace los Rotomphones. Casi siempre está en uno.
+- Are you alone there? || ¿Estás sola? => {neutral} Just me and the people who work here. And a very long table. || Yo y la gente que trabaja aquí. Y una mesa larguísima.
+{thinking} They give me everything I ask for. When I said I liked battling, they built me a court. In the yard! || Me dan todo lo que pido. Cuando dije que me gustaba combatir, me hicieron una cancha. ¡En el jardín!
+{neutral} It's got lights and seats for twenty people. I used to stand in it and wait for someone to come over. || Tiene luces y asientos para veinte personas. Yo me paraba ahí a esperar que viniera alguien.
+{happy} Now they do! Last time Penny fell asleep in the front row, and Arven sold sandwiches. That's what the seats were for! || ¡Ya vienen! La otra vez Penny se durmió en primera fila y Arven vendió sándwiches. ¡Para eso eran los asientos!
+
+=== arc5 | My Rival || Mi rival
+{thinking} I've been thinking about something, and I practiced it in the mirror, so don't laugh. || He estado pensando algo y lo ensayé frente al espejo, así que no te rías.
+- I won't. || No me río. => {smile} Okay. Here goes. || Bueno. Ahí va.
+- Is it about battling? || ¿Es sobre combates? => {happy} It's ALWAYS about battling! But also not! || ¡SIEMPRE es sobre combates! ¡Pero también no!
+{neutral} I became Champion really fast. Everybody clapped, and that night I thought, "Now what?" It was the worst feeling. || Me hice Campeona muy rápido. Todos aplaudieron, y esa noche pensé: "¿Y ahora qué?". Fue horrible.
+{thinking} I started again with new Pokémon just so I could go along with someone from the beginning. People thought it was to be nice. || Empecé de nuevo con otros Pokémon solo para ir con alguien desde el principio. La gente creyó que era por amable.
+{neutral} It wasn't. I was lonely. I'd got to the top and there was nobody there to say "again" to. || No era por eso. Estaba sola. Llegué hasta arriba y no había a quién decirle "otra vez".
+{happy} But when we talk, I don't even check who's winning! I wanted you to know! ...So, a battle? || ¡Pero cuando hablamos ni me fijo en quién va ganando! ¡Quería que lo supieras! ...Entonces, ¿un combate?
+
+=== m_turn | The Tournament || El torneo
+{serious} There was a tournament! A huge one! The prize was amazing! I'd already signed up! || ¡Había un torneo! ¡Enorme! ¡El premio era increíble! ¡Yo ya me había inscrito!
+- What was wrong with it? || ¿Qué tenía de malo? => {serious} The small print. If you lost, you left your Pokémon there. || La letra chiquita. Si perdías, dejabas ahí a tu Pokémon.
+- You ALWAYS sign up. || SIEMPRE te inscribes. => {flustered} I know! But then I read the small print! If you lost, you left your Pokémon there! || ¡Ya sé! ¡Pero luego leí la letra chiquita! ¡Si perdías, dejabas ahí a tu Pokémon!
+{thinking} I'd never read small print in my life. I did it because of you, because I thought, "What if it's that man?" || Yo nunca había leído la letra chiquita. Lo hice por ti, porque pensé: "¿Y si es ese señor?".
+{happy} So I put up posters! Eighty! "DON'T GO!" And I held my own tournament the same day! Everyone came to mine! || ¡Puse carteles! ¡Ochenta! "¡NO VAYAN!". ¡Y organicé mi propio torneo el mismo día! ¡Todos vinieron al mío!
+{smile} The prize was a sandwich. Nobody lost anything. Well, I lost my voice. || El premio era un sándwich. Nadie perdió nada. Bueno, yo perdí la voz.
+
+=== m_council | Student Council || Consejo estudiantil
+{neutral} I've got a student council meeting in five minutes, and I haven't read anything. || Tengo junta del consejo estudiantil en cinco minutos y no he leído nada.
+- What's it about? || ¿De qué trata? => {thinking} The cafeteria. I proposed deciding the menu by battle. || De la cafetería. Propuse decidir el menú con un combate.
+- Nemona! || ¡Nemona! => {flustered} It's about the cafeteria! I proposed that we decide the menu by battle! || ¡Es sobre la cafetería! ¡Propuse decidir el menú con un combate!
+{happy} They voted yes! The soup won! It was a really close match! || ¡Votaron que sí! ¡Ganó la sopa! ¡Estuvo reñidísimo!
+
+=== m_night | Can't Turn Off || No me apago
+when: night
+{smile} Are you asleep? You picked up, so no! || ¿Duermes? Contestaste, ¡así que no!
+- Why are you up? || ¿Por qué no duermes? => {neutral} I keep replaying a battle in my head. I should've used Protect. || Repito un combate en la cabeza. Debí usar Protección.
+- I was, actually. || La verdad, sí dormía. => {flustered} Oh no! Sorry! It's just that I should've used Protect and I had to tell someone! || ¡Ay, no! ¡Perdón! ¡Es que debí usar Protección y se lo tenía que contar a alguien!
+{smile} Goodra's hugging me so I'll stay in bed. I'm covered in slime. It works, though. I'm getting sleepy. || Goodra me está abrazando para que no me levante. Estoy llena de baba. Pero funciona. Ya me dio sueño.
+
+=== m_league | You WON! || ¡GANASTE!
+when: league
+{happy} YOU WON THE LEAGUE! YOU'RE A CHAMPION! I'M YELLING! I'M IN THE LIBRARY! || ¡GANASTE LA LIGA! ¡TIENES TÍTULO DE CAMPEÓN! ¡ESTOY GRITANDO! ¡ESTOY EN LA BIBLIOTECA!
+- Again? || ¿Otra vez? => {happy} YES! AGAIN! You said it! You said it first! Nobody EVER says it first! || ¡SÍ! ¡OTRA VEZ! ¡Lo dijiste tú primero! ¡NADIE lo dice primero!
+- Thank you, Nemona. || Gracias, Nemona. => {smile} Did you enjoy it? That's what I ask now. Did you? || ¿Te gustó? Eso es lo que pregunto ahora. ¿Te gustó?
+{smile} You know what I did when I won? I went home and ate cereal alone. Don't do that, okay? Call everybody. Call me! || ¿Sabes qué hice yo cuando gané? Me fui a casa y comí cereal sola. Tú no hagas eso, ¿sí? Llama a todos. ¡Llámame!
+
+=== daily
+Hi! I battled before class, and between classes, and I think during one! / What about you? Did you battle? Did you eat? || ¡Hola! ¡Combatí antes de clase, entre clases y creo que durante una! / ¿Y tú? ¿Combatiste? ¿Comiste?
+I threw a ball today and it went where I wanted! / I wasn't looking and nobody saw it. But it HAPPENED! || ¡Hoy lancé una Poké Ball y cayó donde yo quería! / No me di cuenta y nadie lo vio. ¡Pero PASÓ!
+Lycanroc and I raced to school. He's there. I'm on a bench. / Talk to me while I recover! How's your day? || Lycanroc y yo hicimos una carrera a la escuela. Él ya llegó. Yo estoy en una banca. / ¡Platícame mientras me recupero! ¿Cómo va tu día?
+Dudunsparce fell asleep in the middle of a battle. We won because the other one felt bad! / Does that count? I think it counts! || Dudunsparce se durmió a la mitad de un combate. ¡Ganamos porque al otro le dio pena! / ¿Cuenta? ¡Yo creo que sí cuenta!
+[rain] It's raining! You know what that means? Water moves hit harder! / Also I've got wet socks. How are you? || ¡Está lloviendo! ¿Sabes qué significa? ¡Los ataques de tipo Agua pegan más fuerte! / También traigo los calcetines mojados. ¿Cómo estás?
+[shop] There's always somebody to play against at your shop! I went in for one minute! / That was four hours ago! I missed dinner! || ¡En tu tienda siempre hay contra quién jugar! ¡Entré un minuto! / ¡Eso fue hace cuatro horas! ¡Me perdí la cena!
+
+=== checkin
+Hi! You called ME! Is it for a battle? It's okay if it isn't! / Is it, though? || ¡Hola! ¡ME llamaste! ¿Es para un combate? ¡Si no, no importa! / Pero ¿sí es?
+Oh, perfect! I was about to do homework! / Save me! What's up? || ¡Ah, perfecto! ¡Iba a hacer la tarea! / ¡Sálvame! ¿Qué pasa?
+
+=== quiz
+? What is Nemona bad at? || ¿Para qué es mala Nemona?
+= Throwing Poké Balls || Lanzar Poké Balls ; Battling || Combatir ; Talking || Hablar ; Sleeping in class || Dormir en clase
+? What does her family's company make? || ¿Qué hace la compañía de su familia?
+= Phones || Teléfonos ; Poké Balls ; Sandwiches || Sándwiches ; Trains || Trenes
+? What does she ask now after a battle? || ¿Qué pregunta ahora después de combatir?
+= "Did you enjoy it?" || "¿Te gustó?" ; "Who are you?" || "¿Quién eres?" ; "Are you hungry?" || "¿Tienes hambre?" ; "What time is it?" || "¿Qué hora es?"
+? Who carried her bag in Area Zero? || ¿Quién le cargó la mochila en el Área Cero?
+= Arven ; Penny ; Pawmot ; Clavell
+? What did her parents build in the yard? || ¿Qué le hicieron sus papás en el jardín?
+= A battle court || Una cancha ; A pool || Una piscina ; A tree house || Una casa de árbol ; A lab || Un laboratorio
+? What's her job at the academy? || ¿Qué cargo tiene en la academia?
+= Council president || Presidenta del consejo ; Cook || Cocinera ; Librarian || Bibliotecaria ; Coach || Entrenadora
+
+=== favours
+@ battle_wins 10
+ask: Win TEN battles! I'd do it for you, but they won't let me out of class! || ¡Gana DIEZ combates! ¡Los haría yo, pero no me dejan salir de clase!
+done: TEN! Did you enjoy it? I asked! See? I asked! || ¡DIEZ! ¿Te gustó? ¡Pregunté! ¿Viste? ¡Sí pregunté!
+@ catch_type electric 3
+ask: Can you catch three Electric types? I'd do it, but... we both know what'd happen. || ¿Atrapas tres de tipo Eléctrico? Lo haría yo, pero... ya sabemos qué pasaría.
+done: You're so good at throwing! Pawmot's a bit disappointed, he likes fetching them. || ¡Qué bien lanzas! Pawmot se decepcionó un poco, le gusta ir por ellas.
+@ duel_wins 8
+ask: Win eight card duels! It's battling but SITTING DOWN! Who invented this? I love them! || ¡Gana ocho duelos de cartas! ¡Es combatir pero SENTADOS! ¿Quién inventó esto? ¡Es genial!
+done: Eight! And you're not even out of breath! It's the perfect sport! || ¡Ocho! ¡Y ni siquiera te falta el aire! ¡Es el deporte perfecto!
+@ open_packs 5
+ask: Open five packs! If you get two of one, we can both have it and battle the same card! || ¡Abre cinco sobres! ¡Si te sale una repetida, usamos la misma los dos y combatimos!
+done: Were there doubles? Doesn't matter! Tell me the attacks! ALL of them! || ¿Hubo repetidas? ¡No importa! ¡Dime los ataques! ¡TODOS!
+@ catch_type fighting 2
+ask: Two Fighting types, please! Pawmot needs somebody who won't say "maybe later"! || ¡Dos de tipo Lucha, por favor! ¡Pawmot necesita a alguien que no le diga "luego"!
+done: They've been at it since breakfast! They keep saying "again"! I'm so proud! || ¡Llevan desde el desayuno! ¡No paran de decir "otra vez"! ¡Qué orgullo!
+
+=== banter
+start: Let's go! Best of one! Or three! || ¡Vamos! ¡A una! ¡O a tres!
+start: I'm so ready! Are you ready? || ¡Estoy listísima! ¿Tú ya?
+start: This is a battle for your BRAIN! || ¡Es un combate para tu CEREBRO!
+win: AGAIN! I mean, did you enjoy it? || ¡OTRA VEZ! Digo, ¿te gustó?
+win: You're so strong! In the head! || ¡Qué fuerza! ¡En la cabeza!
+win: YES! I'm jumping! I'm out of breath! || ¡SÍ! ¡Estoy brincando! ¡Ya me cansé!
+lose: Ooh, so close! Again! ...Tomorrow! || ¡Uy, casi! ¡Otra vez! ...¡Mañana!
+lose: Good fight! || ¡Buen combate!
+lose: Losing means there's a rematch! || ¡Si pierdes, hay revancha!

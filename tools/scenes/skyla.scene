@@ -1,0 +1,134 @@
+# SKYLA. 2.6.1: every call stands alone; what she tells comes from the games.
+
+=== don | Control Tower? || ¿Torre de control?
+[if !known] {happy} Mistralton Cargo Service, Skyla here! If it's fragile, say so before I do the loop! || ¡Carga Aérea de Ciudad Loza, habla Skyla! ¡Si es frágil, avísame antes de hacer la pirueta!
+[if known] {happy} Hey, hey! You've caught me on the ground! That doesn't happen much! || ¡Hola, hola! ¡Me encontraste en tierra! ¡Eso casi nunca pasa!
+- It isn't cargo. Don Cobbledome wants to ruin you. || No es carga. Don Cobbledome te quiere arruinar. => {serious} Okay, engines off. Say that again? || Bueno, apago motores. ¿Me lo repites?
+- It's a warning. Your name's on a bad list. || Es un aviso. Tu nombre está en una lista mala. => {serious} Bad how? ...No, wait. Let me sit on the wing. Go. || ¿Mala cómo? ...Espera. Me siento en el ala. Ya, dime.
+{neutral} He hired my plane once. Forty boxes of cards. I asked where they were going and he said, "Nowhere." || Una vez contrató mi avión. Cuarenta cajas de cartas. Le pregunté adónde iban y me dijo: "A ningún lado".
+{serious} He wanted me to fly around with them until the price went up! So kids would be waiting down there for nothing! || ¡Quería que diera vueltas con ellas hasta que subiera el precio! ¡Y los niños esperando abajo para nada!
+- What did you do? || ¿Qué hiciste? => {happy} I landed in the nearest town and delivered every one! He never paid me! || ¡Aterricé en el primer pueblo y las entregué todas! ¡Nunca me pagó!
+- Now it's Pokémon. || Ahora son Pokémon. => {serious} He's moving POKÉMON like that? In boxes? No. Nobody does that in my sky. || ¿Está moviendo POKÉMON así? ¿En cajas? No. En mi cielo nadie hace eso.
+{smile} I know every pilot from here to Kanto. If he moves anything by air, I'll hear about it. Thanks for the heads-up! || Conozco a todos los pilotos de aquí a Kanto. Si mueve algo por aire, me voy a enterar. ¡Gracias por avisar!
+
+=== arc1 | The Cannon || El cañón
+{happy} Do you know how challengers get around in my Gym? I shoot them out of a cannon! || ¿Sabes cómo se mueven los retadores en mi Gimnasio? ¡Los disparo con un cañón!
+- A CANNON?! || ¡¿UN CAÑÓN?! => {happy} There's a mattress! ...At most of the walls! || ¡Hay colchones! ...¡En casi todas las paredes!
+- Is that legal? || ¿Eso es legal? => {flustered} Nobody's ever asked. Please don't ask. || Nunca nadie ha preguntado. Por favor, no preguntes.
+{neutral} Everybody's scared of it the first time. You can see their legs shake. Then they fly, and they come out laughing. || A todos les da miedo la primera vez. Se les ve temblar las piernas. Luego vuelan y salen riéndose.
+{thinking} I do it because I can't take everyone up in the plane. And everyone ought to know what it's like. Even for two seconds. || Lo hago porque no puedo subir a todos al avión. Y todos deberían saber qué se siente. Aunque sean dos segundos.
+{smile} There was one gentleman of eighty who went nine times. He didn't want a badge. He just got back in line. || Un señor de ochenta años lo hizo nueve veces. No quería la medalla. Nada más se volvía a formar.
+
+=== arc2 | Grandpa's Gym || El Gimnasio de mi abuelo
+{neutral} The Gym was my grandpa's. The plane too. When I was little he'd sit me on his knees, and he'd let me hold the stick. || El Gimnasio era de mi abuelo. El avión también. De chiquita me sentaba en sus piernas y me dejaba agarrar el timón.
+- Did you fly it? || ¿Y volabas? => {smile} He told me I did. His knee was doing it. || Él me decía que sí. Lo hacía con la rodilla.
+- That's a lovely memory. || Qué bonito recuerdo. => {smile} He told me that I was flying it. His knee was, really. || Me decía que yo lo manejaba. En realidad era su rodilla.
+{thinking} One day we were up there and he took his hands off. And his knee. He said, "There. Now it's you." I was seven. || Un día, allá arriba, quitó las manos. Y la rodilla. Me dijo: "Ya. Ahora sí eres tú". Yo era una niña.
+{neutral} I screamed the entire time and I flew in a perfectly straight line. He didn't say a word. He was humming. || Grité todo el rato y volé en una línea perfecta. Él no dijo nada. Iba tarareando.
+{smile} When he gave me the Gym, he did the same. He took off his gloves, gave me them and went off to have lunch. || Cuando me dio el Gimnasio hizo lo mismo. Se quitó los guantes, me los dio y se fue a comer.
+
+=== arc3 | The Bell || La campana
+{neutral} There's a tower near here with a bell at the top. It's for Pokémon that have passed away. || Cerca de aquí hay una torre con una campana hasta arriba. Es para los Pokémon que ya murieron.
+{thinking} They say that the sound changes depending on who's ringing it. That it shows what you've got inside. || Dicen que el sonido cambia según quién la toque. Que muestra lo que uno lleva adentro.
+- What does yours sound like? || ¿Cómo suena la tuya? => {flustered} Loud. Everyone in town knows when it's me. || Fuerte. En el pueblo todos saben cuando soy yo.
+- Do you ring it often? || ¿La tocas seguido? => {neutral} When I feel like I need to. More than people think. || Cuando siento que hace falta. Más de lo que la gente cree.
+{neutral} Once I found a hurt Pokémon up there. I left a challenger waiting at the Gym for hours. I didn't even think about it. || Una vez encontré allá arriba a un Pokémon herido. Dejé esperando horas a un retador. Ni lo pensé.
+{smile} He'd come up to look for me. So I told him to ring it. It was so clear and so gentle. I cried in my flying suit. || Subió a buscarme. Le dije que la tocara. Sonó clarita y suave. Lloré con todo y traje de piloto.
+
+=== arc4 | Afraid to Land || Miedo a aterrizar
+{thinking} Everyone thinks I'm never afraid. Do you want to know what scares me? || Todos creen que nada me asusta. ¿Quieres saber qué me da miedo?
+- Storms? || ¿Las tormentas? => {smile} No! Those are fun! || ¡No! ¡Esas son divertidas!
+- Heights? Please say heights. || ¿Las alturas? Por favor, que sean las alturas. => {happy} Ha! That'd be so good! No. || ¡Ja! ¡Sería buenísimo! No.
+{neutral} Landing. Not the plane. Me. Staying in one place, with nothing to deliver and nobody waiting. || Aterrizar. No el avión. Yo. Quedarme en un lugar, sin nada que entregar y sin que nadie me espere.
+{thinking} I took a day off and I washed the plane twice. Then I washed Elesa's car. She was IN it. || Me tomé un día libre y lavé el avión dos veces. Luego lavé el auto de Elesa. Ella estaba ADENTRO.
+{smile} She made me sit on the grass for an hour. I complained for forty minutes. Then I saw a Ducklett learn to fly. || Me hizo sentarme una hora en el pasto. Me quejé cuarenta minutos. Luego vi a un Ducklett aprender a volar.
+{neutral} It fell eleven times. And I'd never have seen it from up there. You go too fast. || Se cayó once veces. Desde allá arriba no lo habría visto. Una va muy rápido.
+
+=== arc5 | One More Seat || Un asiento más
+{happy} I've put another seat in the plane! It took me all week! || ¡Le puse otro asiento al avión! ¡Me tomó días!
+- For cargo? || ¿Para carga? => {happy} No! For a person! || ¡No! ¡Para una persona!
+- Who's it for? || ¿Para quién es? => {smile} I'm getting to that! Don't rush the pilot! || ¡Ya voy! ¡No apures a la piloto!
+{neutral} It's always been a one-seater. Grandpa's knees don't count. More weight means less distance, so I never thought about it. || Siempre fue de un asiento. Las rodillas del abuelo no cuentan. Con más peso llegas menos lejos, así que nunca lo pensé.
+{thinking} But the other day I saw a sunset above the clouds, all pink, and I said out loud, "Look at that!" And there was nobody. || Pero el otro día vi un atardecer arriba de las nubes, todo rosa, y dije en voz alta: "¡Mira eso!". Y no había nadie.
+{smile} So there's a seat. It squeaks. It's got a cushion, and I've written your name on the belt. Whenever you want. || Así que hay un asiento. Rechina. Tiene cojín, y le escribí tu nombre al cinturón. Cuando quieras.
+
+=== m_turn | Strange Cargo || Carga extraña
+{serious} I got a job today. Twelve crates, no label, pay in advance. Leave at midnight, ask nothing. || Hoy me llegó un trabajo. Doce cajas, sin etiqueta, pago por adelantado. Salir de noche y no preguntar nada.
+- You asked. || Preguntaste. => {serious} I didn't even have to. One of the crates sneezed. || Ni hizo falta. Una de las cajas estornudó.
+- That smells of Don. || Huele a Don. => {serious} It did! And then one of the crates sneezed! || ¡Sí! ¡Y luego una de las cajas estornudó!
+{happy} So I said, "Sure! Load it up!" And I flew it straight to the police station! I landed on the ROOF! || Así que dije: "¡Claro! ¡Súbanlas!". ¡Y volé directo a la estación de policía! ¡Aterricé en el TECHO!
+{smile} There were twelve Pokémon in there. They've all got their trainers back. Without your call I'd have thought it was cheese. || Había doce Pokémon. Todos volvieron con sus entrenadores. Sin tu llamada habría creído que era queso.
+
+=== m_swoobat | Heart-Shaped Nose || Nariz de corazón
+{happy} Swoobat's left a heart on my window! With her nose! || ¡Swoobat dejó un corazón en mi ventana! ¡Con la nariz!
+- That's so sweet! || ¡Qué lindo! => {smile} It's grease. But it's heart-shaped grease. || Es grasa. Pero es grasa en forma de corazón.
+- She crashed into it, didn't she? || Se estrelló, ¿verdad? => {flustered} ...She was going quite fast, yes. || ...Venía bastante rápido, sí.
+{neutral} I haven't cleaned it. I look at the runway through a little heart now. It improves the runway. || No lo he limpiado. Ahora veo la pista a través de un corazoncito. La pista mejora mucho.
+
+=== m_night | Night Flight || Vuelo nocturno
+when: night
+{neutral} I've just landed. My ears are ringing. It was so quiet up there that I could hear my own watch. || Acabo de aterrizar. Me zumban los oídos. Había tanto silencio que oía mi propio reloj.
+- What did you see? || ¿Qué viste? => {thinking} The towns look like someone spilled sugar. And there's always one light on, way out in the middle of nowhere. || Los pueblos parecen azúcar regada. Y siempre hay una luz prendida, en medio de la nada.
+- Wasn't it cold? || ¿No hacía frío? => {smile} Freezing! Swanna puts a wing round me. It's better than any jacket. || ¡Helado! Swanna me tapa con un ala. Es mejor que cualquier chamarra.
+{smile} I always wonder who that light belongs to. Tonight I decided that it was yours. || Siempre me pregunto de quién será esa luz. Hoy decidí que era la tuya.
+
+=== m_rain | Grounded || Sin permiso para volar
+when: rain
+{flustered} They won't let me take off! It's only rain! And lightning! And a small amount of wind! || ¡No me dejan despegar! ¡Es solo lluvia! ¡Y rayos! ¡Y tantito viento!
+- They're right, Skyla. || Tienen razón, Skyla. => {flustered} I KNOW they're right! That's the worst part! || ¡YA SÉ que tienen razón! ¡Eso es lo peor!
+- So what are you doing? || ¿Y qué haces? => {neutral} Making paper planes. I've made sixty. There's a tournament. || Avioncitos de papel. Llevo sesenta. Hay un torneo.
+{smile} Unfezant won. She just walked over and put hers on the finish line. Nobody dared say anything. || Ganó Unfezant. Caminó y dejó el suyo en la meta. Nadie se atrevió a decirle nada.
+
+=== daily
+Hi! I delivered a piano this morning! By air! / It got there. It's in tune with something. How are you? || ¡Hola! ¡Hoy entregué un piano! ¡Por aire! / Llegó. Está afinado con algo. ¿Cómo estás?
+A Pidove sat on my wing the entire flight. No ticket! / I let him off at the next town. He nodded. How's your day? || Un Pidove fue sentado en mi ala todo el vuelo. ¡Sin boleto! / Lo dejé en el siguiente pueblo. Me hizo un gesto con la cabeza. ¿Cómo va tu día?
+I found a sandwich in my flying jacket. I don't know what year it's from. / I didn't eat it! ...I had one bite. What about you? || Encontré un sándwich en mi chamarra de vuelo. No sé de cuándo es. / ¡No me lo comí! ...Le di una mordida. ¿Y tú?
+Elesa told me a joke by radio while I was landing. / I nearly missed the runway, and it wasn't because it was good. What's new? || Elesa me contó un chiste por radio mientras aterrizaba. / Casi no le atino a la pista, y no fue por bueno. ¿Qué hay?
+[rain] No flying today, so I'm painting the propeller. / It's going to have a face. How are things down there? || Hoy no se vuela, así que estoy pintando la hélice. / Va a tener cara. ¿Cómo va todo por allá?
+[shop] I flew over your shop and I tipped my wings! Did you hear me? / If something fell off your shelves, that was me. Sorry! || ¡Pasé volando sobre tu tienda y te saludé con las alas! ¿Me oíste? / Si se cayó algo de tus repisas, fui yo. ¡Perdón!
+
+=== checkin
+Skyla here, loud and clear! / What's happening down there? || ¡Aquí Skyla, fuerte y claro! / ¿Qué pasa por allá?
+Hey! I've got one hand on an engine and one on the phone. / Talk to me! || ¡Hola! Tengo una mano en un motor y otra en el teléfono. / ¡Cuéntame!
+
+=== quiz
+? How do people get around in her Gym? || ¿Cómo se mueve la gente en su Gimnasio?
+= By cannon || Con un cañón ; By plane || En avión ; On foot || A pie ; By swing || En columpio
+? Who had the Gym before her? || ¿De quién era antes el Gimnasio?
+= Her grandpa || De su abuelo ; Elesa || De Elesa ; Her mom || De su mamá ; Drayden || De Drayden
+? What scares Skyla? || ¿Qué le da miedo a Skyla?
+= Staying in one place || Quedarse quieta ; Storms || Las tormentas ; Heights || Las alturas ; Bugs || Los bichos
+? What's at the top of the tower? || ¿Qué hay hasta arriba de la torre?
+= A bell || Una campana ; A flag || Una bandera ; A telescope || Un telescopio ; A nest || Un nido
+? What did she add to the plane? || ¿Qué le puso al avión?
+= A seat || Un asiento ; A horn || Una bocina ; A window || Una ventana ; A bed || Una cama
+? What did Swoobat leave on the window? || ¿Qué dejó Swoobat en la ventana?
+= A heart || Un corazón ; A letter || Una carta ; A crack || Una grieta ; A berry || Una baya
+
+=== favours
+@ catch_type flying 4
+ask: Four Flying types, please! I'm putting together a formation, and I've got gaps! || ¡Cuatro de tipo Volador, por favor! ¡Estoy armando una formación y me faltan!
+done: Perfect! One flies upside down! I'm putting him in front! || ¡Perfecto! ¡Uno vuela de cabeza! ¡Lo voy a poner adelante!
+@ catch_type electric 2
+ask: Two Electric types! The runway lights are out, and Elesa charges by the joke! || ¡Dos de tipo Eléctrico! ¡Se fundieron las luces de la pista y Elesa cobra en chistes!
+done: I can see the runway! I can see it from three towns away! || ¡Ya veo la pista! ¡La veo desde tres pueblos de distancia!
+@ battle_wins 6
+ask: Win six battles! I'll do one loop for each! || ¡Gana seis combates! ¡Hago una pirueta por cada uno!
+done: Six loops! I'm so dizzy! Which way's up? || ¡Seis piruetas! ¡Qué mareo! ¿Dónde es arriba?
+@ open_packs 5
+ask: Open five packs! Cards travel in my plane all the time and I never get to see any! || ¡Abre cinco sobres! ¡Las cartas viajan todo el tiempo en mi avión y nunca me toca ver ninguna!
+done: So THAT's what I've been carrying! No wonder people wait at the runway! || ¡Así que ESO era lo que llevaba! ¡Con razón la gente espera en la pista!
+@ duel_wins 5
+ask: Win five card duels! I bet Elesa a dress, and I don't even wear dresses! || ¡Gana cinco duelos de cartas! ¡Aposté un vestido con Elesa y yo ni uso vestidos!
+done: She won anyway. She did a little dance. It was worth it. || De todos modos ganó ella. Hizo un bailecito. Valió la pena.
+
+=== banter
+start: Buckle up! || ¡Abróchate el cinturón!
+start: Clear for takeoff! || ¡Pista libre!
+start: Three, two, one... || Tres, dos, uno...
+win: Perfect landing! || ¡Aterrizaje perfecto!
+win: Woohoo! Loop! || ¡Yuju! ¡Pirueta!
+win: Sky high! || ¡Por los cielos!
+lose: A bit of turbulence. || Un poco de turbulencia.
+lose: Go around! We'll try again tomorrow! || ¡Otra vuelta! ¡Mañana lo intentamos!
+lose: The Ducklett fell eleven times, remember. || Acuérdate: el Ducklett se cayó once veces.

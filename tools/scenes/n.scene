@@ -1,0 +1,135 @@
+# N. 2.6.1: every call stands alone; what he tells comes from the games.
+
+=== don | A Voice in a Box || Una voz en una caja
+[if !known] {neutral} Hello. I'm not sure I'm holding this correctly. My name is N. Is that you talking, or the telephone? || Hola. No sé si estoy sosteniendo bien esto. Me llamo N. ¿Eres tú quien habla, o el teléfono?
+[if known] {smile} It's you. Zorua recognized the ring. He says it sounds different when it's you. I believe him. || Eres tú. Zorua reconoció el timbre. Dice que suena distinto cuando eres tú. Le creo.
+- It's me. Don Cobbledome wants to ruin you. || Soy yo. Don Cobbledome te quiere arruinar. => {thinking} Ruin me? I own a cap and a puzzle cube. What does he hope to take? || ¿Arruinarme? Tengo una gorra y un cubo de rompecabezas. ¿Qué piensa quitarme?
+- I'm a person. And I have to warn you. || Soy una persona. Y tengo que avisarte de algo. => {neutral} Please speak slowly. I'll try to do the same. I'm told that I talk too fast. || Habla despacio, por favor. Yo intentaré lo mismo. Me dicen que hablo muy rápido.
+{neutral} I met that man. The Pokémon near him were silent. It wasn't fear. They'd stopped expecting anybody to listen. || Conocí a ese hombre. Los Pokémon que estaban cerca callaban. No era miedo. Ya no esperaban que alguien los escuchara.
+{serious} I grew up with Pokémon that people had hurt. I know that silence very well. || Crecí con Pokémon a los que la gente había lastimado. Conozco muy bien ese silencio.
+- He steals them from their trainers. || Se los roba a sus entrenadores. => {serious} Once I wanted to separate Pokémon from people too. I thought it was kindness. He doesn't even have that excuse. || Yo también quise separar a los Pokémon de la gente. Creía que era bondad. Él ni siquiera tiene esa excusa.
+- Will you help? || ¿Vas a ayudar? => {neutral} Yes. The Pokémon in the woods see everything. I'll ask them. Nobody ever does. || Sí. Los Pokémon del bosque lo ven todo. Les voy a preguntar. Nadie lo hace nunca.
+{smile} Thank you for calling. I still don't understand why the voice comes out of the small holes. But I'm glad that it does. || Gracias por llamar. Sigo sin entender por qué la voz sale por los agujeritos. Pero me alegra que salga.
+
+=== arc1 | The Room with the Toys || El cuarto de los juguetes
+{neutral} Would you like to know about the room I grew up in? It had clouds painted on the floor. || ¿Quieres saber cómo era el cuarto donde crecí? Tenía nubes pintadas en el piso.
+{thinking} There was a little train, a basketball hoop, a ramp. The toys were for a small child. I had them until I was grown up. || Había un trenecito, una canasta, una rampa. Eran juguetes de niño chiquito. Los tuve hasta que fui grande.
+- Were you lonely? || ¿Te sentías solo? => {neutral} There was Zorua. And Darumaka, and Woobat. I didn't know the word "lonely" until I met people. || Estaba Zorua. Y Darumaka, y Woobat. No conocía la palabra "solo" hasta que conocí a la gente.
+- Did you ever go out? || ¿Salías alguna vez? => {thinking} The door was closed. I believed that all doors were. || La puerta estaba cerrada. Creía que todas lo estaban.
+{serious} The man I called Father brought me only Pokémon that had been hurt. So I believed all people did that. || El hombre al que llamaba padre solo me traía Pokémon lastimados. Por eso creía que toda la gente hacía eso.
+{smile} I went back there once. The train still works. Zorua and I played for an hour. This time the door was open. || Una vez volví. El trenecito todavía funciona. Zorua y yo jugamos una hora. Esta vez la puerta estaba abierta.
+
+=== arc2 | The First Time One Said It || La primera vez que lo dijo
+{neutral} I'd like to tell you about the most confusing day of my life. || Quisiera contarte del día más confuso de mi vida.
+{thinking} I'd left the castle and I met a trainer in a small town. I asked their Pokémon how it felt to belong to someone. || Había salido del castillo y conocí a alguien en un pueblo pequeño. Le pregunté a su Pokémon qué se sentía pertenecerle a una persona.
+- What did it say? || ¿Qué te dijo? => {smile} That it was happy. That it liked its trainer. I asked twice. || Que era feliz. Que quería a su entrenador. Le pregunté dos veces.
+- You can talk to them? || ¿Puedes hablar con ellos? => {neutral} I listen. It isn't very different from what we're doing now. || Los escucho. No es muy distinto de lo que hacemos ahora.
+{serious} Nobody had prepared me for that. My whole life was built on the opposite. It was like finding a mistake on the first line. || Nadie me había preparado para eso. Toda mi vida estaba construida sobre lo contrario. Fue como hallar un error en el primer renglón.
+{neutral} I ran away. I've read that it's what one does. It took me a long journey to go back and say that the Pokémon was right. || Huí. He leído que eso se hace. Me tomó un largo viaje volver y decir que el Pokémon tenía razón.
+
+=== arc3 | The Ferris Wheel || La noria
+{happy} I'm on a Ferris wheel. I've been round nine times. The man has stopped asking for my ticket. || Estoy en una noria. Llevo nueve vueltas. El señor ya no me pide el boleto.
+- Why do you like them? || ¿Por qué te gustan? => {smile} The circular motion, the mechanics... it's a collection of elegant formulas. You can sit inside one! || El movimiento circular, la mecánica... es una colección de fórmulas elegantes. ¡Y te puedes sentar adentro!
+- NINE times? || ¿NUEVE vueltas? => {happy} It's a collection of elegant formulas, and you can sit inside it! || ¡Es una colección de fórmulas elegantes y te puedes sentar adentro!
+{neutral} I once invited someone onto one of these, and at the very top I told them that I was the king of Team Plasma. || Una vez invité a alguien a subir y, hasta arriba, le conté que yo era el rey del Equipo Plasma.
+{flustered} I thought that it was a good moment. There was no way for them to leave. I've since been told that this was the problem. || Me pareció buen momento. No había manera de que se fuera. Después me explicaron que ese era justo el problema.
+{smile} You could hang up at any time, and you haven't. I find that much nicer than the wheel. || Tú podrías colgar en cualquier momento y no lo has hecho. Eso me gusta mucho más que la noria.
+
+=== arc4 | Two Dragons || Dos dragones
+{neutral} There's an old story in Unova. Two brothers had one dragon. One wanted truth, and the other wanted ideals. || En Teselia hay una historia antigua. Dos hermanos tenían un dragón. Uno buscaba la verdad y el otro los ideales.
+{thinking} They couldn't agree, so the dragon split in two. Reshiram and Zekrom. And the two of them went on arguing. || No se pusieron de acuerdo y el dragón se partió en dos. Reshiram y Zekrom. Y los dos siguieron discutiendo.
+- Which brother was right? || ¿Qué hermano tenía razón? => {smile} I spent years on that. Both. It's a terrible answer, but it's the only one that works. || Le dediqué años. Los dos. Es una respuesta terrible, pero es la única que funciona.
+- That's sad. || Qué triste. => {neutral} I thought so too. Until I noticed that they'd kept each other company for thousands of years. || Yo también lo creía. Hasta que noté que llevan miles de años haciéndose compañía.
+{serious} One of them came to me because I was so certain. I thought that being chosen meant I was right. || Uno de ellos vino a mí porque yo estaba muy seguro. Creí que si me había escogido era porque tenía razón.
+{neutral} It only meant that I meant it. Someone else meant the opposite just as much. We fought, and I lost, and I could breathe. || Solo significaba que lo decía de corazón. Alguien más decía lo contrario igual de convencido. Peleamos, perdí, y pude respirar.
+
+=== arc5 | A Formula for You || Una fórmula para ti
+{neutral} I have tried to write a formula for our calls. || He intentado escribir una fórmula para nuestras llamadas.
+- And? || ¿Y? => {thinking} It doesn't close. There's always something left over. || No cierra. Siempre sobra algo.
+- Of course you have. || Claro que sí. => {smile} You say that as if you know me. ...Oh. You do. || Lo dices como si me conocieras. ...Ah. Sí me conoces.
+{thinking} You call, and I expect you to ask me for something. Then you don't. You ask how Zorua is. It ruins the equation. || Llamas y espero que me pidas algo. Y no. Me preguntas cómo está Zorua. Arruina la ecuación.
+{neutral} When I was a boy everyone who came through the door wanted me to be something. A king. A hero. || Cuando era niño, todos los que entraban por la puerta querían que yo fuera algo. Un rey. Un héroe.
+{smile} You're the first who only wanted to know what I had for breakfast. It was an apple. I'd been waiting to tell someone. || Tú solo quisiste saber qué había desayunado. Fue una manzana. Tenía ganas de contárselo a alguien.
+
+=== m_turn | Familiar Words || Palabras conocidas
+{serious} Somebody came to look for me today. He said, "Let's free all Pokémon from their trainers. With you as the face of it." || Hoy vino alguien a buscarme. Dijo: "Liberemos a todos los Pokémon de sus entrenadores. Contigo al frente".
+- Your old words. || Tus viejas palabras. => {serious} Mine. Every one of them. Someone had learned them by heart. || Mías. Todas. Alguien se las aprendió de memoria.
+- It was Don's people. || Era gente de Don. => {neutral} Yes. His Pokémon told me so. It was a Watchog, and it was very embarrassed. || Sí. Me lo dijo su Pokémon. Era un Watchog y le daba mucha vergüenza.
+{thinking} It was like hearing my father. A beautiful sentence with a cage inside. || Fue como oír a mi padre. Una frase hermosa con una jaula adentro.
+{neutral} So I asked him, "And where would they sleep, once they're free?" He looked at his papers. It wasn't in his papers. || Le pregunté: "¿Y dónde van a dormir cuando sean libres?". Miró sus papeles. No venía en sus papeles.
+{smile} The Watchog stayed with me. I called you because you once told me the truth without decorating it. It was a good thing to hear again. || El Watchog se quedó conmigo. Te llamé porque tú me dijiste la verdad sin adornos. Necesitaba oír algo así.
+
+=== m_shoes | A Question About Shoes || Una pregunta sobre zapatos
+{thinking} I have a question. Why do people tie their shoes in a bow? A simple knot holds better. I've done the calculations. || Tengo una pregunta. ¿Por qué la gente se amarra los zapatos con un moño? Un nudo simple aguanta más. Hice los cálculos.
+- So you can untie them. || Para poder desamarrarlos. => {serious} ...To untie them. || ...Desamarrarlos.
+- Because it's prettier. || Porque se ve más bonito. => {thinking} That could be. But I believe there's a more serious reason, and I've just found it. || Puede ser. Pero creo que hay una razón más seria, y la acabo de encontrar.
+{flustered} That explains a great deal. I've had these on for three days. || Eso explica muchas cosas. Llevo tres días con estos puestos.
+{smile} Zorua's laughing. He's known since the first day. He says that he wanted to see how long it would take. || Zorua se está riendo. Lo sabe desde el primer día. Dice que quería ver cuánto tardaba.
+
+=== m_night | What the Night Says || Lo que dice la noche
+when: night
+{neutral} I'm in the forest. At night they talk more. During the day they're busy. || Estoy en el bosque. De noche hablan más. De día están ocupados.
+- What are they saying? || ¿Qué dicen? => {smile} A Hoothoot is complaining about her son. A Swadloon can't get comfortable. Quite ordinary things. || Un Hoothoot se queja de su hijo. Un Swadloon no encuentra cómo acomodarse. Cosas muy comunes.
+- Aren't you cold? || ¿No tienes frío? => {neutral} Zoroark's lying round me. He makes himself look like a wall, so the wind goes the other way. || Zoroark está acostado alrededor de mí. Se hace pasar por una pared para que el viento se vaya por otro lado.
+{thinking} I used to think that they talked about freedom all the time. Mostly they talk about dinner. I was so relieved. || Antes creía que hablaban todo el tiempo de la libertad. Casi siempre hablan de la cena. Me dio un gran alivio.
+
+=== m_zorua | Zorua Disguised as Me || Zorua disfrazado de mí
+{flustered} Before you say anything, I must check. Have I already called you today? || Antes de que digas nada, tengo que comprobar algo. ¿Has hablado hoy conmigo?
+- No? || ¿No? => {neutral} Good. Then he hasn't got to the telephone yet. || Bien. Entonces todavía no llega al teléfono.
+- What's going on? || ¿Qué pasa? => {flustered} There are two of me in the house. Only one of them can dial. || Hay dos como yo en la casa. Solo uno sabe marcar.
+{neutral} Zorua's been disguised as me since the morning. He went to buy bread. The baker told me that I'd never been so friendly. || Zorua anda disfrazado de mí desde la mañana. Fue a comprar pan. El panadero me dijo que nunca había estado tan simpático.
+{smile} I asked Zorua how he did it. He says that you only have to wag your tail on the inside. || Le pregunté a Zorua cómo lo hizo. Dice que basta con mover la cola por dentro.
+
+=== daily
+I tried to pay for an apple with a poem. The lady said no. Then she read it. / I now have two apples. How are you? || Intenté pagar una manzana con un poema. La señora dijo que no. Luego lo leyó. / Ahora tengo dos manzanas. ¿Cómo estás?
+A Pidove told me your town is nice. He's never been there. / He said that he could tell by how people talk about it. What have you done today? || Un Pidove me dijo que tu pueblo es lindo. Nunca ha ido. / Dice que se nota en cómo habla la gente. ¿Qué has hecho hoy?
+I solved my puzzle cube in nine seconds. Zorua did it in four. / He'd changed himself into a solved cube. How is your day? || Resolví mi cubo en nueve segundos. Zorua lo hizo en cuatro. / Se transformó en un cubo resuelto. ¿Cómo va tu día?
+Somebody on a train told me to have a nice day, and I asked how. / We talked until the last station. What makes a day nice for you? || Alguien en el tren me dijo que tuviera un buen día y le pregunté cómo. / Platicamos hasta la última estación. ¿Para ti qué hace bueno a un día?
+[rain] It's raining. Everyone is running, and the Tympole are singing. / I think that they've understood it better. How are you? || Está lloviendo. La gente corre y los Tympole cantan. / Creo que ellos lo entendieron mejor. ¿Cómo estás?
+[shop] I stood in your shop for a while and listened. The Pokémon there are happy. / One of them asked for softer music. I thought you'd want to know. || Estuve un rato en tu tienda, escuchando. Los Pokémon de ahí están contentos. / Uno pidió música más suave. Pensé que querrías saberlo.
+
+=== checkin
+Hello. I answered on the first try. I've been practicing. / How are you? || Hola. Contesté a la primera. He estado practicando. / ¿Cómo estás?
+It's you. Good. I was in the middle of a difficult silence. / Tell me something. || Eres tú. Bien. Estaba en medio de un silencio difícil. / Cuéntame algo.
+
+=== quiz
+? What does N love to ride? || ¿En qué le encanta subirse a N?
+= Ferris wheels || En la noria ; Trains || En trenes ; Horses || En Rapidash ; Boats || En barcos
+? Who did he grow up with? || ¿Con quién creció?
+= Pokémon || Con Pokémon ; His brothers || Con sus hermanos ; His grandma || Con su abuela ; Drayden || Con Drayden
+? What was painted on his floor? || ¿Qué había pintado en su piso?
+= Clouds || Nubes ; Stars || Estrellas ; Dragons || Dragones ; Numbers || Números
+? Of which team was he king? || ¿De qué equipo fue rey?
+= Plasma ; Rocket ; Galactic || Galaxia ; Flare
+? Which two dragons are in the story? || ¿Qué dos dragones hay en la historia?
+= Reshiram, Zekrom || Reshiram y Zekrom ; Dialga, Palkia || Dialga y Palkia ; Latias, Latios || Latias y Latios ; Kyogre, Groudon || Kyogre y Groudon
+? What do Pokémon mostly talk about at night? || ¿De qué hablan casi siempre de noche?
+= Dinner || De la cena ; Freedom || De la libertad ; Battles || De combates ; The moon || De la luna
+
+=== favours
+@ catch_type dark 2
+ask: Would you meet two Dark types? Ask them first. If they say yes, they'll walk into the ball. || ¿Conocerías a dos de tipo Siniestro? Pregúntales primero. Si dicen que sí, entran solos.
+done: They say that you asked politely. They were very surprised. || Dicen que preguntaste con educación. Se sorprendieron mucho.
+@ catch_type normal 3
+ask: Three Normal types, please. I'd like to know what they think about being called that. || Tres de tipo Normal, por favor. Quisiera saber qué opinan de que les digan así.
+done: One's offended, one's proud and one was asleep. It's like people. || Uno está ofendido, otro orgulloso y el tercero se durmió. Es como con la gente.
+@ battle_wins 5
+ask: Win five battles, and afterwards ask your Pokémon if they had a good time. || Gana cinco combates y después pregúntales a tus Pokémon si se divirtieron.
+done: They told me before you did. They talk about you very fast. || Me lo contaron antes que tú. Hablan de ti muy rápido.
+@ open_packs 5
+ask: Open five packs. I'm looking for the formula of chance. It doesn't want to be found. || Abre cinco sobres. Busco la fórmula del azar. No se quiere dejar encontrar.
+done: No pattern. How wonderful. I'll need more paper. || Ningún patrón. Qué maravilla. Voy a necesitar más papel.
+@ duel_wins 5
+ask: Win five card duels. It's a battle where nobody is hurt. I'd like to understand why it still matters. || Gana cinco duelos de cartas. Es un combate donde nadie se lastima. Quiero entender por qué aun así importa.
+done: Because of who's sitting across from you. I see. Thank you. || Por quien está sentado enfrente. Ya veo. Gracias.
+
+=== banter
+start: Let me hear how you think. || Déjame oír cómo piensas.
+start: Zorua knows it already. He won't tell. || Zorua ya la sabe. No quiere decir.
+start: There's no hurry. I checked. || No hay prisa. Ya revisé.
+win: Beautiful. It closes perfectly. || Hermoso. Cierra perfecto.
+win: Yes! Zorua's running in circles. || ¡Sí! Zorua corre en círculos.
+win: You heard it before I did. || Lo oíste antes que yo.
+lose: It isn't wrong. It's only unfinished. || No está mal. Solo está incompleto.
+lose: I was wrong for years. You'll be all right. || Yo me equivoqué durante años. Vas a estar bien.
+lose: The answer will still be there tomorrow. || La respuesta seguirá ahí mañana.

@@ -3,6 +3,7 @@ package dev.tcgshop.casino.client;
 import dev.tcgshop.TcgSounds;
 import dev.tcgshop.casino.ScratchMath;
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.client.screen.Draw;
 import dev.tcgshop.pricing.PriceService;
 import java.util.List;
@@ -90,6 +91,7 @@ public class ScratchScreen extends Screen {
             Component amount = Component.literal(PriceService.format(face * grid[i])).withStyle(ChatFormatting.BOLD);
             Ui.text(ctx, amount, cx + 2, cy, cw - 4, chh, win ? 0xFFC62828 : 0xFF202020, false);
             if (!revealed[i]) {
+                Hotspots.add(ctx, cx, cy, cw, chh); // 2.3.0: controller target; hold A and sweep the stick to scratch
                 int fw = cw / FX + 1, fh = chh / FY + 1;
                 for (int fy = 0; fy < FY; fy++)
                     for (int fx = 0; fx < FX; fx++) {

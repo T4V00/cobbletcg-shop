@@ -1,0 +1,44 @@
+{
+  "type": "gym",
+  "order": 4,
+  "format": "standard",
+  "best_of": 1,
+  "fee": 3000,
+  "color": "#F5C542",
+  "icon": "minecraft:lightning_rod",
+  "requires": [
+    "gym_water"
+  ],
+  "stages": [
+    {
+      "name": "tcgshop.challenge.gym_lightning.trainer",
+      "level": 1,
+      "script": "generic",
+      "decks": [
+        [
+          "iron_hands"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.gym_lightning.leader",
+      "level": 2,
+      "script": "generic",
+      "decks": [
+        [
+          "miraidon"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 12000,
+    "points": 9,
+    "cosmetics": [
+      "sleeve:gym_lightning"
+    ],
+    "advancement": "challenge_gym_lightning",
+    "sealed": 0,
+    "repeat_money": 3000
+  }
+}

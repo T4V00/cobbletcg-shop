@@ -1,0 +1,133 @@
+# GEETA. 2.6.1: every call stands alone; what she tells comes from the games.
+
+=== don | The Chairwoman Speaking || Habla la presidenta
+[if !known] {neutral} Geeta, chairwoman of the Pokémon League. This is my direct line, so I assume it matters. || Geeta, presidenta de la Liga Pokémon. Esta es mi línea directa, así que supongo que es importante.
+[if known] {smile} Ah, good. A call I actually want to take. How can I help? || Ah, qué bien. Una llamada que sí quiero contestar. ¿En qué te ayudo?
+- Don Cobbledome plans to ruin you. Your name's on his list. || Don Cobbledome la quiere arruinar. Su nombre está en su lista. => {neutral} I see. Thank you for not softening it. || Ya veo. Gracias por no suavizarlo.
+- It does. Someone's coming after you. || Lo es. Alguien viene por usted. => {neutral} That happens in my position. But you sound worried, so I'm listening properly. || En mi puesto eso pasa. Pero te noto intranquilidad, así que te escucho con atención.
+{serious} He asked me for permission to charge every student for a League license. When I refused, he offered me a share. || Me pidió permiso para cobrarle a cada estudiante por la licencia de la Liga. Cuando me negué, me ofreció una parte.
+{neutral} I'm used to people who want something. What I noticed was that he was surprised. He truly thought everyone had a price. || Estoy acostumbrada a la gente que quiere algo. Lo que noté es que se sorprendió. De verdad creía que todos tenemos precio.
+- He's stealing Pokémon too. || También roba Pokémon. => {serious} Then it's no longer business. The League will answer, and I'll sign it myself. || Entonces ya no es un negocio. La Liga va a responder, y lo voy a firmar yo.
+- What will you do? || ¿Qué va a hacer? => {serious} Inform every Gym in Paldea today. Quietly. I don't want him to know that we know. || Avisar hoy a cada Gimnasio de Paldea. Con discreción. No quiero que sepa que sabemos.
+{smile} You could've kept out of this. I value people who don't. Call me whenever you like, and not only for emergencies. || Pudiste quedarte al margen. Valoro a la gente que no lo hace. Llámame cuando quieras, y no solo en emergencias.
+
+=== arc1 | Poor Larry || Pobre Larry
+{thinking} I'd like an outside opinion. I have an employee named Larry. || Quisiera una opinión de fuera. Tengo un empleado que se llama Larry.
+{neutral} He's a Gym Leader, he's in the Elite Four, and he also does office work. I gave him the third job because he did the first two so well. || Es líder de Gimnasio, está en el Alto Mando y además hace oficina. Le di el tercer trabajo porque hacía muy bien los otros dos.
+- That's three jobs! || ¡Son tres trabajos! => {thinking} When you say it aloud, it does sound like more. || Dicho en voz alta, sí suena a más.
+- Has he complained? || ¿Se ha quejado? => {neutral} Never. He sighs. I had taken it for breathing. || Nunca. Suspira. Yo creía que así respiraba.
+{thinking} I also asked him to use Flying types in the Elite Four, though he prefers Normal ones. It seemed like a good challenge. || También le pedí que usara tipo Volador en el Alto Mando, aunque él prefiere el Normal. Me pareció un buen reto.
+{smile} This morning I told him to go home early. He asked if he was being fired. I have work to do, I think. On myself. || Hoy le dije que se fuera temprano a su casa. Me preguntó si lo estaba despidiendo. Creo que tengo trabajo que hacer. Conmigo.
+
+=== arc2 | Before the Title || Antes del título
+{neutral} People call me La Primera. The first of the Champions. Would you like to know what I was before? || Me dicen La Primera. La mejor entre los Campeones. ¿Quieres saber qué era antes?
+- A student? || ¿Estudiante? => {smile} One who sat in the back row and didn't speak. || De las que se sientan hasta atrás y no hablan.
+- Tell me. || Cuénteme. => {neutral} A girl who didn't speak in class. My teachers wrote "quiet" on every report. || Una niña que no hablaba en clase. Mis maestros escribían "callada" en cada reporte.
+{thinking} I had a Glimmet. She stayed closed all the time, like a stone. People told me to get another partner. || Tenía una Glimmet. Siempre estaba cerrada, como una piedra. La gente me decía que buscara otra compañera.
+{neutral} I sat with her every afternoon, and I didn't ask for anything. One day I got something wrong in class and I cried, and she opened. || Me sentaba con ella cada tarde y no le pedía nada. Un día me equivoqué en clase, lloré, y ella se abrió.
+{smile} She's Glimmora now. When I walk into a room full of important people, I still think of that flower. || Ahora es Glimmora. Cuando entro a una sala llena de gente importante, todavía pienso en esa flor.
+
+=== arc3 | I Need Strong Trainers || Necesito gente fuerte
+{serious} A journalist wrote that I only care about strong trainers. I've been thinking about it all day. || Un periodista escribió que solo me importan los entrenadores fuertes. Lo he estado pensando todo el día.
+- Is it true? || ¿Es cierto? => {thinking} It was, partly. That's why it bothers me. || En parte lo era. Por eso me molesta.
+- Don't listen to him. || No le haga caso. => {thinking} I'd rather listen. He was partly right. || Prefiero hacerle caso. En parte tenía razón.
+{neutral} When I meet somebody I look for talent, the way others look at shoes. It's fast, and it's useful, and it isn't very kind. || Cuando conozco a alguien busco su talento, como otros miran los zapatos. Es rápido, es útil, y no es muy amable.
+{thinking} There was a girl at the academy that I praised for her battles. She'd just lost her first friend over them. I didn't know. I hadn't asked. || Felicité a una alumna de la academia por sus combates. Acababa de perder a una amiga por ellos. Yo no lo sabía. No pregunté.
+{smile} So now I have a new question on my form. "What do you do when you're not battling?" The answers are wonderful. || Así que agregué una pregunta a mi formulario: "¿Qué haces cuando no estás combatiendo?". Las respuestas son maravillosas.
+
+=== arc4 | The Whole Afternoon || La tarde entera
+{flustered} I have a free afternoon. A meeting was canceled. I've been sitting here for ten minutes and I don't know what to do. || Tengo la tarde libre. Se canceló una junta. Llevo diez minutos sentada y no sé qué hacer.
+- Go for a walk! || ¡Salga a caminar! => {thinking} Where to? No, wait. That isn't the point of it, is it? || ¿Adónde? No, espera. No se trata de eso, ¿verdad?
+- Eat something nice. || Coma algo rico. => {smile} I've got a very good tortilla here. I always have it standing up. || Tengo aquí una tortilla de papas buenísima. Siempre me la como de pie.
+{neutral} When I was little my father ran a small eatery in Mesagoza. He never sat down either. I used to be sorry for him. || Cuando era chica, mi papá tenía una fonda en Ciudad Meseta. Él tampoco se sentaba nunca. A mí me daba tristeza.
+{thinking} I wonder at what age one turns into the thing one was sorry for. || Me pregunto a qué edad se convierte uno en lo que le daba tristeza.
+{smile} I've sat down. With a plate. I can see a tree from here. It turns out that it's been there for years. || Ya me senté. Con un plato. Desde aquí se ve un árbol. Resulta que lleva años ahí.
+
+=== arc5 | Not the Strongest || No la más fuerte
+{neutral} I lost a battle today. To a student. || Hoy perdí un combate. Contra una estudiante.
+- How do you feel? || ¿Cómo se siente? => {smile} Light. I didn't expect that. || Ligera. No me lo esperaba.
+- Were you going easy? || ¿Se contuvo? => {neutral} That's what people will say. No. I fought with everything I had. || Eso va a decir la gente. No. Peleé con todo.
+{thinking} They say I'm not the strongest Champion there's been. They say it quietly, when I leave the room. || Dicen que no soy la Campeona más fuerte que ha habido. Lo dicen bajito, cuando salgo.
+{neutral} It used to keep me awake. But my work isn't to be the strongest one in the room. It's to fill the room. || Antes me quitaba el sueño. Pero mi trabajo no es ser la más fuerte de la sala. Es llenar la sala.
+{smile} You've never once asked me how strong I am. You ask if I've eaten. I wanted you to know that I noticed. || Tú nunca me has preguntado qué tan fuerte soy. Me preguntas si ya comí. Quería que supieras que lo noté.
+
+=== m_turn | My Own Signature || Mi propia firma
+{serious} An order went out to three Gyms today, asking them to hand over their Pokémon for "inspection". With my signature on it. || Hoy llegó una orden a tres Gimnasios para que entregaran a sus Pokémon a una "inspección". Con mi firma.
+- You didn't sign it. || Usted no la firmó. => {serious} No. It was a very good copy. || No. Era una copia muy buena.
+- Did they obey? || ¿Obedecieron? => {smile} Not one. They called me first. || Ninguno. Primero me llamaron.
+{neutral} I'd told them, after your warning, to believe nothing about their Pokémon unless they heard it in my voice. || Después de tu aviso les había dicho que no creyeran nada sobre sus Pokémon si no lo oían de mi voz.
+{smile} Larry noticed the time on it. "You'd never send anything at lunch," he said. "You don't know that lunch exists." || Larry se fijó en la hora. "Usted nunca mandaría algo a la hora de comer", dijo. "No sabe que esa hora existe".
+{serious} Don Cobbledome tried to use the trust people have in me. That was a serious mistake. Thank you. || Don Cobbledome quiso usar la confianza que la gente me tiene. Fue un error muy grave. Gracias.
+
+=== m_treat | Dessert First || Primero el postre
+{smile} I'm in a café, and I ordered dessert before lunch. There's nobody here to stop me. || Estoy en una cafetería y pedí el postre antes de la comida. Nadie me lo puede impedir.
+- What did you order? || ¿Qué pidió? => {happy} The large one. It has a small umbrella. I'm keeping the umbrella. || El grande. Trae una sombrillita. Me voy a quedar con la sombrillita.
+- Rebel. || Qué rebelde. => {happy} I know. My heart's racing. || Ya sé. Se me acelera el corazón.
+{neutral} The waiter recognized me and stood up very straight. I asked him to sit down. He's telling me about his Fidough. || El mesero me reconoció y se puso muy derecho. Le pedí que se sentara. Me está contando de su Fidough.
+
+=== m_night | The Lights of Mesagoza || Las luces de Ciudad Meseta
+when: night
+{neutral} I'm the last one in the building. You can see all of Mesagoza from this window. || Soy la última en el edificio. Desde esta ventana se ve toda Ciudad Meseta.
+- Go home, Geeta. || Váyase a casa, Geeta. => {smile} People don't usually give me orders. All right. In a minute. || Casi nadie me da órdenes. Está bien. En un minuto.
+- What does it look like? || ¿Cómo se ve? => {neutral} Like someone dropped a box of candles and they all stayed lit. || Como si a alguien se le cayera una caja de velas y todas siguieran prendidas.
+{thinking} Every light's a person, and I'll never meet most of them. My decisions reach them anyway. It's good to look, before I sign things. || Cada luz es una persona, y a casi todas nunca las voy a conocer. Mis decisiones sí les llegan. Es bueno mirar antes de firmar.
+
+=== m_kingambit | A Haircut || Un corte de pelo
+{flustered} Kingambit bowed to me this morning, and he cut a bit of my hair. || Hoy Kingambit me hizo una reverencia y me cortó un poco de cabello.
+- How much? || ¿Cuánto? => {neutral} Enough to notice. He was mortified. He knelt for an hour. || Lo suficiente para que se note. Le dio muchísima pena. Estuvo una hora de rodillas.
+- Oh no, your hair! || ¡No, su cabello! => {smile} There's plenty of it. It takes two hours to dry. He may have done me a favor. || Hay de sobra. Tarda dos horas en secarse. Quizá me hizo un favor.
+{smile} I told the press that it was a decision. By noon, three people in the office had copied it. || A la prensa le dije que fue una decisión. Al mediodía ya lo habían copiado tres personas de la oficina.
+
+=== daily
+I had eleven meetings today. Nine could have been a letter. / This one's the good one. How are you? || Hoy tuve once juntas. Nueve pudieron ser una carta. / Esta es la buena. ¿Cómo estás?
+Larry smiled today. I'm almost certain. / It lasted about a second. I've told nobody except you. || Hoy Larry sonrió. Estoy casi segura. / Duró como un segundo. Solo te lo cuento a ti.
+A student challenged me in the elevator. We were between floors. / I respect that. What did you do today? || Una estudiante me retó en el elevador. Íbamos entre dos pisos. / Eso lo respeto. ¿Qué hiciste hoy?
+I'm trying to learn to whistle. Glimmora closes every time I practice. / An honest critic is worth a lot. And your day? || Estoy aprendiendo a chiflar. Glimmora se cierra cada vez que practico. / Una crítica honesta vale mucho. ¿Y tu día?
+[night] It's late and I'm still reading reports. I needed a voice that isn't in one. / How did it go today? || Es tarde y sigo leyendo informes. Me hacía falta una voz que no viniera en uno. / ¿Cómo te fue hoy?
+[shop] Two of my inspectors were found in your shop during working hours. / They said they were "evaluating". I'd like to evaluate it as well some day. || Encontraron a dos de mis inspectores en tu tienda en horas de trabajo. / Dicen que la estaban "evaluando". Un día yo también quiero evaluarla.
+
+=== checkin
+Geeta. Oh, hello. I've just closed my office door, so talk to me. / What's going on? || Geeta. Ah, hola. Acabo de cerrar la puerta de mi oficina, así que platícame. / ¿Qué pasa?
+You've saved me from a very long email. / How are you doing? || Me salvaste de un correo larguísimo. / ¿Cómo estás?
+
+=== quiz
+? How many jobs did Geeta give Larry? || ¿Cuántos trabajos le dio Geeta a Larry?
+= Three || Tres ; One || Uno ; Two || Dos ; Five || Cinco
+? Which Pokémon has been with her since school? || ¿Qué Pokémon está con ella desde la escuela?
+= Glimmora ; Kingambit ; Espathra ; Gogoat
+? What do people call her? || ¿Cómo le dicen?
+= La Primera ; La Reina ; The Boss || La Jefa ; The Queen || La Emperatriz
+? What did her father run? || ¿Qué tenía su papá?
+= A small eatery || Una fonda ; A Gym || Un Gimnasio ; A bank || Un banco ; A school || Una escuela
+? Who cut her hair by accident? || ¿Quién le cortó el cabello sin querer?
+= Kingambit ; Larry ; Glimmora ; A student || Una estudiante
+? What was forged on the false order? || ¿Qué falsificaron en la orden?
+= Her signature || Su firma ; Her photo || Su foto ; Her voice || Su voz ; The date || La fecha
+
+=== favours
+@ battle_wins 8
+ask: Win eight battles. This isn't an evaluation. ...It's a very small evaluation. || Gana ocho combates. No es una evaluación. ...Es una evaluación muy pequeña.
+done: Outstanding. And what did you do between battles? That's the part I'm curious about. || Sobresaliente. ¿Y qué hiciste entre combate y combate? Eso es lo que me da curiosidad.
+@ catch_type rock 3
+ask: Three Rock types, please. The ones people overlook. I have a weakness for those. || Tres de tipo Roca, por favor. De los que nadie voltea a ver. Son mi debilidad.
+done: They're closed off. Good. I have all afternoon. I made sure of it. || Están muy cerrados. Bien. Tengo toda la tarde. Me aseguré de eso.
+@ open_packs 5
+ask: Open five packs. I'd like to know why my whole office does it under the desk. || Abre cinco sobres. Quiero saber por qué toda mi oficina lo hace debajo del escritorio.
+done: I see. I've opened one too. Under the desk. || Ya entiendo. Yo también abrí uno. Debajo del escritorio.
+@ duel_wins 6
+ask: Win six card duels. Larry's undefeated in the office, and it isn't good for morale. || Gana seis duelos de cartas. Larry sigue invicto en la oficina y eso baja los ánimos.
+done: I've passed on your advice. He won again. He looked almost awake. || Compartí tus consejos. Volvió a ganar. Casi parecía despierto.
+@ catch_type psychic 2
+ask: Two Psychic types. Espathra does her walk down the corridor and nobody appreciates it. || Dos de tipo Psíquico. Espathra desfila por el pasillo y nadie la aprecia.
+done: She has an audience at last. The corridor is closed until further notice. || Por fin tiene público. El pasillo queda cerrado hasta nuevo aviso.
+
+=== banter
+start: Show me how you think. || Muéstrame cómo piensas.
+start: Take the time you need. I've canceled things. || Tómate tu tiempo. Ya cancelé cosas.
+start: No grade this time. || Esta vez sin calificación.
+win: Excellent. As I expected. || Excelente. Como esperaba.
+win: That's talent. And work. Mostly work. || Eso es talento. Y trabajo. Sobre todo trabajo.
+win: I'd hire you. Larry could use the help. || Te contrataría. A Larry le vendría bien la ayuda.
+lose: It tells me nothing bad about you. || No me dice nada malo de ti.
+lose: Good. Now we know what to practice. || Bien. Ya sabemos qué practicar.
+lose: I'd have missed it as well. That stays between us. || Yo también habría fallado. Que quede entre nosotros.

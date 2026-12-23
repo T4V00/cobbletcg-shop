@@ -81,8 +81,19 @@ public final class DonBuyout implements EmpireSystem {
 
     /** ShopLife arrival chance multiplier of a shop owned by that player (the Cobbledome piece). */
     public static double arrivalMult(MinecraftServer server, UUID owner) {
-        if (server == null || owner == null) return 1;
-        return owns(server, owner, COBBLEDOME) ? 1 + c().buyoutArrivalBonus : 1;
+        double fair = dev.tcgshop.story.FairMarket.customerMult(); // 2.3.0 (story): the Fair Market brings more customers everywhere
+        if (server == null || owner == null) return fair;
+        return (owns(server, owner, COBBLEDOME) ? 1 + c().buyoutArrivalBonus : 1) * fair;
+    }
+
+    /**
+     * 2.3.0 (story): the price of piece n for this player. After the Title Match won (TCG Champion) his title is no longer
+     * for sale: the last piece becomes the formal handover and costs nothing.
+     */
+    public static long price(MinecraftServer server, UUID player, int n) {
+        if (n < 0 || n >= PIECES) return 0;
+        if (n == TITLE && dev.tcgshop.story.Story.champion(server, player)) return 0;
+        return c().buyoutPrices[n];
     }
 
     static long spent(int n) {
@@ -100,7 +111,9 @@ public final class DonBuyout implements EmpireSystem {
     public void writeSync(ServerPlayer p, CompoundTag out) {
         CompoundTag d = Empire.data(p.getServer(), p.getUUID(), ID);
         out.putInt("n", pieces(p.getServer(), p.getUUID()));
-        out.putLongArray("prices", c().buyoutPrices.clone());
+        long[] prices = c().buyoutPrices.clone(); // 2.3.0 (story): the title is a free handover for the TCG Champion
+        if (prices.length > TITLE) prices[TITLE] = price(p.getServer(), p.getUUID(), TITLE);
+        out.putLongArray("prices", prices);
         out.putLongArray("days", d.getLongArray("days"));
         // the bonus of each piece, as shown in the panel: [franchise, vending, contract, arrivals, media, title] and the extra slots
         CompoundTag b = new CompoundTag();
@@ -122,13 +135,13 @@ public final class DonBuyout implements EmpireSystem {
         CompoundTag d = Empire.data(server, p.getUUID(), ID);
         int n = pieces(server, p.getUUID());
         if (n >= PIECES || a.getInt("piece") != n) { Empire.send(p); return; }
-        long price = c().buyoutPrices[n];
+        long price = price(server, p.getUUID(), n); // 2.3.0 (story)
         if (a.getLong("seen") != price) {
             PhoneApps.notice(p, "error", "tcgshop.empire.title", "tcgshop.empire.err.price_changed", PriceService.format(price));
             Empire.send(p);
             return;
         }
-        if (!EmpireKit.charge(p, price, "tcgshop.empire.sys.buyout.name")) return;
+        if (price > 0 && !EmpireKit.charge(p, price, "tcgshop.empire.sys.buyout.name")) return;
         d.putInt("n", n + 1);
         long[] days = d.getLongArray("days");
         long[] nd = java.util.Arrays.copyOf(days, n + 1);

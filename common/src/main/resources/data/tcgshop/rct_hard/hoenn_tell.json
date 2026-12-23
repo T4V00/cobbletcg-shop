@@ -1,0 +1,228 @@
+{
+  "name": {
+    "literal": "Tell"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 6
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 6
+    }
+  ],
+  "team": [
+    {
+      "species": "solrock",
+      "gender": "GENDERLESS",
+      "level": 62,
+      "nature": "relaxed",
+      "ability": "levitate",
+      "moveset": [
+        "trickroom",
+        "willowisp",
+        "rockslide",
+        "helpinghand"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 4,
+        "def": 252,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "mental_herb"
+      ]
+    },
+    {
+      "species": "lunatone",
+      "gender": "GENDERLESS",
+      "level": 62,
+      "nature": "quiet",
+      "ability": "levitate",
+      "moveset": [
+        "trickroom",
+        "moonblast",
+        "psyshock",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 0,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 252,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "gardevoir",
+      "gender": "MALE",
+      "level": 62,
+      "nature": "quiet",
+      "ability": "trace",
+      "moveset": [
+        "hypervoice",
+        "psyshock",
+        "mysticalfire",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 0,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:gardevoirite"
+      ]
+    },
+    {
+      "species": "gallade",
+      "gender": "MALE",
+      "level": 62,
+      "nature": "brave",
+      "ability": "sharpness",
+      "moveset": [
+        "sacredsword",
+        "psychocut",
+        "leafblade",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:psychium_z"
+      ]
+    },
+    {
+      "species": "claydol",
+      "gender": "GENDERLESS",
+      "level": 62,
+      "nature": "relaxed",
+      "ability": "levitate",
+      "moveset": [
+        "allyswitch",
+        "earthpower",
+        "icebeam",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 252,
+        "spa": 4,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "gothitelle",
+      "gender": "FEMALE",
+      "level": 62,
+      "nature": "quiet",
+      "ability": "competitive",
+      "moveset": [
+        "psychic",
+        "thunderbolt",
+        "trickroom",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 0,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 252,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "life_orb"
+      ],
+      "gimmicks": {
+        "tera": "fairy"
+      }
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

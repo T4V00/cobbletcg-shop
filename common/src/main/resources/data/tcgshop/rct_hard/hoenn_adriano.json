@@ -1,0 +1,228 @@
+{
+  "name": {
+    "literal": "Adriano"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 6
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 6
+    }
+  ],
+  "team": [
+    {
+      "species": "politoed",
+      "gender": "MALE",
+      "level": 70,
+      "nature": "calm",
+      "ability": "drizzle",
+      "moveset": [
+        "scald",
+        "icywind",
+        "helpinghand",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 0,
+        "spd": 252,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "damp_rock"
+      ]
+    },
+    {
+      "species": "swampert",
+      "gender": "FEMALE",
+      "level": 70,
+      "nature": "adamant",
+      "ability": "torrent",
+      "moveset": [
+        "liquidation",
+        "highhorsepower",
+        "icepunch",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:swampertite"
+      ]
+    },
+    {
+      "species": "ludicolo",
+      "gender": "MALE",
+      "level": 70,
+      "nature": "modest",
+      "ability": "swiftswim",
+      "moveset": [
+        "fakeout",
+        "hydropump",
+        "gigadrain",
+        "icebeam"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "life_orb"
+      ]
+    },
+    {
+      "species": "kingdra",
+      "gender": "FEMALE",
+      "level": 70,
+      "nature": "modest",
+      "ability": "swiftswim",
+      "moveset": [
+        "hydropump",
+        "dracometeor",
+        "icebeam",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:waterium_z"
+      ]
+    },
+    {
+      "species": "milotic",
+      "gender": "MALE",
+      "level": 70,
+      "nature": "bold",
+      "ability": "competitive",
+      "moveset": [
+        "scald",
+        "icebeam",
+        "recover",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 252,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "leftovers"
+      ],
+      "gimmicks": {
+        "tera": "dragon"
+      }
+    },
+    {
+      "species": "gyarados",
+      "gender": "FEMALE",
+      "level": 70,
+      "nature": "jolly",
+      "ability": "intimidate",
+      "moveset": [
+        "waterfall",
+        "thunderwave",
+        "taunt",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 4,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

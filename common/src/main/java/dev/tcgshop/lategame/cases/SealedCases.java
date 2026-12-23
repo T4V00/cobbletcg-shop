@@ -175,7 +175,7 @@ public final class SealedCases implements EmpireSystem {
     // ---------------------------------------------------------------- buying
 
     static boolean hasBoxes(String set) {
-        return !BoosterBox.isDeadSet(set);
+        return BoosterBox.sold(set); // 1.6.0: real boxes only
     }
 
     static long boxPrice(String set) {
@@ -395,10 +395,54 @@ public final class SealedCases implements EmpireSystem {
             l.add(t);
         }
         out.put("sets", l);
+        // 1.7.0: the two vaults (Collector's Vault: a box or top product of every set; Pack Vault: a pack of every set)
+        ListTag vl = new ListTag();
+        for (boolean collectors : new boolean[]{true, false}) {
+            ItemStack v = ShopServer.vaultStack(collectors);
+            if (v.isEmpty()) continue;
+            CompoundTag t = new CompoundTag();
+            t.putBoolean("collectors", collectors);
+            t.putString("item", (collectors ? ShopServer.COLLECTORS_VAULT_ID : ShopServer.PACK_VAULT_ID).toString());
+            t.putLong("price", vaultPrice(collectors));
+            vl.add(t);
+        }
+        out.put("vaults", vl);
+    }
+
+    /** 1.7.0: Empire price of a vault = its shop price (contents x 0.95, PriceService.vaultCd). */
+    static long vaultPrice(boolean collectors) {
+        return PriceService.vaultCd(collectors);
+    }
+
+    /** 1.7.0: op "buy_vault" {collectors, seen}: the end-game sink, charged from the Empire wallet like a case. */
+    private void buyVault(ServerPlayer p, CompoundTag a) {
+        String title = "tcgshop.empire.sys.cases.name";
+        if (!c().casesEnabled) {
+            PhoneApps.notice(p, "error", title, "tcgshop.cards.err.disabled");
+            Empire.send(p);
+            return;
+        }
+        boolean collectors = a.getBoolean("collectors");
+        ItemStack v = ShopServer.vaultStack(collectors);
+        if (v.isEmpty()) return;
+        long price = vaultPrice(collectors);
+        long seen = a.getLong("seen");
+        if (price > EmpireKit.sat(seen, Math.max(1, seen / 50))) { // same 2 % market tolerance as the cases
+            PhoneApps.notice(p, "error", "tcgshop.empire.title", "tcgshop.empire.err.price_changed", PriceService.format(price));
+            Empire.send(p);
+            return;
+        }
+        if (!EmpireKit.charge(p, price, title)) return;
+        p.getInventory().placeItemBackInInventory(v);
+        PhoneApps.notice(p, "success", title, "tcgshop.cases.vault_bought", v.getHoverName().getString(), PriceService.format(price));
+        p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7f, 1.2f);
+        TcgShop.LOGGER.info("[cases] {} bought a {} for {}", p.getGameProfile().getName(), collectors ? "Collector's Vault" : "Pack Vault", price);
+        Empire.send(p);
     }
 
     @Override
     public void handle(ServerPlayer p, CompoundTag a) {
+        if ("buy_vault".equals(a.getString("op"))) { buyVault(p, a); return; } // 1.7.0
         if (!"buy".equals(a.getString("op"))) return;
         String title = "tcgshop.empire.sys.cases.name";
         if (!c().casesEnabled) {

@@ -15,7 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * config/tcgshop-worldloot.json (1.0): searchable trash cans and the "Bankrupt Card Shop" structure.
+ * config/tcgshop-worldloot.json (1.0): searchable trash cans and the "Bankrupt Card Shop" structure; 1.9.0: placement of
+ * the village card shops, the TCG Tower and the TCG Gyms (VillageAdjacentPlacement).
  *
  * <p>Loot odds and the structure's placement rules are read every time they are used, so /tcgshop reload applies
  * them to newly generated chunks and to the next search. Turning the world generation of trash cans on/off
@@ -25,6 +26,9 @@ import java.util.Map;
 public class WorldLootConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = Platform.INSTANCE.configDir().resolve("tcgshop-worldloot.json");
+
+    /** 1.9.0: default village sets (declared before INSTANCE: its field initializer reads it). */
+    private static final List<String> DEFAULT_VILLAGE_SETS = List.of("minecraft:villages", "repurposed_structures:villages_overworld");
 
     public static WorldLootConfig INSTANCE = new WorldLootConfig();
 
@@ -62,8 +66,8 @@ public class WorldLootConfig {
     public double standaloneChance = 0.08;
     /** Distance (blocks) between the village's start and the shop. */
     public int villageMinDistance = 44, villageMaxDistance = 76;
-    /** Structure sets whose structures count as "villages" (random_spread placement only). */
-    public List<String> villageStructureSets = new ArrayList<>(List.of("minecraft:villages"));
+    /** Structure sets whose structures count as "villages" (random_spread placement only). 1.9.0: + Repurposed Structures. */
+    public List<String> villageStructureSets = new ArrayList<>(DEFAULT_VILLAGE_SETS);
     /** Max height difference of the ground under the shop. */
     public int maxSlope = 4;
     /** Chance of one cheap CobbleFurnies piece inside (only when CobbleFurnies is installed). */
@@ -73,17 +77,56 @@ public class WorldLootConfig {
     /** Chance of a regular (searchable) street trash can by the shop's door. */
     public double outsideCanChance = 0.35;
 
+    // ------------------------------------------------------------------ 1.9.0 (Phase 5): village card shops, TCG Tower, TCG Gyms
+    /** Village card shops ("Local Card Shops", structure tcgshop:village_card_shop) generate in new chunks. */
+    public boolean villageShopsEnabled = true;
+    /** Candidate spot with a village nearby: chance of building a village card shop. */
+    public double villageShopNearChance = 0.95;
+    /** Candidate spot with NO village nearby: chance of a lonely card shop (0 = only next to villages). */
+    public double villageShopStandaloneChance = 0.0;
+    /** Distance (blocks) between the village's start and the card shop. */
+    public int villageShopMinDistance = 36, villageShopMaxDistance = 64;
+    /** How far (blocks) from a candidate spot a village start may be to count as "nearby". */
+    public int villageShopSearch = 128;
+    /** Max height difference of the ground under a card shop. */
+    public int villageShopMaxSlope = 5;
+    /** TCG Tower (structure tcgshop:tcg_tower). */
+    public boolean towerEnabled = true;
+    /** The Tower never generates closer than this to a village start (blocks). */
+    public int towerMinVillageDistance = 160;
+    /** Chance that a Tower candidate spot (far from villages) builds one. */
+    public double towerChance = 1.0;
+    public int towerMaxSlope = 4;
+    /** TCG Gyms (structures tcgshop:tcg_gym_*). */
+    public boolean tcgGymsEnabled = true;
+    public double tcgGymNearChance = 0.5, tcgGymStandaloneChance = 0.15;
+    public int tcgGymMinDistance = 56, tcgGymMaxDistance = 80;
+    /** TCG Gyms keep this far (blocks) from the starts of the Cobbleverse structure sets (its own gyms, towers...). */
+    public int tcgGymAvoidRadius = 128;
+    public int tcgGymMaxSlope = 4;
+
     /** Format version of this file (absent in older files = 0). Bumped to CURRENT_VERSION by {@link #migrate()}. */
     public int configVersion = 0;
 
-    /** 1: street cans refill after 7 days instead of 3. */
-    private static final int CURRENT_VERSION = 1;
+    /**
+     * 1: street cans refill after 7 days instead of 3. 2 (1.9.0): Repurposed Structures villages count as villages.
+     * 3 (2.3.0): village card shops near almost every village (near chance 0.70 -> 0.95, max slope 3 -> 5).
+     */
+    private static final int CURRENT_VERSION = 3;
     private static final int OLD_REFILL_DAYS = 3;
 
     /** One-time migrations of files written by older versions; values customized by the server admin are kept. */
     private void migrate() {
         if (configVersion >= CURRENT_VERSION) return;
         if (configVersion < 1 && refillDays == OLD_REFILL_DAYS) refillDays = new WorldLootConfig().refillDays;
+        // 1.9.0: the old one-entry default gains the Repurposed Structures villages (a customized list is kept)
+        if (configVersion < 2 && villageStructureSets != null && villageStructureSets.equals(List.of("minecraft:villages")))
+            villageStructureSets = new ArrayList<>(DEFAULT_VILLAGE_SETS);
+        // 2.3.0: village card shops were too rare; only the old defaults are raised (customized values are kept)
+        if (configVersion < 3) {
+            if (villageShopNearChance == 0.70) villageShopNearChance = 0.95;
+            if (villageShopMaxSlope == 3) villageShopMaxSlope = 5;
+        }
         configVersion = CURRENT_VERSION;
     }
 
@@ -103,7 +146,23 @@ public class WorldLootConfig {
         // the shop must stay within ~7 chunks of its start chunk (structure references reach 8 chunks)
         villageMinDistance = Math.max(16, Math.min(80, villageMinDistance));
         villageMaxDistance = Math.max(villageMinDistance, Math.min(80, villageMaxDistance));
-        if (villageStructureSets == null) villageStructureSets = new ArrayList<>(List.of("minecraft:villages"));
+        if (villageStructureSets == null) villageStructureSets = new ArrayList<>(DEFAULT_VILLAGE_SETS);
+        // 1.9.0: everything must stay within VillageAdjacentPlacement.MAX_OFFSET (96) of its candidate chunk
+        villageShopNearChance = clamp01(villageShopNearChance);
+        villageShopStandaloneChance = clamp01(villageShopStandaloneChance);
+        villageShopMinDistance = Math.max(16, Math.min(80, villageShopMinDistance));
+        villageShopMaxDistance = Math.max(villageShopMinDistance, Math.min(80, villageShopMaxDistance));
+        villageShopSearch = Math.max(32, Math.min(176, villageShopSearch));
+        villageShopMaxSlope = Math.max(0, Math.min(16, villageShopMaxSlope));
+        towerMinVillageDistance = Math.max(0, Math.min(1024, towerMinVillageDistance));
+        towerChance = clamp01(towerChance);
+        towerMaxSlope = Math.max(0, Math.min(16, towerMaxSlope));
+        tcgGymNearChance = clamp01(tcgGymNearChance);
+        tcgGymStandaloneChance = clamp01(tcgGymStandaloneChance);
+        tcgGymMinDistance = Math.max(16, Math.min(88, tcgGymMinDistance));
+        tcgGymMaxDistance = Math.max(tcgGymMinDistance, Math.min(88, tcgGymMaxDistance));
+        tcgGymAvoidRadius = Math.max(0, Math.min(512, tcgGymAvoidRadius));
+        tcgGymMaxSlope = Math.max(0, Math.min(16, tcgGymMaxSlope));
         maxSlope = Math.max(0, Math.min(16, maxSlope));
         furnitureChance = clamp01(furnitureChance);
         furnitureMaxPrice = Math.max(0, furnitureMaxPrice);
@@ -118,6 +177,10 @@ public class WorldLootConfig {
         _help.put("bankrupt*", "Bankrupt Card Shop: chance its unique trash can holds a card, and the card's value window (cheap is more likely).");
         _help.put("nearVillageChance/standaloneChance", "Bankrupt Card Shop candidate spots: chance to build it when a village is nearby / when none is.");
         _help.put("villageMinDistance/villageMaxDistance", "Distance in blocks from the village start to the shop (16-80).");
+        _help.put("villageStructureSets", "Structure sets whose structures count as villages for the Bankrupt Card Shop, the village card shops and the TCG Gyms (random_spread sets only; missing sets are skipped).");
+        _help.put("villageShop*", "Village card shops (1.9.0): enabled, chance near a village / alone, distance from the village start (16-80), village search radius (32-176), max ground slope.");
+        _help.put("tower*", "TCG Tower (1.9.0): enabled, min distance from any village start, chance per candidate spot, max ground slope.");
+        _help.put("tcgGym*", "TCG Gyms (1.9.0): enabled, chance near a village / alone, distance from the village start (16-88), distance kept from Cobbleverse structures, max ground slope.");
     }
 
     private static double clamp01(double v) {

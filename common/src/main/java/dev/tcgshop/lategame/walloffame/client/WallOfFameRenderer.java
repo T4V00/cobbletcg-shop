@@ -60,7 +60,7 @@ public class WallOfFameRenderer implements BlockEntityRenderer<WallOfFameBlockEn
     private static void glow(PoseStack m, MultiBufferSource vcp, int f) {
         int rgb = CardExtras.FINISH_COLORS[f] & 0xFFFFFF;
         if (f == 1) rgb = Mth.hsvToRgb((System.currentTimeMillis() % 4000L) / 4000f, 0.6f, 1f) & 0xFFFFFF;
-        VertexConsumer vc = vcp.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
+        VertexConsumer vc = vcp.getBuffer(dev.masterball.api.client.RenderTypeCache.entityTranslucentEmissive(WHITE));
         Matrix4f p = m.last().pose();
         float w = SIZE * 0.5f, h = SIZE * 0.82f, dy = SIZE * 0.12f;
         for (int k = 3; k >= 1; k--) {

@@ -15,6 +15,9 @@
     ],
     "client": [
       "dev.tcgshop.fabric.TcgShopClientFabric"
+    ],
+    "jade": [
+      "dev.tcgshop.compat.tooltip.JadePlugin"
     ]
   },
   "mixins": [
@@ -25,8 +28,8 @@
     "minecraft": "1.21.1",
     "java": ">=21",
     "fabric-api": "*",
-    "masterball": ">=0.4.0",
-    "cobblemon": "*",
+    "masterball": ">=1.2.0",
+    "cobblemon": ">=1.7.0",
     "cobbledollars": "*"
   },
   "recommends": {

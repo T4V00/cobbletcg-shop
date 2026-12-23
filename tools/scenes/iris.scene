@@ -1,0 +1,136 @@
+# IRIS. 2.6.1: every call stands alone; what she tells comes from the games and the anime.
+
+=== don | Who's This? || ¿Quién eres?
+[if !known] {happy} Hiii! Iris here! I'm up a tree, so talk loud! Who are you? || ¡Holaaa! ¡Soy Iris! ¡Estoy arriba de un árbol, así que habla fuerte! ¿Quién eres?
+[if known] {happy} Hey! Axew heard the phone before me! He's been licking it! Ew! What's up? || ¡Hola! ¡Axew oyó el teléfono antes que yo! ¡Lo estaba lamiendo! ¡Guácala! ¿Qué pasa?
+- Don Cobbledome wants to ruin you! You're on his list! || ¡Don Cobbledome te quiere arruinar! ¡Estás en su lista! => {serious} WHAT? Hang on! I'm coming down! ...Ow. Okay. Tell me. || ¿QUÉ? ¡Espera! ¡Ya bajo! ...Auch. Listo. Cuéntame.
+- Someone who has to warn you about something bad. || Alguien que te tiene que avisar de algo malo. => {serious} Bad how? Wait, let me come down. ...Ow. Go. || ¿Malo cómo? Espera, deja bajo. ...Auch. Ya, dime.
+{neutral} Cobbledome! He came to the Village of Dragons in really shiny shoes! He wanted to buy dragon EGGS! || ¡Cobbledome! ¡Vino a la Aldea de los Dragones con unos zapatos brillantes! ¡Quería comprar HUEVOS de dragón!
+{serious} The Elder told him that you don't buy them, they choose you. And he said, "Then how much to make them choose me?" || La Anciana le dijo que no se compran, que ellos te escogen. Y él dijo: "¿Y cuánto cuesta que me escojan?".
+- He steals Pokémon now! || ¡Ahora roba Pokémon! => {serious} That's the meanest thing I've ever heard! I'm the Champion! He can come and try it with me! || ¡Es lo más malo que he oído! ¡Soy la Campeona! ¡Que venga a intentarlo conmigo!
+- What happened to his shoes? || ¿Qué pasó con sus zapatos? => {happy} Haxorus sneezed on them! Not shiny any more! || ¡Haxorus les estornudó encima! ¡Ya no brillan!
+{smile} Thanks for telling me! You sound nice. My nose says so too, and it's never wrong! || ¡Gracias por avisarme! Me caes bien. ¡Mi nariz también lo dice, y nunca se equivoca!
+
+=== arc1 | Axew in My Hair || Axew en mi cabello
+{happy} Axew lives in my hair! For real! He's got snacks in there! || ¡Axew vive en mi cabello! ¡De verdad! ¡Ahí guarda su comida!
+- Doesn't he fall out? || ¿No se cae? => {smile} Never! He's got a branch in there to hold on to! I found it when I was brushing! || ¡Nunca! ¡Tiene una rama para agarrarse! ¡La encontré peinándome!
+- How do you wash it? || ¿Cómo te lo lavas? => {flustered} In parts! With negotiation! || ¡Por partes! ¡Negociando!
+{neutral} The Elder gave him to me when I was little. She said, "Raise him until he's strong." I thought it'd take a week. || La Anciana me lo dio cuando yo era chica. Me dijo: "Críalo hasta que sea fuerte". Yo creí que me iba a tomar una semana.
+{thinking} His first Dragon Rage blew up in his mouth! He cried and I cried! We were both covered in soot! || ¡Su primera Furia Dragón le explotó en la boca! ¡Él lloró y yo lloré! ¡Quedamos llenos de hollín!
+{smile} We practiced every day until it came out right. And when it did, he burned my lunch. I was SO proud! || Practicamos diario hasta que le salió. Y cuando le salió, me quemó el almuerzo. ¡Qué ORGULLO!
+
+=== arc2 | Excadrill Won't Talk to Me || Excadrill no me habla
+{thinking} Did your Pokémon ever stop listening to you? || ¿Alguna vez tu Pokémon dejó de hacerte caso?
+- Not really. || No, la verdad. => {neutral} You're lucky. Mine did. For ages. || Qué suerte. El mío sí. Muchísimo tiempo.
+- Yes. It hurt. || Sí. Me dolió. => {serious} It hurts so much, right? It's like they closed a door. || Duele mucho, ¿verdad? Es como si te cerraran una puerta.
+{neutral} Excadrill and I won ninety-nine battles in a row. Ninety-nine! Then we met a really strong Haxorus, and we lost. || Excadrill y yo ganamos noventa y nueve combates seguidos. ¡Noventa y nueve! Luego nos tocó un Haxorus muy fuerte y perdimos.
+{serious} And he rolled up into a drill shape and wouldn't open. I yelled at him. I thought he was angry about losing. || Y él se enrolló como taladro y ya no se quiso abrir. Yo le grité. Creí que estaba enojado por haber perdido.
+{thinking} It wasn't that. I'd made him fight when he was scared, and I hadn't noticed. He was mad at ME. And he was right. || No era eso. Lo hice pelear con miedo y no me di cuenta. Estaba enojado CONMIGO. Y tenía razón.
+{smile} So I sat next to him all night, and I said sorry. A lot. In the morning he poked me with one claw. That's a yes! || Me senté con él toda la noche y le pedí perdón. Muchas veces. En la mañana me picó con una garra. ¡Eso es un sí!
+
+=== arc3 | City Life || La vida en la ciudad
+{flustered} I hate shoes! There! I said it! || ¡Odio los zapatos! ¡Ya! ¡Lo dije!
+- Aren't you wearing any? || ¿No traes puestos? => {happy} Not right now! Don't tell Drayden! || ¡Ahora no! ¡No le digas a Drayden!
+- Who's making you? || ¿Quién te obliga? => {neutral} Drayden! He says that Champions don't walk barefoot on carpets! || ¡Drayden! ¡Dice que las Campeonas no andan descalzas en la alfombra!
+{neutral} He brought me from the village to Opelucid to train. He's got a white beard and he looks like a mountain. I was so scared! || Me trajo de la aldea a Ciudad Caolín a entrenar. Tiene barba blanca y parece una montaña. ¡Me daba mucho miedo!
+{thinking} The first night I couldn't sleep, because the bed was too soft and there weren't any noises. So I went out to the tree in the yard. || La primera noche no pude dormir, porque la cama era muy suave y no había ruidos. Me fui al árbol del jardín.
+{smile} In the morning I had a blanket on, and he was asleep sitting on the ground. In his suit! He's never said a word about it. || En la mañana tenía una cobija encima, y él estaba dormido sentado en el pasto. ¡De traje! Nunca ha dicho nada de eso.
+
+=== arc4 | Champion || Campeona
+{neutral} When I became Champion I was really little, and everybody kept saying so. "She's so little!" Like I couldn't hear them! || Cuando me hice Campeona era muy chica y todos lo decían. "¡Qué chiquita es!". ¡Como si no los oyera!
+- What did you do? || ¿Qué hiciste? => {happy} I beat them! That makes people a lot quieter! || ¡Les gané! ¡Eso calla a cualquiera!
+- That's annoying. || Qué molesto. => {serious} SO annoying! I had to stand on a box to give out trophies! || ¡MOLESTÍSIMO! ¡Me subía a una caja para dar los trofeos!
+{thinking} But the throne room's really big, and the chair's really big too. When nobody came, I could hear my feet not touching the floor. || Pero la sala es enorme y la silla también. Cuando no venía nadie, se oía cómo mis pies no tocaban el piso.
+{neutral} So I put up a rope. And some fruit. And the Fraxure cousins. Now everyone who gets there says, "What's that smell?" || Así que colgué una cuerda. Y puse fruta. Y a los Fraxure. Ahora todos los que llegan dicen: "¿A qué huele?".
+{happy} It smells like home! That's what it smells like! || ¡Huele a casa! ¡A eso huele!
+
+=== arc5 | Listening || Escuchar
+{neutral} The Elder told me something that I didn't understand when I was small. "Listen to the dragon's heart." || La Anciana me dijo algo que de chica no entendía: "Escucha el corazón del dragón".
+- What does it mean? || ¿Qué significa? => {thinking} I thought it was boom boom! So I put my ear on everybody! || ¡Yo creía que era bum bum! ¡Le ponía la oreja a todos!
+- You listened, right? || Y escuchaste, ¿no? => {happy} I put my ear on every dragon in the village! One of them ate my hairband! || ¡Le puse la oreja a cada dragón de la aldea! ¡Uno se comió mi liga del cabello!
+{thinking} But it's not the noise. It's when they're quiet and you stay anyway. And you know that something's wrong, or something's good. || Pero no es el ruido. Es cuando están callados y tú te quedas. Y sabes que algo anda mal, o que algo anda bien.
+{neutral} I'm not good at that with people. They say "I'm fine" and it isn't true, and I go, "Okay!" and I leave. || Con la gente no me sale. Dicen "estoy bien", no es cierto, y yo digo "¡ah, bueno!" y me voy.
+{smile} I've been practicing with you. On the phone you can only listen! I think I'm getting good at it! Are you fine? For real? || He practicado contigo. ¡Por teléfono solo se puede escuchar! ¡Creo que ya me sale! ¿Estás bien? ¿De verdad?
+
+=== m_turn | Don't Mess With the Village || Con la aldea no se metan
+{serious} They went to the village! Don's people! With nets! || ¡Fueron a la aldea! ¡La gente de Don! ¡Con redes!
+- Is everyone all right? || ¿Están todos bien? => {happy} Yes! The Elder was waiting for them with soup! || ¡Sí! ¡La Anciana los estaba esperando con sopa!
+- Did you fight them? || ¿Peleaste? => {flustered} I wanted to! The Elder said soup first! || ¡Yo quería! ¡La Anciana dijo que primero la sopa!
+{neutral} They ate, and she told them what every dragon there was called, and who its mother was. She took three hours! || Comieron, y ella les dijo cómo se llamaba cada dragón y quién era su mamá. ¡Se tardó tres horas!
+{thinking} Two of them started crying. They left the nets there. The other one ran off, and that one I DID chase! Up a tree! || Dos se pusieron a llorar. Dejaron ahí las redes. El otro salió corriendo, ¡y a ese SÍ lo perseguí! ¡Hasta arriba de un árbol!
+{smile} I told the Elder it was you who warned us. She says you've got a dragon's heart. She NEVER says that! || Le dije a la Anciana que tú nos avisaste. Dice que tienes corazón de dragón. ¡Ella NUNCA dice eso!
+
+=== m_ice | Brrr || Brrr
+{flustered} There's a Vanillite on my windowsill, and it's LOOKING at me! || ¡Hay un Vanillite en mi ventana y me está MIRANDO!
+- It's an ice cream. || Es un helado. => {serious} It's an Ice type! They're cold and they beat dragons! I don't trust it! || ¡Es de tipo Hielo! ¡Son fríos y les ganan a los dragones! ¡No me da confianza!
+- Aren't you the Champion? || ¿No eres la Campeona? => {flustered} The Champion of WARM things! || ¡La Campeona de las cosas CALIENTITAS!
+{thinking} ...It's just sitting there. It looks a bit sad, actually. Do you think it's lonely? || ...Nada más está ahí. Se ve un poco triste. ¿Tú crees que se siente solo?
+{smile} ...Okay, I opened the window. A LITTLE. Axew gave it a berry. If I freeze, you can have my trophies. || ...Bueno, abrí la ventana. POQUITO. Axew le dio una baya. Si me congelo, te quedas con mis trofeos.
+
+=== m_night | Stars from a Tree || Estrellas desde un árbol
+when: night
+{smile} I'm sleeping in the tree tonight! You can hear everything! Listen! ...That was a Hoothoot! || ¡Hoy duermo en el árbol! ¡Se oye todo! ¡Escucha! ...¡Eso fue un Hoothoot!
+- Don't fall. || No te caigas. => {happy} I tied myself on! With Drayden's tie! || ¡Me amarré! ¡Con la corbata de Drayden!
+- Is it comfortable? || ¿Es cómodo? => {neutral} There's a branch in my back. It's the good branch, though. || Tengo una rama en la espalda. Pero es la rama buena.
+{thinking} In the village everybody slept outside when it was hot. All in a row, with the dragons. You never knew whose tail it was. || En la aldea todos dormíamos afuera cuando hacía calor. En fila, con los dragones. Nunca sabías de quién era la cola.
+
+=== m_fruit | Fruit Alert || Alerta de fruta
+{happy} I found a tree with the BEST fruit in the world! I've eaten eleven! || ¡Encontré un árbol con la MEJOR fruta del mundo! ¡Llevo once!
+- Do you know what they are? || ¿Sabes qué son? => {thinking} Orange! And round! ...No. || ¡Anaranjadas! ¡Y redondas! ...No.
+- Whose tree is it? || ¿De quién es el árbol? => {flustered} ...There IS a fence. I hadn't noticed the fence. || ...SÍ hay una cerca. No había visto la cerca.
+{flustered} There's a man! He's looking at me! He's got a hat! He's... he's laughing. He's bringing me a basket! || ¡Hay un señor! ¡Me está mirando! ¡Trae sombrero! Se está... riendo. ¡Me trae una canasta!
+{smile} He says that nobody's climbed his tree since his kids grew up. I'm going to come back tomorrow. And use the gate! || Dice que nadie se subía a su árbol desde que crecieron sus hijos. Mañana vuelvo. ¡Y entro por la puerta!
+
+=== daily
+I climbed the League's flagpole today! Best view in Unova! / They've got a rule about it now. It's got my name on it! How are you? || ¡Hoy me subí al asta de la Liga! ¡La mejor vista de Teselia! / Ya hay una regla sobre eso. ¡Lleva mi nombre! ¿Cómo estás?
+Axew grew half a centimeter! I measured him on the door! / Drayden says it's a very old door. Whoops! How's your day? || ¡Axew creció medio centímetro! ¡Lo medí en la puerta! / Drayden dice que es una puerta muy antigua. ¡Ups! ¿Cómo va tu día?
+I had to wear a dress and wave for three hours. / My arm fell asleep, so Haxorus waved for me. Everyone screamed! What did you do? || Tuve que ponerme un vestido y saludar tres horas. / Se me durmió el brazo, así que Haxorus saludó por mí. ¡Todos gritaron! ¿Tú qué hiciste?
+Emolga stole Axew's berry, and Axew stole her nut, and now they're both crying! / And I ate the evidence. How are things? || Emolga le robó la baya a Axew y Axew le robó la nuez, ¡y ahora lloran los dos! / Y yo me comí la evidencia. ¿Cómo va todo?
+[rain] It's raining and I went out in it! Drayden's chasing me with an umbrella! / He's really fast! Quick, how are you? || ¡Está lloviendo y me salí! ¡Drayden me persigue con un paraguas! / ¡Es rapidísimo! Rápido, ¿cómo estás?
+[shop] I bought a pack at your shop and got a Haxorus, and I yelled so loud a lady dropped her bag! / I helped her pick it up! She got a pack too! || ¡Compré un sobre en tu tienda, me salió un Haxorus y grité tan fuerte que a una señora se le cayó la bolsa! / ¡Le ayudé a recogerla! ¡También compró un sobre!
+
+=== checkin
+Yay, it's you! I had a feeling! In my nose! / What's going on? || ¡Sí, eres tú! ¡Tenía el presentimiento! ¡En la nariz! / ¿Qué pasa?
+Hi! Hang on, I'm hanging upside down. ...Okay, now I'm not! / Tell me, tell me! || ¡Hola! Espera, estoy de cabeza. ...¡Listo, ya no! / ¡Cuéntame, cuéntame!
+
+=== quiz
+? Where does Axew live? || ¿Dónde vive Axew?
+= In her hair || En su cabello ; In a cave || En una cueva ; In a box || En una caja ; On the throne || En el trono
+? How many battles did Excadrill win in a row? || ¿Cuántos combates seguidos ganó Excadrill?
+= Ninety-nine || Noventa y nueve ; Ten || Diez ; Fifty || Cincuenta ; Three || Tres
+? Where did Iris grow up? || ¿Dónde creció Iris?
+= Village of Dragons || Aldea de los Dragones ; Castelia City || Ciudad Porcelana ; A boat || Un barco ; Kanto
+? Who trained her in Opelucid? || ¿Quién la entrenó en Ciudad Caolín?
+= Drayden ; Alder ; Lance ; Clay
+? Which type can't she stand? || ¿Qué tipo no soporta?
+= Ice || Hielo ; Fire || Fuego ; Grass || Planta ; Normal
+? What does she hate wearing? || ¿Qué odia ponerse?
+= Shoes || Zapatos ; Hats || Sombreros ; Gloves || Guantes ; Scarves || Bufandas
+
+=== favours
+@ catch_type dragon 2
+ask: Two Dragon types! Put your ear on them! It's the best part! || ¡Dos de tipo Dragón! ¡Ponles la oreja! ¡Es la mejor parte!
+done: Did you hear it? Did you hear it?! What did it say? || ¿Lo oíste? ¡¿Lo oíste?! ¿Qué te dijo?
+@ battle_wins 8
+ask: Eight battle wins! And say sorry if you scare anyone! || ¡Ocho combates ganados! ¡Y pide perdón si asustas a alguien!
+done: Eight! That's as many as I've got fingers! I'm using two for the phone! || ¡Ocho! ¡Los conté con los dedos! ¡Los otros dos sostienen el teléfono!
+@ catch_type ground 2
+ask: Two Ground types! Excadrill wants to dig a tunnel, and he won't tell me where to! || ¡Dos de tipo Tierra! ¡Excadrill quiere hacer un túnel y no me dice adónde!
+done: The tunnel goes to the kitchen! He's a genius! || ¡El túnel llega a la cocina! ¡Es un genio!
+@ open_packs 5
+ask: Open five packs and shout each time! I want to hear how good you are at shouting! || ¡Abre cinco sobres y grita cada vez! ¡Quiero oír qué tal gritas!
+done: Eight out of ten! You've got to use your belly! || ¡Un ocho! ¡Tienes que gritar desde la panza!
+@ duel_wins 5
+ask: Win five card duels! Drayden plays, and he makes this face like a wall! || ¡Gana cinco duelos de cartas! ¡Drayden juega y pone una cara como de pared!
+done: I beat him! The wall smiled! I SAW it! || ¡Le gané! ¡La pared sonrió! ¡YO LA VI!
+
+=== banter
+start: Let's GOOO! Roar! || ¡VAMOOOS! ¡Grrr!
+start: Use your nose! || ¡Usa la nariz!
+start: Axew's rooting for you! From my hair! || ¡Axew te echa porras! ¡Desde mi cabello!
+win: YEAH! You're a dragon! || ¡SÍ! ¡Eres un dragón!
+win: That was so cool! Do it again! || ¡Estuvo increíble! ¡Otra vez!
+win: I KNEW it! My nose knew it! || ¡LO SABÍA! ¡Mi nariz lo sabía!
+lose: Aww! It's okay! Dragons fall too! || ¡Ay! ¡No importa! ¡Los dragones también se caen!
+lose: That one was mean! || ¡Esa pregunta era mala!
+lose: We practice, and tomorrow we'll burn lunch! || ¡Practicamos, y mañana quemamos el almuerzo!

@@ -95,6 +95,8 @@ public final class GradingLabPanel implements EmpirePanel {
             Ui.rounded(ctx, sx, yy + 32, 12, 10, 3, 0xFF000000 | colors[i]);
             if (i == color) Ui.roundedOutline(ctx, sx - 1, yy + 31, 14, 12, 3, 0xFFFFFFFF);
             PanelKit.clipped(sink, sx, yy + 32, 12, 10, top, bottom, () -> color = ci);
+            if (Math.min((yy + 32) + 10, bottom) > Math.max((yy + 32), top)) // 2.3.0: controller hotspot (visible part)
+                dev.tcgshop.client.gamepad.Hotspots.add(ctx, sx, Math.max((yy + 32), top), 12, Math.min((yy + 32) + 10, bottom) - Math.max((yy + 32), top));
         }
         String preview = "[" + code + " 9.5]";
         ctx.drawString(PanelKit.font(), preview, x + w - 6 - PanelKit.font().width(preview), yy + 33, Grading.color(95), false);
@@ -193,6 +195,8 @@ public final class GradingLabPanel implements EmpirePanel {
                 String f = PanelKit.money(fee(value, d));
                 ctx.drawString(PanelKit.font(), f, x + w - 6 - PanelKit.font().width(f), yy + 8, PanelKit.GOLD, false);
                 PanelKit.clipped(sink, x, yy, w, rh - 3, top, bottom, () -> { if (!sel.remove(s) && sel.size() < batch) sel.add(s); });
+                if (Math.min(yy + (rh - 3), bottom) > Math.max(yy, top)) // 2.3.0: controller hotspot (visible part)
+                    dev.tcgshop.client.gamepad.Hotspots.add(ctx, x, Math.max(yy, top), w, Math.min(yy + (rh - 3), bottom) - Math.max(yy, top));
             }
             yy += rh;
         }

@@ -173,7 +173,7 @@ public final class RgbLights {
         }
         PoseStack.Pose e = m.last();
         // 1) cores: full-bright, slightly larger than the diffuser channel of the model
-        VertexConsumer core = vcp.getBuffer(RenderType.entityCutoutNoCull(WHITE));
+        VertexConsumer core = vcp.getBuffer(dev.masterball.api.client.RenderTypeCache.entityCutoutNoCull(WHITE));
         float g = 0.08f / 16f;
         for (int i = 0; i < n; i++) {
             float[] s = l.segs[i];
@@ -181,7 +181,7 @@ public final class RgbLights {
         }
         if (!near) return;
         // 2) halos: soft translucent emissive shell around each LED
-        VertexConsumer glow = vcp.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
+        VertexConsumer glow = vcp.getBuffer(dev.masterball.api.client.RenderTypeCache.entityTranslucentEmissive(WHITE));
         float hg = 0.75f / 16f;
         for (int i = 0; i < n; i++) {
             float[] s = l.segs[i];

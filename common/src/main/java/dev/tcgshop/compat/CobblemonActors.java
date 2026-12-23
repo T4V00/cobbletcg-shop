@@ -31,6 +31,8 @@ public final class CobblemonActors {
     private static int hookAttempts;
     private static boolean hooksOk;
     private static final Map<String, Boolean> SPECIES_OK = new ConcurrentHashMap<>();
+    /** 2.0.0: species with a legendary / mythical / ultra_beast label (cached; unknown species count as special). */
+    private static final Map<String, Boolean> SPECIES_SPECIAL = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Map<String, Method>> METHODS = new HashMap<>();
     private static Object unbattleable;
     private static boolean warnedCreate, warnedBattle;
@@ -106,6 +108,30 @@ public final class CobblemonActors {
     // ------------------------------------------------------------------ species
 
     /** Does the species exist and is it implemented in this Cobblemon? (cached) */
+    /**
+     * 2.0.0: does the species carry Cobblemon's "legendary", "mythical" or "ultra_beast" label? Card lures never spawn
+     * those (a free catchable legendary farm). True when it cannot be checked (fail closed).
+     */
+    public static boolean speciesSpecial(String species) {
+        if (!available() || species == null || species.isBlank()) return true;
+        return SPECIES_SPECIAL.computeIfAbsent(normalize(species), k -> {
+            try {
+                Class<?> ps = Class.forName("com.cobblemon.mod.common.api.pokemon.PokemonSpecies");
+                Object sp = ps.getMethod("getByName", String.class).invoke(null, k);
+                if (sp == null) return true;
+                Object labels = sp.getClass().getMethod("getLabels").invoke(sp);
+                if (!(labels instanceof Iterable<?> it)) return true;
+                for (Object l : it) {
+                    String s = String.valueOf(l).toLowerCase(java.util.Locale.ROOT);
+                    if (s.equals("legendary") || s.equals("mythical") || s.equals("ultra_beast")) return true;
+                }
+                return false;
+            } catch (Throwable e) {
+                return true;
+            }
+        });
+    }
+
     public static boolean speciesOk(String species) {
         if (!available() || species == null || species.isBlank()) return false;
         String key = normalize(species);
@@ -144,6 +170,32 @@ public final class CobblemonActors {
             if (!warnedCreate) {
                 warnedCreate = true;
                 TcgShop.LOGGER.warn("[events] could not create an event Pokémon ({}): {}", species, e.toString());
+            }
+            return null;
+        }
+    }
+
+    /** 2.6.0: a shiny that cannot be caught, scaled down until it fits a room of this width and height. null if not possible. */
+    @Nullable
+    public static Entity createShiny(ServerLevel world, String species, int level, float width, float height) {
+        if (!available() || !speciesOk(species)) return null;
+        try {
+            Class<?> propsClass = Class.forName("com.cobblemon.mod.common.api.pokemon.PokemonProperties");
+            Object companion = propsClass.getField("Companion").get(null);
+            Object p = companion.getClass().getMethod("parse", String.class).invoke(companion, normalize(species) + " level=" + level + " uncatchable=yes shiny=yes");
+            Entity e = (Entity) propsClass.getMethod("createEntity", Level.class).invoke(p, world);
+            float fit = Math.min(1f, Math.min(width / Math.max(0.1f, e.getBbWidth()), height / Math.max(0.1f, e.getBbHeight())));
+            if (fit < 1f) {
+                Object pk = pokemonOf(e);
+                Method set = pk == null ? null : pk.getClass().getMethod("setScaleModifier", float.class);
+                if (set != null) set.invoke(pk, fit);
+                e.refreshDimensions();
+            }
+            return e;
+        } catch (Throwable ex) {
+            if (!warnedCreate) {
+                warnedCreate = true;
+                TcgShop.LOGGER.warn("[events] could not create a shiny ({}): {}", species, ex.toString());
             }
             return null;
         }

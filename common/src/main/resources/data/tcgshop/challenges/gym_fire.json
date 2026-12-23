@@ -1,0 +1,47 @@
+{
+  "type": "gym",
+  "order": 2,
+  "format": "standard",
+  "best_of": 1,
+  "fee": 2000,
+  "color": "#E0402A",
+  "icon": "minecraft:blaze_powder",
+  "requires": [
+    "gym_grass"
+  ],
+  "stages": [
+    {
+      "name": "tcgshop.challenge.gym_fire.trainer",
+      "level": 1,
+      "script": "generic",
+      "decks": [
+        [
+          "talonflame_dusknoir",
+          "charizard"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.gym_fire.leader",
+      "level": 2,
+      "script": "generic",
+      "decks": [
+        [
+          "ethans_typhlosion",
+          "typhlosion",
+          "charizard"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 8000,
+    "points": 7,
+    "cosmetics": [
+      "sleeve:gym_fire"
+    ],
+    "advancement": "challenge_gym_fire",
+    "sealed": 0,
+    "repeat_money": 2000
+  }
+}

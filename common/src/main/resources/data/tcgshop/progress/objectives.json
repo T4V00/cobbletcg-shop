@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "chapters": [
+    { "id": 1, "key": "first_steps", "icon": "tcgshop:general_binder", "color": "#6BD38A" },
+    { "id": 2, "key": "shopkeeper", "icon": "tcgshop:shop_core_stone", "color": "#F2B33D" },
+    { "id": 3, "key": "trainer_duelist", "icon": "tcgshop:play_table", "color": "#5AA9FF" },
+    { "id": 4, "key": "rising_business", "icon": "tcgshop:shop_core_gold", "color": "#C77DFF" },
+    { "id": 5, "key": "champion_path", "icon": "tcgshop:tcg_badge_case", "color": "#FF6B6B" },
+    { "id": 6, "key": "legend", "icon": "tcgshop:ultimate_crown", "color": "#FFD34D" }
+  ],
+  "objectives": [
+    { "id": "open_starter", "chapter": 1, "metric": "starter_packs_opened", "target": 1, "reward": 2000, "requires": [], "optional": false, "hint": "packs", "icon": "tcgshop:booster_box" },
+    { "id": "fill_binder", "chapter": 1, "metric": "adv:tcgshop:first_binder", "target": 1, "reward": 2000, "requires": [], "optional": false, "hint": "binder", "icon": "tcgshop:general_binder" },
+    { "id": "get_phone", "chapter": 1, "metric": "has_phone", "target": 1, "reward": 3000, "requires": [], "optional": false, "hint": "phone", "icon": "tcgshop:tcg_phone" },
+    { "id": "open_shop", "chapter": 1, "metric": "shops_owned", "target": 1, "reward": 5000, "requires": [], "optional": false, "hint": "shop", "icon": "tcgshop:shop_core_paper" },
+    { "id": "first_sale", "chapter": 1, "metric": "adv:tcgshop:first_sale", "target": 1, "reward": 5000, "requires": ["open_shop"], "optional": false, "hint": "shop", "icon": "tcgshop:cash_register" },
+
+    { "id": "shop_stone", "chapter": 2, "metric": "best_shop_tier", "target": 3, "reward": 15000, "requires": [], "optional": false, "hint": "shop_tier", "icon": "tcgshop:shop_core_stone" },
+    { "id": "missions_6", "chapter": 2, "metric": "shop_missions", "target": 6, "reward": 15000, "requires": [], "optional": false, "hint": "missions", "icon": "tcgshop:manager_goggles" },
+    { "id": "money_100k", "chapter": 2, "metric": "balance", "target": 100000, "reward": 10000, "requires": [], "optional": false, "hint": "money", "icon": "minecraft:gold_ingot" },
+    { "id": "catch_10", "chapter": 2, "metric": "caught_species", "target": 10, "reward": 10000, "requires": [], "optional": false, "hint": "catch", "needs": "mod:cobblemon", "icon": "cobblemon:poke_ball" },
+    { "id": "beat_brock", "chapter": 2, "metric": "rct_kanto", "target": 1, "reward": 20000, "requires": [], "optional": false, "hint": "gyms", "needs": "mod:rctmod", "icon": "cobbleversebadges:kanto_boulder_badge" },
+    { "id": "catch_card", "chapter": 2, "metric": "flag:catch:card", "target": 1, "reward": 5000, "requires": [], "optional": true, "hint": "catch", "needs": "mod:cobblemon", "icon": "cobblemon:great_ball" },
+
+    { "id": "duel_ai_win", "chapter": 3, "metric": "ai_wins", "target": 1, "reward": 20000, "requires": [], "optional": false, "hint": "duels", "icon": "tcgshop:play_table" },
+    { "id": "shop_iron", "chapter": 3, "metric": "best_shop_tier", "target": 5, "reward": 30000, "requires": [], "optional": false, "hint": "shop_tier", "icon": "tcgshop:shop_core_iron" },
+    { "id": "grade_card", "chapter": 3, "metric": "adv:tcgshop:grade_send", "target": 1, "reward": 20000, "requires": [], "optional": false, "hint": "grading", "icon": "tcgshop:grade_pliers" },
+    { "id": "tcg_badge_1", "chapter": 3, "metric": "tcg_badges", "target": 1, "reward": 30000, "requires": [], "optional": false, "hint": "tcg_gyms", "icon": "tcgshop:tcg_badge_fire" },
+    { "id": "kanto_4", "chapter": 3, "metric": "rct_kanto", "target": 4, "reward": 40000, "requires": [], "optional": false, "hint": "gyms", "needs": "mod:rctmod", "icon": "cobbleversebadges:kanto_rainbow_badge" },
+    { "id": "unique_100", "chapter": 3, "metric": "unique_cards", "target": 100, "reward": 15000, "requires": [], "optional": true, "hint": "binder", "icon": "tcgshop:general_binder" },
+
+    { "id": "shop_gold", "chapter": 4, "metric": "best_shop_tier", "target": 6, "reward": 60000, "requires": [], "optional": false, "hint": "shop_tier", "icon": "tcgshop:shop_core_gold" },
+    { "id": "unique_500", "chapter": 4, "metric": "unique_cards", "target": 500, "reward": 50000, "requires": [], "optional": false, "hint": "binder", "icon": "tcgshop:personal_binder" },
+    { "id": "league_silver", "chapter": 4, "metric": "league_rating", "target": 1100, "reward": 50000, "requires": [], "optional": false, "hint": "league", "icon": "tcgshop:league_medal" },
+    { "id": "tcg_badges_4", "chapter": 4, "metric": "tcg_badges", "target": 4, "reward": 60000, "requires": [], "optional": false, "hint": "tcg_gyms", "icon": "tcgshop:tcg_badge_water" },
+    { "id": "kanto_8", "chapter": 4, "metric": "rct_kanto", "target": 8, "reward": 100000, "requires": [], "optional": false, "hint": "gyms", "needs": "mod:rctmod", "icon": "cobbleversebadges:kanto_badge_box" },
+    { "id": "caught_50", "chapter": 4, "metric": "caught_species", "target": 50, "reward": 30000, "requires": [], "optional": true, "hint": "catch", "needs": "mod:cobblemon", "icon": "cobblemon:ultra_ball" },
+    { "id": "kanto_league", "chapter": 4, "metric": "rct_champ_kanto", "target": 1, "reward": 150000, "requires": [], "optional": true, "hint": "gyms", "needs": "mod:rctmod", "icon": "cobbleversebadges:kanto_league_trophy" },
+
+    { "id": "shop_diamond", "chapter": 5, "metric": "best_shop_tier", "target": 8, "reward": 120000, "requires": [], "optional": false, "hint": "shop_tier", "icon": "tcgshop:shop_core_diamond" },
+    { "id": "tcg_badges_8", "chapter": 5, "metric": "tcg_badges", "target": 8, "reward": 120000, "requires": [], "optional": false, "hint": "tcg_gyms", "icon": "tcgshop:tcg_badge_case" },
+    { "id": "vevent_win", "chapter": 5, "metric": "vevent_wins", "target": 1, "reward": 100000, "requires": [], "optional": false, "hint": "vevents", "needs": "feature:vevents", "icon": "minecraft:bell" },
+    { "id": "johto_8", "chapter": 5, "metric": "rct_johto", "target": 8, "reward": 150000, "requires": [], "optional": false, "hint": "gyms", "needs": "mod:rctmod", "icon": "cobbleversebadges:johto_badge_box" },
+    { "id": "hoenn_8", "chapter": 5, "metric": "rct_hoenn", "target": 8, "reward": 150000, "requires": [], "optional": false, "hint": "gyms", "needs": "mod:rctmod", "icon": "cobbleversebadges:hoenn_badge_box" },
+    { "id": "league_gold", "chapter": 5, "metric": "league_rating", "target": 1250, "reward": 60000, "requires": [], "optional": true, "hint": "league", "icon": "tcgshop:league_medal" },
+    { "id": "johto_league", "chapter": 5, "metric": "rct_champ_johto", "target": 1, "reward": 200000, "requires": [], "optional": true, "hint": "gyms", "needs": "mod:rctmod", "icon": "cobbleversebadges:johto_league_trophy" },
+    { "id": "hoenn_league", "chapter": 5, "metric": "rct_champ_hoenn", "target": 1, "reward": 200000, "requires": [], "optional": true, "hint": "gyms", "needs": "mod:rctmod", "icon": "cobbleversebadges:hoenn_league_trophy" },
+    { "id": "visit_nether", "chapter": 5, "metric": "adv:minecraft:story/enter_the_nether", "target": 1, "reward": 25000, "requires": [], "optional": true, "hint": "late_game", "icon": "minecraft:netherrack" },
+
+    { "id": "shop_netherite", "chapter": 6, "metric": "best_shop_tier", "target": 11, "reward": 250000, "requires": [], "optional": false, "hint": "shop_tier", "icon": "tcgshop:shop_core_netherite" },
+    { "id": "tcg_badges_15", "chapter": 6, "metric": "tcg_badges", "target": 15, "reward": 250000, "requires": [], "optional": false, "hint": "tcg_gyms", "icon": "tcgshop:tcg_badge_dragon" },
+    { "id": "late_game", "chapter": 6, "metric": "late_game", "target": 1, "reward": 250000, "requires": [], "optional": false, "hint": "late_game", "icon": "tcgshop:trillion_trophy_1t" },
+    { "id": "sinnoh_8", "chapter": 6, "metric": "rct_sinnoh", "target": 8, "reward": 250000, "requires": [], "optional": false, "hint": "gyms", "needs": "mod:rctmod", "icon": "cobbleversebadges:sinnoh_badge_box" },
+    { "id": "beat_don", "chapter": 6, "metric": "don_race", "target": 100000000000000, "reward": 500000, "requires": ["late_game"], "optional": true, "hint": "late_game", "icon": "tcgshop:trillion_trophy_100t" },
+    { "id": "hard_8", "chapter": 6, "metric": "rct_hard", "target": 8, "reward": 300000, "requires": [], "optional": true, "hint": "hard_gyms", "needs": "feature:hardmode", "icon": "cobbleversebadges:sinnoh_league_trophy" },
+    { "id": "unique_2500", "chapter": 6, "metric": "unique_cards", "target": 2500, "reward": 150000, "requires": [], "optional": true, "hint": "binder", "icon": "tcgshop:personal_binder" },
+    { "id": "sinnoh_league", "chapter": 6, "metric": "rct_champ_sinnoh", "target": 1, "reward": 300000, "requires": [], "optional": true, "hint": "gyms", "needs": "mod:rctmod", "icon": "cobbleversebadges:sinnoh_league_trophy" },
+    { "id": "visit_end", "chapter": 6, "metric": "adv:minecraft:story/enter_the_end", "target": 1, "reward": 50000, "requires": [], "optional": true, "hint": "late_game", "icon": "minecraft:end_stone" },
+    { "id": "ender_dragon", "chapter": 6, "metric": "dragon_kills", "target": 1, "reward": 250000, "requires": [], "optional": true, "hint": "late_game", "icon": "minecraft:dragon_head" },
+    { "id": "wither", "chapter": 6, "metric": "wither_kills", "target": 1, "reward": 250000, "requires": [], "optional": true, "hint": "late_game", "icon": "minecraft:nether_star" },
+    { "id": "title_match", "chapter": 6, "metric": "title_match", "target": 1, "reward": 1000000, "requires": ["tcg_badges_15"], "optional": true, "hint": "late_game", "needs": "feature:story", "icon": "tcgshop:ultimate_crown" }
+  ],
+  "end_goal": { "id": "legend", "requires_chapters": [1, 2, 3, 4, 5, 6], "reward": 1000000, "icon": "tcgshop:ultimate_crown" }
+}

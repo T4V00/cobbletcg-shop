@@ -22,9 +22,35 @@ public final class Draw {
     static {
         // 1.0: the card art option (original / official) changes which card pictures exist
         dev.masterball.api.client.art.CardArt.addListener(TEXTURE_EXISTS::clear);
+        // 2.1.0 (art): a pack wrapper / sealed product photo downloaded (or deleted) at the player's option
+        dev.masterball.api.client.images.OfficialArt.addChangeListener(TEXTURE_EXISTS::clear);
     }
 
     private Draw() {}
+
+    /** 1.5.0: the GuiGraphics whose drawManaged block is running (render thread), so nested calls do not end it early. */
+    private static GuiGraphics managedCtx;
+
+    /**
+     * 1.5.0: runs {@code body} inside {@code ctx.drawManaged}, so its fills share one draw call instead of one each (1.21.1
+     * flushes every unmanaged fill). Same pixels and order: drawManaged flushes before and after, and fills of one render
+     * type keep their order inside the batch. Nesting is safe: a call inside a block of the same ctx just runs the body
+     * (vanilla's drawManaged would switch the outer block off when the inner one ends). Only for fill-only bodies: a blit
+     * or other immediate draw inside would land under fills queued before it.
+     */
+    public static void managed(GuiGraphics ctx, Runnable body) {
+        if (managedCtx == ctx) {
+            body.run();
+            return;
+        }
+        GuiGraphics prev = managedCtx;
+        managedCtx = ctx;
+        try {
+            ctx.drawManaged(body);
+        } finally {
+            managedCtx = prev;
+        }
+    }
 
     public static boolean textureExists(ResourceLocation id) {
         return TEXTURE_EXISTS.computeIfAbsent(id, i -> Minecraft.getInstance().getResourceManager().getResource(i).isPresent());
@@ -49,7 +75,8 @@ public final class Draw {
 
     /** Draws a full texture stretched to the rectangle (any image size). */
     public static void texture(GuiGraphics ctx, ResourceLocation tex, float x, float y, float w, float h, float alpha) {
-        // DrawContext rectangles and fills are batched and drawn at the end; the texture is drawn immediately.
+        // 1.5.0: in 1.21.1 a fill outside drawManaged flushes itself (one draw call each), but fills inside a managed
+        // block (see managed()) or other buffered GUI geometry are still pending, while the blit below draws at once.
         // Without flushing them first, a panel drawn BEFORE the card ended up on top (phone quick sell without art).
         ctx.flush();
         textureNoFlush(ctx, tex, x, y, w, h, alpha);

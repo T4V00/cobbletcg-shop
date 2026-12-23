@@ -169,7 +169,11 @@ public class RegisterScreen extends Screen {
             Ui.button(ctx, x + 20 + bw, by, bw, 20, Component.translatable("tcgshop.register.cancel"), mx, my, true, GREY);
             buttons.add(new Btn(x + 20 + bw, by, bw, 20, () -> confirming = false));
         }
-        if (custom != null) custom.render(ctx, mx, my, delta);
+        if (custom != null) {
+            custom.render(ctx, mx, my, delta);
+            // 2.3.0: the custom amount box is a controller target too (typing still needs a keyboard; the % chips cover it)
+            dev.tcgshop.client.gamepad.Hotspots.add(ctx, custom.getX(), custom.getY(), custom.getWidth(), custom.getHeight());
+        }
     }
 
     private void chip(GuiGraphics ctx, int x, int y, int w, int h, Component label, boolean selected, int mx, int my, Runnable r) {

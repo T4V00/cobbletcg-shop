@@ -83,9 +83,19 @@ public final class PhoneUpgrades {
     }
 
     public static boolean appUnlocked(ServerPlayer p, String app) {
+        if ("furniture".equals(app)) return false; // 2.4.0: also with the tier system off
         if (!PhoneConfig.INSTANCE.enabled) return true;
         PhoneState.Entry e = entry(p);
-        return (e.legacy && PhoneConfig.INSTANCE.legacyKeepsApps) || e.tier >= PhoneTier.appTier(app);
+        return appUnlockedFor(e.tier, e.legacy && PhoneConfig.INSTANCE.legacyKeepsApps, app);
+    }
+
+    /**
+     * 2.1.1: pure form of appUnlocked (tiers enabled). 2.4.0: the Furniture app is retired (nobody has it, whatever the
+     * tier). The selftest "furniture_tier" calls it.
+     */
+    public static boolean appUnlockedFor(int tier, boolean legacyKeepsApps, String app) {
+        if ("furniture".equals(app)) return false;
+        return legacyKeepsApps || tier >= PhoneTier.appTier(app);
     }
 
     /**
@@ -172,6 +182,8 @@ public final class PhoneUpgrades {
         d.putBoolean("callUsed", callUsed(p.getServer(), e));
         d.putInt("furnTier", c.furnitureCallMinTier); // 1.1: daily Furniture Seller call
         d.putBoolean("furnUsed", used(p.getServer(), e.lastFurnCallTick));
+        d.putBoolean("basic", BasicPhone.basicMode(p)); // 2.1.1: Basic Phone without a TCG Phone: Market + upgrade only
+        d.putLong("basicCost", BasicPhone.upgradeCost()); // 2.1.1: price of the Basic -> TCG Phone upgrade
         if (source != null && locks != null) {
             d.putInt("src", source);
             d.putIntArray("locks", locks);
@@ -198,6 +210,12 @@ public final class PhoneUpgrades {
         return now >= last && now - last < CALL_COOLDOWN;
     }
 
+    /** 2.4.0: was the daily Collector / Wholesaler call (or, furniture = true, the Furniture Seller's) made less than a day ago? */
+    public static boolean callUsed(ServerPlayer p, boolean furniture) {
+        PhoneState.Entry e = entry(p);
+        return used(p.getServer(), furniture ? e.lastFurnCallTick : e.lastCallTick);
+    }
+
     // ------------------------------------------------------------------ catalogs (phone Market and Wholesaler)
 
     private static int tierForPackUsd(double usd) {
@@ -215,11 +233,15 @@ public final class PhoneUpgrades {
             return phone ? Math.max(PhoneConfig.INSTANCE.boxMinTier, t) : t;
         }
         if (CardInfo.isPack(st)) return tierForPackUsd(PriceService.sealedUsd(CardInfo.setId(CardInfo.id(st)), PriceService.Sealed.PACK));
-        if (st.is(TcgBlocks.ROULETTE_ITEM)) return PhoneTier.ROULETTE_TIER;
-        if (!phone) return 0;
-        if (st.is(TcgBlocks.MYSTERY_BOX)) return PhoneTier.PHONE_MYSTERY_TIER;
-        if (ShopServer.isPokedoll(st)) return PhoneTier.PHONE_PLUSH_TIER;
-        return 0;
+        if (ShopServer.isVault(st)) return PhoneTier.MAX_LEVEL; // 1.7.0: end-game sink, top tier only
+        if (ShopServer.isSealedProduct(st)) {
+            // 1.7.0: a sealed product needs its pack's tier; big ones (ETB size and up) also the phone's box tier
+            var kind = dev.tcgshop.shop.sealed.SealedProducts.kind(st);
+            int t = tierForPackUsd(PriceService.sealedUsd(dev.tcgshop.shop.sealed.SealedProducts.set(st), PriceService.Sealed.PACK));
+            return phone && kind != null && kind.packs >= 9 ? Math.max(PhoneConfig.INSTANCE.boxMinTier, t) : t;
+        }
+        // 2.4.0: roulette, plushies and furniture left this catalog (Furniture Seller only: FurnitureShop.isFurnitureGood)
+        return phone && st.is(TcgBlocks.MYSTERY_BOX) ? PhoneTier.PHONE_MYSTERY_TIER : 0;
     }
 
     /**
@@ -246,7 +268,7 @@ public final class PhoneUpgrades {
             for (ResourceLocation id : BuiltInRegistries.ITEM.keySet())
                 if (CardInfo.NS.equals(id.getNamespace()) && id.getPath().contains("/sealed_")) {
                     String s = CardInfo.setId(id);
-                    if (s != null && !have.contains(s) && !all.contains(s)) all.add(s);
+                    if (s != null && BoosterBox.sold(s) && !have.contains(s) && !all.contains(s)) all.add(s); // 1.6.0: real boxes only
                 }
             Collections.sort(all);
             Collections.shuffle(all, new java.util.Random(source * 7919L + 104729L));
@@ -268,7 +290,7 @@ public final class PhoneUpgrades {
         for (ItemStack st : goods) {
             if (st.is(TcgBlocks.BOOSTER_BOX_ITEM)) {
                 String set = st.getOrDefault(TcgBlocks.BOX_SET, "");
-                if (BoosterBox.isDeadSet(set) || !boxed.add(set)) {
+                if (!BoosterBox.sold(set) || !boxed.add(set)) { // 1.6.0: real boxes only
                     changed = true;
                     continue;
                 }
@@ -278,7 +300,7 @@ public final class PhoneUpgrades {
         for (ItemStack st : goods) {
             if (!CardInfo.isPack(st)) continue;
             String set = CardInfo.setId(CardInfo.id(st));
-            if (set == null || BoosterBox.isDeadSet(set) || !boxed.add(set)) continue;
+            if (set == null || !BoosterBox.sold(set) || !boxed.add(set)) continue;
             out.add(BoosterBox.of(set));
             changed = true;
         }
@@ -288,6 +310,7 @@ public final class PhoneUpgrades {
     /** Second step of storeView: removes sets locked by shop level (except at the top tier). */
     public static List<ItemStack> applyPackLock(ServerPlayer p, List<ItemStack> goods) {
         if (perkLevel(p) >= PhoneTier.PACKLOCK_BYPASS_TIER) return goods;
+        // 1.7.0: PackLock.locked(ItemStack) also hides the sealed products of a locked set
         return PackLock.visibleTo(p, goods);
     }
 
@@ -316,6 +339,7 @@ public final class PhoneUpgrades {
             case "call" -> call(p, d.getString("kind"));
             case "call_furniture" -> callFurniture(p); // 1.1
             case "sync" -> sync(p, null, null);
+            case "basic_upgrade" -> BasicPhone.upgrade(p); // 2.1.1: Basic Phone -> TCG Phone (in-phone upgrade)
             default -> PhoneApps.handle(p, d); // 1.0: Messages, Loans and Stats apps
         }
     }
@@ -325,12 +349,26 @@ public final class PhoneUpgrades {
         return p.getInventory().contains(st -> st.is(TcgItems.TCG_PHONE));
     }
 
+    /** 2.2.1: an upgrade the server refused, told to the player (action bar) and the log. */
+    private static void refuse(ServerPlayer p, int target, String why) {
+        TcgShop.LOGGER.info("[phone] upgrade to tier {} refused for {}: {}", target, p.getGameProfile().getName(), why);
+        p.displayClientMessage(Component.translatable("tcgshop.phoneup.refused." + why).withStyle(ChatFormatting.RED), true);
+    }
+
     static void buy(ServerPlayer p, int target) {
+        TcgShop.LOGGER.info("[phone] {} buys phone tier {}", p.getGameProfile().getName(), target);
         PhoneConfig c = PhoneConfig.INSTANCE;
-        if (!c.enabled || !hasPhone(p)) return;
-        if (Loans.blocksPhonePurchase(p)) return; // 1.0: no phone purchases while a loan is active
+        // 2.2.1: every refusal is now explained and logged (they used to return silently: the button just did nothing)
+        if (!c.enabled) { refuse(p, target, "disabled"); sync(p, null, null); return; }
+        if (!hasPhone(p)) { refuse(p, target, "no_phone"); return; }
+        if (Loans.blocksPhonePurchase(p)) return; // 1.0: no phone purchases while a loan is active (shows its own notice)
         PhoneState.Entry e = entry(p);
-        if (target != e.tier + 1 || target > PhoneTier.MAX_LEVEL) { sync(p, null, null); return; }
+        if (target != e.tier + 1 || target > PhoneTier.MAX_LEVEL) {
+            TcgShop.LOGGER.info("[phone] {} asked for tier {} but is on tier {}: resyncing", p.getGameProfile().getName(), target, e.tier);
+            refuse(p, target, "stale");
+            sync(p, null, null);
+            return;
+        }
         if (!CobbleDollarsBridge.isAvailable()) {
             p.displayClientMessage(Component.translatable("tcgshop.sell.no_bank").withStyle(ChatFormatting.RED), true);
             PhoneStore.sendResult(p, PhoneStore.NO_BANK, -1, ItemStack.EMPTY, 0, 0, target);
@@ -355,7 +393,7 @@ public final class PhoneUpgrades {
         ShopServer.openStore(p, -1, ShopServer.phoneCatalog(), ShopServer.PHONE_FACTOR, true);
     }
 
-    static void call(ServerPlayer p, String kind) {
+    public static void call(ServerPlayer p, String kind) { // 2.4.0: public (Calls app contacts)
         PhoneConfig c = PhoneConfig.INSTANCE;
         if (!c.callsEnabled || !hasPhone(p)) return;
         if (level(p) < PhoneTier.CALL_TIER) return;
@@ -378,12 +416,12 @@ public final class PhoneUpgrades {
     }
 
     /**
-     * 1.1: calls the Furniture Seller (Plus tier and up by default, once per Minecraft day, its own cooldown): it comes to
+     * 1.1: calls the Furniture Seller (2.4.0: any tier by default, Basic Phone included; once per Minecraft day, its own cooldown): it comes to
      * your nearest shop if you are within 96 blocks of it, otherwise next to you. The call is only used up if it comes.
      */
-    static void callFurniture(ServerPlayer p) {
+    public static void callFurniture(ServerPlayer p) { // 2.4.0: public (Calls app contacts)
         PhoneConfig c = PhoneConfig.INSTANCE;
-        if (!hasPhone(p)) return;
+        if (!BasicPhone.canUseMarket(p)) return; // 2.4.0: a Basic Phone can call too
         if (c.enabled && level(p) < c.furnitureCallMinTier || c.furnitureCallMinTier > PhoneTier.MAX_LEVEL) {
             p.displayClientMessage(Component.translatable("tcgshop.phoneup.furn_call.locked", tierName(Math.min(PhoneTier.MAX_LEVEL, c.furnitureCallMinTier)))
                     .withStyle(ChatFormatting.RED), true);

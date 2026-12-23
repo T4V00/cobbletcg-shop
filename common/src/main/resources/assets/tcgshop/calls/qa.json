@@ -1,0 +1,302 @@
+{
+ "version": 1,
+ "menu": [
+  "next",
+  "status",
+  "gyms",
+  "shop",
+  "duels",
+  "cards",
+  "hard",
+  "bye"
+ ],
+ "questions": {
+  "next": {
+   "label": "tcgshop.call.q.next",
+   "answers": [
+    {
+     "if": "end",
+     "lines": [
+      "tcgshop.call.a.next.end.1",
+      "tcgshop.call.a.next.end.2"
+     ],
+     "args": [],
+     "mood": "smile"
+    },
+    {
+     "if": "next=",
+     "lines": [
+      "tcgshop.call.a.next.none"
+     ],
+     "args": [],
+     "mood": "thinking"
+    },
+    {
+     "if": "",
+     "lines": [
+      "tcgshop.call.a.next.1",
+      "tcgshop.call.a.next.2",
+      "tcgshop.call.a.next.3"
+     ],
+     "args": [
+      "next_title",
+      "next_desc",
+      "ch_name"
+     ],
+     "mood": "neutral"
+    }
+   ],
+   "followup": "next_more"
+  },
+  "next_more": {
+   "label": "tcgshop.call.q.next_more",
+   "answers": [
+    {
+     "if": "",
+     "lines": [
+      "tcgshop.call.a.next_more.1",
+      "tcgshop.call.a.next_more.2"
+     ],
+     "args": [],
+     "mood": "smile"
+    }
+   ]
+  },
+  "status": {
+   "label": "tcgshop.call.q.status",
+   "answers": [
+    {
+     "if": "end",
+     "lines": [
+      "tcgshop.call.a.status.end"
+     ],
+     "args": [],
+     "mood": "smile"
+    },
+    {
+     "if": "",
+     "lines": [
+      "tcgshop.call.a.status.1",
+      "tcgshop.call.a.status.days"
+     ],
+     "args": [
+      "done",
+      "total",
+      "pct",
+      "days"
+     ],
+     "mood": "thinking"
+    }
+   ]
+  },
+  "gyms": {
+   "label": "tcgshop.call.q.gyms",
+   "answers": [
+    {
+     "if": "!rct",
+     "lines": [
+      "tcgshop.call.a.gyms.norct.1",
+      "tcgshop.call.a.gyms.norct.2"
+     ],
+     "args": [],
+     "mood": "neutral"
+    },
+    {
+     "if": "rbadges>=8",
+     "lines": [
+      "tcgshop.call.a.gyms.done"
+     ],
+     "args": [
+      "region"
+     ],
+     "mood": "smile"
+    },
+    {
+     "if": "badges=0",
+     "lines": [
+      "tcgshop.call.a.gyms.first.1",
+      "tcgshop.call.a.gyms.first.2"
+     ],
+     "args": [],
+     "mood": "neutral"
+    },
+    {
+     "if": "",
+     "lines": [
+      "tcgshop.call.a.gyms.1",
+      "tcgshop.call.a.gyms.2",
+      "tcgshop.call.a.gyms.3"
+     ],
+     "args": [
+      "rbadges",
+      "region"
+     ],
+     "mood": "neutral"
+    }
+   ],
+   "followup": "gyms_cap"
+  },
+  "gyms_cap": {
+   "label": "tcgshop.call.q.gyms_cap",
+   "answers": [
+    {
+     "if": "",
+     "lines": [
+      "tcgshop.call.a.gyms_cap.1",
+      "tcgshop.call.a.gyms_cap.2"
+     ],
+     "args": [],
+     "mood": "neutral"
+    }
+   ]
+  },
+  "shop": {
+   "label": "tcgshop.call.q.shop",
+   "answers": [
+    {
+     "if": "shopRank<0",
+     "lines": [
+      "tcgshop.call.a.shop.none.1",
+      "tcgshop.call.a.shop.none.2"
+     ],
+     "args": [],
+     "mood": "neutral"
+    },
+    {
+     "if": "",
+     "lines": [
+      "tcgshop.call.a.shop.1",
+      "tcgshop.call.a.shop.2",
+      "tcgshop.call.a.shop.3"
+     ],
+     "args": [
+      "shop"
+     ],
+     "mood": "neutral"
+    }
+   ],
+   "followup": "shop_clean"
+  },
+  "shop_clean": {
+   "label": "tcgshop.call.q.shop_clean",
+   "answers": [
+    {
+     "if": "",
+     "lines": [
+      "tcgshop.call.a.shop_clean.1",
+      "tcgshop.call.a.shop_clean.2"
+     ],
+     "args": [],
+     "mood": "neutral"
+    }
+   ]
+  },
+  "duels": {
+   "label": "tcgshop.call.q.duels",
+   "answers": [
+    {
+     "if": "",
+     "lines": [
+      "tcgshop.call.a.duels.1",
+      "tcgshop.call.a.duels.2",
+      "tcgshop.call.a.duels.3"
+     ],
+     "args": [],
+     "mood": "neutral"
+    }
+   ],
+   "followup": "duels_pocket"
+  },
+  "duels_pocket": {
+   "label": "tcgshop.call.q.duels_pocket",
+   "answers": [
+    {
+     "if": "",
+     "lines": [
+      "tcgshop.call.a.duels_pocket.1",
+      "tcgshop.call.a.duels_pocket.2",
+      "tcgshop.call.a.duels_pocket.3"
+     ],
+     "args": [],
+     "mood": "neutral"
+    }
+   ]
+  },
+  "cards": {
+   "label": "tcgshop.call.q.cards",
+   "answers": [
+    {
+     "if": "",
+     "lines": [
+      "tcgshop.call.a.cards.1",
+      "tcgshop.call.a.cards.2",
+      "tcgshop.call.a.cards.3"
+     ],
+     "args": [],
+     "mood": "neutral"
+    }
+   ],
+   "followup": "cards_grade"
+  },
+  "cards_grade": {
+   "label": "tcgshop.call.q.cards_grade",
+   "answers": [
+    {
+     "if": "",
+     "lines": [
+      "tcgshop.call.a.cards_grade.1",
+      "tcgshop.call.a.cards_grade.2",
+      "tcgshop.call.a.cards_grade.3"
+     ],
+     "args": [],
+     "mood": "neutral"
+    }
+   ]
+  },
+  "hard": {
+   "label": "tcgshop.call.q.hard",
+   "answers": [
+    {
+     "if": "",
+     "lines": [
+      "tcgshop.call.a.hard.1",
+      "tcgshop.call.a.hard.2",
+      "tcgshop.call.a.hard.3"
+     ],
+     "args": [
+      "hardWins"
+     ],
+     "mood": "thinking"
+    }
+   ],
+   "show": "hard",
+   "followup": "hard_reward"
+  },
+  "hard_reward": {
+   "label": "tcgshop.call.q.hard_reward",
+   "answers": [
+    {
+     "if": "",
+     "lines": [
+      "tcgshop.call.a.hard_reward.1",
+      "tcgshop.call.a.hard_reward.2"
+     ],
+     "args": [],
+     "mood": "smile"
+    }
+   ]
+  },
+  "bye": {
+   "label": "tcgshop.call.q.bye",
+   "answers": [
+    {
+     "if": "",
+     "lines": [],
+     "args": [],
+     "mood": "neutral"
+    }
+   ],
+   "bye": true
+  }
+ }
+}

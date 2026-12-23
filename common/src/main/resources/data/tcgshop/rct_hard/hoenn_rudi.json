@@ -1,0 +1,225 @@
+{
+  "name": {
+    "literal": "Rudi"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 2
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 2
+    }
+  ],
+  "team": [
+    {
+      "species": "heracross",
+      "gender": "MALE",
+      "level": 30,
+      "nature": "jolly",
+      "ability": "guts",
+      "moveset": [
+        "pinmissile",
+        "rockblast",
+        "closecombat",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:heracronite"
+      ]
+    },
+    {
+      "species": "hitmontop",
+      "gender": "MALE",
+      "level": 30,
+      "nature": "careful",
+      "ability": "intimidate",
+      "moveset": [
+        "fakeout",
+        "wideguard",
+        "closecombat",
+        "helpinghand"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 4,
+        "def": 0,
+        "spa": 0,
+        "spd": 252,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "rocky_helmet"
+      ]
+    },
+    {
+      "species": "hariyama",
+      "gender": "MALE",
+      "level": 30,
+      "nature": "adamant",
+      "ability": "thickfat",
+      "moveset": [
+        "closecombat",
+        "knockoff",
+        "bulletpunch",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "gurdurr",
+      "gender": "FEMALE",
+      "level": 30,
+      "nature": "adamant",
+      "ability": "guts",
+      "moveset": [
+        "machpunch",
+        "drainpunch",
+        "knockoff",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "eviolite"
+      ]
+    },
+    {
+      "species": "machoke",
+      "gender": "MALE",
+      "level": 30,
+      "nature": "adamant",
+      "ability": "noguard",
+      "moveset": [
+        "dynamicpunch",
+        "rockslide",
+        "bulletpunch",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "muscle_band"
+      ]
+    },
+    {
+      "species": "croagunk",
+      "gender": "FEMALE",
+      "level": 30,
+      "nature": "jolly",
+      "ability": "dryskin",
+      "moveset": [
+        "fakeout",
+        "poisonjab",
+        "drainpunch",
+        "suckerpunch"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

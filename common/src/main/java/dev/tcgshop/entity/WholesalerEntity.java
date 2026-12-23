@@ -78,13 +78,33 @@ public class WholesalerEntity extends PathfinderMob implements TcgNpc {
     private void rollStock() {
         if (!boxSets.isEmpty()) return;
         List<String> sets = new ArrayList<>(CardPools.sealedSets()); // 1.4.0 (O, B3): cached registry scan, same order (seeded shuffle below)
+        sets.removeIf(s -> !dev.tcgshop.shop.BoosterBox.sold(s)); // 1.6.0: only sets that had real booster boxes
         Collections.shuffle(sets, new java.util.Random(getUUID().getLeastSignificantBits()));
         boxSets.addAll(sets.subList(0, Math.min(8, sets.size())));
     }
 
+    /** 1.7.0: sets whose sealed products (ETB, tins, blisters...) this Wholesaler sells; rolled once, saved. */
+    private final List<String> productSets = new ArrayList<>();
+    private boolean productsRolled;
+
+    /** 1.7.0: up to 6 random sets that have at least one sold sealed product (a set may have products but no box). */
+    private void rollProducts() {
+        if (productsRolled) return;
+        productsRolled = true;
+        List<String> sets = new ArrayList<>(new java.util.LinkedHashSet<>(CardPools.sealedSets()));
+        sets.removeIf(s -> {
+            for (dev.tcgshop.shop.sealed.SealedKind k : dev.tcgshop.shop.sealed.SealedProducts.kindsFor(s))
+                if (dev.tcgshop.shop.sealed.SealedProducts.sold(k, s)) return false;
+            return true;
+        });
+        Collections.shuffle(sets, new java.util.Random(getUUID().getMostSignificantBits() ^ 0x5EA1EDL));
+        productSets.addAll(sets.subList(0, Math.min(6, sets.size())));
+    }
+
     public List<ItemStack> goods() {
         rollStock();
-        return ShopServer.wholesaleGoods(boxSets, net.minecraft.util.RandomSource.create(getUUID().getMostSignificantBits()));
+        rollProducts();
+        return ShopServer.wholesaleGoods(boxSets, productSets, net.minecraft.util.RandomSource.create(getUUID().getMostSignificantBits()));
     }
 
     @Override
@@ -104,6 +124,8 @@ public class WholesalerEntity extends PathfinderMob implements TcgNpc {
     public void tick() {
         super.tick();
         if (level().isClientSide) return;
+        if (ClosingBell.tick(this)) return; // 2.1.1: rung out with the Closing Bell: walking away
+        if (NpcAttention.talking(this)) return; // 2.4.0: someone has its window open: the stay does not run out
         if (!hasCustomName()) {
             setCustomName(net.minecraft.network.chat.Component.literal(NpcIdentity.randomName(random)));
             setCustomNameVisible(true);
@@ -160,6 +182,11 @@ public class WholesalerEntity extends PathfinderMob implements TcgNpc {
         ListTag l = new ListTag();
         for (String s : boxSets) l.add(StringTag.valueOf(s));
         nbt.put("BoxSets", l);
+        if (productsRolled) { // 1.7.0
+            ListTag pl = new ListTag();
+            for (String s : productSets) pl.add(StringTag.valueOf(s));
+            nbt.put("ProductSets", pl);
+        }
         nbt.putInt("Life", lifeTicks);
         nbt.putString("NpcTitle", npcTitle());
         nbt.putInt("NpcSkin", npcSkin());
@@ -171,6 +198,10 @@ public class WholesalerEntity extends PathfinderMob implements TcgNpc {
         boxSets.clear();
         ListTag l = nbt.getList("BoxSets", 8);
         for (int i = 0; i < l.size(); i++) boxSets.add(l.getString(i));
+        productSets.clear(); // 1.7.0: a pre-1.7.0 Wholesaler rolls its products on the next visit
+        productsRolled = nbt.contains("ProductSets");
+        ListTag pl = nbt.getList("ProductSets", 8);
+        for (int i = 0; i < pl.size(); i++) productSets.add(pl.getString(i));
         if (nbt.contains("Life")) lifeTicks = nbt.getInt("Life");
         entityData.set(TITLE, nbt.getString("NpcTitle"));
         entityData.set(SKIN, nbt.contains("NpcSkin") ? nbt.getInt("NpcSkin") : 1);

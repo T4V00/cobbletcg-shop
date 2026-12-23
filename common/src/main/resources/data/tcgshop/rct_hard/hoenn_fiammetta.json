@@ -1,0 +1,225 @@
+{
+  "name": {
+    "literal": "Fiammetta"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 4
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 4
+    }
+  ],
+  "team": [
+    {
+      "species": "torkoal",
+      "gender": "MALE",
+      "level": 42,
+      "nature": "quiet",
+      "ability": "drought",
+      "moveset": [
+        "eruption",
+        "bodypress",
+        "willowisp",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 252,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "heat_rock"
+      ]
+    },
+    {
+      "species": "camerupt",
+      "gender": "FEMALE",
+      "level": 42,
+      "nature": "quiet",
+      "ability": "solidrock",
+      "moveset": [
+        "eruption",
+        "earthpower",
+        "heatwave",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 0,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 252,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:cameruptite"
+      ]
+    },
+    {
+      "species": "houndoom",
+      "gender": "MALE",
+      "level": 42,
+      "nature": "timid",
+      "ability": "flashfire",
+      "moveset": [
+        "darkpulse",
+        "heatwave",
+        "nastyplot",
+        "snarl"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    },
+    {
+      "species": "talonflame",
+      "gender": "FEMALE",
+      "level": 42,
+      "nature": "jolly",
+      "ability": "galewings",
+      "moveset": [
+        "bravebird",
+        "flareblitz",
+        "tailwind",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "sharp_beak"
+      ]
+    },
+    {
+      "species": "salazzle",
+      "gender": "FEMALE",
+      "level": 42,
+      "nature": "timid",
+      "ability": "corrosion",
+      "moveset": [
+        "fakeout",
+        "fireblast",
+        "sludgebomb",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "black_sludge"
+      ]
+    },
+    {
+      "species": "scovillain",
+      "gender": "FEMALE",
+      "level": 42,
+      "nature": "modest",
+      "ability": "chlorophyll",
+      "moveset": [
+        "energyball",
+        "flamethrower",
+        "leechseed",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "life_orb"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

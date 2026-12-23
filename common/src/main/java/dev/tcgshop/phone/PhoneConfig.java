@@ -29,7 +29,7 @@ public class PhoneConfig {
     public double[] packUsdLimits = PhoneTier.DEFAULT_PACK_USD.clone();
     /** Daily call of the top tier (Collector or Wholesaler). */
     public boolean callsEnabled = true;
-    /** 1.1: phone tier from which the Furniture Seller can be called once per day (1 = Plus); above 6 = never. Absent in older files: 1. */
+    /** 1.1: phone tier from which the Furniture Seller can be called once per day (2.4.0: 0 = Basic, was 1); above 6 = never. */
     public int furnitureCallMinTier = PhoneTier.FURN_CALL_TIER;
     /** Starting tier for players who already had a shop / had already played before 0.9. */
     public int legacyShopOwnerTier = 2, legacyPlayerTier = 1;
@@ -77,8 +77,8 @@ public class PhoneConfig {
     /** Format version of this file (absent in older files = 0). Bumped to CURRENT_VERSION by the one-time migrations in load(). */
     public int configVersion = 0;
 
-    /** 1.0: base phone price 25,000 -> 5,000. */
-    private static final int CURRENT_VERSION = 2;
+    /** 2 = 1.0: base phone price 25,000 -> 5,000. 3 = 2.4.0: the Furniture Seller call from the Basic tier (old default 1 -> 0). */
+    private static final int CURRENT_VERSION = 3;
     private static final long OLD_PHONE_PRICE = 25_000L, PHONE_PRICE = 5_000L;
 
     private void fillHelp() {
@@ -87,7 +87,7 @@ public class PhoneConfig {
         _help.put("tierCosts", "CobbleDollars cost of each tier: Basic, Plus, Pro, Ultra, Max, Elite, MasterBall Edition.");
         _help.put("packUsdLimits", "Max pack price (market USD) of the sets you can buy at tiers 0..5 (boxes included). Tier 6 has no limit.");
         _help.put("callsEnabled", "Daily call of the MasterBall Edition tier (Collector or Wholesaler).");
-        _help.put("furnitureCallMinTier", "Phone tier from which the Furniture Seller can be called once per Minecraft day (1 = Plus). 7 or more = never.");
+        _help.put("furnitureCallMinTier", "Phone tier from which the Furniture Seller can be called once per Minecraft day (0 = Basic). 7 or more = never.");
         _help.put("legacyShopOwnerTier/legacyPlayerTier", "Starting tier for players who already had a shop / had already played before 0.9.");
         _help.put("legacyKeepsApps", "Players from before 0.9 keep all the apps they already had.");
         _help.put("boxMinTier", "Minimum phone tier to buy x36 booster boxes in the phone Market. 0 = each box follows the tier limit of its pack.");
@@ -151,7 +151,13 @@ public class PhoneConfig {
     private void migrate() {
         if (configVersion >= CURRENT_VERSION) return;
         if (configVersion < 2) migratePhonePrice();
+        furnitureCallMinTier = migratedCallTier(configVersion, furnitureCallMinTier); // 2.4.0
         configVersion = CURRENT_VERSION;
+    }
+
+    /** 2.4.0: a file from before version 3 still holding the old default (1) gets the new one; a customized value is kept. Pure (selftest). */
+    static int migratedCallTier(int fileVersion, int value) {
+        return fileVersion < 3 && value == 1 ? PhoneTier.FURN_CALL_TIER : value;
     }
 
     /**

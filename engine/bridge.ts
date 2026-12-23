@@ -49,6 +49,15 @@ import { StateUtils } from '../../vendor/twinleafgg/ptcg-server/src/game/store/s
 import { SimpleTacticsAi } from '../../vendor/twinleafgg/ptcg-server/src/simple-bot/simple-tactics-ai';
 import { allSimpleTactics, allPromptResolvers, defaultStateScores, defaultArbiterOptions } from '../../vendor/twinleafgg/ptcg-server/src/simple-bot/simple-bot-definitions';
 import * as sets from '../../vendor/twinleafgg/ptcg-server/src/sets';
+import { ProAi } from './pro_ai'; // 1.8.0: Hard / Champion / Challenger bot
+// 1.8.0: formats and NPC deck pools (FORMATS region)
+import { FORMAT_KEYS, formatProblem, loadFormats, loadDeckPool, pickDeck, poolDeck, deckPoolJson, cardLegalIn, formatsJson } from './formats';
+import * as pocketSets from './pocket/sets'; // 2.1.0: Pocket A1/A1a/P-A
+// 2.1.0: Pocket format (ENGINE region)
+import { AttachZoneEnergyAction } from '../../vendor/twinleafgg/ptcg-server/src/game/store/actions/game-actions';
+import { PocketPointCard } from '../../vendor/twinleafgg/ptcg-server/src/game/store/reducers/setup-reducer';
+import { isPocketCard, isPocketStub, pocketDeckProblem, suggestZoneFor, cleanZone, POCKET_HOUSE } from './formats';
+import { POCKET_DECK_SIZE, POCKET_MAX_COPIES, POCKET_POINTS, POCKET_HAND_MAX, POCKET_BENCH, POCKET_TURN_LIMIT, POCKET_POINT_NAME, zoneType, zoneKey } from './pocket/rules';
 
 // ------------------------------------------------------------------ cards
 
@@ -57,7 +66,7 @@ let initialized = false;
 function init(): number {
   if (initialized) return CardManager.getInstance().getAllCards().length;
   const cm = CardManager.getInstance();
-  for (const value of Object.values(sets as any)) {
+  for (const value of [...Object.values(sets as any), ...Object.values(pocketSets as any)]) {
     if (!Array.isArray(value) || value.length === 0 || !(value[0] instanceof Card)) continue;
     try {
       cm.defineSet(value as Card[]);
@@ -68,6 +77,8 @@ function init(): number {
       }
     }
   }
+  // 2.1.0: the Pocket point marker (view defs resolve it; never listed, never in a deck)
+  try { if (!cm.isCardDefined(POCKET_POINT_NAME)) cm.defineSet([new PocketPointCard()]); } catch (ignored) { /* duplicate */ }
   initialized = true;
   return cm.getAllCards().length;
 }
@@ -86,13 +97,15 @@ function brief(c: Card): any {
     o.et = c.energyType;
     o.prov = (c as any).provides || [];
   }
+  if (isPocketCard(c)) o.pk = 1; // 2.1.0: Pocket card
+  if (isPocketStub(c)) o.stub = 1; // 2.1.0: unfinished Pocket card (illegal in decks)
   return o;
 }
 
 /** Compact list of every card (to match them with cobbletcg and build decks). */
 function cardsJson(): string {
   init();
-  return JSON.stringify(CardManager.getInstance().getAllCards().map(brief));
+  return JSON.stringify(CardManager.getInstance().getAllCards().filter(c => c.fullName !== POCKET_POINT_NAME).map(brief)); // 2.1.0: no point marker
 }
 
 function detail(c: Card): any {
@@ -123,11 +136,13 @@ function detailsJson(namesJson: string): string {
 class Match implements StoreHandler {
   store: Store;
   arbiter = new Arbiter();
-  bots: { [id: number]: SimpleTacticsAi } = {};
+  bots: { [id: number]: SimpleTacticsAi | ProAi } = {};
   busy = false;
   /** Pending animations for the clients (attacks, abilities, phase changes), with a sequence number. */
   anims: any[] = [];
   seq = 0;
+  /** 2.1.0: Pocket rules match (point slots, Energy Zone). */
+  pocket = false;
 
   constructor() {
     this.store = new Store(this);
@@ -155,6 +170,11 @@ class Match implements StoreHandler {
           action = new ResolvePromptAction(p.id, null);
           break;
         }
+        // 2.1.0: Pocket points are never chosen by the player: take the first filled slots
+        if (this.pocket && p instanceof ChoosePrizePrompt) {
+          action = pocketPrizeAction(state, p);
+          if (action) break;
+        }
         action = this.arbiter.resolvePrompt(state, p);
         if (action) break;
       }
@@ -163,6 +183,8 @@ class Match implements StoreHandler {
         this.store.dispatch(action);
       } catch (e) {
         return;
+      } finally {
+        if (this.pocket) scrubPoints(this.store.state);
       }
     }
   }
@@ -170,11 +192,31 @@ class Match implements StoreHandler {
   dispatch(action: Action): string {
     try {
       this.store.dispatch(action);
+      if (this.pocket) scrubPoints(this.store.state); // 2.1.0
       this.pump();
       return '';
     } catch (e: any) {
       this.pump();
       return e && e.message ? String(e.message) : 'ERROR';
+    }
+  }
+}
+
+/** 2.1.0: Pocket: resolves a ChoosePrizePrompt (card effects) with the first filled point slots. */
+function pocketPrizeAction(state: State, p: ChoosePrizePrompt): ResolvePromptAction | undefined {
+  const owner = state.players.find(pl => pl.id === p.playerId);
+  if (!owner) return undefined;
+  const side = p.options.useOpponentPrizes ? state.players.find(pl => pl !== owner) : owner;
+  if (!side) return undefined;
+  const lists = side.prizes.filter(pr => pr.cards.length > 0).slice(0, Math.max(1, p.options.count || 1));
+  return new ResolvePromptAction(p.id, lists);
+}
+
+/** 2.1.0: Pocket point markers never leave the point slots: drop any that a card effect moved elsewhere. */
+function scrubPoints(state: State): void {
+  for (const pl of state.players) {
+    for (const list of [pl.hand, pl.deck, pl.discard, pl.lostzone]) {
+      if (list.cards.some(c => c instanceof PocketPointCard)) list.cards = list.cards.filter(c => !(c instanceof PocketPointCard));
     }
   }
 }
@@ -187,15 +229,53 @@ const botOptions: any = {
   arbiter: defaultArbiterOptions
 };
 
-function create(id: string, p1Json: string, p2Json: string): string {
+/**
+ * 1.8.0: the bot for a player JSON. bot: true (old callers) or {level: 0..4, script?, seed?, ms?, sims?}.
+ * Levels 0-1 (and true) = twinleaf's SimpleTacticsAi exactly as before; 2 Hard, 3 Champion, 4 Challenger = ProAi.
+ */
+function makeBot(p: any): SimpleTacticsAi | ProAi {
+  const b = p.bot;
+  const level = b && typeof b === 'object' && typeof b.level === 'number' ? b.level : 1;
+  if (level < 2) return new SimpleTacticsAi({ id: p.id, name: p.name } as any, botOptions, p.deck);
+  return new ProAi({ id: p.id, name: p.name }, botOptions, p.deck,
+    { level, script: b.script || undefined, seed: typeof b.seed === 'number' ? b.seed : undefined, ms: b.ms, sims: b.sims });
+}
+
+/**
+ * Creates a match. 2.1.0: optsJson {format?: "pocket", seed?, turnLimit?} (absent = paper exactly as before); in Pocket
+ * each player JSON may carry zone: [ZONE_KEYS] (missing / empty = suggestZone(deck)).
+ */
+function create(id: string, p1Json: string, p2Json: string, optsJson?: string): string {
   init();
   const m = new Match();
   matches[id] = m;
+  const opts: any = optsJson ? JSON.parse(optsJson) : {};
+  if (opts && opts.format === 'pocket') {
+    // 2.1.0: Pocket rules (vendor Format.POCKET gates) and the turn limit
+    m.pocket = true;
+    m.store.state.gameSettings.format = Format.POCKET;
+    const limit = opts.turnLimit === undefined || opts.turnLimit === null ? POCKET_TURN_LIMIT : Number(opts.turnLimit);
+    m.store.state.rules.turnLimit = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : 0;
+  }
+  const seed = opts && typeof opts.seed === 'number' && Number.isFinite(opts.seed) ? opts.seed : Math.floor(Math.random() * 2147483647);
+  let seat = 0;
   for (const pj of [p1Json, p2Json]) {
     const p = JSON.parse(pj);
-    if (p.bot) m.bots[p.id] = new SimpleTacticsAi({ id: p.id, name: p.name } as any, botOptions, p.deck);
+    if (p.bot) m.bots[p.id] = makeBot(p);
     const err = m.dispatch(new AddPlayerAction(p.id, p.name, p.deck));
     if (err) return err;
+    if (m.pocket) {
+      // 2.1.0: the setup prompts wait for the players, so the zone is in place before the first turn
+      const pl = m.store.state.players.find(x => x.id === p.id);
+      if (pl) {
+        const keys = cleanZone(p.zone).length ? cleanZone(p.zone) : suggestZoneFor(p.deck || []);
+        pl.zoneTypes = keys.map(k => zoneType(k)!).filter(t => t !== undefined);
+        pl.zoneSeed = (Math.imul((seed >>> 0) ^ 0x9E3779B9, 0x85EBCA6B) + Math.imul(seat + 1, 0x27D4EB2F)) >>> 0 || 1;
+        pl.zoneNext = CardType.NONE;
+        pl.zoneEnergy = CardType.NONE;
+      }
+    }
+    seat++;
   }
   return '';
 }
@@ -221,6 +301,7 @@ function act(id: string, clientId: number, json: string): string {
     case 'stadium': return m.dispatch(new UseStadiumAction(clientId));
     case 'pass': return m.dispatch(new PassTurnAction(clientId));
     case 'concede': return m.dispatch(new ConcedeAction(clientId));
+    case 'attachZoneEnergy': return m.dispatch(new AttachZoneEnergyAction(clientId, target(a.target))); // 2.1.0: Pocket
   }
   return 'UNKNOWN_ACTION';
 }
@@ -265,6 +346,7 @@ function suggest(id: string, clientId: number): string {
   if (a instanceof UseAbilityAction) return JSON.stringify({ t: 'ability', name: a.name, target: a.target });
   if (a instanceof UseStadiumAction) return JSON.stringify({ t: 'stadium' });
   if (a instanceof PassTurnAction) return JSON.stringify({ t: 'pass' });
+  if (a instanceof AttachZoneEnergyAction) return JSON.stringify({ t: 'attachZoneEnergy', target: a.target }); // 2.1.0
   return '';
 }
 
@@ -479,6 +561,11 @@ function playerView(m: Match, pl: Player, me: boolean, defs: Set<string>): any {
     bench: pl.bench.map(b => pokemonView(m, pl, b, defs)),
     supporter: pl.supporter.cards.map(c => { defs.add(c.fullName); return c.fullName; })
   };
+  if (m.pocket) {
+    // 2.1.0: Pocket points (prizes = point slots left) and the Energy Zone (public for both players)
+    o.points = pl.prizes.filter(p => p.cards.length === 0).length;
+    o.zone = { types: (pl.zoneTypes || []).map(t => zoneKey(t)).filter(k => k), cur: zoneKey(pl.zoneEnergy), next: zoneKey(pl.zoneNext) };
+  }
   if (me) {
     o.handCards = pl.hand.cards.map(c => { defs.add(c.fullName); return c.fullName; });
     const turn = m.store.state.turn;
@@ -534,7 +621,13 @@ function view(id: string, clientId: number): string {
     logs: state.logs.slice(-20).map(l => ({ i: l.id, m: l.message, p: l.params, c: l.client })),
     anims: m.anims, seq: m.seq,
     meId: clientId,
-    lastAttack: state.lastAttack ? state.lastAttack.name : ''
+    lastAttack: state.lastAttack ? state.lastAttack.name : '',
+    // 2.1.0: format and table sizes (paper: format "", 6 prizes, bench 5)
+    format: m.pocket ? 'pocket' : '',
+    pointsToWin: m.pocket ? POCKET_POINTS : 6,
+    turnLimit: state.rules.turnLimit || 0,
+    handMax: m.pocket ? POCKET_HAND_MAX : 0,
+    benchMax: m.pocket ? POCKET_BENCH : 5
   };
   o.defs = {};
   defs.forEach(n => {
@@ -574,8 +667,10 @@ function rng(seed: number): () => number {
   return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
 }
 
+// 1.8.0: Scarlet & Violet + Mega Evolution only (SWSH dropped; ASC, DLR, 30C, MEP added)
 const MODERN = ['SVI', 'PAL', 'OBF', 'MEW', 'PAR', 'PAF', 'TEF', 'TWM', 'SFA', 'SCR', 'SSP', 'PRE', 'JTG', 'DRI', 'BLK', 'WHT', 'MEG',
-  'SVP', 'BRS', 'ASR', 'LOR', 'SIT', 'CRZ', 'PGO', 'EVS', 'FST', 'CRE', 'BST', 'VIV', 'RCL', 'DAA', 'SSH', 'CEL', 'PBL', 'PFL', 'POR', 'CRI'];
+  'SVP', 'PBL', 'PFL', 'POR', 'CRI', 'ASC', 'DLR', '30C', 'MEP'];
+// 1.8.0: no pending sets (M7 / M7a are not Standard-legal yet, formats.ts PENDING), so house decks stay legal
 
 function hasTag(c: Card, t: CardTag): boolean {
   return ((c as any).tags || []).includes(t);
@@ -592,6 +687,7 @@ function deckProblem(deck: string[]): string {
   for (const f of deck) {
     const c = cm.getCardByName(f);
     if (!c) return 'UNKNOWN_CARD:' + f;
+    if (isPocketCard(c) || c.fullName === POCKET_POINT_NAME) return 'POCKET_ONLY:' + c.name; // 2.1.0: paper decks only
     const be = c instanceof EnergyCard && c.energyType === EnergyType.BASIC;
     if (!be) {
       names[c.name] = (names[c.name] || 0) + 1;
@@ -623,8 +719,10 @@ function deckProblem(deck: string[]): string {
 function buildDeckOnce(pool: { [f: string]: number }, house: boolean, rand: () => number, chaos: number, seeds: string[] = []): string[] {
   const cm = CardManager.getInstance();
   const avail = (f: string) => house ? 4 : (pool[f] || 0);
+  // 1.9.0: house decks only use Standard-legal printings
   const all = cm.getAllCards().filter(c => house ? (MODERN.includes(c.set) && (pool[c.fullName] || 0) > 0 || (!Object.keys(pool).length && MODERN.includes(c.set)))
-    : (pool[c.fullName] || 0) > 0);
+      && cardLegalIn(c.fullName, 'standard')
+    : (pool[c.fullName] || 0) > 0 && !isPocketCard(c) && c.fullName !== POCKET_POINT_NAME); // 2.1.0: paper path ignores Pocket cards
   const byName: { [n: string]: Card[] } = {};
   for (const c of all) (byName[c.name] = byName[c.name] || []).push(c);
   const deck: string[] = [];
@@ -685,6 +783,8 @@ function buildDeckOnce(pool: { [f: string]: number }, house: boolean, rand: () =
   for (const f of Object.keys(seedCount)) {
     const c = cm.getCardByName(f);
     if (!c) continue;
+    if (house && !cardLegalIn(f, 'standard')) continue; // 1.9.0: no non-Standard seeds in house decks
+    if (isPocketCard(c)) continue; // 2.1.0: no Pocket seeds in paper decks
     if (c instanceof EnergyCard && c.energyType === EnergyType.BASIC) continue; // basic Energy is distributed at the end
     if (c instanceof PokemonCard) {
       seedNames.push(c.name);
@@ -751,8 +851,9 @@ function buildDeckOnce(pool: { [f: string]: number }, house: boolean, rand: () =
   return deck;
 }
 
-function buildDeck(poolJson: string, seed: number, chaos?: number, seedsJson?: string): string {
+function buildDeck(poolJson: string, seed: number, chaos?: number, seedsJson?: string, format?: string): string {
   init();
+  if (format === 'pocket') return buildPocketDeck(poolJson, seed, chaos, seedsJson); // 2.1.0
   const pool: { [f: string]: number } = poolJson ? JSON.parse(poolJson) : {};
   const house = !poolJson || chaos !== undefined && chaos >= 0 && (pool as any).__house === 1;
   delete (pool as any).__house;
@@ -761,15 +862,149 @@ function buildDeck(poolJson: string, seed: number, chaos?: number, seedsJson?: s
   for (let attempt = 0; attempt < 6; attempt++) {
     const seeds: string[] = seedsJson ? JSON.parse(seedsJson) : [];
     const deck = buildDeckOnce(pool, house, rng(seed + attempt * 7919), level, attempt < 4 ? seeds : seeds.slice(0, Math.max(1, seeds.length >> 1)));
-    if (deckProblem(deck) === '') return JSON.stringify(deck);
+    // 1.9.0: house decks must also pass the Standard format rules
+    if (deckProblem(deck) === '' && (!house || formatProblem(deck, 'standard') === '')) return JSON.stringify(deck);
     best = deck;
   }
   return JSON.stringify(best);
 }
 
 /** Checks a deck: "" if legal, or the reason ("DECK_SIZE:n", "MAX_COPIES:name", "ACE_SPEC:name", "NO_BASIC"...). */
-function validateDeck(deckJson: string): string {
-  return deckProblem(JSON.parse(deckJson));
+function validateDeck(deckJson: string, format?: string): string {
+  if (format === 'pocket') {
+    // 2.1.0: Pocket: an array of 20 names, or {cards, zone} to check the Energy Zone too
+    init();
+    const v = JSON.parse(deckJson);
+    if (Array.isArray(v)) return pocketDeckProblem(v);
+    return pocketDeckProblem(v && Array.isArray(v.cards) ? v.cards : [], v ? (v.zone || []) : []);
+  }
+  const deck: string[] = JSON.parse(deckJson);
+  const base = deckProblem(deck);
+  // 1.8.0: no format = the old rules only (old callers keep their behaviour)
+  if (base || !format) return base;
+  return formatProblem(deck, format);
 }
 
-(globalThis as any).PTCG = { init, cardsJson, detailsJson, create, dispose, act, resolve, auto, botStep, view, energiesJson, buildDeck, validateDeck, suggest };
+/** 1.8.0: JSON array of the formats a deck is legal in (base rules + each format's rules). */
+function deckFormats(deckJson: string): string {
+  init();
+  const v = JSON.parse(deckJson);
+  const deck: string[] = Array.isArray(v) ? v : v && Array.isArray(v.cards) ? v.cards : [];
+  // 2.1.0: Pocket decks have their own base rules
+  const paper = deckProblem(deck) === '';
+  return JSON.stringify(FORMAT_KEYS.filter(f => f === 'pocket' ? pocketDeckProblem(deck) === '' : paper && formatProblem(deck, f) === ''));
+}
+
+/** 1.8.0: {fullName: [formats]} for the given cards (deck builder legality badges). */
+function cardFormatsJson(namesJson: string): string {
+  init();
+  const out: any = {};
+  for (const f of JSON.parse(namesJson) as string[]) out[f] = FORMAT_KEYS.filter(k => cardLegalIn(f, k));
+  return JSON.stringify(out);
+}
+
+// ------------------------------------------------------------------ 2.1.0: Pocket decks
+
+/** 2.1.0: JSON array of 1-2 ZONE_KEYS for a deck (array of names, or {cards}). */
+function suggestZone(deckJson: string): string {
+  init();
+  const v = JSON.parse(deckJson);
+  return JSON.stringify(suggestZoneFor(Array.isArray(v) ? v : v && Array.isArray(v.cards) ? v.cards : []));
+}
+
+/**
+ * 2.1.0: a 20-card Pocket deck from a pool {fullName: copies} of Pocket cards (stubs and paper cards ignored; an empty
+ * pool = every finished Pocket card x2). Picks POCKET_HOUSE.lines evolution lines by HP, damage and ex status (chaos adds
+ * noise), keeps the player's seed cards, then adds staple Trainers and fills with more Basics / Trainers.
+ */
+function buildPocketDeck(poolJson: string, seed: number, chaos?: number, seedsJson?: string): string {
+  const cm = CardManager.getInstance();
+  const pool: { [f: string]: number } = poolJson ? JSON.parse(poolJson) : {};
+  delete (pool as any).__house;
+  const anyPool = Object.keys(pool).length === 0;
+  const usable = cm.getAllCards().filter(c => isPocketCard(c) && !isPocketStub(c) && (anyPool || (pool[c.fullName] || 0) > 0));
+  const avail = (c: Card) => Math.min(POCKET_MAX_COPIES, anyPool ? POCKET_MAX_COPIES : (pool[c.fullName] || 0));
+  const level = chaos === undefined || chaos < 0 ? 0.3 : Math.max(0, Math.min(1, chaos));
+  const H = POCKET_HOUSE;
+  let best: string[] = [];
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const rand = rng(seed + attempt * 7919);
+    const deck: string[] = [];
+    const perName: { [n: string]: number } = {};
+    const add = (c: Card, n: number): number => {
+      let k = 0;
+      while (k < n && deck.length < POCKET_DECK_SIZE && (perName[c.name] || 0) < POCKET_MAX_COPIES
+          && deck.filter(x => x === c.fullName).length < avail(c)) {
+        deck.push(c.fullName);
+        perName[c.name] = (perName[c.name] || 0) + 1;
+        k++;
+      }
+      return k;
+    };
+    const pokes = usable.filter(c => c instanceof PokemonCard) as PokemonCard[];
+    const byName: { [n: string]: PokemonCard[] } = {};
+    for (const c of pokes) (byName[c.name] = byName[c.name] || []).push(c);
+    const lineOf = (top: PokemonCard): PokemonCard[] | null => {
+      const line: PokemonCard[] = [top];
+      let cur = top;
+      while (cur.evolvesFrom) {
+        const prev = byName[cur.evolvesFrom];
+        if (!prev || !prev.length) return null;
+        cur = prev[0];
+        line.unshift(cur);
+      }
+      return line[0].stage === Stage.BASIC ? line : null;
+    };
+    const types = new Set<number>();
+    let lines = 0;
+    // the player's own cards first
+    const seeds: string[] = seedsJson ? JSON.parse(seedsJson) : [];
+    for (const f of seeds) {
+      const c = cm.getCardByName(f);
+      if (!c || !isPocketCard(c) || isPocketStub(c)) continue;
+      if (c instanceof PokemonCard) {
+        const line = lineOf(c) || [c];
+        line.forEach((lc, i) => add(lc, H.lineCopies[Math.min(i, H.lineCopies.length - 1)]));
+        c.cardType.forEach(t => { if (t !== CardType.COLORLESS) types.add(t); });
+        lines++;
+      } else add(c, 1);
+    }
+    const score = (c: PokemonCard) => c.hp * H.hpWeight + c.attacks.reduce((a, b) => Math.max(a, b.damage || 0), 0) * H.damageWeight
+      + (((c as any).tags || []).includes(CardTag.POKEMON_ex) ? H.exBonus : 0) + (c.stage === Stage.STAGE_2 ? 30 : c.stage === Stage.STAGE_1 ? 15 : 0)
+      + (types.size && c.cardType.some(t => types.has(t)) ? 200 : 0) + rand() * 150 * level;
+    for (const top of pokes.slice().sort((a, b) => score(b) - score(a))) {
+      if (lines >= H.lines || deck.length >= H.maxPokemon) break;
+      if ((perName[top.name] || 0) > 0) continue;
+      const line = lineOf(top);
+      if (!line) continue;
+      if (types.size >= 2 && !top.cardType.some(t => t === CardType.COLORLESS || types.has(t))) continue;
+      line.forEach((lc, i) => add(lc, H.lineCopies[Math.min(i, H.lineCopies.length - 1)]));
+      top.cardType.forEach(t => { if (t !== CardType.COLORLESS) types.add(t); });
+      lines++;
+    }
+    const trainers = usable.filter(c => c instanceof TrainerCard) as TrainerCard[];
+    for (const name of H.staples) {
+      if (deck.length >= POCKET_DECK_SIZE) break;
+      const c = trainers.find(t => t.name === name);
+      if (c) add(c, 2);
+    }
+    // fill: more Basics of the deck's types, then any Trainer, then any Basic
+    const basics = pokes.filter(c => c.stage === Stage.BASIC).sort((a, b) => score(b) - score(a));
+    for (const c of basics) {
+      if (deck.length >= POCKET_DECK_SIZE - 4) break;
+      if (types.size && !c.cardType.some(t => types.has(t))) continue;
+      add(c, 2);
+    }
+    for (const c of trainers.slice().sort(() => rand() - 0.5)) { if (deck.length >= POCKET_DECK_SIZE) break; add(c, 2); }
+    for (const c of basics) { if (deck.length >= POCKET_DECK_SIZE) break; add(c, 2); }
+    if (pocketDeckProblem(deck) === '') return JSON.stringify(deck);
+    if (deck.length > best.length) best = deck;
+  }
+  return JSON.stringify(best);
+}
+
+(globalThis as any).PTCG = { init, cardsJson, detailsJson, create, dispose, act, resolve, auto, botStep, view, energiesJson, buildDeck, validateDeck, suggest,
+  deckFormats, cardFormatsJson, loadFormats, loadDeckPool: (json: string) => { init(); return loadDeckPool(json); },
+  pickDeck, poolDeck, deckPoolJson, formatsJson, // 1.8.0: FORMATS API
+  suggestZone, // 2.1.0: Pocket
+  _match: (id: string) => matches[id] }; // 2.1.0: tests only (engine/pocket_test.js)

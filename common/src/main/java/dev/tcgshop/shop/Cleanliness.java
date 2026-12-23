@@ -61,7 +61,63 @@ public final class Cleanliness {
 
     /** Droppings + graffiti + floor-mess incidents (each counts like one dropping in the score). */
     public static int visibleDirt(ShopZones.Zone z) {
-        return z.poops.size() + z.graffiti.size() + Math.max(0, z.floorDirt);
+        // 2.2.0: with droppings turned off (server or this shop) any dropping left over never counts
+        return (droppingsOn(z) ? z.poops.size() : 0) + z.graffiti.size() + Math.max(0, z.floorDirt);
+    }
+
+    // ------------------------------------------------------------------ 2.2.0: droppings on / off
+
+    /** 2.2.0: pure gate: droppings exist only when the server switch AND the shop's own switch are on. */
+    public static boolean droppingsGate(boolean server, boolean shop) {
+        return server && shop;
+    }
+
+    /** 2.2.0: are droppings on for this shop (CleanConfig.poopEnabled and the owner's Zone.droppings)? null zone = server switch only. */
+    public static boolean droppingsOn(@org.jetbrains.annotations.Nullable ShopZones.Zone z) {
+        return droppingsGate(CleanConfig.INSTANCE.poopEnabled, z == null || z.droppings);
+    }
+
+    /**
+     * 2.2.0: droppings are off for this shop: removes the ones it still tracks (loaded chunks only; the rest go on a later
+     * tick or remove themselves as untracked). Never rolls the lucky mop. Returns how many were removed.
+     */
+    public static int purgeDroppings(ServerLevel w, ShopZones.Zone z) {
+        if (z.poops.isEmpty()) return 0;
+        int n = 0;
+        for (Long l : new ArrayList<>(z.poops)) {
+            BlockPos p = BlockPos.of(l);
+            if (!w.hasChunkAt(p)) continue;
+            if (w.getBlockState(p).is(CleanBlocks.POOP)) w.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+            z.poops.remove(l);
+            z.naturalPoops.remove(l);
+            n++;
+        }
+        if (n > 0) ShopZones.get(w).setDirty();
+        return n;
+    }
+
+    /**
+     * 2.2.0: the owner (or a partner) turns droppings on / off for one shop (status window button, DroppingsToggle). Off removes
+     * the current droppings at once. Answers in the action bar. Returns whether it changed.
+     */
+    public static boolean setDroppings(ServerPlayer p, UUID zoneId, boolean on) {
+        ShopOpenClose.Found f = ShopOpenClose.find(p.getServer(), zoneId);
+        if (f == null) return false;
+        ShopZones.Zone z = f.zone();
+        if (!z.canManage(p.getUUID())) {
+            p.displayClientMessage(Component.translatable("tcgshop.incident.not_owner").withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        if (z.droppings == on) return false;
+        z.droppings = on;
+        f.zones().setDirty();
+        int removed = on ? 0 : purgeDroppings(f.world(), z);
+        if (on && !CleanConfig.INSTANCE.poopEnabled)
+            p.displayClientMessage(Component.translatable("tcgshop.misc22.poop.on_server_off").withStyle(ChatFormatting.YELLOW), true);
+        else p.displayClientMessage(Component.translatable(on ? "tcgshop.misc22.poop.shop_on" : "tcgshop.misc22.poop.shop_off", removed)
+                .withStyle(on ? ChatFormatting.GOLD : ChatFormatting.GREEN), true);
+        ShopServer.syncZones(p);
+        return true;
     }
 
     /** Buy chance multiplier: +6 % spotless (90+), 1 at 75-89, then down to x0.25 at 0 (salesImpact scales the drop). */
@@ -107,6 +163,7 @@ public final class Cleanliness {
     public static void tick(ServerLevel world, ShopZones.Zone z) {
         ShopZones zones = ShopZones.get(world);
         if (prune(world, z)) zones.setDirty();
+        if (!droppingsOn(z)) purgeDroppings(world, z); // 2.2.0: droppings off (server or this shop): the leftovers go away once
         if (z.dormant) return;
         boolean loaded = ShopLife.zoneLoaded(world, z);
         if (loaded) z.floorDirt = dev.tcgshop.events.incident.IncidentModule.floorDirt(world, z);
@@ -115,7 +172,7 @@ public final class Cleanliness {
         if (owner == null) return;
         // droppings slowly make the shop smell
         int n = z.poops.size();
-        if (n > 0 && CleanConfig.INSTANCE.poopSmell > 0 && z.smell < 100) {
+        if (n > 0 && droppingsOn(z) && CleanConfig.INSTANCE.poopSmell > 0 && z.smell < 100) { // 2.2.0: no smell from droppings when off
             z.smell = Math.min(100, z.smell + (n * CleanConfig.INSTANCE.poopSmell + 1) / 2);
             zones.setDirty();
         }
@@ -137,7 +194,7 @@ public final class Cleanliness {
             if (at != null && owner.distanceToSqr(at.getCenter()) < 48 * 48)
                 owner.displayClientMessage(Component.translatable("tcgshop.graffiti.appeared").withStyle(ChatFormatting.GOLD), true);
         }
-        if (!CleanConfig.INSTANCE.poopEnabled || n >= cap(z.size())) return;
+        if (!droppingsOn(z) || n >= cap(z.size())) return; // 2.2.0: server switch + the shop's own switch
         if (world.random.nextDouble() >= poopChance(customers, pokemon, score(z))) return;
         Entity src = sources.get(world.random.nextInt(sources.size()));
         boolean big = !(src instanceof CustomerEntity);
@@ -273,6 +330,7 @@ public final class Cleanliness {
 
     /** Places a dropping at (or right next to) near, inside the zone, on a free floor spot away from other droppings. */
     public static BlockPos placePoop(ServerLevel world, ShopZones.Zone z, BlockPos near, boolean big) {
+        if (!z.droppings) return null; // 2.2.0: the owner turned droppings off for this shop (the server switch gates tick())
         if (z.poops.size() >= cap(z.size())) return null;
         BlockPos[] tries = {near, near.north(), near.south(), near.east(), near.west(), near.below(), near.above()};
         for (BlockPos p : tries) {
@@ -514,7 +572,7 @@ public final class Cleanliness {
      * the review. Returns the mood change.
      */
     public static int poopNearby(CustomerEntity c, ShopZones.Zone z) {
-        if (z.poops.isEmpty()) return 0;
+        if (z.poops.isEmpty() || !droppingsOn(z)) return 0; // 2.2.0: no complaints while droppings are off
         BlockPos b = c.blockPosition();
         for (long l : z.poops) {
             BlockPos q = BlockPos.of(l);

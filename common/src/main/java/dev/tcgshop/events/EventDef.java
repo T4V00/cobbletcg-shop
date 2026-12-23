@@ -111,6 +111,9 @@ public record EventDef(String id, Category category, Tier tier, String template,
         dMax = Math.max(dMin, Math.min(24000, dMax));
         EventConditions cond = EventConditions.parse(o.has("conditions") ? o.getAsJsonObject("conditions") : new JsonObject());
         List<EventEffect> effects = parseEffects(id, o.has("effects") ? o.getAsJsonArray("effects") : new JsonArray());
+        // 2.0.0: "pickSpecies" = a hidden first effect that picks the event's species at start (see PickSpecies)
+        PickSpecies pick = o.has("pickSpecies") ? new PickSpecies(o.getAsJsonObject("pickSpecies")) : null;
+        if (pick != null) effects.add(0, pick);
         List<Variant> variants = new ArrayList<>();
         if (o.has("variants")) {
             for (JsonElement ve : o.getAsJsonArray("variants")) {
@@ -119,6 +122,7 @@ public record EventDef(String id, Category category, Tier tier, String template,
                 int w = v.has("weight") ? Math.max(0, v.get("weight").getAsInt()) : 1;
                 boolean replace = v.has("replace") && v.get("replace").getAsBoolean();
                 List<EventEffect> ve2 = parseEffects(id + "#" + key, v.has("effects") ? v.getAsJsonArray("effects") : new JsonArray());
+                if (pick != null && replace) ve2.add(0, pick); // 2.0.0: a replacing variant keeps the species pick
                 EventConditions vc = v.has("conditions") ? EventConditions.parseVariant(v.getAsJsonObject("conditions")) : EventConditions.ALWAYS;
                 variants.add(new Variant(key, w, replace, Collections.unmodifiableList(ve2), vc));
             }
@@ -160,6 +164,71 @@ public record EventDef(String id, Category category, Tier tier, String template,
             out.add(f.create(eo, id));
         }
         return out;
+    }
+
+    // ------------------------------------------------------------------ 2.0.0: "pickSpecies"
+
+    /** Instance data key of the species picked by "pickSpecies" (lowercase Cobblemon / card species id). */
+    public static final String PICK_KEY = "pick_species";
+
+    /** The species picked for that instance ("" = none). */
+    public static String pickedSpecies(EventInstance inst) {
+        return inst == null ? "" : inst.data.getString(PICK_KEY);
+    }
+
+    /** Display name of a species: Cobblemon's lang key, falling back to the capitalized id (no Cobblemon on the client). */
+    public static net.minecraft.network.chat.MutableComponent speciesName(String sp) {
+        String fb = sp.isEmpty() ? "?" : Character.toUpperCase(sp.charAt(0)) + sp.substring(1);
+        return net.minecraft.network.chat.Component.translatableWithFallback("cobblemon.species." + sp + ".name", fb);
+    }
+
+    /**
+     * 2.0.0 event-level {@code "pickSpecies": {"from": "nearby|catalog"}}: picks one species at start and stores it in the
+     * instance data ({@link #PICK_KEY}); "nearby" = a wild Cobblemon Pokémon within 48 blocks of the shop whose species has
+     * cards (falls back to the catalog), "catalog" = any species with cards. The owner gets the line
+     * {@code tcgshop.event.<path>.pick} (%1$s = the species) on the first tick; modifiers can use the filter
+     * {@code species:@pick}. Hidden first effect of the definition (no fix, no requirement).
+     */
+    public static final class PickSpecies implements EventEffect {
+        public final String from;
+
+        PickSpecies(JsonObject o) {
+            from = str(o, "from", "catalog").toLowerCase(Locale.ROOT);
+            if (!from.equals("nearby") && !from.equals("catalog")) throw new IllegalArgumentException("invalid pickSpecies.from: " + from + " (nearby|catalog)");
+        }
+
+        @Override
+        public void start(EventContext ctx) {
+            java.util.Set<String> known = new java.util.HashSet<>(dev.tcgshop.collection.Titles.allSpecies());
+            String sp = null;
+            if (from.equals("nearby") && dev.tcgshop.compat.CobblemonActors.available()) {
+                List<String> near = new ArrayList<>();
+                for (net.minecraft.world.entity.Entity e : ctx.world.getEntities((net.minecraft.world.entity.Entity) null, ctx.zone.box().inflate(48),
+                        x -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(x.getType()).getNamespace().equals("cobblemon"))) {
+                    if (e.getTags().contains(EventManager.EVENT_TAG)) continue;
+                    String s = dev.tcgshop.compat.CobblemonActors.speciesOf(e);
+                    if (!s.isEmpty() && known.contains(s) && !near.contains(s)) near.add(s);
+                }
+                if (!near.isEmpty()) sp = near.get(ctx.rng.nextInt(near.size()));
+            }
+            if (sp == null && !known.isEmpty()) {
+                List<String> all = new ArrayList<>(known);
+                Collections.sort(all);
+                sp = all.get(ctx.rng.nextInt(all.size()));
+            }
+            if (sp == null) return;
+            ctx.instance.data.putString(PICK_KEY, sp);
+            ctx.invalidate();
+        }
+
+        @Override
+        public void tick(EventContext ctx) {
+            if (ctx.data().getBoolean("told")) return;
+            ctx.data().putBoolean("told", true);
+            String sp = pickedSpecies(ctx.instance);
+            if (!sp.isEmpty()) ctx.tellOwner(net.minecraft.network.chat.Component.translatable(ctx.def.langKey() + ".pick", speciesName(sp))
+                    .withStyle(net.minecraft.ChatFormatting.GOLD), false);
+        }
     }
 
     // ------------------------------------------------------------------ JSON utilities (also used by the effects)

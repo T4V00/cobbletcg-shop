@@ -165,7 +165,9 @@ public final class CardExtras {
     /** BinderData.isSpecial: an error card is kept as its own stack (a finished slab is graded, so special already). */
     public static boolean isSpecial(ItemStack st) {
         return isMisprint(st) || (!st.isEmpty() && (st.has(FINISH) || st.has(CLAIM_SEAL)))
-                || dev.tcgshop.lategame.staff.Counterfeits.is(st); // 1.3 (C4b): a counterfeit is its own entry
+                || dev.tcgshop.lategame.staff.Counterfeits.is(st) // 1.3 (C4b): a counterfeit is its own entry
+                || dev.tcgshop.visitors.SignedCards.isSigned(st) // 2.0.0: a signed card is its own entry
+                || dev.tcgshop.partners.PartnerSigned.isSigned(st); // 2.3.0: a partner-signed card too
     }
 
     /** BinderData.signature suffix ("" for every other card, so older keys never change). */
@@ -179,6 +181,8 @@ public final class CardExtras {
         String c = st.get(CLAIM_SEAL);
         if (c != null) s += "|s" + c;
         s += dev.tcgshop.lategame.staff.Counterfeits.signatureSuffix(st); // 1.3 (C4b)
+        s += dev.tcgshop.visitors.SignedCards.signatureSuffix(st); // 2.0.0: signed by the Card Artist
+        s += dev.tcgshop.partners.PartnerSigned.signatureSuffix(st); // 2.3.0: signed by a partner (max bond)
         return s;
     }
 

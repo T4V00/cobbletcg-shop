@@ -211,6 +211,9 @@ public final class EmpireApp {
             }
             // the rest of the card opens the system's details
             later.add(() -> clipped(sink, x + 6, cy, w - 12 - bw - 14, cardH, top, top + viewH, () -> openSystem(id, e)));
+            // 2.3.0: controller hotspot for the card body (visible part only).
+            int hy0 = Math.max(cy, top), hy1 = Math.min(cy + cardH, top + viewH);
+            if (hy1 > hy0) dev.tcgshop.client.gamepad.Hotspots.add(ctx, x + 6, hy0, w - 12 - bw - 14, hy1 - hy0);
         }
         ctx.disableScissor();
         for (Runnable r : later) r.run();
@@ -238,6 +241,7 @@ public final class EmpireApp {
         Ui.rounded(ctx, x + 6, y + 4, 14, 14, 7, hb ? 0x66FFFFFF : 0x2AFFFFFF);
         Ui.text(ctx, Component.literal("‹").withStyle(ChatFormatting.BOLD), x + 6, y + 4, 14, 14, 0xFFFFFFFF, true);
         sink.add(x + 6, y + 4, 14, 14, this::back);
+        dev.tcgshop.client.gamepad.Hotspots.add(ctx, x + 6, y + 4, 14, 14); // 2.3.0: controller hotspot
         ctx.renderItem(icon(e.getString("icon")), x + 24, y + 3);
         ctx.drawString(font, Component.translatable("tcgshop.empire.sys." + id + ".name").withStyle(ChatFormatting.BOLD), x + 44, y + 8, GOLD, true);
         boolean un = e.getBoolean("unlocked");

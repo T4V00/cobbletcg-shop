@@ -1,0 +1,33 @@
+{
+ "id": "gym_fighting_a",
+ "name": "Darkrai-EX / Mewtwo-EX / Terrakion (Worlds 2012)",
+ "format": "unlimited",
+ "tier": 1,
+ "weight": 0,
+ "script": "generic",
+ "source": "limitlesstcg.com/decks/list/4646",
+ "cards": [
+  "DEX 63 x3",
+  "NXD 54 x3",
+  "NVI 73 x2",
+  "UL 8 x2",
+  "CL 21 x2",
+  "HS 101 x4",
+  "DEX 98 x3",
+  "DEX 96 x2",
+  "TM 87 x4",
+  "DEX 93 x4",
+  "EPO 95 x3",
+  "DEX 99 x2",
+  "BLW 96 x2",
+  "BLW 104 x2",
+  "BLW 103 x2",
+  "DEX 102 x2",
+  "CL 78 x1",
+  "NVI 91 x3",
+  "BLW 111 x7",
+  "NXD 92 x3",
+  "NXD 93 x2",
+  "BLW 110 x2"
+ ]
+}

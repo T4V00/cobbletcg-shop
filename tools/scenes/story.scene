@@ -1,0 +1,1052 @@
+# 2.6.0: "Don and Team Rocket" (story/v3/STORY.md). Don dials an old number of Petrel's and the player hears all of it.
+# 2026-12-23: the first call is the user's own script. Don says "tu" to the player in Spanish, there and in everything after it.
+# CAST RULE (user): Don Cobbledome is the ONLY original character. Everyone else with a name is an official Pokemon character.
+# Who speaks: scene.SceneRunner.FACES. ch_3 RINGS AS OAK AND IS PETREL (he says "usted" in Spanish and "Professor Oak").
+# Flags: d_silent d_wrong d_played d_asked / pw_kettle pw_umbrella / petrel_caught petrel_believed
+
+=== prologue | No Caller ID || Sin identificar
+# WRITTEN BY THE USER (2026-12-23), from story/6_DONS_CALL.txt with tools/gen_dons_call.py. Do not reword.
+[start]
+{neutral} Hi. I understand you don't speak much. Good. Just listen to me. || Hola. Entiendo que no hablas mucho. Bien. Solo escúchame.
+{smile} You probably already know me. I'm Don, and yes, I have millions and millions of Cobbledollars. || Probablemente ya me conoces. Soy Don y, sí, tengo millones y millones de Cobbledólares.
+{thinking} But you know what? It's never enough. You can have more money than you could ever spend and still want more. || Pero ¿sabes qué? Nunca es suficiente. Puedes tener más dinero del que jamás podrías gastar y aun así querer más.
+{thinking} That's the difference between having money and knowing how to build an empire. || Esa es la diferencia entre tener dinero y saber construir un imperio.
+{smile} I train people to become professional scalpers. Four thousand of them this spring alone. || Entreno personas para convertirlas en revendedores profesionales. Solo esta primavera entrené a cuatro mil.
+{smile} They even bring folding chairs and are willing to fight over cardboard. Funny, isn't it? || Incluso llevan sillas plegables y están dispuestos a pelearse por un pedazo de cartón. Gracioso, ¿no?
+{neutral} We take everything. Every box in every town. I leave the shelves empty for days. || Nos llevamos todo. Cada caja de cada pueblo. Dejo los estantes vacíos durante días.
+{neutral} And when people finally find something to buy, guess who's waiting for them? || Y cuando la gente por fin encuentra algo que comprar, ¿adivina quién los está esperando?
+{neutral} Pokémon are no different. We steal them right out of people's homes, hold them hostage, || Los Pokémon no son diferentes. Los robamos directamente de las casas de sus dueños, los mantenemos como rehenes
+{neutral} and wait for their owners to become desperate enough to pay for their return. || y esperamos a que sus entrenadores estén lo suficientemente desesperados como para pagar por recuperarlos.
+{neutral} You'd be surprised what people will pay to get their little friends back. || Te sorprendería saber cuánto está dispuesta a pagar la gente por recuperar a sus pequeños amigos.
+{neutral} Anyway, I'm calling because I need you to get rid of a few people. || En fin, te llamo porque necesito que te encargues de algunas personas.
+{neutral} People who somehow think they can call themselves my competition. || Personas que, por alguna razón, creen que pueden considerarse mi competencia.
+{neutral} They're nothing, really. But the market would be much easier to control without them. || En realidad no son nadie. Pero controlar el mercado sería mucho más fácil sin ellas.
+{smile} Soon, I am buying The Pokémon Company. They say it isn't for sale, but everything has a price. || Pronto compraré The Pokémon Company. Dicen que no está en venta, pero todo tiene un precio.
+{neutral} I trust I'm speaking to the right person. I was told you were the one who could take care of this little assignment. || Confío en que estoy hablando con la persona indicada. Me dijeron que tú eras quien podía encargarse de este pequeño trabajo.
+{serious} Now, your part. There are a few people who could get in my way. || Ahora viene tu parte. Hay algunas personas que podrían interponerse en mi camino.
+{serious} I want them dealt with before they even realize what's happening. || Quiero que te encargues de ellas antes de que siquiera se den cuenta de lo que está pasando.
+{serious} I need you to arrange fake meetings with them, scam them, whatever it takes. || Necesito que organices reuniones falsas con ellos, los estafes, lo que sea necesario.
+{serious} Get them all bankrupt before they can gather the funds to fight back. || Déjalos a todos en la ruina antes de que puedan reunir el dinero para contraatacar.
+{neutral} I'm sending you the list right now... One second... || Te estoy enviando la lista ahora mismo... Un segundo...
+{neutral} There. You have the list now, along with their private numbers. Let me know when you've got it. || Ahí está. Ya tienes la lista, junto con sus números privados. Avísame cuando la hayas recibido.
+- I think you've got the wrong number. || Creo que se equivocó de número. -> wrong (set:d_wrong)
+- Got it. I'll take care of everything. || Entendido. Yo me encargo de todo. -> played (set:d_played)
+- Hold on. Who exactly are these people? || Espera. ¿Quiénes son exactamente estas personas? -> asked (set:d_asked)
+- (Say nothing) || (No decir nada) -> silent (set:d_silent)
+
+[wrong]
+{serious} ...Excuse me? || ...¿Disculpa?
+{neutral} No. I don't get numbers wrong. Not when there's this much money involved. || No. Yo no me equivoco de número. No cuando hay tanto dinero de por medio.
+{thinking} Let me ask you something. Who am I speaking to? || Déjame preguntarte algo. ¿Con quién estoy hablando?
+- Nobody you need to worry about. || Nadie de quien deba preocuparse. -> nobody
+- Someone who just heard a very interesting business proposal. || Alguien que acaba de escuchar una propuesta de negocios bastante interesante. -> someone
+
+[nobody]
+{serious} That's usually what people say right before I start worrying about them. || Eso es lo que suele decir la gente justo antes de que empiece a preocuparme por ella.
+-> warn
+
+[someone]
+{smile} Interesting? My dear, you haven't even heard the numbers yet. || ¿Interesante? Querido, ni siquiera has escuchado las cifras todavía.
+-> warn
+
+[warn]
+{serious} Either way, I suggest you forget this conversation. You have no idea what you've just stepped into. || En cualquier caso, te sugiero que olvides esta conversación. No tienes idea de en qué te acabas de meter.
+-> common
+
+[played]
+{neutral} Good. Straight to business. I was told you were a man of few words. || Bien. Directos al negocio. Me dijeron que eras un hombre de pocas palabras.
+{thinking} Now, before we continue, I want to make sure we're on the same page. You understand what I expect from you, don't you? || Ahora, antes de continuar, quiero asegurarme de que estamos en la misma sintonía. Entiendes lo que espero de ti, ¿verdad?
+- I understand. They'll be bankrupt before they know what hit them. || Entendido. Estarán en la ruina antes de que sepan qué los golpeó. -> sure
+- I thought we were supposed to keep this conversation short. || Creí que se suponía que esta conversación sería breve. -> short
+
+[sure]
+{smile} That's the spirit. Confidence is important in this business. Results are even more important. || Esa es la actitud. La confianza es importante en este negocio. Los resultados lo son todavía más.
+{serious} And remember, I don't want them simply out of business. I want them too broke to even afford an Ultra Ball. || Y recuerda, no quiero simplemente que quiebren. Quiero que queden tan arruinados que ni siquiera puedan comprar una Ultra Ball.
+-> fee
+
+[short]
+{smile} Ha! You're right. I suppose that's why I hired you in the first place. || ¡Ja! Tienes razón. Supongo que por eso te contraté en primer lugar.
+{neutral} Fine. I'll let you get to work. Don't make me regret this. || Bien. Te dejaré trabajar. No hagas que me arrepienta de esto.
+-> fee
+
+[fee]
+{thinking} Oh, one more thing. Remind me, what did we agree your payment would be? || Ah, una cosa más. Recuérdame, ¿cuánto habíamos acordado que sería tu pago?
+- We'll discuss that when the job is done. || Lo discutiremos cuando el trabajo esté terminado. -> later
+- Whatever you think is fair. || Lo que usted considere justo. -> fair
+- I don't remember discussing a number. || No recuerdo que hayamos hablado de una cifra. -> number
+
+[later]
+{thinking} ...Interesting. That's not what I remember agreeing to. But perhaps you're right. We'll discuss it later. || ...Interesante. No es lo que recuerdo haber acordado. Pero quizás tengas razón. Lo discutiremos después.
+-> enough
+
+[fair]
+{smile} That's a dangerous answer. I assure you, my definition of fair is very different from yours. || Esa es una respuesta peligrosa. Te aseguro que mi definición de lo justo es muy diferente a la tuya.
+-> enough
+
+[number]
+{thinking} ...You don't? That's odd. I could have sworn we discussed it. || ...¿No lo recuerdas? Qué extraño. Juraría que lo habíamos hablado.
+-> enough
+
+[enough]
+{neutral} You know what? I think we've had enough for tonight. I'll be in touch. || ¿Sabes qué? Creo que ya hemos hablado suficiente por esta noche. Me pondré en contacto contigo.
+-> common
+
+[asked]
+{neutral} What do you mean, who are they? Their names are on the list. || ¿Cómo que quiénes son? Sus nombres están en la lista.
+{serious} I don't need you to know their life stories. I need you to make sure they can't interfere with my business. || No necesito que conozcas sus historias de vida. Necesito que te asegures de que no puedan interferir con mis negocios.
+{serious} Is there a problem? || ¿Hay algún problema?
+- You haven't told me why these people are so important. || No me has dicho por qué estas personas son tan importantes. -> why
+- You want me to bankrupt all these people without even knowing who they are? || ¿Quieres que lleve a todas estas personas a la bancarrota sin siquiera saber quiénes son? -> blind
+- I just want to know what I'm getting into. || Solo quiero saber en qué me estoy metiendo. -> into
+
+[why]
+{serious} Because they are obstacles. And I don't like obstacles. Is that simple enough for you? || Porque son obstáculos. Y no me gustan los obstáculos. ¿Así de sencillo?
+-> deal
+
+[blind]
+{serious} I want you to do your job. I don't ask my employees to understand the business. I ask them to make it work. || Quiero que hagas tu trabajo. No les pido a mis empleados que entiendan el negocio. Les pido que hagan que funcione.
+-> deal
+
+[into]
+{neutral} You're getting into a very profitable arrangement. That's all you need to know. || Estás entrando en un acuerdo muy lucrativo. Eso es todo lo que necesitas saber.
+-> deal
+
+[deal]
+{serious} Now, are we going to do this, or have I wasted my time? || Ahora, ¿vamos a hacer esto o he perdido mi tiempo?
+- I'll think about it. || Lo pensaré. -> think
+- I think you've got the wrong person. || Creo que se equivocó de persona. -> person
+- Let's just say I have the list. || Digamos simplemente que tengo la lista. -> have
+
+[think]
+{neutral} Don't take too long. Opportunities like this don't wait around. || No te demores demasiado. Las oportunidades como esta no esperan para siempre.
+-> common
+
+[person]
+{thinking} That's twice you've avoided answering me. I'm beginning to think this isn't a coincidence. || Ya has evitado responderme dos veces. Empiezo a pensar que esto no es una coincidencia.
+-> common
+
+[have]
+{serious} That's all I needed to hear. Just make sure that list doesn't end up in the wrong hands. || Eso era todo lo que necesitaba escuchar. Solo asegúrate de que esa lista no termine en las manos equivocadas.
+-> common
+
+[silent]
+{neutral} Nothing? Not even a confirmation? || ¿Nada? ¿Ni siquiera una confirmación?
+{neutral} I was told you weren't much of a talker, but this is ridiculous. || Me dijeron que no eras muy conversador, pero esto ya es ridículo.
+{thinking} ...Are you still there? || ...¿Sigues ahí?
+{serious} You know what? Never mind. I'll figure out what's going on. || ¿Sabes qué? Olvídalo. Ya averiguaré qué está pasando.
+-> common
+
+[common]
+{thinking} There's something I haven't quite figured out yet. || Hay algo que todavía no termino de entender.
+{thinking} I was expecting a very different conversation tonight. || Esta noche esperaba tener una conversación muy diferente.
+{thinking} And somehow, I don't think I'm getting the one I was supposed to have. || Y, de alguna manera, no creo que esté teniendo la conversación que se suponía que debía tener.
+{neutral} So here's what we're going to do. You forget this call, and I forget this little misunderstanding. || Así que esto es lo que vamos a hacer. Tú olvidas esta llamada y yo olvido este pequeño malentendido.
+{serious} Keep that list if you want. But if you decide to use it, make sure you understand what you're getting yourself into. || Quédate con esa lista si quieres. Pero si decides usarla, asegúrate de entender en qué te estás metiendo.
+- I'll be seeing you, Don. || Nos volveremos a ver, Don. -> seeing
+- I think we're done here. || Creo que ya terminamos aquí. -> done
+
+[seeing]
+{serious} ...I wouldn't be so sure about that. || ...Yo no estaría tan seguro de eso.
+text: I don't know who you are, but I know how to find out. Keep that list, make your move, or tell anyone what you heard tonight, and I'll make sure you regret it. You have no idea who you're dealing with. D.C. || No sé quién eres, pero sé cómo averiguarlo. Quédate con esa lista, haz tu movimiento o cuéntale a alguien lo que escuchaste esta noche, y me aseguraré de que te arrepientas. No tienes idea de con quién te estás metiendo. D.C.
+-> end
+
+[done]
+{serious} For your sake, I hope so. || Por tu propio bien, eso espero.
+text: I don't know who you are, but I know how to find out. Keep that list, make your move, or tell anyone what you heard tonight, and I'll make sure you regret it. You have no idea who you're dealing with. D.C. || No sé quién eres, pero sé cómo averiguarlo. Quédate con esa lista, haz tu movimiento o cuéntale a alguien lo que escuchaste esta noche, y me aseguraré de que te arrepientas. No tienes idea de con quién te estás metiendo. D.C.
+-> end
+
+=== prologue_legacy | No Caller ID || Sin identificar
+# Players who already have a shop: the user's short version.
+[start]
+{neutral} Hi. I understand you don't speak much. Good. Just listen to me. || Hola. Entiendo que no hablas mucho. Bien. Solo escúchame.
+{smile} I'm Don. || Soy Don.
+{smile} I have millions and millions of Cobbledollars, four thousand professional scalpers, and enough money to buy just about anything. || Tengo millones y millones de Cobbledólares, cuatro mil revendedores profesionales y suficiente dinero para comprar prácticamente cualquier cosa.
+{thinking} But it's never enough. We take every box in every town, leave the shelves empty, and sell everything back at whatever price we please. || Pero nunca es suficiente. Nos llevamos cada caja de cada pueblo, dejamos los estantes vacíos y revendemos todo al precio que nos dé la gana.
+{neutral} Pokémon are no different. We steal them from their owners and hold them hostage || Los Pokémon no son diferentes. Los robamos de sus entrenadores y los mantenemos como rehenes
+{neutral} until someone is desperate enough to pay for their return. || hasta que alguien esté lo suficientemente desesperado como para pagar por recuperarlos.
+{smile} Soon, I am buying The Pokémon Company. They say it isn't for sale. Everything has a price. || Pronto compraré The Pokémon Company. Dicen que no está en venta. Todo tiene un precio.
+{serious} There's just one little problem. A few people still think they can stand in my way. || Solo hay un pequeño problema. Algunas personas todavía creen que pueden interponerse en mi camino.
+{serious} I want them dealt with before they become a real inconvenience. || Quiero que te encargues de ellas antes de que se conviertan en una verdadera molestia.
+{serious} Arrange fake meetings, scam them, bankrupt them. Whatever it takes to make sure they can't afford to fight back. || Organiza reuniones falsas, estáfalos, llévalos a la bancarrota. Lo que sea necesario para asegurarte de que no puedan costear una respuesta.
+{neutral} I'm sending you the list now... There. You have the list, along with their private numbers. Let me know when you've got it. || Te estoy enviando la lista ahora... Ahí está. Ya tienes la lista, junto con sus números privados. Avísame cuando la hayas recibido.
+- I think you've got the wrong number. || Creo que se equivocó de número. -> wrong (set:d_wrong)
+- Got it. I'll take care of everything. || Entendido. Yo me encargo de todo. -> played (set:d_played)
+- Hold on. Who exactly are these people? || Espera. ¿Quiénes son exactamente estas personas? -> asked (set:d_asked)
+- (Say nothing) || (No decir nada) -> silent (set:d_silent)
+
+[wrong]
+{neutral} No. I don't get numbers wrong. Not when there's this much money involved. || No. Yo no me equivoco de número. No cuando hay tanto dinero de por medio.
+{thinking} Who am I speaking to, then? || Entonces, ¿con quién estoy hablando?
+{serious} Forget this conversation. You have no idea what you've just stepped into. || Olvida esta conversación. No tienes idea de en qué te acabas de meter.
+-> ending
+
+[played]
+{neutral} Good. Straight to business. You understand what I expect from you, don't you? || Bien. Directos al negocio. Entiendes lo que espero de ti, ¿verdad?
+{serious} I want every single one of them out of my way. Don't disappoint me. || Quiero que todos y cada uno desaparezcan de mi camino. No me decepciones.
+{thinking} Oh, one more thing. Remind me, what did we agree your payment would be? || Ah, una cosa más. Recuérdame, ¿cuánto habíamos acordado que sería tu pago?
+- We'll discuss that when the job is done. || Lo discutiremos cuando el trabajo esté terminado. -> fee
+- Whatever you think is fair. || Lo que usted considere justo. -> fee
+- I don't remember discussing a number. || No recuerdo que hayamos hablado de una cifra. -> fee
+
+[fee]
+{thinking} ...That's not quite what I remember. We'll discuss it later. || ...No es exactamente lo que recuerdo. Lo discutiremos después.
+-> ending
+
+[asked]
+{serious} Their names are on the list. I don't need you to know their life stories. || Sus nombres están en la lista. No necesito que conozcas sus historias de vida.
+{serious} I need you to make sure they can't interfere with my business. || Necesito que te asegures de que no puedan interferir con mis negocios.
+{serious} Is there a problem? || ¿Hay algún problema?
+{neutral} You're getting into a very profitable arrangement. That's all you need to know. || Estás entrando en un acuerdo muy lucrativo. Eso es todo lo que necesitas saber.
+-> ending
+
+[silent]
+{neutral} Still not much of a talker, I see. || Veo que sigues sin ser muy conversador.
+{neutral} Fine. I prefer results over conversation. I'll be in touch. || Bien. Prefiero los resultados a las conversaciones. Me pondré en contacto contigo.
+-> ending
+
+[ending]
+{thinking} Something doesn't feel right. I think we've both made a little mistake tonight. || Algo no me cuadra. Creo que ambos hemos cometido un pequeño error esta noche.
+{serious} Forget this call. Forget the list. And whatever you do, don't make me regret dialing this number. || Olvida esta llamada. Olvida la lista. Y hagas lo que hagas, no me hagas arrepentirme de haber marcado este número.
+text: I don't know who you are, but I know how to find out. Keep that list, make your move, or tell anyone what you heard tonight, and I'll make sure you regret it. You have no idea who you're dealing with. D.C. || No sé quién eres, pero sé cómo averiguarlo. Quédate con esa lista, haz tu movimiento o cuéntale a alguien lo que escuchaste esta noche, y me aseguraré de que te arrepientas. No tienes idea de con quién te estás metiendo. D.C.
+-> end
+
+# ============================================================================================================
+# 2.6.0: "Don and Team Rocket" (story/v3/STORY.md). The number used to be PETREL's. Raffles connect the victims.
+# Giovanni and Ariana lead Team Rocket and both escape. No dates, months, seasons or weekdays anywhere.
+
+=== oak_first | Did Anyone Else Ring? || ¿Te llamó alguien más?
+[start]
+{neutral} Hello? Samuel Oak here. I'm working through a list of trainers, so forgive me if I sound like a survey. || ¿Hola? Habla Samuel Oak. Voy llamando a una lista de entrenadores, así que perdona si parezco una encuesta.
+{serious} Pokémon are disappearing. Not running off. Taken, from people's homes. I'm asking everyone whether they've noticed anything odd. || Están desapareciendo Pokémon. No se escapan. Se los llevan de las casas. Le pregunto a todo el mundo si notó algo raro.
+- [if !told_oak] I got a call that wasn't meant for me. || Recibí una llamada que no era para mí. -> call
+- [if told_oak] You know I have. Don's call. || Usted ya sabe que sí. La llamada de Don. -> known
+- What have the others told you? || ¿Qué le dijeron los demás? -> others
+
+[others]
+{thinking} That they're worried. That somebody should do something. One man told me about his knee. Nobody has given me a fact. || Que están preocupados. Que alguien debería hacer algo. Un señor me habló de su rodilla. Nadie me ha dado un solo dato.
+- [if !told_oak] Then here's one. A man rang me by mistake. || Pues aquí va uno. Un hombre me llamó por error. -> call
+- [if told_oak] You already have mine. Don's call. || El mío ya lo tiene. La llamada de Don. -> known
+- I'd like to help, but where do I start? || Quiero ayudar, pero ¿por dónde empiezo? -> petrel
+
+[known]
+{serious} I do, and I've been hoping somebody on this list would tell me I'd imagined it. Nobody has. You're still the only one. || Sí, y esperaba que alguien de esta lista me dijera que lo imaginé. Nadie lo hizo. Sigues siendo el único caso.
+-> petrel
+
+[call]
+{neutral} By mistake. Go on. || Por error. Sigue.
+- He said he steals Pokémon and holds them for payment. || Dijo que roba Pokémon y pide dinero por devolverlos. -> name
+- He sent me a list of people he wants ruined. || Me mandó una lista de gente que quiere arruinar. -> name
+
+[name]
+{serious} Did he give a name? || ¿Dijo su nombre?
+- Don. He said I probably knew him. || Don. Dijo que seguramente lo conocía. -> don
+- Don. And he signed it D.C. || Don. Y firmó como D.C. -> don
+
+[don]
+{thinking} Don Cobbledome sells half the cards in the country. If I repeat that without proof, I'll be the one they investigate. || Don Cobbledome vende la mitad de las cartas del país. Si repito eso sin pruebas, a quien van a investigar es a mí.
+{serious} But you're the first person today who has told me something I can use. || Pero eres la primera persona de toda la lista que me dice algo que puedo usar.
+-> petrel
+
+[petrel]
+{neutral} I looked up your number. It used to belong to a man called Petrel. Team Rocket. He changes telephones like other people change socks. || Busqué tu número. Antes era de un tal Petrel. Del Equipo Rocket. Cambia de teléfono como otros cambian de calcetines.
+{serious} He can also sound like anybody. So if I ever ring and you aren't sure it's me, ask for a word. Something silly. You choose. || Además puede imitar a cualquiera. Si algún día te llamo y no estás seguro de que soy yo, pídeme una palabra. Una tonta. Elige tú.
+- Kettle. || Tetera. -> word (set:pw_kettle)
+- Umbrella. || Paraguas. -> word (set:pw_umbrella)
+
+[word]
+[if set:pw_kettle] {smile} Kettle. I've just burned my thumb on mine, so I shan't forget. || Tetera. Me acabo de quemar el pulgar con la mía, así que no se me olvida.
+[if set:pw_umbrella] {smile} Umbrella. I've lost four. I shan't forget. || Paraguas. He perdido cuatro. No se me olvida.
+{neutral} There's a young woman who talks to the families. Emma. She'll ring you when she has something. Will you help us? || Hay una joven que habla con las familias. Se llama Emma. Te llamará cuando tenga algo. ¿Nos ayudas?
+- Yes. || Sí. -> yes
+- I only sell cards. || Yo solo vendo cartas. -> cards
+
+[yes]
+{smile} Good. Then carry on as you were. People tell another collector things they'd never tell a professor. || Bien. Entonces sigue como si nada. La gente le cuenta a otro coleccionista cosas que jamás le diría a un profesor.
+-> end
+
+[cards]
+{thinking} So does he. That may turn out to be very useful. || Él también. Puede que eso resulte muy útil.
+-> end
+
+=== ch_1 | The Door Wasn't Forced || Nadie forzó la puerta
+# Emma (es: Matière).
+[start]
+{neutral} Hello. We don't know each other. I'm Emma. Professor Oak said you'd pick up. || Hola. No nos conocemos. Soy Matière. El profesor Oak dijo que ibas a contestar.
+{serious} I'm outside a house. A boy lives here. Somebody took his Growlithe while the family was out. || Estoy afuera de una casa. Aquí vive un niño. Alguien se llevó a su Growlithe mientras la familia no estaba.
+- Was the door broken? || ¿Rompieron la puerta? -> door
+- How is he? || ¿Cómo está él? -> boy
+
+[boy]
+{thinking} He's put its food out. In case. || Le dejó la comida servida. Por si acaso.
+-> door2
+
+[door]
+{neutral} No. Nothing broken, nothing else missing. There was money on the table. It's still on the table. || No. Nada roto y no falta nada más. Había dinero en la mesa. Sigue en la mesa.
+-> ask
+
+[door2]
+{neutral} The door wasn't forced and nothing else is gone. There was money on the table. It's still on the table. || Nadie forzó la puerta y no falta nada más. Había dinero en la mesa. Sigue en la mesa.
+-> ask
+
+[ask]
+{serious} He'll talk, but he's got tired of me. You ask him something. I'll hold the phone out. || Quiere hablar, pero ya se cansó de mí. Pregúntale tú. Le acerco el teléfono.
+- Where were you when it happened? || ¿Dónde estabas cuando pasó? -> where
+- Who knew you had a Growlithe? || ¿Quién sabía que tenías un Growlithe? -> who
+
+[where]
+{neutral} He says they'd all gone into town, and it had been a really lucky day until they got home. || Dice que habían ido todos al centro, y que había sido un día con mucha suerte hasta que volvieron.
+-> close
+
+[who]
+{neutral} He says everyone. He put its picture on everything. He says it had been a really lucky day until they got home. || Dice que todo el mundo. Ponía su foto en todas partes. Dice que había sido un día con mucha suerte hasta que volvieron.
+-> close
+
+[close]
+{thinking} He didn't cry. I'd rather he had. || No lloró. Habría preferido que llorara.
+{neutral} All right. I'm going to find his dog. If you hear anything strange, you ring me. || Bueno. Voy a encontrar a su perro. Si oyes algo raro, me llamas.
+text: its emma. he drew me a picture of the growlithe so id know it. ive got it in my shoe so it wont get lost || soy matiere. me hizo un dibujo del growlithe para que lo reconozca. lo llevo en el zapato para que no se pierda
+-> end
+
+=== ch_2 | Two Kinds of Silence || Dos clases de silencio
+# Officer Jenny (es: agente Mara? she is "la agente Jenny" in Latin America).
+[start]
+{serious} Officer Jenny. Professor Oak gave me your number. I'll be brief, I've got a report open and coffee on it. || Agente Jenny. El profesor Oak me dio tu número. Seré breve: tengo un informe abierto y café encima.
+{neutral} We have more thefts than I'm comfortable saying on a telephone. Emma noticed they come in two kinds. || Tenemos más robos de los que quiero decir por teléfono. Matière notó que hay dos clases.
+- What kinds? || ¿Qué clases? -> kinds
+- Is it the same people? || ¿Son los mismos? -> same
+
+[same]
+{thinking} Same method. No broken locks, no witnesses, nobody home. So yes. || El mismo método. Sin cerraduras rotas, sin testigos, sin nadie en casa. Así que sí.
+-> kinds
+
+[kinds]
+{serious} Some families get a letter with a price. They pay, and the Pokémon comes back, thin, but it comes back. || Algunas familias reciben una carta con un precio. Pagan y el Pokémon vuelve. Flaco, pero vuelve.
+{serious} The others hear nothing. Ever. The professor went through those. A shiny. A very old Dragonite. One that refused every trainer but her. || Las otras no reciben nada. Nunca. El profesor las revisó. Un variocolor. Un Dragonite muy viejo. Uno que solo aceptaba a su dueña.
+- So nobody means to sell those back. || Entonces nadie piensa devolverlos. -> keep
+- Somebody is choosing them. || Alguien los está eligiendo. -> keep
+
+[keep]
+{neutral} That's what I wrote down. I had to press rather hard. || Eso mismo anoté. Tuve que apretar bastante el lápiz.
+{neutral} One witness saw a van near two of the houses. It was delivering cards. || Un testigo vio una camioneta cerca de dos de las casas. Estaba repartiendo cartas.
+- Whose van? || ¿De quién era? -> van
+- [if has_shop] My shop gets deliveries like that. || A mi tienda llegan repartos así. -> mine
+
+[van]
+{thinking} A transport company with very clean papers. I have somebody working inside it already. Please don't ask who. || De una empresa de transporte con papeles muy limpios. Ya tengo a alguien trabajando adentro. Por favor, no preguntes quién.
+-> form
+
+[mine]
+{serious} So does every shop. It's a good disguise. I have somebody inside the company already. Don't ask me who. || Y a todas. Es un buen disfraz. Ya tengo a alguien adentro de esa empresa. No me preguntes quién.
+-> form
+
+[form]
+{thinking} One last box on this form. "Nature of the witness's business." What do I put? || Me falta una casilla del formulario. "Giro del negocio del testigo". ¿Qué pongo?
+- Cards anybody can afford. || Cartas que cualquiera pueda pagar. -> filed (set:stance_open)
+- Fair prices that don't jump about. || Precios justos que no andan saltando. -> filed (set:stance_safe)
+- [if has_shop] My shop, run my way. || Mi tienda, a mi manera. -> filed (set:stance_own)
+
+[filed]
+{smile} It doesn't fit in the box. I'll write it in the margin. || No cabe en la casilla. Lo escribo en el margen.
+-> end
+
+=== ch_3 | Professor Oak || Profesor Oak
+# This is Petrel. English clues: "Professor Oak", cheerful, "my friend". Spanish: "usted".
+[start]
+{happy} Good evening! Professor Oak here. I have the most wonderful news, my friend. || ¡Muy buenas! Habla el profesor Oak. Le tengo una noticia maravillosa.
+{smile} We've found them. All the missing Pokémon, safe and sound. It's over. You can put your feet up. || Los encontramos. A todos los Pokémon perdidos, sanos y salvos. Se acabó. Ya puede descansar.
+{neutral} There's only a little paperwork. That number of yours is evidence, so we'll need it back. And the list, of course. || Solo falta un poco de papeleo. Ese número suyo es una prueba, así que tiene que devolverlo. Y la lista, claro.
+- What's the word, Professor? || ¿Cuál es la palabra, profesor? -> ask
+- That's wonderful! Where do I bring them? || ¡Qué maravilla! ¿A dónde los llevo? -> believed (set:petrel_believed)
+- Which one came home first? || ¿Cuál fue el primero en volver? -> first
+
+[first]
+{thinking} Oh, the... they were all so happy. It's hard to say. || Ah, pues... Todos estaban tan contentos. Es difícil decirlo.
+- The word, Professor. || La palabra, profesor. -> ask
+- You don't know any of their names. || No se sabe el nombre de ninguno. -> drop
+
+[ask]
+{smile} ... || ...
+{thinking} You arranged a word. How sensible. Is it something in the kitchen? It's usually something in the kitchen. || Acordaron una palabra. Qué sensatos. ¿Es algo de la cocina? Casi siempre es algo de la cocina.
+-> drop
+
+[drop]
+{serious} I'll stop doing him now, if you don't mind. He's hard on the throat. || Voy a dejar de hacer su voz, si no le importa. Me lastima la garganta.
+- You're Petrel. || Usted es Petrel. -> petrel (set:petrel_caught)
+- Tell Don I still have the list. || Dígale a Don que todavía tengo la lista. -> tell (set:petrel_caught)
+
+[petrel]
+{smile} And you're me, apparently! You answered my telephone and he talked to you for ages. He never talks to me for ages. || ¡Y usted es yo, por lo visto! Contestó mi teléfono y él le habló un buen rato. A mí nunca me habla tanto.
+{neutral} I gave up that number because it brought me bad luck. I do hope it's working out for you. || Dejé ese número porque me traía mala suerte. Espero que a usted le vaya mejor.
+-> bye
+
+[tell]
+{neutral} He knows. He asks about it. He has never asked me about anything twice before, so well done, I suppose. || Ya lo sabe. Pregunta por ella. A mí nunca me había preguntado dos veces por nada, así que felicidades, supongo.
+-> bye
+
+[bye]
+{smile} Do keep the line free. I may be someone else next time. || No ocupe la línea. La próxima vez quizá sea otra persona.
+text: I have just woken up and my telephone says I spoke to you. I did not. If I asked you for anything, the answer is no. Samuel Oak || Me acabo de despertar y mi teléfono dice que hablé contigo. No fui yo. Si te pedí algo, la respuesta es no. Samuel Oak
+-> end
+
+[believed]
+{smile} Splendid. Leave them in the post box by the station. Somebody will collect them. || Estupendo. Déjelos en el buzón que está junto a la estación. Alguien pasará por ellos.
+{neutral} And do switch the telephone off afterwards. It's been through so much. || Y después apague el teléfono. Ya ha sufrido bastante.
+text: I have just woken up and my telephone says I spoke to you. I did not. DO NOT POST ANYTHING. Remember our word. Samuel Oak || Me acabo de despertar y mi teléfono dice que hablé contigo. No fui yo. NO ENVÍES NADA. Acuérdate de nuestra palabra. Samuel Oak
+-> end
+
+=== don_auction | Lot Nineteen || Lote diecinueve
+# First open confrontation. He has just outbid the player at an auction for something he does not want.
+[start]
+{neutral} You were in the fourth row. You raised your hand twice, and then you looked at your wallet. || Estabas en la cuarta fila. Levantaste la mano dos veces y después miraste la billetera.
+- That was you. You bought it. || Fuiste tú. Tú lo compraste. -> bought
+- How long have you known who I am? || ¿Desde cuándo sabes quién soy? -> known
+
+[known]
+[if has_shop] {neutral} Since the first person on my list failed to go bankrupt. I had to ask why. The answer was a small shop. || Desde que la primera persona de mi lista no quebró. Tuve que preguntar por qué. La respuesta fue una tienda pequeña.
+[if !has_shop] {neutral} Since the first person on my list failed to go bankrupt. I had to ask who was helping. The answer was you. || Desde que la primera persona de mi lista no quebró. Tuve que preguntar quién ayudaba. La respuesta eras tú.
+-> bought2
+
+[bought]
+{neutral} A box of old boosters. I have nine hundred of them. I don't even like that set. || Una caja de sobres viejos. Tengo novecientas. Ni siquiera me gusta esa colección.
+{serious} You wanted it, so I bought it. I thought it was time you saw how this works. || Tú la querías, así que la compré. Me pareció que ya era hora de que vieras cómo funciona esto.
+-> talk
+
+[bought2]
+{serious} So I came to look at you. And I bought the box you wanted, so that you would look at me. || Así que fui a verte. Y compré la caja que querías, para que tú me vieras a mí.
+-> talk
+
+[talk]
+{neutral} Say what you came to say. I have a car waiting. || Di lo que viniste a decir. Me espera un auto.
+- You steal Pokémon from children. || Les robas Pokémon a los niños. -> steal
+- [if has_shop] You bought a box. I still have a shop. || Compraste una caja. Yo sigo teniendo una tienda. -> shop
+- What do you want from me? || ¿Qué quieres de mí? -> want
+
+[steal]
+{neutral} I am a card dealer with a very good reputation. Say that again in public and my lawyers will own your house. || Soy un vendedor de cartas con muy buena reputación. Repite eso en público y mis abogados se quedan con tu casa.
+-> close
+
+[shop]
+{smile} For now. I collect shops too. I just don't keep those. || Por ahora. También colecciono tiendas. Solo que esas no las conservo.
+-> close
+
+[want]
+{serious} Nothing. That is what people never understand. You have nothing I want. You are only in the way. || Nada. Eso es lo que la gente nunca entiende. No tienes nada que yo quiera. Solo estorbas.
+-> close
+
+[close]
+{neutral} You answered a telephone. Anyone could have. Don't confuse that with being important. || Contestaste un teléfono. Cualquiera pudo hacerlo. No lo confundas con ser importante.
+text: The box is outside your door. I had no use for it. D.C. || La caja está afuera de tu puerta. A mí no me servía. D.C.
+-> end
+
+=== case_5 | All Call Me Looker || Todos me llaman Handsome
+# Looker (es: Handsome). Five TCG badges. First contact: he takes it because the player has reached the same company.
+[start]
+{serious} Do not say my name. You do not know my name. Good. All call me Looker. || No diga mi nombre. No sabe mi nombre. Bien. Todos me llaman Handsome.
+{neutral} I drive a van. For the investigation, I mean. I am excellent at it. I have hit one gate only. || Conduzco una camioneta. Por la investigación, quiero decir. Soy excelente. Solo he chocado contra un portón.
+- You're Jenny's person inside. || Usted es la persona que Jenny tiene adentro. -> inside
+- Why ring me now? || ¿Por qué me llama ahora? -> now
+
+[inside]
+{neutral} She said she did not tell you. She is a professional. So am I. This is why we are both so tired. || Ella dijo que no se lo contó. Es una profesional. Yo también. Por eso los dos estamos tan cansados.
+-> now2
+
+[now]
+{neutral} Because five card leaders have spoken to you, and each one gave you a piece. I have been collecting the same pieces from the other side. || Porque cinco líderes de cartas hablaron con usted y cada uno le dio una pieza. Yo junto las mismas piezas desde el otro lado.
+-> van
+
+[now2]
+{neutral} Five card leaders have spoken to you. Each gave you a piece. I have been collecting the same pieces from the other side. || Cinco líderes de cartas hablaron con usted. Cada uno le dio una pieza. Yo junto las mismas piezas desde el otro lado.
+-> van
+
+[van]
+{serious} The vans go out with boxes of cards. They should come back empty. They do not come back empty. || Las camionetas salen con cajas de cartas. Deberían volver vacías. No vuelven vacías.
+- What do they bring back? || ¿Qué traen? -> bring
+- Who loads them? || ¿Quién las carga? -> who
+
+[bring]
+{serious} Something that breathes. I sang to it. Softly. I do not know what it was, but it stopped scratching. || Algo que respira. Le canté. Bajito. No sé qué era, pero dejó de arañar.
+-> who
+
+[who]
+{serious} The ones who load wear plain clothes, but they stand in a line as if there were a letter on their chests. Team Rocket. || Los que cargan van de civil, pero se forman como si llevaran una letra en el pecho. Equipo Rocket.
+- Then stop the van. || Entonces detenga la camioneta. -> stop
+- Where does it go? || ¿A dónde va? -> where
+
+[stop]
+{thinking} I could save one. And they would change the road, and we would lose all the others. I think about this at every traffic light. || Podría salvar a uno. Cambiarían la ruta y perderíamos a todos los demás. Pienso en eso en cada semáforo.
+-> end
+
+[where]
+{thinking} There is always a second driver. I am told to get out, and to have a coffee. I have had so much coffee. || Siempre hay un segundo conductor. A mí me mandan bajar y tomar un café. He tomado muchísimo café.
+-> end
+
+=== ch_4 | A Lucky Day || Un día de suerte
+# Emma. The raffles connect every victim.
+[start]
+{flustered} I've got it. I've got it, I've got it. Are you sitting down? I'm on a wall. || Ya lo tengo. Ya lo tengo, ya lo tengo. ¿Tienes dónde sentarte? Yo estoy en una barda.
+{serious} An old lady just told me it had been such a lucky day, until she got home. And I thought, I've written that before. || Una señora me acaba de decir que había sido un día con mucha suerte, hasta que volvió a casa. Y pensé: eso ya lo escribí.
+- The boy with the Growlithe. || El niño del Growlithe. -> boy
+- Lucky how? || ¿Suerte por qué? -> how
+
+[boy]
+{smile} You remembered! He said it word for word. So I rang them all back and asked the thing I never asked. Why was it lucky? || ¡Te acordaste! Lo dijo igualito. Así que los llamé a todos y les pregunté lo que nunca pregunté. ¿Suerte por qué?
+-> raffle
+
+[how]
+{neutral} That's what I never asked! Nobody did. So I rang every one of them back. || ¡Eso es lo que nunca pregunté! Nadie lo hizo. Así que los volví a llamar a todos.
+-> raffle
+
+[raffle]
+{serious} They'd won a card raffle. All of them. The shelves are empty, so people fill in the form. Name, address, a photo of your team. || Se ganaron una rifa de cartas. Todos. Los estantes están vacíos, así que la gente llena el formulario. Nombre, dirección, una foto de tu equipo.
+{serious} You have to collect the prize in person. So he knows what you've got, and where, and exactly when nobody's home. || El premio hay que recogerlo en persona. Así sabe qué tienes, dónde, y a qué hora no hay nadie en casa.
+- He gives them a box and takes their Pokémon. || Les da una caja y les quita su Pokémon. -> box
+- [if chapter>=1] I got one of those messages. || A mí me llegó uno de esos mensajes. -> ticket
+
+[box]
+{thinking} The boy still hasn't opened his. He thinks it's his fault for wanting it. || El niño todavía no abre la suya. Cree que es culpa suya por quererla.
+-> ticket
+
+[ticket]
+{neutral} You'll have a winning ticket by now. He's been wanting to look inside your place for ages. || A estas alturas ya debes tener un boleto ganador. Hace mucho que quiere saber qué hay en tu casa.
+- Then I'll go and collect my prize. Loudly. || Pues iré por mi premio. Que se entere todo el mundo. -> trap
+- And be home when they come. || Y estaré en casa cuando lleguen. -> trap
+
+[trap]
+{serious} Turn the lights off. Keep your team close. Whoever turns up, they won't be expecting a trainer. || Apaga las luces. Ten a tu equipo cerca. Venga quien venga, no se imagina que sabes combatir.
+text: im going to tell the boy it wasnt his fault. im going now. dont lose || voy a decirle al niño que no fue su culpa. voy ahora mismo. no pierdas
+-> end
+
+=== proton | The House || La casa
+# Jenny, right after the player beats Proton at home.
+[start]
+{serious} We have Proton. He was sitting outside your place with his hands on his head, very annoyed. Are you hurt? || Tenemos a Protón. Estaba sentado afuera, con las manos en la cabeza, muy enojado. ¿Te hizo daño?
+- I'm fine. What did he say? || Estoy bien. ¿Qué dijo? -> said
+- He was after my partner's Pokémon too. || También venía por los Pokémon de mi compañero. -> partner
+
+[partner]
+{serious} It was on his sheet. It said, "will never sell". Underlined twice. || Estaba en su hoja. Decía "jamás lo venderá". Subrayado dos veces.
+-> said
+
+[said]
+{neutral} He complained. He's very good at it. He says the ordinary ones are theirs, for the ransoms. That was the deal. || Se quejó. Eso le sale muy bien. Dice que los comunes son de ellos, para los rescates. Ese era el trato.
+{serious} The special ones go to a place he called "the house". He's never been let past the gate. || Los especiales van a un lugar que llamó "la casa". Nunca lo dejaron pasar del portón.
+- What does Don do with them there? || ¿Qué hace Don con ellos ahí? -> does
+- Then he isn't selling them. || Entonces no los vende. -> does
+
+[does]
+{thinking} I asked that. Proton said, "He looks at them." Then he asked for a sandwich. || Se lo pregunté. Protón dijo: "Los mira". Después pidió un sándwich.
+{serious} So it isn't trade. It's a collection. And every one of them has somebody waiting at home. || Así que no es un negocio. Es una colección. Y a cada uno de ellos alguien lo espera en casa.
+-> end
+
+=== giovanni | The Man Behind the Man || El hombre detrás
+# Giovanni leads Team Rocket again. He may be the player's own partner (with_giovanni).
+[start]
+[if with_giovanni] {neutral} You have been patient with me. I should like to return the courtesy before Officer Jenny does it for me. || Ha tenido paciencia conmigo. Quisiera devolverle la cortesía antes de que la agente Jenny lo haga por mí.
+[if !with_giovanni] {neutral} You have my Proton. I would ask for him back, but he talks too much. Consider him a gift. || Tiene a mi Protón. Pediría que me lo devuelvan, pero habla demasiado. Considéralo un regalo.
+[if !with_giovanni] {neutral} Giovanni. I expect the professor has mentioned me. || Giovanni. Supongo que el profesor le habló de mí.
+- Team Rocket. It was you all along. || El Equipo Rocket. Siempre fue usted. -> you
+- [if with_giovanni] You told me this didn't concern you. || Me dijo que esto no tenía que ver con usted. -> lied
+- [if !with_giovanni] You work for Don? || ¿Trabaja para Don? -> work
+
+[lied]
+{serious} I told you I rationed him. That was true. You did not ask what I was rationing. || Le dije que yo se lo racionaba. Era verdad. No preguntó qué le racionaba.
+{thinking} I noticed that you didn't ask. I have thought about that more than I expected to. || Me di cuenta de que no preguntó. Lo he pensado más de lo que esperaba.
+-> work
+
+[you]
+{neutral} It is a business. He had money and no thieves. I had thieves and no money. Ariana drew up the terms. She is very exact. || Es un negocio. Él tenía dinero y no tenía ladrones. Yo tenía ladrones y no tenía dinero. Atenea redactó las condiciones. Es muy exacta.
+-> break
+
+[work]
+{serious} Nobody works for that man. We have an agreement. The ordinary ones are ours. The remarkable ones are his. || Nadie trabaja para ese hombre. Tenemos un acuerdo. Los comunes son nuestros. Los extraordinarios, suyos.
+-> break
+
+[break]
+{neutral} He now asks me to stop the ransoms. They make noise, and he is about to buy a company. He asked as one asks a waiter. || Ahora me pide que pare los rescates. Hacen ruido, y él está por comprar una empresa. Lo pidió como se le pide a un mesero.
+- So you'll give him up. || Entonces lo va a entregar. -> give
+- You stole a boy's Growlithe. || Le robó el Growlithe a un niño. -> boy
+
+[give]
+{smile} I will do nothing at all. You would be surprised how much a man like that depends on me not doing nothing. || No voy a hacer nada en absoluto. Le sorprendería cuánto depende un hombre así de que yo haga algo.
+-> close
+
+[boy]
+{thinking} ... || ...
+{serious} It will be on a doorstep. Not because you asked. Because it was badly done. || Estará en una puerta. No porque usted lo pida. Porque se hizo mal.
+-> close
+
+[close]
+{serious} When this ends I shall not be in the room. Ariana neither. I advise you not to look for the door we use. || Cuando esto termine, yo no estaré en la sala. Atenea tampoco. Le aconsejo que no busque la puerta que usemos.
+[if with_giovanni] {neutral} You may still ring me. I would think less of you if you did it too soon. || Todavía puede llamarme. Lo vería con menos respeto si lo hiciera demasiado pronto.
+text: One Growlithe, returned. It bit two of my men. I have kept neither. G. || Un Growlithe, devuelto. Mordió a dos de mis hombres. No conservé a ninguno. G.
+-> end
+
+=== case_10 | Same Signature || La misma firma
+# Jenny. Ten TCG badges: the leaders' pieces make a chain.
+[start]
+{serious} I've cleared my desk. All of it. I've put your ten leaders' statements on the floor, in a line. || Despejé mi escritorio. Todo. Puse en el piso las declaraciones de tus diez líderes, en fila.
+{neutral} The raffle company. The van company. The people who hire scalpers. The ones who rent the chairs. || La empresa de las rifas. La de las camionetas. La que contrata revendedores. La que les alquila las sillas.
+- Who owns them? || ¿De quién son? -> owns
+- They're all his. || Todas son de él. -> owns
+
+[owns]
+{serious} Each one belongs to the next, and the last one belongs to Don Cobbledome. It took ten people who love cards to see it. || Cada una es de la siguiente, y la última es de Don Cobbledome. Hicieron falta diez personas que aman las cartas para verlo.
+- Then arrest him. || Entonces arréstelo. -> arrest
+- So the call was real. || Entonces la llamada era cierta. -> real
+
+[real]
+{smile} The call was real. I've written that in capitals. || La llamada era cierta. Lo escribí en mayúsculas.
+-> arrest
+
+[arrest]
+{thinking} For owning companies? He'd be home for supper, and by morning the house would be empty. I need to know where the Pokémon are. || ¿Por tener empresas? Estaría en casa para la cena y la casa amanecería vacía. Necesito saber dónde están los Pokémon.
+{neutral} Get me the other five leaders. People talk to somebody who has just beaten them fairly. I've never understood it, but they do. || Consígueme a los otros cinco líderes. La gente le habla a quien acaba de ganarle limpiamente. Nunca lo entendí, pero así es.
+-> end
+
+=== ch_5 | So Many Boxes || Tantas cajas
+# Looker + the plan to buy The Pokemon Company.
+[start]
+{serious} It is I. I am inside a cupboard. We must be quick, somebody will want a broom. || Soy yo. Estoy adentro de un armario. Hay que ser rápidos, alguien va a querer una escoba.
+{neutral} I have found a warehouse. It is full of cards, to the roof. Never opened. Behind it there is another. Behind that, another. || Encontré un almacén. Está lleno de cartas, hasta el techo. Sin abrir. Detrás hay otro. Y detrás de ese, otro.
+- He could sell those for a fortune. || Podría venderlas por una fortuna. -> sell
+- Why isn't he selling? || ¿Por qué no vende? -> sell
+
+[sell]
+{thinking} This is what I asked the broom. He makes everyone hungry, and he sits on the bread. Why? || Eso le pregunté a la escoba. Deja a todos con hambre y se sienta encima del pan. ¿Por qué?
+- He said he was going to buy The Pokémon Company. || Dijo que iba a comprar The Pokémon Company. -> plan
+- What if he sold it all at once? || ¿Y si lo vendiera todo de golpe? -> once
+
+[once]
+{serious} Then cards would be worth nothing by the evening. Every shop would close. In every town. And the company that prints them... || Entonces las cartas no valdrían nada en unas horas. Cerrarían todas las tiendas. En todos los pueblos. Y la empresa que las imprime...
+-> plan2
+
+[plan]
+{serious} But it is not for sale. Unless the price of everything falls in a single day. And only one man has kept his money. || Pero no está en venta. A menos que el precio de todo caiga de golpe. Y que un solo hombre conserve su dinero.
+-> plan2
+
+[plan2]
+{serious} He told you. In the first call. He told you, and we thought that he was boasting. || Se lo dijo a usted. En la primera llamada. Se lo dijo, y pensamos que estaba presumiendo.
+- How long do we have? || ¿Cuánto tiempo tenemos? -> long
+- He needs partners for that. || Para eso necesita socios. -> partners
+
+[long]
+{neutral} He waits for his investors to sign. They are nervous people. They wish him to have a clean name. || Espera a que firmen sus inversionistas. Son gente nerviosa. Quieren que tenga un nombre limpio.
+-> attack
+
+[partners]
+{neutral} He has them. They have not signed. They are nervous people. They wish him to have a clean name. || Los tiene. No han firmado. Son gente nerviosa. Quieren que tenga un nombre limpio.
+-> attack
+
+[attack]
+[if has_shop] {serious} So he will clean it. And you are the stain. Your suppliers, your staff, your customers. He will go for all of it. || Así que va a limpiarlo. Y usted es la mancha. Sus proveedores, su personal, sus clientes. Irá por todo.
+[if !has_shop] {serious} So he will clean it. And you are the stain. Your name, your cards, anyone who sells you a pack. He will go for all of it. || Así que va a limpiarlo. Y usted es la mancha. Su nombre, sus cartas, quien le venda un sobre. Irá por todo.
+{flustered} Somebody wants the broom. || Alguien quiere la escoba.
+text: it was a very polite man. he thanked me for the broom. i have now also swept the warehouse || era un hombre muy educado. me dio las gracias por la escoba. ahora además ya barrí el almacén
+-> end
+
+=== ch_6 | The Man in the Photograph || El hombre de la foto
+# Emma. Don robbed one of his own investors.
+[start]
+{neutral} I'm in a very big house and I'm not allowed to touch anything. Listen. || Estoy en una casa enorme y no me dejan tocar nada. Escucha.
+{serious} You know his investors, the ones in the photo, all shaking hands? One of them sponsors the League. I knew his face. || ¿Viste a sus inversionistas, los de la foto, dándose la mano? Uno patrocina la Liga. Yo conocía esa cara.
+- From where? || ¿De dónde? -> where
+- He's one of your victims. || Es una de tus víctimas. -> victim
+
+[where]
+{serious} From my notebook. Somebody took his Ampharos. He'd had it since he was seven. || De mi cuaderno. Alguien se llevó a su Ampharos. Lo tenía desde los siete años.
+-> why
+
+[victim]
+{smile} You're getting good at this. Somebody took his Ampharos. He'd had it since he was seven. || Esto ya se te da muy bien. Alguien se llevó a su Ampharos. Lo tenía desde los siete años.
+-> why
+
+[why]
+{neutral} He told me Don asked to buy it at a dinner. He said no, and everyone laughed, and Don laughed. || Me contó que Don quiso comprárselo en una cena. Él dijo que no, y todos se rieron, y Don se rio.
+- He needed that man's money. || Necesitaba el dinero de ese hombre. -> needed
+- And he took it anyway. || Y se lo quitó igual. -> needed
+
+[needed]
+{serious} He needed his money and he stole his friend. He can't help it. If somebody won't sell, he has to have it. || Necesitaba su dinero y le robó a su amigo. No puede evitarlo. Si alguien no quiere vender, él tiene que tenerlo.
+{neutral} I showed him Looker's delivery sheet. He read it standing up. Then he asked me for Officer Jenny's number. || Le mostré la hoja de reparto de Handsome. La leyó de pie. Después me pidió el número de la agente Jenny.
+- He'll testify? || ¿Va a declarar? -> testify
+- How did he look? || ¿Cómo lo viste? -> look
+
+[testify]
+{smile} He wanted to do it in his slippers. I made him put shoes on. || Quería ir en pantuflas. Lo obligué a ponerse zapatos.
+-> end
+
+[look]
+{thinking} Like the boy. That's the thing. Exactly like the boy. || Igual que el niño. Eso es lo que pasa. Exactamente igual que el niño.
+-> end
+
+=== credentials | The Warrant || La orden
+# Jenny. Fifteen TCG badges and chapter 6 done.
+[start]
+{serious} Fifteen statements, fifteen signatures. And a sponsor in proper shoes. The judge read it all and then asked for water. || Quince declaraciones, quince firmas. Y un patrocinador con zapatos. El juez lo leyó todo y pidió agua.
+{smile} I have my warrant. For the house. || Tengo mi orden. Para la casa.
+- Then go! || ¡Pues vaya! -> go
+- What's the catch? || ¿Cuál es el problema? -> go
+
+[go]
+{serious} If he's home when we knock, he'll move them. Giovanni's people will be through the back before I've finished the sentence. || Si está en casa cuando toquemos, los va a mover. La gente de Giovanni saldrá por atrás antes de que termine la frase.
+{neutral} So I need him somewhere else. Somewhere he can't walk out of. || Así que lo necesito en otra parte. En un lugar del que no pueda irse.
+- His big announcement. || Su gran anuncio. -> event
+- He won't leave the house for me. || No va a salir de la casa por mí. -> event
+
+[event]
+{serious} He's telling the world he's buying The Pokémon Company. In his own arena, in front of his investors. || Va a anunciarle al mundo que compra The Pokémon Company. En su propia arena, delante de sus inversionistas.
+{neutral} And his own rules say whoever holds all fifteen card badges may challenge him there. He made that up to show nobody could. || Y sus propias reglas dicen que quien tenga las quince medallas de cartas puede retarlo ahí. Lo inventó para presumir que nadie podía.
+- He could say no. || Podría negarse. -> no
+- I have fifteen badges. || Yo tengo quince medallas. -> have
+
+[no]
+{smile} In front of the people whose money he wants? I'd like to see it. || ¿Delante de la gente cuyo dinero quiere? Me gustaría verlo.
+-> both
+
+[have]
+{smile} Yes. I've been looking at them on this form for some time. || Sí. Llevo un buen rato mirándolas en este formulario.
+-> both
+
+[both]
+{serious} He'll play cards first. If you win, he won't leave it there. Bring your Pokémon. Healthy ones. || Primero jugará a las cartas. Si le ganas, no lo va a dejar así. Lleva a tus Pokémon. Y que estén sanos.
+-> end
+
+=== don_call | I Looked Before I Dialled || Esta vez miré antes de marcar
+[start]
+{neutral} This time I looked before I dialled. || Esta vez miré antes de marcar.
+[if set:d_silent] {neutral} You needn't speak. You didn't the first time. || No hace falta que hables. La primera vez no lo hiciste.
+[if set:d_played] {smile} You told me you would take care of everything. I should have asked what you meant. || Me dijiste que te encargarías de todo. Debí preguntarte a qué te referías.
+[if set:d_wrong] {neutral} You told me I had the wrong number. I don't enjoy remembering that you were right. || Me dijiste que me había equivocado de número. No me gusta recordar que tenías razón.
+[if set:d_asked] {neutral} You asked me who those people were. I should have asked who you were. || Me preguntaste quiénes eran esas personas. Yo debí preguntar quién eras tú.
+{serious} Fifteen badges. You intend to stand on my stage. || Quince medallas. Piensas subirte a mi escenario.
+- You could give them back. All of them. || Podrías devolverlos. A todos. -> back
+- You're buying a company with stolen money. || Compras una empresa con dinero robado. -> money
+- Why do you need so many? || ¿Para qué necesitas tantos? -> why
+
+[back]
+{neutral} To whom? People who left them alone in a house for a box of cards? || ¿A quién? ¿A gente que los dejó solos en una casa por una caja de cartas?
+-> look
+
+[money]
+{neutral} With earned money. I bought what people wanted before they knew it. The rest was only collecting. || Con dinero ganado. Compré lo que la gente quería antes de que lo supiera. Lo demás fue solo coleccionar.
+-> look
+
+[why]
+{thinking} You sell cards. You have seen somebody pull the one they wanted. For a moment nobody else in the world has it. || Vendes cartas. Has visto a alguien sacar la que quería. Por un momento, nadie más en el mundo la tiene.
+{serious} I didn't want it to end. || Yo no quise que se terminara.
+-> look
+
+[look]
+{serious} You think you have come to stop a thief. I am about to own the thing you love. Every card you open will be mine first. || Crees que vienes a detener a un ladrón. Estoy por ser dueño de lo que amas. Cada carta que abras será mía primero.
+- I'll see you on stage. || Nos vemos en el escenario. -> bye
+- You sound worried. || Suenas preocupado. -> worried
+
+[worried]
+{neutral} I sound like a man who has read your deck list. || Sueno como alguien que ya leyó tu lista de cartas.
+-> bye
+
+[bye]
+{neutral} Dress properly. There will be photographs. || Ven bien vestido. Habrá fotos.
+-> end
+
+=== finale | Everyone in Place || Todos en su lugar
+# Oak, right before the event. The whole team.
+[start]
+{serious} Samuel. Ask me for the word. I know it's me, but ask. || Soy Samuel. Pídeme la palabra. Ya sé que soy yo, pero pídemela.
+- [if set:pw_kettle] The word? || ¿La palabra? -> kettle
+- [if set:pw_umbrella] The word? || ¿La palabra? -> umbrella
+- I believe you. || Le creo. -> team
+
+[kettle]
+{smile} Kettle. My thumb has healed, thank you. || Tetera. El pulgar ya se me curó, gracias.
+-> team
+
+[umbrella]
+{smile} Umbrella. It's five I've lost now. || Paraguas. Ya van cinco que pierdo.
+-> team
+
+[team]
+{neutral} Looker has the van and the last gate. Emma goes in first, because they aren't afraid of her. Jenny has the paper. || Handsome tiene la camioneta y el último portón. Matière entra primero, porque a ella no le tienen miedo. Jenny tiene la orden.
+{serious} They need time. You're the time. As long as he's playing you, he isn't looking at his telephone. || Necesitan tiempo. Tú eres el tiempo. Mientras juegue contigo, no está mirando su teléfono.
+- And if I lose? || ¿Y si pierdo? -> lose
+- He'll play cards, then Pokémon. || Primero cartas, después Pokémon. -> two
+
+[lose]
+{thinking} Then you ask him again. He has never in his life said no to being watched. || Pues lo retas otra vez. En su vida ha dicho que no a que lo miren.
+-> last
+
+[two]
+{neutral} Then be good at both. You've had fifteen leaders of one kind and rather more of the other. I'd say you're ready. || Pues gánale en las dos. Llevas quince líderes de una clase y bastantes más de la otra. Yo diría que puedes.
+-> last
+
+[last]
+{serious} I rang a great many people, that first time. I'd like you to know I was only ever going to ring until somebody helped. || Aquella vez llamé a muchísima gente. Quiero que sepas que pensaba seguir llamando hasta que alguien ayudara.
+{smile} Off you go. || Anda, ve.
+-> end
+
+=== champion | He Asked Who Has Them || Preguntó quién los tiene
+[start]
+{flustered} You've done it. Both! Cards and Pokémon! I was standing on a chair. I'm getting down now. || Lo lograste. ¡Las dos! ¡Cartas y Pokémon! Estaba parado en una silla. Ya me bajo.
+{serious} His telephone rang eleven times while you were battling. He looked at it once, and he turned it over. || Su teléfono sonó once veces mientras combatían. Lo miró una vez y lo puso boca abajo.
+- He could have left. || Pudo haberse ido. -> left
+- Did Emma get in? || ¿Matière pudo entrar? -> emma
+
+[left]
+{thinking} He could. He'd have saved the whole collection. He couldn't bear to lose to you, so he lost all of it. || Pudo. Habría salvado toda la colección. No soportaba perder contigo, así que lo perdió todo.
+-> emma
+
+[emma]
+{neutral} They're out. Jenny was waiting at the arena door. He put his hands out before she'd asked. || Ya están afuera. Jenny esperaba en la puerta de la arena. Él extendió las manos antes de que se lo pidiera.
+{serious} He didn't mention the money. He didn't mention the company. He asked who has them now. || No mencionó el dinero. No mencionó la empresa. Preguntó quién los tiene ahora.
+- What did Jenny say? || ¿Qué le dijo Jenny? -> jenny
+- And Giovanni? || ¿Y Giovanni? -> gio
+
+[jenny]
+{smile} "Their families." She says he looked as though he'd never thought of it. || "Sus familias". Dice que puso cara de que nunca se le había ocurrido.
+-> gio
+
+[gio]
+{serious} Gone, and Ariana with him. Petrel tried it too. He rang the station as me and ordered them to open the gates. || Se fue, y Atenea con él. Petrel también lo intentó. Llamó a la comisaría con mi voz y ordenó que abrieran los portones.
+{smile} I was the one who picked up. I asked him for the word. || Contesté yo. Le pedí la palabra.
+[if with_giovanni] {thinking} About Giovanni. He was your partner. I shan't tell you what to do with that number. || Sobre Giovanni. Era tu compañero. No voy a decirte qué hacer con ese número.
+text: The company is not for sale. They have also decided nobody may ever again buy more than a shop can use. Samuel Oak || La empresa no está en venta. También decidieron que nadie podrá volver a comprar más de lo que usa una tienda. Samuel Oak
+-> end
+
+=== epilogue | Watching the Door || Mirando la puerta
+# Emma, after the house.
+[start]
+{neutral} It's Emma. I've not slept. I'm all right. I'm on a train with a Dragonite. || Soy Matière. No he dormido. Estoy bien. Voy en un tren con un Dragonite.
+{thinking} I wanted to tell you about the house. You should have been there and you couldn't be, so I'll tell you. || Quería contarte de la casa. Tenías que estar ahí y no podías, así que te lo cuento.
+- Tell me. || Cuéntame. -> house
+- Were they hurt? || ¿Estaban heridos? -> hurt
+
+[hurt]
+{serious} No. That's what's horrible. They'd been brushed. || No. Eso es lo horrible. Estaban cepillados.
+-> house
+
+[house]
+{serious} It was warm. It was clean. It was dead quiet. Every one of them had a lovely room and a little brass plate. || Estaba calientito. Estaba limpio. No se oía nada. Cada uno tenía un cuarto precioso y una plaquita de bronce.
+{serious} And every one of them was watching the door. || Y todos, todos, estaban mirando la puerta.
+- And the empty plates? || ¿Y las placas vacías? -> plates
+- You opened it. || Tú la abriste. -> opened
+
+[plates]
+{thinking} There was a wall of those. Every legend you can think of. He'd had the names done already. He never got a single one. || Había una pared llena. Todas las leyendas que se te ocurran. Ya había mandado grabar los nombres. No consiguió ni una.
+-> boy
+
+[opened]
+{smile} I did. I said, "Who wants to go home?" and I got knocked over. || Sí. Dije: "¿Quién quiere irse a casa?" y me tiraron al piso.
+-> boy
+
+[boy]
+{smile} The boy's opened his box, by the way. The Growlithe ate half a booster. He says it was a good half. || Por cierto, el niño ya abrió su caja. El Growlithe se comió medio sobre. Dice que era una buena mitad.
+- What will you do now? || ¿Qué vas a hacer ahora? -> now
+- You did this, Emma. || Esto lo hiciste tú, Matière. -> did
+
+[did]
+{flustered} Shut up. We did. Shut up. || Ay, cállate. Lo hicimos todos. Cállate.
+-> now
+
+[now]
+{serious} There are names in his book that weren't in the building. About a hundred, all shiny, all beautiful. So I'm not finished. || En su libro hay nombres que no estaban en el edificio. Como cien, todos variocolor, todos preciosos. Así que no he terminado.
+{neutral} This is my stop. Come on, you. Mind the seats. || Aquí me bajo. Vamos, tú. Cuidado con los asientos.
+text: she cried so much she couldnt open the door. the dragonite opened it for her || lloraba tanto que no podía abrir la puerta. se la abrió el dragonite
+-> end
+
+=== second_house | The Gate I Hit || El portón que choqué
+# Looker. Champion + Ender Dragon + every required leader: the way to The Sanctuary.
+[start]
+{serious} It is Looker. I may say it now! Looker! It is wonderful. I have been saying it in shops. || Soy Handsome. ¡Ya puedo decirlo! ¡Handsome! Es maravilloso. Lo ando diciendo en las tiendas.
+{neutral} You recall that I hit a gate. Only one. I have been asked to pay for it, so I went to see whose gate it was. || Recordará que choqué contra un portón. Solo uno. Me pidieron pagarlo, así que fui a ver de quién era.
+- It was Don's. || Era de Don. -> don
+- The hundred that Emma can't find. || Los cien que Matière no encuentra. -> hundred
+
+[don]
+{serious} It is not on any map. It is not in his papers. He did not tell even Giovanni. || No está en ningún mapa. No está en sus papeles. No se lo contó ni a Giovanni.
+-> hundred
+
+[hundred]
+{serious} He kept a second house. For the most beautiful ones only. And with him in a cell, nobody is opening the doors. || Tenía una segunda casa. Solo para los más hermosos. Y con él en una celda, nadie está abriendo las puertas.
+- Are they being fed? || ¿Les dan de comer? -> fed
+- Where is it? || ¿Dónde está? -> where
+
+[fed]
+{neutral} The machines feed them. The machines will do it for ever. This is what I do not like about it. || Los alimentan las máquinas. Las máquinas pueden hacerlo para siempre. Eso es lo que no me gusta.
+-> where
+
+[where]
+{neutral} Very far. I have my delivery sheet. The house is not written, but the paper remembers the road. Hold it, and it will show you. || Muy lejos. Tengo mi hoja de reparto. La casa no está escrita, pero el papel recuerda el camino. Sosténgala y se lo mostrará.
+{serious} He built locks for clever people. Five of them, and one lever at the end that opens every door at once. || Puso cerraduras para gente lista. Cinco, y al final una palanca que abre todas las puertas a la vez.
+- Why would he build that? || ¿Para qué construiría eso? -> lever
+- I beat his dragon. I'll manage his locks. || Vencí a un dragón. Podré con sus cerraduras. -> dragon
+
+[lever]
+{thinking} I believe he liked to know that he could. And that he never did. || Creo que le gustaba saber que podía hacerlo. Y que nunca lo hacía.
+-> end
+
+[dragon]
+{smile} You did what? One day we will compare reports, you and I. || ¿Que hizo qué? Un día tenemos que comparar informes, usted y yo.
+-> end
+
+=== sanctuary | Every Door at Once || Todas las puertas a la vez
+# Oak, the moment the lever is pulled.
+[start]
+{flustered} What have you done? No, wait, that came out wrong. My screen is full of lights and they're all MOVING. What have you done? || ¿Qué hiciste? No, espera, sonó mal. Tengo la pantalla llena de luces y todas se MUEVEN. ¿Qué hiciste?
+- I pulled the lever. || Jalé la palanca. -> lever
+- They're free. All of them. || Están libres. Todos. -> free
+
+[lever]
+{serious} And every door... || Y todas las puertas...
+{smile} Oh, well done. Oh, very well done. || Ay, qué bien. Ay, qué bien hecho.
+-> free2
+
+[free]
+{thinking} Say that again, would you? Slowly. I'd like to remember it. || Repítelo, ¿sí? Despacio. Quiero acordarme.
+-> free2
+
+[free2]
+{serious} Don't try to catch them. Not one. They've been somebody's all along. || No intentes atraparlos. A ninguno. Siempre fueron de alguien.
+{neutral} Leave the rest to me. I have their names and I have their families, and I've a great deal of tea. I'll get every one of them home. || Déjame el resto a mí. Tengo sus nombres, tengo a sus familias y tengo muchísimo té. Voy a llevar a cada uno a su casa.
+- Do you want help? || ¿Quiere que lo ayude? -> help
+- How will you get them all home? || ¿Cómo los va a llevar a todos? -> how
+
+[help]
+{smile} You've pulled the lever. Let an old man do the post. || Tú ya jalaste la palanca. Deja que un viejo haga el reparto.
+-> last
+
+[how]
+{smile} Looker has offered to drive. I've said yes to everything except the driving. || Handsome se ofreció a manejar. Le dije que sí a todo menos a eso.
+-> last
+
+[last]
+{neutral} Stay a moment before you go. Watch them leave. He never once did. || Quédate un momento antes de irte. Míralos salir. Él nunca lo hizo.
+text: The first one is home. The girl who opened the door is quite grown up now. It knew her at once. Samuel Oak || El primero ya está en su casa. La niña que abrió la puerta ya es toda una mujer. La reconoció enseguida. Samuel Oak
+-> end
+
+=== end_goal | The Phone Is Ringing || Está sonando el teléfono
+[start]
+{neutral} Samuel Oak. I haven't any news. I realised I'd never once rung you without any. || Habla Samuel Oak. No tengo noticias. Me di cuenta de que nunca te había llamado sin tenerlas.
+- Then how are you? || ¿Entonces cómo está usted? -> how
+- That's allowed. || Eso también se vale. -> how
+
+[how]
+{smile} Well! I'm well. There's a card shop opened below my window. Full shelves. A child has just shouted at a Magikarp. || ¡Bien! Estoy bien. Abrieron una tienda de cartas debajo de mi ventana. Estantes llenos. Un niño le acaba de gritar a un Magikarp.
+{thinking} I still think about it, you know. One digit. If he'd dialled properly, none of us would ever have met. || Todavía lo pienso, ¿sabes? Un número viejo. Si se lo hubieran actualizado, ninguno de nosotros se habría conocido.
+- He'd have found a way to lose. || Habría encontrado la forma de perder. -> lose
+- I nearly didn't pick up. || Casi no contesto. -> nearly
+
+[lose]
+{smile} I choose to believe that too. || Yo también prefiero creerlo.
+-> end
+
+[nearly]
+{serious} But you did. That's all it ever was, I think. Somebody rang, and you picked up. || Pero contestaste. Creo que siempre fue solo eso. Alguien llamó, y tú contestaste.
+-> end
+
+=== league_kanto | Three Feathers || Tres plumas
+# Don's legendary plates begin: the birds, Mewtwo and Mew.
+[start]
+{neutral} Samuel Oak. My grandson says you beat him, and that it was the wind. So you beat him. || Habla Samuel Oak. Mi nieto dice que le ganaste y que fue por el viento. O sea que le ganaste.
+{serious} He told me something else. A man offered to buy three feathers from him. Ice, thunder and fire. He wanted to know where they were found. || Me contó otra cosa. Un hombre quiso comprarle tres plumas. De hielo, de trueno y de fuego. Quería saber dónde las encontró.
+- Articuno, Zapdos and Moltres. || Articuno, Zapdos y Moltres. -> birds
+- What did Blue say? || ¿Y Azul qué le dijo? -> blue
+
+[blue]
+{smile} That they were from a pillow. || Que eran de una almohada.
+-> birds
+
+[birds]
+{thinking} The same man asked an old laboratory about a very strong Pokémon that somebody made. And about the small one it was made from. || El mismo hombre preguntó en un laboratorio viejo por un Pokémon muy fuerte que alguien creó. Y por el pequeño del que salió.
+- Mewtwo. And Mew. || Mewtwo. Y Mew. -> mew
+- He's collecting legends. || Está coleccionando leyendas. -> mew
+
+[mew]
+{serious} He's having plates engraved. One for each. If you ever meet one of them, be better company than he would. || Está mandando grabar placas. Una por cada uno. Si algún día te encuentras con alguno, sé mejor compañía que él.
+-> end
+
+=== league_johto | The Burnt Tower || La torre quemada
+[start]
+{neutral} Samuel Oak. Lance rang. He never says hello, he just starts. So. || Habla Samuel Oak. Me llamó Lance. Nunca saluda, empieza y ya. Así que empiezo.
+{serious} Somebody has been digging under the burnt tower in Ecruteak. Card boxes everywhere. They were looking for three sets of footprints. || Alguien estuvo cavando debajo de la torre quemada de Ecruteak. Cajas de cartas por todos lados. Buscaban tres pares de huellas.
+- Raikou, Entei and Suicune. || Raikou, Entei y Suicune. -> beasts
+- Did they find them? || ¿Las encontraron? -> beasts
+
+[beasts]
+{smile} They found Lance. || Encontraron a Lance.
+{thinking} One of them had a list with Lugia and Ho-Oh on it, and prices beside them. Celebi's only said "ask". || Uno llevaba una lista con Lugia y Ho-Oh, y precios al lado. En el de Celebi solo decía "preguntar".
+- You can't put a price on that. || Eso no tiene precio. -> price
+- He's not going to buy them. || No piensa comprarlos. -> price
+
+[price]
+{serious} He knows. That's exactly why he wants them. || Lo sabe. Justamente por eso los quiere.
+-> end
+
+=== league_hoenn | Two in the Sky || Dos en el cielo
+[start]
+{serious} Samuel Oak. Steven rang from a roof. He's been watching the sky with a flask of soup. || Habla Samuel Oak. Me llamó Máximo desde un techo. Está mirando el cielo con un termo de sopa.
+{neutral} There's a Latios going round and round over the same three towns. Low. It's looking for something. || Hay un Latios dando vueltas sobre los mismos tres pueblos. Muy bajo. Está buscando algo.
+- Latias. || A Latias. -> latias
+- Have they caught her? || ¿La atraparon? -> latias
+
+[latias]
+{serious} They'd set a trap with a child's voice on a tape. She trusts people, you see. That's all her weakness is. || Le pusieron una trampa con la voz de un niño en una grabación. Ella confía en la gente, ¿ves? Esa es toda su debilidad.
+- Tell me she got away. || Dígame que escapó. -> away
+- Where do I go? || ¿A dónde voy? -> away
+
+[away]
+{smile} Steven switched the tape off. She came down and stole his soup. They've gone, the pair of them, very fast. || Máximo apagó la grabación. Ella bajó y le robó la sopa. Ya se fueron los dos, a toda velocidad.
+{serious} The trap had more names on it. Kyogre, Groudon, Rayquaza. Imagine one of those in a room. Imagine the room. || La trampa traía más nombres. Kyogre, Groudon, Rayquaza. Imagínate a uno de esos en un cuarto. Imagínate el cuarto.
+-> end
+
+=== league_sinnoh | Things That Hold Up the Sky || Lo que sostiene el cielo
+[start]
+{neutral} Samuel Oak. Cynthia came by with a map and stayed for supper. She ate like someone who'd walked. || Habla Samuel Oak. Vino Cintia con un mapa y se quedó a cenar. Comió como quien viene caminando de lejos.
+{serious} She'd been to the three lakes. There were nets. At each one, a van had left, and something small was hiding on the bottom. || Fue a los tres lagos. Había redes. En cada uno, una camioneta ya se había ido y algo pequeño se escondía en el fondo.
+- Uxie, Mesprit and Azelf. || Uxie, Mesprit y Azelf. -> lakes
+- She pulled the nets out? || ¿Quitó las redes? -> nets
+
+[nets]
+{smile} With her teeth, the way she told it. || Con los dientes, según lo contó ella.
+-> lakes
+
+[lakes]
+{thinking} You take those three to get at the ones above them. Dialga. Palkia. Giratina. He wants plates for time and space. || A esos tres los buscan para llegar a los de más arriba. Dialga. Palkia. Giratina. Quiere placas para el tiempo y el espacio.
+- He doesn't know what he's asking for. || No sabe lo que está pidiendo. -> know
+- Then he has to be stopped now. || Entonces hay que detenerlo ya. -> now
+
+[know]
+{serious} No. He only knows that nobody else has one. || No. Solo sabe que nadie más tiene uno.
+-> end
+
+[now]
+{serious} Yes. Cynthia said that too, and then she asked if there was any more rice. || Sí. Cintia dijo lo mismo, y después preguntó si quedaba más arroz.
+-> end
+
+=== dragon | Out of Range || Fuera de cobertura
+[start]
+{serious} Samuel Oak. Your telephone was nowhere at all. I rang Emma. Emma rang Officer Jenny. Officer Jenny rang me. || Habla Samuel Oak. Tu teléfono no estaba en ninguna parte. Llamé a Matière. Matière llamó a la agente Jenny. Ella me llamó a mí.
+- I was fighting a dragon. || Estaba peleando con un dragón. -> dragon
+- You thought Don had me. || Pensó que Don me tenía. -> don
+
+[dragon]
+{flustered} I see. Well, that's... could you leave a note, next time? On the door? || Ya veo. Bueno, eso... ¿podrías dejar una nota la próxima vez? ¿En la puerta?
+-> end
+
+[don]
+{serious} I did. I'd got as far as finding my shoes. || Sí. Ya hasta había encontrado mis zapatos.
+-> end
+
+=== wither | The Star || La estrella
+[start]
+{neutral} Samuel Oak. Cobbledome's office has rung me to ask whether you'd sell a star. I said I wasn't your secretary. || Habla Samuel Oak. Llamaron de la oficina de Cobbledome a preguntar si venderías una estrella. Dije que no soy tu secretario.
+{thinking} They already knew how much it weighs. || Ya sabían cuánto pesa.
+- Then someone was watching. || Entonces alguien estaba mirando. -> watch
+- What does he want with it? || ¿Para qué la quiere? -> want
+
+[watch]
+{serious} Yes. Close your curtains. I've closed mine, and I live on a hill. || Sí. Cierra las cortinas. Yo ya cerré las mías, y vivo en una colina.
+-> end
+
+[want]
+{neutral} There's only one and it's yours. I don't think he needs another reason. || Solo hay una y es tuya. No creo que necesite otra razón.
+-> end

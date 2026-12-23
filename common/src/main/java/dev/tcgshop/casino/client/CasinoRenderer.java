@@ -99,7 +99,7 @@ public class CasinoRenderer implements BlockEntityRenderer<CasinoBlockEntity> {
     }
 
     private static VertexConsumer solid(MultiBufferSource vcp) {
-        return vcp.getBuffer(RenderType.entityCutout(WHITE));
+        return vcp.getBuffer(dev.masterball.api.client.RenderTypeCache.entityCutout(WHITE));
     }
 
     /** Rectangle facing north (-Z) at depth z. */

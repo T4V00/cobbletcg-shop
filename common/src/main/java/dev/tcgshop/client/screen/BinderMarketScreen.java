@@ -6,6 +6,7 @@ import dev.masterball.api.card.Rarity;
 import dev.tcgshop.client.binder.Catalog;
 import dev.tcgshop.client.binder.ClientCollection;
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.network.UiPayloads;
 import dev.tcgshop.pricing.PriceService;
 import net.minecraft.ChatFormatting;
@@ -203,6 +204,7 @@ public class BinderMarketScreen extends Screen {
         }
         if (history) { renderHistory(ctx, x, 50, w, height - 64); return; }
         search.render(ctx, mx, my, delta);
+        Hotspots.add(ctx, search.getX(), search.getY(), search.getWidth(), search.getHeight()); // 2.3.0
         // filters
         int fy = 48, fx = x;
         List<Catalog.CardSet> sets = Catalog.sets();
@@ -234,6 +236,13 @@ public class BinderMarketScreen extends Screen {
             if (on) ctx.drawString(font, "✔", x + 5, y + 4, 0xFFFFFFFF, false);
             // favorite
             ctx.drawString(font, isFav ? "★" : "☆", x + 18, y + 4, isFav ? 0xFFFFD34D : 0xFF6A7090, false);
+            // 2.3.0: controller targets for the visible part of the row and its star, whether or not the cursor is over the
+            // list (the click areas below are only added while it is, so the D-pad could never reach a row otherwise)
+            int vy = Math.max(y, ly), vh = Math.min(y + rowH, ly + lh) - vy;
+            if (vh > 0) {
+                Hotspots.add(ctx, x, vy, w, vh);
+                Hotspots.add(ctx, x + 16, vy, 12, vh);
+            }
             if (Ui.in(mx, my, x, ly, w, lh)) {
                 rects.add(new int[]{x, Math.max(y, ly), w, rowH});
                 acts.add(() -> { if (!sel.remove(key)) sel.add(key); selMods++; confirm = false; dragAdd = sel.contains(key); });
@@ -461,6 +470,7 @@ public class BinderMarketScreen extends Screen {
         boolean hover = Ui.in(mx, my, x, y, w, 13);
         Ui.round(ctx, x, y, w, 13, hover ? 0xFF39415E : 0xFF262B3E);
         ctx.drawString(font, label, x + 6, y + 3, 0xFFDDE3F0, false);
+        Hotspots.add(ctx, x, y, w, 13); // 2.3.0
         rects.add(new int[]{x, y, w, 13});
         acts.add(() -> { next.run(); scroll = 0; });
         return x + w + 4;
@@ -512,6 +522,16 @@ public class BinderMarketScreen extends Screen {
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         dragAdd = null;
         return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    /** 2.3.0: Page Up / Page Down (controller LB / RB) switch between the Cards and History tabs. */
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_UP || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_DOWN) {
+            history = !history;
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override

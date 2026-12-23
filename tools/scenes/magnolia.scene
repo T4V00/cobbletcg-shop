@@ -1,0 +1,132 @@
+# MAGNOLIA. 2.6.1: every call stands alone; what she tells comes from the games and the anime.
+
+=== don | A Man in a Hurry || Un hombre con prisa
+[if !known] {smile} Good day, Magnolia speaking. You'll have to speak up, dear, the kettle's on. || Buen día, habla Magnolia. Habla un poco más fuerte, que está la tetera.
+[if known] {smile} Hello, dear. I was hoping for a reason to stop reading reports. || Hola. Tenía ganas de un pretexto para dejar de leer informes.
+- Don Cobbledome wants to ruin you, Professor. You're on a list. || Don Cobbledome la quiere arruinar, profesora. Está en una lista. => {neutral} Is that so? At my age one hardly makes anybody's list. || ¿Ah, sí? A mi edad una casi nunca aparece en las listas de nadie.
+- I've got bad news, and I'd rather you heard it from me. || Tengo malas noticias y prefiero que las oiga de mí. => {neutral} That's considerate. Sit down, then, and I'll do the same. || Qué considerado gesto. Siéntate, entonces, y yo hago lo mismo.
+{thinking} Cobbledome. He came about my work with Dynamax. He asked what it would cost to be the only one who could use it. || Cobbledome. Vino por mi trabajo con el Dinamax. Preguntó cuánto costaría ser el único que pudiera usarlo.
+{serious} I've met powerful men in a hurry before. They very nearly broke Galar. Cards or Pokémon, it's always the same hurry. || Ya he conocido hombres poderosos con prisa. Casi rompen Galar. Sean cartas o Pokémon, siempre es la misma prisa.
+- He's stealing Pokémon now. || Ahora roba Pokémon. => {serious} Then I'll write to everyone I ever taught. That's rather a lot of people. || Entonces le escribiré a todos mis antiguos alumnos. Son bastantes.
+- Please stay safe. || Cuídese mucho, por favor. => {smile} I've a walking stick and a granddaughter with a very loud dog. I'll manage. || Tengo un bastón y una nieta con un perro muy ruidoso. Me las arreglo.
+{smile} You were kind to ring. Do it again when there's nothing wrong, will you? || Fue un buen detalle llamar. Hazlo también cuando no pase nada malo, ¿sí?
+
+=== arc1 | Sonia || Sonia
+{neutral} I've a granddaughter, Sonia. For years I was much too hard on her. || Tengo una nieta, Sonia. Durante años fui demasiado dura con ella.
+{thinking} I'd ask her what she'd discovered that week. Every week. She'd smile, and she'd say, "Nothing yet, Gran." || Cada semana le preguntaba qué había descubierto. Ella sonreía y decía: "Todavía nada, abuela".
+- That's a lot of pressure. || Es mucha presión. => {neutral} It was. I thought that I was encouraging her. She thought I was counting. || Lo era. Yo creía que la animaba. Ella creía que le llevaba la cuenta.
+- Did she find something? || ¿Encontró algo? => {smile} Oh, yes. She solved a puzzle I'd walked past for forty years. || Ya lo creo. Resolvió un misterio que yo tuve enfrente cuarenta años.
+{neutral} It was about the old heroes of Galar. Everyone had the story wrong, and she was the one who went and looked. || Era sobre los antiguos héroes de Galar. Todos teníamos mal la historia, y fue ella quien salió a mirar.
+{smile} I gave her my lab coat that day. She cried on it, so I've never had it back. Quite right too. || Ese día le di mi bata. Lloró encima de ella, así que nunca me la devolvió. Y está muy bien.
+
+=== arc2 | A Very Large Wooloo || Un Wooloo muy grande
+{smile} Would you like to hear about the first time I made something Dynamax on purpose? || ¿Quieres oír sobre la primera vez que hice crecer algo con Dinamax a propósito?
+{neutral} I'd worked for years on a band that could hold the energy. I needed a calm Pokémon to test it. I chose a Wooloo. || Llevaba años trabajando en una pulsera que guardara la energía. Necesitaba un Pokémon tranquilo. Escogí un Wooloo.
+- And it worked? || ¿Y funcionó? => {happy} It worked beautifully. He was as tall as the church, and he was still chewing. || De maravilla. Quedó tan alto como la iglesia, y seguía masticando.
+- Oh no. || Ay, no. => {happy} He sneezed, dear. We found my hat in the next village. || Estornudó. Encontramos mi sombrero en el pueblo de al lado.
+{thinking} It lasts only a moment, and it only looks like growing. What you see is light, bent into the shape of a giant. || Dura solo un momento y solo parece que crecen. Lo que ves es luz, doblada en forma de gigante.
+{neutral} I'm proud of that work. But people saw the giants and stopped asking where the light came from. I should have been louder. || Estoy orgullosa de ese trabajo. Pero la gente vio gigantes y dejó de preguntar de dónde venía la luz. Debí insistir más.
+
+=== arc3 | The Chairman || El presidente
+{serious} I once helped a man I shouldn't have. He was charming, and he paid for everything. Chairman Rose. || Una vez ayudé a quien no debía. Era encantador y pagaba todo. El presidente Rose.
+{neutral} He worried that Galar would run out of energy. In a thousand years! And he couldn't wait one more day to fix it. || Le preocupaba que Galar se quedara sin energía. ¡Dentro de mil años! Y no podía esperar ni un día para arreglarlo.
+- What did he do? || ¿Qué hizo? => {serious} He woke something that ought to have been left asleep. Children had to stop it. || Despertó algo que debió dejar dormido. Tuvieron que detenerlo unos niños.
+- Did you know? || ¿Usted lo sabía? => {thinking} I knew that he asked too few questions. I told myself he was just busy. || Sabía que hacía muy pocas preguntas. Me convencí de que solo andaba ocupado.
+{neutral} He wasn't wicked, and that's what makes it hard. He was sure. I've come to be a little afraid of people who are sure. || No era malvado, y eso es lo difícil. Estaba seguro. Con los años le tengo algo de miedo a la gente que está segura.
+{serious} When you told me about Mr. Cobbledome, I didn't tell myself he was just busy. That's one thing I learned. || Cuando me hablaste del señor Cobbledome, no me dije que solo andaba ocupado. Algo aprendí.
+
+=== arc4 | The House by the Lake || La casa junto al lago
+{neutral} I moved out here, to the house on Route 2, so that I could be left alone. It was a dreadful plan. || Me mudé acá, a la casa de la Ruta 2, para que me dejaran en paz. Fue un pésimo plan.
+- Too quiet? || ¿Demasiado silencio? => {smile} Not in the least. Everyone who's lost knocks at my door. || Para nada. Toda la gente que se pierde toca a mi puerta.
+- People kept coming? || ¿La gente seguía yendo? => {smile} All of them! Trainers, fishermen, the postman's cousin. || ¡Todos! Entrenadores, pescadores, la prima del cartero.
+{neutral} The Champion himself came once, asking the way to the station. He'd set off from the station. || Una vez vino el mismísimo Campeón a preguntar por la estación. Venía saliendo de la estación.
+{thinking} I give them tea, and they tell me where they've been. I learn more on that doorstep than in thirty years of conferences. || Les doy té y me cuentan por dónde han andado. En esa puerta aprendo más que en treinta años de congresos.
+{smile} I water the garden in the evening, and I leave the gate open. Just in case somebody's lost. || En la tarde riego el jardín y dejo el portón abierto. Por si alguien anda perdido.
+
+=== arc5 | Giving It Away || Dejarlo en otras manos
+{neutral} People ask if I miss it. The laboratory, the title, being asked things. || Me preguntan si lo extraño. El laboratorio, el título, que me consulten.
+- Do you? || ¿Y lo extraña? => {thinking} In the mornings. By noon I've remembered the paperwork. || En las mañanas. Para el mediodía ya me acordé del papeleo.
+- You're still a professor to me. || Para mí sigue siendo profesora. => {smile} You're a dear. I still correct the newspaper, so perhaps I am. || Qué amable. Todavía le corrijo al periódico, así que quizá sí.
+{neutral} I used to think my work would be the thing I left behind. The Dynamax Band, with my name in a book. || Antes creía que lo que iba a dejar era mi trabajo. La pulsera Dinamax, con mi nombre en un libro.
+{thinking} But it's Sonia, isn't it? And the children she'll teach. They'll do it all differently, and they won't know why they're kind to beginners. || Pero es Sonia, ¿no? Y los niños que ella enseñe. Lo harán todo distinto, y no sabrán por qué son amables con quien empieza.
+{smile} You ring an old woman to ask how her garden is. Somebody taught you that. Thank them from me. || Tú llamas a una vieja para preguntarle por su jardín. Alguien te enseñó eso. Dale las gracias de mi parte.
+
+=== m_turn | The Research Grant || La beca de investigación
+{serious} A young man came to offer Sonia a grant. Very generous. She was to hand over all my old Dynamax notes. || Vino un joven a ofrecerle una beca a Sonia. Muy generosa. A cambio, ella debía entregar mis viejos apuntes del Dinamax.
+- Did she accept? || ¿Aceptó? => {smile} She asked him who had read them. He said nobody would. She showed him the door. || Le preguntó quién los iba a leer. Él dijo que nadie. Ella le enseñó la puerta.
+- That sounds like Don. || Suena a Don. => {neutral} Yes. He didn't want to use them. He wanted them in a box. || Sí. No los quería para usarlos. Los quería dentro de una caja.
+{serious} I've seen what one rich man can do with that sort of power, so I've put the notes where he won't look. || Ya vi lo que un hombre rico puede hacer con ese poder, así que guardé los apuntes donde no va a buscar.
+{smile} They're under the Wooloo. Thank you for warning us, dear. She'd already bought a pen. || Están debajo del Wooloo. Gracias por avisarnos. Ella ya había comprado la pluma.
+
+=== m_tea | How to Make Tea || Cómo hacer té
+{smile} I'm waiting for the tea to steep. Four minutes. Will you keep me company? || Estoy esperando el té. Cuatro minutos. ¿Me acompañas?
+- Of course. || Claro. => {neutral} Lovely. Most people can't bear to do nothing for four minutes. Go on, let's do nothing. || Qué gusto. Casi nadie aguanta cuatro minutos sin hacer nada. Anda, no hagamos nada.
+- What happens after five? || ¿Qué pasa a los cinco? => {serious} We don't speak of five. || De los cinco no se habla.
+{thinking} ...There. Did you hear that? Rookidee, on the fence. I'd have missed him if I'd been busy. || ...Eso. ¿Oíste? Un Rookidee en la cerca. Con prisa no me habría dado cuenta.
+
+=== m_yamper | A Visitor || Una visita
+{flustered} Down! Down, you silly thing! ...Forgive me. It's Sonia's Yamper. || ¡Abajo! ¡Abajo, travieso! ...Perdona. Es el Yamper de Sonia.
+- What's he doing? || ¿Qué hace? => {neutral} Running in circles round my chair. It makes sparks, and it makes my hair stand up. || Corre en círculos alrededor de mi silla. Saca chispas y se me paran los pelos.
+- Give him a treat! || ¡Dele un premio! => {smile} He's had three. He has worked out that I can't remember if he's had one. || Ya lleva tres. Descubrió que no me acuerdo de si ya le di.
+{smile} He fetches Poké Balls for people. Any ball, in fact. We've got eleven that don't belong to us. || Va por las Poké Balls de la gente. Por cualquier pelota, la verdad. Tenemos once que no son nuestras.
+
+=== m_night | Stars and Power Spots || Estrellas
+when: night
+{neutral} It's a very clear night. I've taken my chair out into the garden. || La noche está muy despejada. Saqué la silla al jardín.
+- Aren't you cold? || ¿No tiene frío? => {smile} I have a blanket and a sheep, dear. || Tengo una cobija y un Wooloo.
+- What can you see? || ¿Qué se ve? => {neutral} Far off there's a red light over the Wild Area. That's Dynamax energy. Pretty, from here. || Muy lejos hay una luz roja sobre el Área Silvestre. Es energía Dinamax. Bonita, desde aquí.
+{thinking} I spent my youth trying to explain that light. Now I just look at it. I think that both were worth doing. || Pasé mi juventud tratando de explicar esa luz. Ahora nada más la miro. Creo que las dos cosas valieron la pena.
+
+=== daily
+Good morning, dear. I've found my glasses in the butter dish. / I shan't ask how. And how are you? || Buenos días. Encontré mis lentes en la mantequillera. / No voy a preguntar cómo. ¿Y tú, cómo estás?
+A Sobble sat under my window and cried, so I went out to him. / It was the onions. I was making soup. Tell me about your day. || Un Sobble se puso a llorar debajo de mi ventana y salí a verlo. / Eran las cebollas. Estaba haciendo sopa. Cuéntame de tu día.
+Sonia sent me her new article. I found nothing to correct. / I read it three times, to be sure. I'm terribly proud. || Sonia me mandó su nuevo artículo. No encontré nada que corregir. / Lo leí tres veces, por si acaso. Estoy muy orgullosa.
+I beat the postman at chess again. He brings me my letters late on purpose. / What have you been up to? || Otra vez le gané al cartero en ajedrez. Ahora me trae las cartas tarde a propósito. / ¿Tú en qué andas?
+[rain] It's raining in Galar, which is hardly news. / But I've a fire going and nobody to talk to. How are things? || Está lloviendo en Galar, que no es ninguna novedad. / Pero tengo la chimenea prendida y con nadie con quien hablar. ¿Cómo va todo?
+[shop] Sonia brought me a card from your shop. She said you'd wrapped it carefully. / That's how you can tell about a person, dear. || Sonia me trajo una carta de tu tienda. Dice que la envolviste con cuidado. / En esas cosas se conoce a la gente.
+
+=== checkin
+Hello, dear! Your timing's perfect, there's still tea in the pot. / What is it? || ¡Hola! Llegas justo, todavía hay té en la tetera. / ¿Qué pasa?
+Magnolia speaking. Oh, how nice, it's you. / How are you getting on? || Habla Magnolia. Ah, qué gusto, eres tú. / ¿Cómo te va?
+
+=== quiz
+? What's her granddaughter's name? || ¿Cómo se llama su nieta?
+= Sonia ; Nessa ; Marnie ; Hop
+? What did she give Sonia? || ¿Qué le dio a Sonia?
+= Her lab coat || Su bata ; Her house || Su casa ; Her hat || Su sombrero ; Her teapot || Su tetera
+? On which Pokémon did she test the band? || ¿Con qué Pokémon probó la pulsera?
+= Wooloo ; Yamper ; Corviknight ; Sobble
+? What did she study all her life? || ¿Qué estudió toda su vida?
+= Dynamax || El Dinamax ; Eggs || Los huevos ; Ruins || Las ruinas ; Tea || El té
+? Who asked her the way to the station? || ¿Quién le preguntó por la estación?
+= The Champion || El Campeón ; Chairman Rose || El presidente Rose ; Professor Oak || El profesor Oak ; Sonia
+? Who sat on the hidden notes? || ¿Quién está sentado sobre los apuntes?
+= The Wooloo || El Wooloo ; The postman || El cartero ; Yamper ; Sonia
+
+=== favours
+@ catch_type grass 3
+ask: Would you catch three Grass types, dear? The garden's looking tired and so am I. || ¿Atraparías tres de tipo Planta? El jardín se ve cansado, y yo también.
+done: What a difference! One's asleep in the flowerbed. I've planted round him. || ¡Qué diferencia! Uno se durmió en las flores. Planté alrededor de él.
+@ battle_wins 5
+ask: Win five battles, dear. Sonia says that I need something exciting to talk about. || Gana cinco combates. Sonia dice que me falta algo emocionante que contar.
+done: I told it all at breakfast, with spoons. She was speechless. || Lo conté todo en el desayuno, usando las cucharas. Se quedó sin palabras.
+@ open_packs 4
+ask: Open four packs, would you? My eyes aren't what they were, and I enjoy your descriptions. || ¿Abrirías cuatro sobres? Mis ojos ya no son lo que eran, y me gusta cómo los describes.
+done: Thank you, dear. I could picture every one of them. || Gracias. Me los imaginé todos.
+@ catch_type fire 2
+ask: Two Fire types, please. This house has eleven windows and every one lets in the wind. || Dos de tipo Fuego, por favor. Esta casa tiene once ventanas y por todas entra el viento.
+done: Toasty! I've taken off two cardigans. I can't remember when I last did that. || ¡Qué calientito! Me quité dos suéteres. Hace mucho que no pasaba.
+@ duel_wins 5
+ask: Win five card duels. The postman's switched from chess to cards and I need tips. || Gana cinco duelos de cartas. El cartero cambió el ajedrez por las cartas y necesito consejos.
+done: I won! My letters came at noon. It was worth it. || ¡Gané! Las cartas me llegaron a mediodía. Valió la pena.
+
+=== banter
+start: No rush, dear. It isn't going anywhere. || Sin prisa. No se va a ir a ningún lado.
+start: Let me find my glasses. Well, you start. || Déjame buscar mis lentes. Bueno, tú empieza.
+start: Think of it as a cup of tea. || Tómalo como una taza de té.
+win: Well done! I'd have needed another hour. || ¡Muy bien! Yo habría necesitado otra hora.
+win: Clever. Very clever. || Qué ingenio. De verdad.
+win: That calls for a biscuit. || Eso merece una galleta.
+lose: Never mind, dear. || No te apures.
+lose: I once took nine years over one like that. || Una vez tardé nueve años en uno así.
+lose: Let it rest till tomorrow. || Déjalo reposar hasta mañana.

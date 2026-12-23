@@ -3,6 +3,7 @@ package dev.tcgshop.client.screen;
 import dev.masterball.api.platform.Platform;
 import dev.masterball.api.platform.ClientPlatform;
 import dev.tcgshop.TcgSounds;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.masterball.api.card.CardInfo;
 import dev.masterball.api.card.Rarity;
 import dev.tcgshop.network.GroupCutPayload;
@@ -333,6 +334,11 @@ public class PackOpeningScreen extends Screen {
             case SESSION -> renderSession(ctx, t, mouseX, mouseY);
         }
         m.popPose();
+        if (phase == Phase.REVEAL && dismissStart < 0 && currentReveal() != null) {
+            // 2.3.0: controller: the card being revealed (outside the shake, so the snap target stays still)
+            float ch = cardH(), cw = ch * CARD_RATIO;
+            Hotspots.add(ctx, width / 2f - cw / 2, height / 2f - 6 - ch / 2, cw, ch);
+        }
         updateAndDrawParticles(ctx, dt);
         if (flash > 0) ctx.fill(0, 0, width, height, withAlpha(flashColor, (float) (flash * 0.55)));
 
@@ -351,6 +357,7 @@ public class PackOpeningScreen extends Screen {
             PackState s = packs.get(i);
             float bob = (float) Math.sin(t * 2 + i * 0.6) * 3;
             pack(ctx, s.sealedTex(), s.stack, s.x, s.y + bob, s.w, s.h, 0.8f);
+            dev.tcgshop.client.pocket.PocketBadges.packOverlay(ctx, s.sealedTex(), s.x, s.y + bob, s.w, s.h, 0.8f); // 2.2.0: Pocket sweep + pill
         }
         String dots = ".".repeat(1 + (int) (t * 3) % 3);
         ctx.drawCenteredString(font, Component.translatable("tcgshop.open.preparing").append(dots), width / 2, height - 22, 0xFFAAAAAA);
@@ -367,6 +374,9 @@ public class PackOpeningScreen extends Screen {
                 if (s.tier >= 2) rays(ctx, s.x + s.w / 2, s.y + s.h / 2, s.h * 0.8f, t * 15 + i * 20, aura, 0.07f + pulse * 0.05f, 12);
                 glow(ctx, s.x + s.w / 2, s.y + s.h / 2, s.w, s.h, aura, s.tier >= 2 ? 0.28f + 0.2f * pulse : 0.08f);
                 pack(ctx, s.sealedTex(), s.stack, s.x, s.y, s.w, s.h, 1f);
+                dev.tcgshop.client.pocket.PocketBadges.packOverlay(ctx, s.sealedTex(), s.x, s.y, s.w, s.h, 1f); // 2.2.0: Pocket sweep + pill
+                // 2.3.0: controller: the sealed strip, so the D-pad lands the cursor right on the tear line (hold A + stick to cut)
+                Hotspots.add(ctx, s.x, s.y, s.w, s.h * CARD_TOP);
                 // guide line
                 int ly = Math.round(s.y + s.h * TEAR_Y);
                 int off = (int) (t * 20) % 8;
@@ -632,6 +642,8 @@ public class PackOpeningScreen extends Screen {
         ctx.fill(x0 + 3, y0 + 5, x0 + Math.round(w) + 3, y0 + Math.round(h) + 5, withAlpha(0xFF000000, 0.45f * alpha));
         cardFace(ctx, c.texture, c.stack, x0, y0, Math.round(w), Math.round(h), alpha);
         ctx.renderOutline(x0, y0, Math.round(w), Math.round(h), withAlpha(c.rarity.tier > 0 ? c.rarity.color : 0xFF202020, alpha));
+        // 2.2.0: Pocket cards: holographic sweep + silver-cyan rim; the format pill (POCKET / TCG) on the revealed card
+        dev.tcgshop.client.pocket.PocketBadges.cardOverlay(ctx, c.texture, x0, y0, Math.round(w), Math.round(h), alpha, true);
     }
 
     private void celebrate(CardView c, float x, float y, float cw, float ch) {
@@ -738,6 +750,8 @@ public class PackOpeningScreen extends Screen {
                 ctx.fill(Math.round(cx) + 2, Math.round(cy) + 3, Math.round(cx + cardW) + 2, Math.round(cy + cardHgt) + 3, 0x66000000);
                 cardFace(ctx, c.texture, c.stack, cx, cy, cardW, cardHgt, 1f);
                 ctx.renderOutline(Math.round(cx), Math.round(cy), Math.round(cardW), Math.round(cardHgt), c.rarity.tier > 0 ? c.rarity.color : 0xFF202020);
+                float hy0 = Math.max(cy, top), hy1 = Math.min(cy + cardHgt, bottom);
+                if (hy1 > hy0) Hotspots.add(ctx, cx, hy0, cardW, hy1 - hy0); // 2.3.0: controller: tooltip cards (visible part only)
                 if (hover) {
                     hoveredSummary = c;
                     if (c.rarity.tier > 0) holo(ctx, cx, cy, cardW, cardHgt, c.rarity.tier, c.rarity.color, t, mouseX);
@@ -813,6 +827,7 @@ public class PackOpeningScreen extends Screen {
             m.translate(x, y + (1 - appear) * 40, 0);
             drawFaceCentered(ctx, c, cw, ch, Mth.clamp(appear, 0, 1));
             m.popPose();
+            Hotspots.add(ctx, x - cw / 2, y - ch / 2, cw, ch); // 2.3.0: controller: tooltip cards
             if (Math.abs(mouseX - x) < cw / 2 && Math.abs(mouseY - y) < ch / 2) { hovered = c; hx = x; }
         }
         ctx.drawCenteredString(font, Component.translatable("tcgshop.session.best"), width / 2, (int) (y - ch / 2 - 14), 0xFFCCCCCC);
@@ -912,6 +927,8 @@ public class PackOpeningScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        // 2.3.0: controller: RB (Page Down) flips / passes the card being revealed, like Right / Enter
+        if (keyCode == GLFW.GLFW_KEY_PAGE_DOWN && phase == Phase.REVEAL) { advanceReveal(-1); return true; }
         if (keyCode == GLFW.GLFW_KEY_SPACE || keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_RIGHT) {
             switch (phase) {
                 case PACKS -> {

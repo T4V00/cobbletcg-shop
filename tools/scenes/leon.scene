@@ -1,0 +1,136 @@
+# LEON. 2.6.1: every call stands alone; what he tells comes from the games.
+
+=== don | Where Am I? || ¿Dónde estoy?
+[if !known] {happy} Hello! Leon here! You wouldn't happen to know where I am, would you? || ¡Hola! ¡Habla Leon! De casualidad, ¿no sabes dónde estoy?
+[if known] {happy} Hey, champ! Good to hear you! Give me a second to find somewhere to stand. || ¡Hola! ¡Qué gusto oírte! Dame un segundo, busco dónde pararme.
+- No, but Don Cobbledome might. He has a list and you're on it. || No, pero Don Cobbledome quizá sí. Tiene una lista y tú estás en ella. => {thinking} Cobbledome? Now that's a name I didn't miss. Go on. || ¿Cobbledome? Ese nombre no lo extrañaba. Sigue.
+- Stand still and listen: somebody wants to ruin you. || Quédate quieto y escucha: alguien te quiere arruinar. => {serious} Right. Standing still. That's rare for me, so make it count. || Va. Quieto. Es raro en mí, así que aprovecha.
+{neutral} He asked me to lose, once. A final. He'd have made a fortune on it. He said it as if he were ordering a coffee. || Una vez me pidió que perdiera. Una final. Iba a ganar una fortuna. Me lo dijo como quien pide un café.
+{serious} I've lost since then. Fair and square, and it hurt like mad. But I've never sold one. || Después sí perdí. A la buena, y me dolió muchísimo. Pero nunca he vendido un combate.
+- He's stealing Pokémon too. || También roba Pokémon. => {serious} Then this isn't about me at all. Charizard's just stood up. He heard you. || Entonces esto no se trata de mí. Charizard se acaba de parar. Te oyó.
+- I'm glad you said no. || Qué bueno que dijiste que no. => {smile} Charizard said it for me, really. There was some smoke. || La verdad, lo dijo Charizard por mí. Hubo algo de humo.
+{happy} I'm with you. Tell me where to go and I'll be there! ...Actually, send somebody to fetch me. It's quicker. || Estoy contigo. ¡Dime adónde voy y ahí estaré! ...Mejor manda a alguien por mí. Es más rápido.
+
+=== arc1 | Lost Again || Perdido otra vez
+{flustered} I'm at a farm. I was going to the dentist. || Estoy en una granja. Iba al dentista.
+- How far is the dentist? || ¿Qué tan lejos queda el dentista? => {thinking} From my house? Across the street. || ¿De mi casa? Cruzando la calle.
+- Does this happen a lot? || ¿Te pasa mucho? => {happy} Every day! I've seen the whole of Galar! Mostly by accident! || ¡Diario! ¡Conozco todo Galar! ¡Casi todo por accidente!
+{smile} As a kid I was sent to train at a famous dojo on an island. I never finished. People think that it was too hard. || De chico me mandaron a entrenar a un dojo famoso en una isla. No terminé. La gente cree que era muy difícil.
+{flustered} I went out to find some mushrooms for the master, and I ended up in another town. By the time I got back I'd won a Gym badge. || Salí a buscar unos hongos para el maestro y acabé en otro pueblo. Cuando volví ya había ganado una medalla.
+{neutral} Charizard finds me. He's got a way of landing in front of me and sighing. You'd know it if you heard it. || Charizard siempre me encuentra. Aterriza frente a mí y suspira. Es un suspiro muy suyo.
+
+=== arc2 | Charmander || Charmander
+{smile} Everyone talks about Charizard. Nobody asks what he was like as a Charmander. || Todos hablan de Charizard. Nadie pregunta cómo era de Charmander.
+- What was he like? || ¿Cómo era? => {happy} Scared of his own tail! || ¡Le daba miedo su propia cola!
+- Small and fierce? || ¿Chiquito y feroz? => {happy} Small and scared of his own tail! || ¡Chiquito y con miedo de su propia cola!
+{neutral} He thought the flame was following him. He'd run round the garden until he fell over. My brother cried laughing. || Creía que la llama lo perseguía. Corría por el jardín hasta caerse. Mi hermano lloraba de la risa.
+{thinking} I was a kid when I entered the Gym Challenge. I'd only just learned to tie my shoes properly. He'd only just stopped running. || Yo era un niño cuando entré al desafío de los Gimnasios. Apenas sabía amarrarme bien los zapatos. Él apenas había dejado de correr.
+{neutral} We won it first try. Everybody said "prodigy". Really, neither of us knew that it was supposed to be hard. || Ganamos a la primera. Todos decían "prodigio". La verdad es que ninguno de los dos sabía que era difícil.
+{smile} He still looks back at his tail sometimes, when he thinks that no one's watching. I've never said a word. || A veces todavía se mira la cola, cuando cree que nadie lo ve. Nunca le he dicho nada.
+
+=== arc3 | My Little Brother || Mi hermanito
+{neutral} My brother Hop wanted to be me. The cape, the pose, all of it. He'd stand on the sofa and do the pose. || Mi hermano Hop quería ser como yo. La capa, la pose, todo. Se subía al sillón a hacer la pose.
+- That's sweet. || Qué lindo. => {thinking} I thought so as well. I didn't notice that it was heavy. || Yo también lo creía. No me di cuenta de lo mucho que pesaba.
+- Did he manage it? || ¿Y lo logró? => {neutral} No. And I'm so glad he didn't. || No. Y qué bueno que no.
+{serious} When he lost, people told him he was dragging my name down. A kid! Because of MY name! || Cuando perdía, le decían que estaba manchando mi apellido. ¡A un niño! ¡Por MI apellido!
+{neutral} One day he told me that he wasn't going to be Champion. He was going to be a professor. He was shaking. || Un día me dijo que no iba a ser Campeón. Que iba a ser profesor. Estaba temblando.
+{happy} I've never been so proud! I hugged him so hard that his glasses broke! He doesn't wear glasses! They were Sonia's! || ¡Nunca me he sentido tan orgulloso! ¡Lo abracé tan fuerte que rompí los lentes! ¡Él no usa lentes! ¡Eran de Sonia!
+
+=== arc4 | The Day I Lost || El día que perdí
+{thinking} Do you want to know what it's like to lose, after you've always won? || ¿Quieres saber qué se siente perder después de ganar siempre?
+- Tell me. || Cuéntame. => {neutral} It's quiet. That's what surprised me. A full stadium, and I couldn't hear a thing. || Es silencioso. Eso me sorprendió. El estadio lleno y yo no oía nada.
+- You don't have to. || No tienes que contarlo. => {smile} I don't mind. I've got it nicely polished by now. || No me molesta. Ya la tengo bien pulida.
+{neutral} I took off my cape and I threw my cap in the air, and I smiled. I'd practiced the smile, just in case. || Me quité la capa, aventé la gorra y sonreí. Tenía ensayada la sonrisa, por si acaso.
+{serious} Then I got to the changing room, and I sat there until they turned out the lights. I didn't know who I was without it. || Luego llegué al vestidor y me quedé sentado hasta que apagaron las luces. No sabía quién era yo sin eso.
+{smile} Raihan came in and sat down next to me. He said nothing. He's lost to me ten times, so I suppose he knew. || Entró Raihan y se sentó a mi lado. No dijo nada. Ha perdido diez veces conmigo, así que supongo que sabía.
+
+=== arc5 | The Tower || La torre
+{happy} Have I told you about the Battle Tower? It used to belong to a very powerful man. Now it's mine, and there's a slide! || ¿Te conté de la Torre Batalla? Antes era de un hombre muy poderoso. Ahora es mía, ¡y tiene tobogán!
+- A slide?! || ¡¿Tobogán?! => {flustered} It was meant to be a fire escape. I don't use the stairs any more. || Iba a ser la salida de emergencia. Ya no uso las escaleras.
+- What do people do there? || ¿Qué hace la gente ahí? => {neutral} They battle. Whoever wants to. You don't need badges. || Combate. Quien quiera. No hacen falta medallas.
+{neutral} When I was Champion I had everyone's eyes on me. I'd look out and I saw lights, not faces. || Cuando era Campeón todos me miraban. Yo volteaba y veía luces, no caras.
+{smile} Here I'm at the door. I know their names. There's a grandmother who comes every afternoon with a Wooloo, and she's TERRIFYING. || Aquí estoy en la puerta. Me sé los nombres. Hay una abuelita que viene cada tarde con un Wooloo y da PAVOR.
+{neutral} I thought the best part of my life was over. And then you call me from some road, and I remember there are loads of roads. || Creí que ya había pasado la mejor parte de mi vida. Y me llamas desde algún camino y me acuerdo de que hay muchos caminos.
+{happy} I've been lost on most of them! I'd gladly be lost on the rest. || ¡Me he perdido en casi todos! Con gusto me pierdo en los que faltan.
+
+=== m_turn | The Champion's Tour || La gira del Campeón
+{serious} Someone sent me a plane ticket. A charity match for children, far away. Very kind letter. || Alguien me mandó un boleto de avión. Un combate de caridad para niños, muy lejos. Una carta muy amable.
+- And it was a lie. || Y era mentira. => {serious} It was. While I was gone, they'd have gone to the Tower for the Pokémon. || Sí. Mientras yo no estaba, iban a ir a la Torre por los Pokémon.
+- Did you go? || ¿Fuiste? => {flustered} I tried to! I got lost on the way to the airport! || ¡Lo intenté! ¡Me perdí camino al aeropuerto!
+{happy} I came back in through my own front door by accident, and there they were! With sacks! We were all very surprised! || Volví a entrar por mi propia puerta sin querer, ¡y ahí estaban! ¡Con costales! ¡Nos sorprendimos todos!
+{smile} Charizard had been waiting for them. I'd told him what you told me. Nobody lost a single Pokémon. Thank you, truly. || Charizard los estaba esperando. Yo le había contado lo que me dijiste. No se perdió ni un Pokémon. Gracias, de verdad.
+
+=== m_map | A New Map || Un mapa nuevo
+{happy} Sonia gave me a map! With a big red arrow that says "YOU ARE HERE"! || ¡Sonia me regaló un mapa! ¡Con una flecha roja enorme que dice "ESTÁS AQUÍ"!
+- And are you? || ¿Y sí estás ahí? => {thinking} No. That's the odd thing. I was only there at the start. || No. Eso es lo raro. Solo estaba ahí al principio.
+- Maps don't work like that, Leon. || Los mapas no funcionan así, Leon. => {flustered} That's what she said! Very slowly! || ¡Eso me dijo ella! ¡Muy despacio!
+{smile} It's fine. I've met a lovely family and they've invited me to dinner. They think I'm in a costume. || No pasa nada. Conocí a una familia muy linda y me invitaron a cenar. Creen que ando disfrazado.
+
+=== m_night | Camping, Apparently || De campamento, parece
+when: night
+{smile} It's got dark and I'm in a field. So I'm camping! || Ya se hizo de noche y estoy en un campo. ¡Así que estoy acampando!
+- Did you plan to camp? || ¿Pensabas acampar? => {flustered} I'd gone out for milk. || Había salido por leche.
+- Are you all right out there? || ¿Estás bien ahí? => {smile} I've got Charizard. It's like camping with a fireplace. || Tengo a Charizard. Es como acampar con chimenea.
+{neutral} There are so many stars. In the stadium you never saw a single one, because of the lights. || Hay muchísimas estrellas. En el estadio nunca se veía ninguna, por las luces.
+
+=== m_league | From One to Another || Entre colegas
+when: league
+{happy} I've just heard! You won a League! I ran to tell someone and ended up in a lake, but I HEARD! || ¡Me acabo de enterar! ¡Ganaste una Liga! Corrí a contárselo a alguien y acabé en un lago, ¡pero me ENTERÉ!
+- Any advice? || ¿Algún consejo? => {neutral} Yes. Keep a friend who's never impressed. || Sí. Conserva una amistad a la que nada de esto le impresione.
+- Are you soaked? || ¿Te empapaste? => {smile} To the bone. Worth it. Now, one bit of advice. || Hasta los huesos. Valió la pena. Ahora, un consejo.
+{serious} People will want you to be the pose all the time. Do it for the photo and then go and have dinner. || La gente va a querer que seas la pose todo el tiempo. Hazla para la foto y luego vete a cenar.
+{happy} And have a champion time! ...Sorry. I had to. || ¡Y que lo disfrutes en grande! ...Perdón. Tenía que decirlo.
+
+=== daily
+I found the station all by myself! / Not the one I wanted. But a station! How are you? || ¡Encontré la estación yo solo! / No la que quería. ¡Pero una estación! ¿Cómo estás?
+Dragapult fired a Dreepy across the kitchen this morning, and I caught it with my cap. / That's my best catch in years. How was your day? || Hoy Dragapult disparó un Dreepy por toda la cocina y lo atrapé con la gorra. / Mi mejor captura en años. ¿Qué tal tu día?
+A little girl told me that I look like Leon. I said thanks! / She said, "But older." So that's how my day's going. || Una niña me dijo que me parezco a Leon. ¡Le di las gracias! / Me dijo: "Pero más viejo". Así va mi día.
+Hop sent me his homework to check. I understood the title. / He's so clever! What've you been up to? || Hop me mandó su tarea para que la revisara. Entendí el título. / ¡Es listísimo! ¿Tú qué has hecho?
+[rain] It's raining, and Charizard's walking under my umbrella. / I'm outside it. How are things? || Está lloviendo y Charizard va debajo de mi paraguas. / Yo voy afuera. ¿Cómo va todo?
+[shop] I set off for your shop this morning! I'm now at a lighthouse. / It's a very nice lighthouse. I'll try again tomorrow! || ¡Hoy en la mañana salí rumbo a tu tienda! Ahora estoy en un faro. / Es un faro muy bonito. ¡Mañana lo intento otra vez!
+
+=== checkin
+Hello! Great timing, I need somebody to talk to while I walk in circles. / What's up? || ¡Hola! Llegas justo, necesito con quién hablar mientras camino en círculos. / ¿Qué pasa?
+Hey! You found me! You're the first one today! / How are you? || ¡Hola! ¡Me encontraste! ¡Hoy nadie más pudo! / ¿Cómo estás?
+
+=== quiz
+? What does Leon always do? || ¿Qué hace siempre Leon?
+= Get lost || Perderse ; Sleep in || Dormir de más ; Lose his keys || Perder las llaves ; Sing || Cantar
+? Who finds him every time? || ¿Quién lo encuentra siempre?
+= Charizard ; Raihan ; Sonia ; Hop
+? What did Hop choose to be? || ¿Qué decidió ser Hop?
+= A professor || Profesor ; Champion || Campeón ; A cook || Cocinero ; A pilot || Piloto
+? Who sat with him after he lost? || ¿Quién se sentó con él cuando perdió?
+= Raihan ; Hop ; Sonia ; Nessa
+? What does he run now? || ¿Qué dirige ahora?
+= The Battle Tower || La Torre Batalla ; A farm || Una granja ; A museum || Un museo ; A dojo || Un dojo
+? What scared his Charmander? || ¿Qué asustaba a su Charmander?
+= Its own tail || Su propia cola ; Thunder || Los truenos ; Water || El agua ; Hop
+
+=== favours
+@ battle_wins 10
+ask: Ten battle wins! And after each one, thank the other side. That's how I was taught. || ¡Diez combates ganados! Y al final de cada uno, da las gracias. Así me enseñaron.
+done: Ten! I'm doing the pose! I'm in the post office, but I'm doing it! || ¡Diez! ¡Estoy haciendo la pose! ¡Estoy en el correo, pero la estoy haciendo!
+@ catch_type fire 3
+ask: Three Fire types, please! Charizard's good with little ones. Don't tell him that I said so. || ¡Tres de tipo Fuego, por favor! Charizard es bueno con los chiquitos. No le digas que te dije.
+done: One of them's running from its tail. I had to leave the room for a moment. || Uno anda corriendo de su propia cola. Tuve que salirme un momento del cuarto.
+@ catch_type dragon 1
+ask: Catch a Dragon type! Raihan says that he's the only one who understands them. || ¡Atrapa uno de tipo Dragón! Raihan dice que solo él los entiende.
+done: Ha! I've told him! He's posted about it eleven times! || ¡Ja! ¡Ya le conté! ¡Lo ha publicado once veces!
+@ open_packs 5
+ask: Open five packs! If I come out in one, tell me which way I'm facing. || ¡Abre cinco sobres! Si salgo yo en alguno, dime hacia dónde estoy mirando.
+done: Good to know! At least on paper I'm going somewhere! || ¡Qué bueno saberlo! ¡Por lo menos en papel voy hacia algún lado!
+@ duel_wins 6
+ask: Win six card duels! It's the one battle where I can't get lost on the way. || ¡Gana seis duelos de cartas! Es el único combate en el que no me pierdo en el camino.
+done: Six! I played too! I went to the wrong table, but I won! || ¡Seis! ¡Yo también jugué! ¡Me senté en otra mesa, pero gané!
+
+=== banter
+start: Let's have a champion time! || ¡Vamos con todo!
+start: I know which way this goes! I think! || ¡Ya sé por dónde va! ¡Creo!
+start: Eyes up. You've got this. || Mirada al frente. Tú puedes.
+win: That's a champion's answer! || ¡Eso es de campeonato!
+win: Yes! Charizard's roaring! || ¡Sí! ¡Charizard está rugiendo!
+win: Brilliant! Straight there! No detours! || ¡Genial! ¡Directo! ¡Sin desvíos!
+lose: Wrong turn! I know the feeling! || ¡Vuelta equivocada! ¡Me suena!
+lose: A good loss. Thank you for playing. || Una buena derrota. Gracias por jugar.
+lose: We'll find the way tomorrow. || Mañana encontramos el camino.

@@ -1,0 +1,55 @@
+{
+  "type": "rule",
+  "order": 2,
+  "format": "standard",
+  "best_of": 1,
+  "fee": 6000,
+  "color": "#3A6FD8",
+  "icon": "minecraft:white_dye",
+  "rules": [
+    "mono_type:water"
+  ],
+  "stages": [
+    {
+      "name": "tcgshop.challenge.mono_cup.r1",
+      "level": 2,
+      "script": "generic",
+      "decks": [
+        [
+          "greninja"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.mono_cup.r2",
+      "level": 2,
+      "script": "alakazam",
+      "decks": [
+        [
+          "alakazam"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.mono_cup.final",
+      "level": 3,
+      "script": "excadrill",
+      "decks": [
+        [
+          "excadrill",
+          "mega_excadrill"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 20000,
+    "points": 14,
+    "cosmetics": [
+      "sleeve:mono_cup"
+    ],
+    "advancement": "challenge_mono_cup",
+    "sealed": 0,
+    "repeat_money": 5000
+  }
+}

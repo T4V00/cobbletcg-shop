@@ -3,6 +3,7 @@ package dev.tcgshop.client.screen;
 import dev.tcgshop.TcgSounds;
 import dev.masterball.api.card.CardInfo;
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.pricing.PriceService;
 import org.lwjgl.glfw.GLFW;
 
@@ -75,6 +76,7 @@ public class PackSelectScreen extends Screen {
     @Override
     protected void init() {
         if (entries.isEmpty()) collect();
+        dev.masterball.api.client.images.OfficialArt.promptIfNeeded(this); // art: asks once (opt-in official art), right after init
         openTime = System.nanoTime() / 1e9;
     }
 
@@ -84,7 +86,7 @@ public class PackSelectScreen extends Screen {
         Map<ResourceLocation, ItemStack> stacks = new LinkedHashMap<>();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack st = inv.getItem(i);
-            if (!CardInfo.isPack(st)) continue;
+            if (!dev.masterball.api.card.ProductKind.isRealPack(st)) continue; // 2.2.0: kits, promos and energy bundles are not packs
             ResourceLocation id = CardInfo.id(st);
             counts.merge(id, st.getCount(), Integer::sum);
             stacks.putIfAbsent(id, st.copyWithCount(1));
@@ -196,6 +198,7 @@ public class PackSelectScreen extends Screen {
         m.translate(cx, cy, 0);
         m.mulPose(Axis.ZP.rotationDegrees((float) Math.sin(t * 1.3) * 3));
         pack(ctx, CardInfo.packTexture(e.id), e.stack, -pw / 2, -ph / 2, pw, ph, 1f);
+        dev.tcgshop.client.pocket.PocketBadges.packOverlay(ctx, CardInfo.packTexture(e.id), -pw / 2, -ph / 2, pw, ph, 1f); // 2.2.0: Pocket sweep + pill
         m.popPose();
 
         int ty = Math.round(y + 18 + ph);
@@ -250,6 +253,8 @@ public class PackSelectScreen extends Screen {
             float ph = tileH - 26, pw = ph * PACK_RATIO;
             if (sel) glow(ctx, tx + tileW / 2f, ty - lift + 4 + ph / 2, pw, ph, accent, 0.25f);
             pack(ctx, CardInfo.packTexture(e.id), e.stack, tx + (tileW - pw) / 2, ty - lift + 4, pw, ph, sel || hover ? 1f : 0.75f);
+            dev.tcgshop.client.pocket.PocketBadges.packOverlay(ctx, CardInfo.packTexture(e.id), tx + (tileW - pw) / 2, ty - lift + 4, pw, ph,
+                    sel || hover ? 1f : 0.75f); // 2.2.0: Pocket sweep + pill
             String name = Ui.ellipsis(Component.translatable("masterball.set." + CardInfo.setId(e.id)).getString(), tileW - 6);
             ctx.drawString(font, name, tx + (tileW - font.width(name)) / 2, Math.round(ty - lift + tileH - 20), Ui.TEXT, false);
             String own = (e.tier == 0 ? "" : "✂ ") + "x" + e.owned;
@@ -267,6 +272,8 @@ public class PackSelectScreen extends Screen {
                 areas.add(new Area(tx, Math.max(ty, y), tileW, tileH, 0, () -> change(e, 1)));
                 areas.add(new Area(tx, Math.max(ty, y), tileW, tileH, 1, () -> change(e, -1)));
                 tiles.add(new Tile(tx, Math.max(ty, y), tileW, tileH, e));
+                int hy0 = Math.max(ty, y), hy1 = Math.min(ty + tileH, y + h);
+                if (hy1 > hy0) Hotspots.add(ctx, tx, hy0, tileW, hy1 - hy0); // 2.3.0: controller: pack tiles (visible part only)
             }
         }
         ctx.disableScissor();
@@ -336,6 +343,11 @@ public class PackSelectScreen extends Screen {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == GLFW.GLFW_KEY_ENTER && total() > 0) {
             open();
+            return true;
+        }
+        // 2.3.0: controller: LB / RB (Page Up / Down) scroll the pack grid one row (the stick over a tile changes its count)
+        if (keyCode == GLFW.GLFW_KEY_PAGE_UP || keyCode == GLFW.GLFW_KEY_PAGE_DOWN) {
+            gridScroll += keyCode == GLFW.GLFW_KEY_PAGE_DOWN ? 100 : -100;
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);

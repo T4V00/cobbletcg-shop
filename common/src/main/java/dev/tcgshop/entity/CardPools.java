@@ -48,7 +48,7 @@ public final class CardPools {
     public static List<Item> cards() { return pools().cards(); }
 
     /** Every sealed pack id, in registry key order (read-only). */
-    static List<ResourceLocation> sealedIds() { return pools().sealedIds(); }
+    public static List<ResourceLocation> sealedIds() { return pools().sealedIds(); }
 
     /** The items of {@link #sealedIds} (same order and size). */
     static List<Item> sealedItems() { return pools().sealedItems(); }

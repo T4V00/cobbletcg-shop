@@ -1,0 +1,7 @@
+{
+ "type": "tcgshop:tcg_tower",
+ "biomes": "#tcgshop:has_structure/tcg_tower",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "beard_thin"
+}

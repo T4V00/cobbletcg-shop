@@ -1,0 +1,133 @@
+# ACEROLA. 2.6.1: every call stands alone; what she tells comes from the games and the anime.
+
+=== don | Hello, It's a Princess || Hola, habla una princesa
+[if !known] {happy} Alolaaa! This is Acerola! I used to be a princess! Kind of! A really long time ago! Who are you? || ¡Alolaaa! ¡Habla Acerola! ¡Antes era princesa! ¡Más o menos! ¡Hace muchísimo! ¿Tú quién eres?
+[if known] {happy} Yay, it's you! Mimikyu, say hi! ...He's hiding under the couch. But he says hi. || ¡Eres tú! ¡Mimikyu, saluda! ...Está escondido debajo del sillón. Pero dice hola.
+- Don Cobbledome wants to ruin you. You're on his list. || Don Cobbledome te quiere arruinar. Estás en su lista. => {thinking} Ooh, a list! Like a haunted list? No? Just a mean one? Aw. || ¡Uy, una lista! ¿Embrujada? ¿No? ¿Solo mala? Ay.
+- I have a scary story, but it's real. || Tengo una historia de miedo, pero es de verdad. => {happy} My favorite kind! ...Oh. You mean REALLY real. Okay. I'm listening. || ¡Mis favoritas! ...Ah. De verdad de VERDAD. Bueno. Te escucho.
+{neutral} I know him! He wanted to buy Aether House, where I live. He said it'd make a good storeroom. || ¡Yo lo conozco! Quería comprar la Casa Æther, donde vivo. Dijo que quedaría bien de bodega.
+{serious} There are kids here with nowhere else to go. I told him, and he looked at his watch. || Aquí viven niños que no tienen adónde ir. Se lo dije y miró su reloj.
+- What did you do? || ¿Qué hiciste? => {smile} I told him it was haunted. Then Mimikyu went "boo". He ran so fast! || Le dije que estaba embrujada. Y Mimikyu hizo "buu". ¡Corrió rapidísimo!
+- He steals Pokémon too. || También roba Pokémon. => {serious} Not from my kids, he won't. I may be little, but I've got a lot of ghosts. || A mis niños no. Seré chiquita, pero tengo muchos fantasmas.
+{smile} I'll tell Uncle Nanu. He'll say it's a bother, and then he'll do something about it. That's how he is. || Le voy a decir a mi tío Nanu. Va a decir que qué fastidio y luego va a hacer algo. Así es él.
+
+=== arc1 | Aether House || La Casa Æther
+{happy} Do you want to know who lives here? There's me, two little ones, a Yungoos, and a bunch of ghosts! || ¿Quieres saber quién vive aquí? ¡Estoy yo, dos chiquitos, un Yungoos y un montón de fantasmas!
+{neutral} It's a home for kids whose parents can't take care of them. I came when I was small. Now I'm the big one! || Es una casa para niños que no tienen quien los cuide. Yo llegué de chiquita. ¡Ahora soy la grande!
+- So you look after them? || ¿Y tú los cuidas? => {smile} I do the voices at story time. And I braid hair. And I find the shoes. There's always one shoe. || Hago las voces en la hora del cuento. Y peino. Y busco los zapatos. Siempre falta uno.
+- Who looks after you? || ¿Y a ti quién te cuida? => {thinking} Uncle Nanu says he doesn't. But there's always food in the fridge that nobody bought. || Mi tío Nanu dice que él no. Pero siempre hay comida en el refri que nadie compró.
+{thinking} When someone new comes, they never cry on the first day. They cry on the third. So I make pancakes on the third. || Cuando llega alguien nuevo, nunca llora el primer día. Llora el tercero. Así que el tercero hago hotcakes.
+{smile} Nobody told me to. I just remember my third day. || Nadie me dijo que lo hiciera. Es que me acuerdo de mi tercer día.
+
+=== arc2 | My Trial || Mi prueba
+{happy} Guess what my job is! I scare people in an old supermarket! || ¡Adivina en qué trabajo! ¡Asusto gente en un supermercado abandonado!
+- That's a job? || ¿Eso es un trabajo? => {happy} I'm a trial captain! Trainers come in, and they have to take pictures of ghosts! || ¡Soy capitana de prueba! ¡Los entrenadores entran y tienen que tomarles fotos a los fantasmas!
+- That sounds amazing. || Suena increíble. => {happy} It IS! The carts move by themselves! You have to photograph the ghosts, and I stay outside. || ¡SÍ! ¡Los carritos se mueven solos! Tienen que tomarles fotos a los fantasmas, y yo me quedo afuera.
+{neutral} It's all my Pokémon doing it. They bounce balls and wave the dolls around. They practice the whole week! || Todo lo hacen mis Pokémon. Rebotan pelotas y mueven los muñecos. ¡Ensayan toda la semana!
+{thinking} But once a trainer came out and said, "The little room at the back was the best!" || Pero una vez salió alguien y me dijo: "¡El cuartito de atrás estuvo genial!".
+{smile} ...There isn't a little room at the back. I checked. It's a wall! Isn't that great? || ...No hay ningún cuartito atrás. Ya revisé. ¡Es una pared! ¿No es genial?
+
+=== arc3 | Mimikyu || Mimikyu
+{neutral} Do you know why Mimikyu wears a Pikachu costume? || ¿Sabes por qué Mimikyu usa un disfraz de Pikachu?
+- To trick people? || ¿Para engañar a la gente? => {neutral} That's what people think. No. It's so they'll like him. || Eso creen. No. Es para que lo quieran.
+- Because everyone likes Pikachu. || Porque a todos les gusta Pikachu. => {smile} Yes! You got it! He only wants somebody to like him too. || ¡Sí! ¡Eso! Nada más quiere que también lo quieran a él.
+{thinking} When we met, the head was coming off. He wouldn't let me near him. So I left a needle and thread and went away. || Cuando nos conocimos, se le estaba cayendo la cabeza del disfraz. No me dejaba acercarme. Le dejé aguja e hilo y me fui.
+{smile} The next day it was sewn on. All crooked! And he was sitting in front of my door. || Al otro día ya estaba cosida. ¡Toda chueca! Y él estaba sentado frente a mi puerta.
+{neutral} They say you'll get sick if you look under the cloth. I've never looked. Not because I'm scared. He doesn't want me to, that's all. || Dicen que te enfermas si miras debajo de la tela. Nunca he mirado. No por miedo. Él no quiere, y ya.
+
+=== arc4 | My Dad's Book || El libro de mi papá
+{neutral} I'm reading my favorite book. It's old, the pages are falling out. It was my dad's. || Estoy leyendo mi libro favorito. Es viejo, se le caen las hojas. Era de mi papá.
+- What's it about? || ¿De qué trata? => {happy} The tapus! The guardians of the islands! And kings and queens! Some of them were my family! || ¡De los tapu! ¡Los guardianes de las islas! ¡Y de reyes y reinas! ¡Algunos eran de mi familia!
+- Do you miss him? || ¿Lo extrañas? => {thinking} Mm-hm. When I read it out loud I do his voice. I think it's his. It could be mine by now. || Mjm. Cuando lo leo en voz alta hago su voz. Creo que es la de él. A lo mejor ya es la mía.
+{smile} Being a princess sounds fancy, but there's no castle or anything! Just the dress. And I sewed the patches myself. || Suena muy elegante ser princesa, ¡pero no hay castillo ni nada! Solo el vestido. Y los parches se los cosí yo.
+{neutral} In the book, the old kings didn't have a throne. They sat on the ground so everyone could reach them. || En el libro, los reyes antiguos no tenían trono. Se sentaban en el suelo para que todos los alcanzaran.
+{happy} So I sit on the floor at story time. Royal tradition! || Por eso me siento en el piso a la hora del cuento. ¡Tradición real!
+
+=== arc5 | Uncle Nanu || Mi tío Nanu
+{smile} Uncle Nanu isn't really my uncle. We're related, but like, really far. He says "distant" and points a long way off. || Mi tío Nanu no es mi tío de verdad. Somos parientes, pero lejanos. Dice "lejanos" y señala lejísimos.
+{neutral} He lives in a police station with a lot of Meowth. He says that they just turned up. He's got names for all of them. || Vive en una estación de policía con muchos Meowth. Dice que llegaron solos. Les puso nombre a todos.
+- He sounds grumpy. || Suena gruñón. => {happy} SO grumpy! It's the best! || ¡GRUÑONÍSIMO! ¡Es lo mejor!
+- He sounds kind. || Suena bueno. => {happy} Shh! He'd be so embarrassed! || ¡Shh! ¡Le daría muchísima pena!
+{thinking} One night I got scared. Me! I called him, and I didn't say anything. He said, "I'm awake." And he stayed on the phone. || Una noche me dio miedo. ¡A mí! Lo llamé y no dije nada. Él dijo: "Aquí estoy". Y se quedó en la línea.
+{neutral} He didn't talk. I could just hear the Meowth. I fell asleep like that. || No habló. Nada más se oían los Meowth. Así me quedé dormida.
+{smile} So if you ever call me and you don't know what to say, that's okay. I know how to do it. I'm awake. || Así que si un día me llamas y no sabes qué decir, está bien. Yo sé cómo se hace. Aquí estoy.
+
+=== m_turn | The Nice Van || La camioneta bonita
+{serious} A van stopped in front of Aether House. Really shiny. They were giving out candy to the kids. || Se paró una camioneta frente a la Casa Æther. Muy brillante. Les daban dulces a los niños.
+- That's not good. || Eso no es bueno. => {serious} No! They said, "You can have more if you lend us your Pokémon for a while." || ¡No! Decían: "Les damos más si nos prestan un rato a sus Pokémon".
+- What did you do? || ¿Qué hiciste? => {serious} They were asking the kids to "lend" them their Pokémon! For candy! So I got Dhelmise. || ¡Les pedían a los niños que les "prestaran" a sus Pokémon! ¡Por dulces! Así que llamé a Dhelmise.
+{happy} Dhelmise is an anchor. A very big anchor. The van isn't going anywhere now! || Dhelmise es un ancla. Un ancla muy grande. ¡Esa camioneta ya no va a ningún lado!
+{smile} Uncle Nanu took them away yawning. You told me to watch out, so I was watching. You saved my kids' friends! || Mi tío Nanu se los llevó bostezando. Tú me dijiste que tuviera cuidado, y lo tuve. ¡Salvaste a los amigos de mis niños!
+
+=== m_story | A Scary Story || Un cuento de miedo
+{happy} Do you want a scary story? A short one! || ¿Quieres un cuento de miedo? ¡Cortito!
+- Yes! || ¡Sí! => {neutral} There was a girl who heard knocking under her bed. She knocked back. And something said, "Thanks. Wrong room." || Una niña oyó que tocaban debajo de su cama. Ella tocó también. Y algo dijo: "Gracias. Me equivoqué de cuarto".
+- No, thank you. || No, gracias. => {happy} Too late! She heard knocking under her bed, and she knocked back, and something said, "Sorry, wrong room!" || ¡Muy tarde! Tocaron debajo de su cama, ella tocó también y algo dijo: "Perdón, me equivoqué de cuarto".
+{smile} The little ones laugh at that one, and then they can sleep. If a ghost gets lost too, it isn't so scary. || Los chiquitos se ríen con ese y luego sí pueden dormir. Si los fantasmas también se pierden, ya no dan tanto miedo.
+
+=== m_night | Ghost Hour || La hora de los fantasmas
+when: night
+{happy} It's the best time! Everybody's asleep except the fun ones! || ¡Es la mejor hora! ¡Ya todos duermen menos los divertidos!
+- Shouldn't you be in bed? || ¿No deberías estar dormida? => {smile} I'm IN bed. With a flashlight. And Shuppet. And cookies. || ESTOY en la cama. Con una linterna. Y con Shuppet. Y con galletas.
+- Who's with you? || ¿Quién está contigo? => {neutral} Palossand's in the yard. Shuppet's on the lamp. And someone's breathing, but I think that's the wall. || Palossand está en el patio. Shuppet está en la lámpara. Y alguien respira, pero creo que es la pared.
+{thinking} When I was new here I was scared of the dark. Then a ghost turned off my lamp and turned it on again. It was playing! || Cuando llegué aquí me daba miedo la oscuridad. Luego un fantasma me apagó la lámpara y la prendió. ¡Estaba jugando!
+
+=== m_sand | Palossand || Palossand
+{happy} We went to the beach, and the kids built a castle, and it got up and walked away! || ¡Fuimos a la playa, los niños hicieron un castillo y se paró y se fue!
+- It was a Palossand! || ¡Era un Palossand! => {happy} It was MY Palossand! He got in line with the other castles! || ¡Era MI Palossand! ¡Se formó con los otros castillos!
+- Is everyone okay? || ¿Todos están bien? => {smile} Yes! We're only missing two buckets and a shovel. He eats shovels. || ¡Sí! Solo faltan dos cubetas y una pala. Se come las palas.
+{neutral} The kids gave him a prize. "Best castle." He's been standing up very straight ever since. || Los niños le dieron un premio. "Mejor castillo". Desde entonces se para muy derechito.
+
+=== daily
+Alola! I sewed a button on Mimikyu's costume, and now he shows it to everybody. / Even the wall. How are you? || ¡Alola! Le cosí un botón al disfraz de Mimikyu y ahora se lo enseña a todos. / Hasta a la pared. ¿Cómo estás?
+One of the kids lost a tooth, and Shuppet took it before the pillow did! / We're negotiating. What did you do today? || A uno de los niños se le cayó un diente ¡y Shuppet se lo llevó antes que el ratón! / Estamos negociando. ¿Qué hiciste hoy?
+I hid in a closet to scare Uncle Nanu, and he just closed the door. / I was in there for an hour! He brought me a sandwich, though. || Me escondí en un clóset para asustar a mi tío Nanu y nada más cerró la puerta. / ¡Estuve una hora ahí! Aunque sí me llevó un sándwich.
+Today we had soup. Froslass blew on it, and then we had ice cream soup. / It's not that good. What did you eat? || Hoy hubo sopa. Froslass le sopló y luego hubo helado de sopa. / No es tan rico. ¿Tú qué comiste?
+[night] Boo! Did I scare you? Just a little? / Okay, now tell me how it went today. || ¡Buu! ¿Te asusté? ¿Tantito? / Bueno, ahora cuéntame cómo te fue hoy.
+[shop] The kids play shop now, and they all want to be you. / They fight about it. Mimikyu's always the customer. || Los niños juegan a la tienda y todos quieren ser tú. / Se pelean por eso. Mimikyu siempre es el cliente.
+
+=== checkin
+Alolaaa! I was just about to haunt somebody, but this is better! / What's up? || ¡Alolaaa! Iba a asustar a alguien, ¡pero esto es mejor! / ¿Qué pasa?
+Hi, hi! Shh, the little ones are napping. / Okay, tell me! Quietly! || ¡Hola, hola! Shh, los chiquitos están durmiendo la siesta. / ¡Ya, cuéntame! ¡Bajito!
+
+=== quiz
+? Where does Acerola live? || ¿Dónde vive Acerola?
+= In Aether House || En la Casa Æther ; In a castle || En un castillo ; In a tower || En una torre ; On a ship || En un barco
+? Where does her trial take place? || ¿Dónde es su prueba?
+= In an old supermarket || En un súper abandonado ; In a cave || En una cueva ; On the beach || En la playa ; In a school || En una escuela
+? Who does Mimikyu dress up as? || ¿De quién se disfraza Mimikyu?
+= Pikachu ; Eevee ; Togepi ; Clefairy
+? Whose book does she read? || ¿De quién era el libro que lee?
+= Her dad's || De su papá ; Nanu's || De Nanu ; Kukui's || De Kukui ; Lillie's || De Lillie
+? What does Uncle Nanu keep at the station? || ¿Qué tiene su tío Nanu en la estación?
+= Lots of Meowth || Muchos Meowth ; A Snorlax || Un Snorlax ; Old bikes || Bicicletas ; A piano || Un piano
+? When does she make pancakes? || ¿Cuándo hace hotcakes?
+= On the third day || El tercer día ; Every day || Todos los días ; Never || Nunca ; When it rains || Cuando llueve
+
+=== favours
+@ catch_type ghost 3
+ask: Can you catch three Ghost types? We've got empty rooms, and that makes me sad! || ¿Atrapas tres de tipo Fantasma? Tenemos cuartos vacíos ¡y eso me da tristeza!
+done: Yay! One lives in the clock now! It's always half past boo! || ¡Sí! ¡Uno ya vive en el reloj! ¡Siempre son las buu y media!
+@ catch_type normal 2
+ask: Two Normal types, please! The little ones want one they can hug without falling through! || ¡Dos de tipo Normal, por favor! ¡Los chiquitos quieren uno que se pueda abrazar sin atravesarlo!
+done: They're all asleep in one big pile! I can't find my shoe, but I don't care! || ¡Están todos dormidos en una bola! No encuentro mi zapato, ¡pero no me importa!
+@ open_packs 4
+ask: Open four packs! If you get a Mimikyu, tell mine that he looks handsome in it! || ¡Abre cuatro sobres! ¡Si te sale un Mimikyu, dile al mío que salió guapo!
+done: He got all shy and went under the couch! Thank you! || ¡Le dio pena y se metió debajo del sillón! ¡Gracias!
+@ battle_wins 5
+ask: Win five battles, and I'll tell it at story time! With voices! || ¡Gana cinco combates y los cuento en la hora del cuento! ¡Con voces!
+done: They made me tell it twice! Your voice is really deep now, sorry! || ¡Me hicieron contarlo dos veces! Ahora tu voz es muy grave, ¡perdón!
+@ duel_wins 5
+ask: Win five card duels! The kids want to learn and I only know how to make the cards float! || ¡Gana cinco duelos de cartas! ¡Los niños quieren aprender y yo solo sé hacer que floten!
+done: Now they play every afternoon! Shuppet cheats. || ¡Ya juegan todas las tardes! Shuppet hace trampa.
+
+=== banter
+start: Ooooh! Spooky question time! || ¡Uuuuh! ¡Hora de la pregunta tenebrosa!
+start: Ask the ghosts! They don't know either! || ¡Pregúntales a los fantasmas! ¡Tampoco saben!
+start: Ready? I'm hiding! || ¿Ya? ¡Yo me escondo!
+win: Yaaay! By royal decree, you win! || ¡Sííí! ¡Por decreto real, ganaste!
+win: So smart! Mimikyu's dancing! || ¡Cuánta inteligencia! ¡Mimikyu está bailando!
+win: Boo-tiful! || ¡Buu-enísimo!
+lose: Aww! The ghosts say sorry! || ¡Ay! ¡Los fantasmas piden perdón!
+lose: It's okay! We'll haunt it tomorrow! || ¡No importa! ¡Mañana la asustamos!
+lose: Nobody got it! Not even the wall! || ¡Nadie le atinó! ¡Ni la pared!

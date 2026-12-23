@@ -67,7 +67,7 @@ public final class DonRivalry implements EmpireSystem {
     @Override public boolean enabled() { return c().rivalryEnabled; }
 
     static boolean over(MinecraftServer s, UUID u) {
-        return DonBuyout.crowned(s, u);
+        return DonBuyout.crowned(s, u) || dev.tcgshop.story.Story.champion(s, u); // 2.3.0 (story): the Title Match ends it too
     }
 
     static long defensePrice(MinecraftServer s, UUID u, int i) {
@@ -277,6 +277,11 @@ public final class DonRivalry implements EmpireSystem {
             CompeteHub.tell(s, u, "info", title, "tcgshop.rivalry.hint");
         }
         TcgShop.LOGGER.info("[rivalry] Don Cobbledome sabotaged {} (kind {})", u, kind);
+        try {
+            dev.tcgshop.partners.PartnerReactions.onRivalry(s, u, "tcgshop.rivalry.what." + kind); // 2.3.0 (story phase 3)
+        } catch (Throwable ignored) {
+            // partners unavailable
+        }
     }
 
     /** His buyers take the priciest display items of a loaded shop and pay a lowball price into the register. */

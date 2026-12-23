@@ -36,7 +36,12 @@ public final class NpcSkins {
     private static final String[] ROLES = {
             "customer", "cashier", "guard", "wholesaler", "beggar", "black_market", "furniture_seller", "trader", "scalper",
             "mayor", "engineer", "janitor", "manager", "card_expert", // 1.1 NPC update; 1.2 janitor; 1.3 (C4b) general manager, card expert
-            "tourist", "park_operator", "park_mechanic", "park_mascot"}; // 1.3 (C7) theme park
+            "tourist", "park_operator", "park_mechanic", "park_mascot", // 1.3 (C7) theme park
+            "rocket_grunt", "rocket_poacher", "rocket_scientist", "rocket_elite", "don_enforcer", "don_collector", // 2.7.0 attackers
+            "scalper_thug", "scalper_thrower", "scalper_boss",
+            "farmer", "fisher", "miner", "lumberjack", "hunter", "watchman", "mercenary", "knight", "sailor", "cook", "medic", "elder", "kid", // 2.7.0 neighbours
+            "traveller", "bard", "herbalist", "postman", "blacksmith", "monk", "photographer", "beekeeper", "archaeologist", "explorer",
+            "florist", "storekeeper", "rancher"}; // 1.3 (C7) theme park
     private static final int MAX_PROBE = 512;
     public static final int BACKPACK_COLORS = 8;
 

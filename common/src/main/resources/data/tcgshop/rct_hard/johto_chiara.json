@@ -1,0 +1,225 @@
+{
+  "name": {
+    "literal": "Chiara"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 3
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 3
+    }
+  ],
+  "team": [
+    {
+      "species": "lopunny",
+      "gender": "MALE",
+      "level": 35,
+      "nature": "jolly",
+      "ability": "limber",
+      "moveset": [
+        "fakeout",
+        "facade",
+        "highjumpkick",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:lopunnite"
+      ]
+    },
+    {
+      "species": "miltank",
+      "gender": "FEMALE",
+      "level": 35,
+      "nature": "impish",
+      "ability": "thickfat",
+      "moveset": [
+        "bodyslam",
+        "helpinghand",
+        "milkdrink",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 4,
+        "def": 252,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "clefairy",
+      "gender": "MALE",
+      "level": 35,
+      "nature": "bold",
+      "ability": "friendguard",
+      "moveset": [
+        "followme",
+        "helpinghand",
+        "moonblast",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 252,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "eviolite"
+      ]
+    },
+    {
+      "species": "ambipom",
+      "gender": "FEMALE",
+      "level": 35,
+      "nature": "jolly",
+      "ability": "technician",
+      "moveset": [
+        "fakeout",
+        "doublehit",
+        "uturn",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "silk_scarf"
+      ]
+    },
+    {
+      "species": "ursaring",
+      "gender": "MALE",
+      "level": 35,
+      "nature": "adamant",
+      "ability": "guts",
+      "moveset": [
+        "facade",
+        "closecombat",
+        "crunch",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "flame_orb"
+      ]
+    },
+    {
+      "species": "tauros",
+      "gender": "MALE",
+      "level": 35,
+      "nature": "jolly",
+      "ability": "intimidate",
+      "moveset": [
+        "doubleedge",
+        "rockslide",
+        "closecombat",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

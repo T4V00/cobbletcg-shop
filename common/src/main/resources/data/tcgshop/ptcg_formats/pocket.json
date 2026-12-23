@@ -1,0 +1,11 @@
+{
+ "id": "pocket",
+ "pocket": true,
+ "sets": [
+  "A1",
+  "A1a",
+  "P-A"
+ ],
+ "banned": [],
+ "bannedNames": []
+}

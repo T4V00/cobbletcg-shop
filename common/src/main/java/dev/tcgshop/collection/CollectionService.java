@@ -149,7 +149,9 @@ public final class CollectionService {
                 player.displayClientMessage(Component.translatable("tcgshop.binder.foreign", tag == null ? "?" : tag.ownerName()).withStyle(ChatFormatting.RED), true);
                 return false;
             }
-            OPEN.put(player.getUUID(), stack.get(TcgItems.BINDER_TAG).id());
+            BinderTag bt = stack.get(TcgItems.BINDER_TAG);
+            if (bt == null) return false; // 2.2.1: the stack was emptied/moved mid-use (never NPE the packet handler)
+            OPEN.put(player.getUUID(), bt.id());
         } else {
             UUID id = ownedBinderId(player);
             if (id == null) {
@@ -377,6 +379,22 @@ public final class CollectionService {
         CardCollection pd = playerData(player);
         if (!pd.wishlist.remove(id)) pd.wishlist.add(id);
         sync(player);
+    }
+
+    /**
+     * 2.0.0: WISH_MANY ("Wishlist missing" in the General Binder): adds every valid card id of the comma list to the
+     * wishlist (never removes one), at most BinderUi.MAX_IDS_PER_ACTION per call and BinderUi.MAX_WISHLIST in total.
+     */
+    public static void wishMany(ServerPlayer player, String arg) {
+        List<String> ids = dev.tcgshop.binder.BinderUi.parseIds(arg, dev.tcgshop.binder.BinderUi.MAX_IDS_PER_ACTION);
+        if (ids.isEmpty()) return;
+        CardCollection pd = playerData(player);
+        int added = dev.tcgshop.binder.BinderUi.wishMany(pd.wishlist, ids, id -> {
+            ResourceLocation ident = ResourceLocation.tryParse(id);
+            return ident != null && CardInfo.isCard(ident) && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(ident);
+        });
+        player.displayClientMessage(Component.translatable("tcgshop.binderui.wished_many", added).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        if (added > 0) sync(player);
     }
 
     /**
@@ -699,7 +717,7 @@ public final class CollectionService {
         List<Long> stats = List.of(pd.totalObtained, (long) pd.packsOpened, (long) pd.packsRuined, (long) pd.godPacks, (long) pd.credited.size(),
                 dev.tcgshop.EconomyConfig.INSTANCE.setCompleteMoney,
                 (long) (dev.tcgshop.advancement.CardAdvancements.masterBall() == null ? 0 : dev.tcgshop.EconomyConfig.INSTANCE.setCompleteMasterBalls));
-        List<String> titles = Titles.available(pd);
+        List<String> titles = Titles.available(player, pd); // 2.3.0: + partner titles
         String title = pd.title == null ? "" : pd.title;
         boolean hasGeneral = d != null;
         Map<String, Integer> counts = d == null ? Map.of() : d.counts;

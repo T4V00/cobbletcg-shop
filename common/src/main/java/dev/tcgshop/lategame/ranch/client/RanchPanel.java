@@ -94,6 +94,8 @@ public final class RanchPanel implements EmpirePanel {
                         ctx.drawString(PanelKit.font(), nm, cx + 3, cy + 1, RARITY[Math.max(0, Math.min(2, r.getInt("r")))], false);
                         int id = r.getInt("id");
                         PanelKit.clipped(sink, cx, cy, tw, 10, top, bottom, () -> { if (arm.click(key)) PanelKit.act(SYS, "release", a -> { a.putInt("h", hb); a.putInt("id", id); }); });
+                        if (Math.min(cy + 10, bottom) > Math.max(cy, top)) // 2.3.0: controller hotspot (visible part)
+                            dev.tcgshop.client.gamepad.Hotspots.add(ctx, cx, Math.max(cy, top), tw, Math.min(cy + 10, bottom) - Math.max(cy, top));
                         cx += tw + 2;
                     }
                     if (res.isEmpty()) PanelKit.small(ctx, Component.translatable("tcgshop.ranch.empty"), cx, cy + 1, w - 12, PanelKit.MUTED);

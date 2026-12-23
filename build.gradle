@@ -36,3 +36,24 @@ subprojects {
     }
     tasks.withType(JavaCompile).configureEach { it.options.release = 21; it.options.encoding = 'UTF-8' }
 }
+
+// 2.1.0: optional tooltip APIs (Jade, WTHIT) from the Modrinth maven, compile only (never bundled, never required).
+// moddev projects (common, neoforge) take the Mojang-named NeoForge jars; Fabric takes the Fabric jars remapped by Loom.
+ext.jadeVersion = '15.10.5'
+ext.wthitVersion = '12.10.3'
+subprojects { sp ->
+    sp.repositories {
+        exclusiveContent {
+            forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+            filter { includeGroup 'maven.modrinth' }
+        }
+    }
+    sp.plugins.withId('net.neoforged.moddev') {
+        sp.dependencies.add('compileOnly', "maven.modrinth:jade:${rootProject.jadeVersion}+neoforge") { transitive = false }
+        sp.dependencies.add('compileOnly', "maven.modrinth:wthit:neo-${rootProject.wthitVersion}") { transitive = false }
+    }
+    sp.plugins.withId('fabric-loom') {
+        sp.dependencies.add('modCompileOnly', "maven.modrinth:jade:${rootProject.jadeVersion}+fabric") { transitive = false }
+        sp.dependencies.add('modCompileOnly', "maven.modrinth:wthit:fabric-${rootProject.wthitVersion}") { transitive = false }
+    }
+}

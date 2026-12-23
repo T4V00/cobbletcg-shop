@@ -9,7 +9,6 @@ import dev.tcgshop.shop.CardSales;
 import dev.tcgshop.shop.PackLock;
 import dev.tcgshop.shop.ShopZones;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,8 +29,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Mod welcome. The first time you join the world (1.0): N random sealed packs (TcgShopConfig.starterPackCount, 5 by
- * default) from the cheapest sets, plus the personal starter binder (25 pockets, with your name) already equipped in the
- * Accessories slot (or in the inventory without Accessories). The starting money ({@link dev.tcgshop.EconomyConfig#startingMoney})
+ * default) from the cheapest non-Pocket sets (2.3.0), plus a starter binder already equipped in the Accessories slot (or in the inventory
+ * without Accessories). 2.1.0: that binder is a General Binder bound to the player (unlimited, pack cards are filed into
+ * it), no longer the 25-pocket Personal Binder (see StarterBinder). The starting money ({@link dev.tcgshop.EconomyConfig#startingMoney})
  * is paid once, when that new player opens their first pack. Then the "Team Rocket Meowth" tutorial the first time you
  * create a shop (a normal, catchable wild Meowth appears next to you, stands still looking at you and gives you a few
  * short tips in speech bubbles: see MeowthTalk), and the one-time visitors of {@link OnboardingVisits}. The flags are
@@ -41,6 +41,8 @@ public final class Onboarding {
     /** Same tag as the old starter kit (CardSales): anyone who already got it does not get packs again. */
     public static final String STARTER_TAG = CardSales.STARTER_TAG;
     public static final String TUTORIAL_TAG = "tcgshop_tutorial";
+    /** 2.1.1: the "Getting Started" book is given once under its own tag, whatever the starterPacks setting. */
+    public static final String BOOK_TAG = "tcgshop_starter_book";
     /**
      * 1.0: set together with the starter kit; while present, opening a pack pays the starting money once (then removed).
      * Players from before 1.0 never get it, so they are not paid again.
@@ -50,8 +52,8 @@ public final class Onboarding {
     public static final int STARTER_COUNT = 5;
     /** Default of starterPackCount before 1.0 (migrated to {@link #STARTER_COUNT} once, see {@link #migrateConfig}). */
     private static final int OLD_STARTER_COUNT = 3;
-    /** Picked from the N cheapest sets (by pack price). */
-    public static final int CHEAPEST_SETS = 8;
+    /** Picked from the N cheapest non-Pocket sets (by pack price). 2.3.0: 8 -> 15 for more variety. */
+    public static final int CHEAPEST_SETS = 15;
     /** Cobblemon properties of the tutorial Meowth. */
     public static final String MEOWTH_PROPS = "meowth level=10";
 
@@ -81,12 +83,19 @@ public final class Onboarding {
     }
 
     /**
-     * On joining the world (ServerPlayConnectionEvents.JOIN): welcome packs and the starter binder only the first time.
+     * On joining the world (ServerPlayConnectionEvents.JOIN): welcome packs and the starter binder (2.1.0: a General
+     * Binder) only the first time.
      * Anyone who already has {@link #STARTER_TAG} (players from before 1.0 included) gets nothing new.
      */
     public static void onJoin(ServerPlayer player) {
         // players who already own a shop (worlds from before the tutorial) don't need the Meowth: mark it as seen
         if (!player.getTags().contains(TUTORIAL_TAG) && ownedShops(player) > 0) player.addTag(TUTORIAL_TAG);
+        // 2.1.1: the "Getting Started" book, once, even with starter packs off; players who already got the starter kit
+        // (from before 2.1.1) are only tagged. /tcgshop guide gives another copy any time.
+        if (!player.getTags().contains(BOOK_TAG)) {
+            player.addTag(BOOK_TAG);
+            if (!player.getTags().contains(STARTER_TAG)) StarterBook.give(player);
+        }
         if (!TcgShopConfig.INSTANCE.starterPacks || player.getTags().contains(STARTER_TAG)) return;
         int count = Math.max(0, TcgShopConfig.INSTANCE.starterPackCount);
         List<Item> picks = count == 0 ? List.of() : pickStarterPacks(player.getRandom(), count);
@@ -132,15 +141,17 @@ public final class Onboarding {
     }
 
     /**
-     * {@code count} random sealed packs from the {@link #CHEAPEST_SETS} (unlocked) sets with the cheapest pack.
-     * Tries to use different sets; if there are fewer sets than packs, it repeats.
+     * {@code count} random sealed packs from the {@link #CHEAPEST_SETS} unlocked sets with the cheapest pack. 2.3.0:
+     * the cheap pool is built only from non-Pocket, non-energy sets (before, cheap TCG Pocket sets filled it) and is
+     * wider, so each new player gets a different mix. Different sets each time; if there are fewer sets than packs, it
+     * repeats. Also the lucky-mop pool (Cleanliness.luckyMop).
      */
     public static List<Item> pickStarterPacks(RandomSource random, int count) {
         Map<String, List<Item>> bySet = new LinkedHashMap<>();
         for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) {
             if (!CardInfo.NS.equals(id.getNamespace()) || !id.getPath().contains("/sealed_")) continue;
             String set = CardInfo.setId(id);
-            if (set == null || set.isEmpty() || PackLock.locked(set)) continue;
+            if (!starterSet(set)) continue;
             bySet.computeIfAbsent(set, k -> new ArrayList<>()).add(BuiltInRegistries.ITEM.get(id));
         }
         List<Item> out = new ArrayList<>();
@@ -156,7 +167,7 @@ public final class Onboarding {
             usd.put(s, v);
         }
         List<String> sets = new ArrayList<>(bySet.keySet());
-        sets.sort(Comparator.comparingDouble(usd::get));
+        sets.sort(java.util.Comparator.comparingDouble(usd::get));
         List<String> pool = new ArrayList<>(sets.subList(0, Math.min(CHEAPEST_SETS, sets.size())));
         List<String> left = new ArrayList<>(pool);
         for (int i = 0; i < count; i++) {
@@ -166,6 +177,17 @@ public final class Onboarding {
             out.add(items.get(random.nextInt(items.size())));
         }
         return out;
+    }
+
+    /** 2.3.0: a set the starter packs may come from: known, unlocked, not TCG Pocket, not an energy set. */
+    public static boolean starterSet(String set) {
+        if (set == null || set.isEmpty() || PackLock.locked(set)) return false;
+        dev.masterball.api.card.CardCatalog.SetInfo info = dev.masterball.api.card.CardCatalog.set(set);
+        if (info == null || info.pocket()) return false;
+        if (set.equals("sve") || set.equals("mee") || info.cards().isEmpty()) return false; // basic Energy sets
+        for (dev.masterball.api.card.CardCatalog.CardDef d : info.cards().values())
+            if (d.name() == null || !d.name().endsWith(" Energy")) return true;
+        return false; // every card is a basic Energy (same rule as EnergyPackArt, which is client-only)
     }
 
     // ------------------------------------------------------------------ Meowth tutorial

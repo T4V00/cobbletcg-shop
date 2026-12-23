@@ -33,6 +33,10 @@ public final class ClientSettings {
     public boolean allowPackSpectators = true;
     /** 1.2: last state of the card picker filters per screen (CardFilterBar key -> CardFilter.encode()). */
     public java.util.Map<String, String> cardFilters = new java.util.LinkedHashMap<>();
+    /** 2.1.1: show the real-world (paper) price in USD next to the in-game price (tooltips, CardZoom; RealPriceClient). */
+    public boolean showRealPrice = false;
+    /** 2.2.1: night mode of the mod's UI: 0 off, 1 on, 2 auto (dusk to dawn and dark dimensions). See client.ui.NightMode. */
+    public int nightMode = 2;
 
     public static final int[] TEXT_COLORS = {0, 0xFF16161E, 0xFFFFFFFF, 0xFFFFD34D, 0xFF1A3A8A};
     public static final int[] BG_COLORS = {0xF5FFFFFF, 0xD0101018, 0xF5FFF2D2, 0};
@@ -53,7 +57,8 @@ public final class ClientSettings {
     }
 
     public float size() {
-        return SIZES[Math.floorMod(bubbleSize, SIZES.length)];
+        // 2.3.0: times the speech bubble scale of the HUD layout (0.5-2.0)
+        return SIZES[Math.floorMod(bubbleSize, SIZES.length)] * dev.tcgshop.client.hud.Hud.scale(dev.tcgshop.client.hud.HudElements.BUBBLES);
     }
 
     public static void load() {

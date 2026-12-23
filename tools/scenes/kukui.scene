@@ -1,0 +1,133 @@
+# KUKUI. 2.6.1: every call stands alone; what he tells comes from the games and the anime.
+
+=== don | Alola! || ¡Alola!
+[if !known] {happy} Alola! Kukui here! Sorry about the banging, I'm fixing the roof. Again. Who's this? || ¡Alola! ¡Habla Kukui! Perdona los golpes, estoy arreglando el techo. Otra vez. ¿Quién es?
+[if known] {happy} Hey, cousin! Let me get down off this ladder. Okay! What's up? || ¡Hola, qué gusto! Déjame bajar de la escalera. ¡Listo! ¿Qué pasa?
+- Don Cobbledome wants to ruin you. Your name's on his list. || Don Cobbledome te quiere arruinar. Tu nombre está en su lista. => {serious} Whoa. Okay. That's not something you hear every day. Tell me more. || Órale. Bueno. Eso no se oye todos los días. Cuéntame más.
+- It's bad news. You might want to stay off the ladder. || Son malas noticias. Mejor no te subas a la escalera. => {smile} Ha! Both feet are on the sand. Hit me with it. || ¡Ja! Tengo los dos pies en la arena. Suéltala.
+{neutral} Cobbledome, yeah? He offered to pay for the whole Alola League. All he wanted was to pick who gets to be Champion. || Cobbledome, ¿no? Ofreció pagar toda la Liga de Alola. Solo quería escoger quién sería el Campeón.
+{serious} I built that League so any kid could climb up there and find out how strong they are. You can't sell that. || Yo hice esa Liga para que cualquier niño pudiera subir y descubrir qué tan fuerte es. Eso no se vende.
+- He's taking people's Pokémon. || Le está quitando sus Pokémon a la gente. => {serious} Then he's picked a fight with me. And I know a thing or two about fighting. || Entonces se metió conmigo. Y yo de pelear algo sé.
+- Will you help? || ¿Me ayudas? => {happy} Woo! You bet I will! Moves are my whole life! || ¡Uf! ¡Claro que sí! ¡Los movimientos son mi vida!
+{smile} You did good, calling me. My door's always open. It's broken, actually. But it's open. || Hiciste bien en llamarme. Mi puerta siempre está abierta. La verdad es que está rota. Pero está abierta.
+
+=== arc1 | The Roof || El techo
+{neutral} My lab's a shack on the beach. Every week there's a new hole in it. Want to know why? || Mi laboratorio es una choza en la playa. Cada semana tiene un hoyo nuevo. ¿Quieres saber por qué?
+- Storms? || ¿Tormentas? => {happy} I wish! It's me. I ask the Pokémon to use their moves on me. || ¡Ojalá! Soy yo. Les pido a los Pokémon que usen sus movimientos conmigo.
+- Bad carpentry? || ¿Mala carpintería? => {happy} Hey! ...Also that. But mostly I ask Pokémon to hit me with their moves. || ¡Oye! ...También. Pero más que nada les pido a los Pokémon que me ataquen.
+{neutral} How else am I going to study them? You can read that Tackle has a power of 40. Or you can feel it. || ¿Cómo voy a estudiarlos si no? Puedes leer que Placaje tiene 40 de potencia. O puedes sentirlo.
+{thinking} My wife asked me to try reading about them now and then. That was fair. I'd just come through the window. || Mi esposa me pidió que de vez en cuando mejor leyera. Tenía razón. Yo acababa de entrar por la ventana.
+{smile} You learn something when a tiny Rockruff knocks you flat, though. Never look at the size. Look at the feet. || Pero algo aprendes cuando un Rockruff chiquito te tira al suelo. No te fijes en el tamaño. Fíjate en las patas.
+
+=== arc2 | Beaten in Kanto || Derrota en Kanto
+{neutral} When I was young I went to Kanto to take on their League. I was sure I'd win. Me and my Litten. || De joven fui a Kanto a retar a su Liga. Estaba seguro de ganar. Yo y mi Litten.
+- And did you? || ¿Y ganaste? => {smile} Lance flattened me. He was very nice about it. That made it worse. || Lance me aplastó. Fue muy amable. Eso lo hizo peor.
+- I have a feeling I know how this ends. || Creo que ya sé cómo termina. => {happy} Yeah, you do! I got wiped out! Dragonite, one move, good night! || ¡Sí, ya sabes! ¡Me barrieron! Dragonite, un movimiento y buenas noches.
+{thinking} On the boat home I couldn't sleep. I wasn't sad. I kept thinking, "Why don't we have one of these?" || En el barco de regreso no podía dormir. No estaba triste. Pensaba: "¿Por qué nosotros no tenemos algo así?".
+{neutral} In Alola we've got the island challenge. It's beautiful. But nobody outside ever knew how strong our kids are. || En Alola tenemos el recorrido insular. Es precioso. Pero nadie de fuera sabía lo fuertes que son nuestros chicos.
+{happy} It took me years. And the day we opened it, up on that snowy mountain, I was in a T-shirt and I didn't feel a thing. || Me tomó años. Y el día que la abrimos, en esa montaña nevada, yo andaba en camiseta y ni frío sentí.
+
+=== arc3 | The Man in the Mask || El hombre de la máscara
+{flustered} Have you ever watched the Battle Royal? There's this wrestler. The Masked Royal. Great guy. Handsome. || ¿Has visto el Battle Royal? Hay un luchador. El Royal Enmascarado. Un tipazo. Guapo.
+- You sound like you know him well. || Hablas como si lo conocieras bien. => {flustered} Me? No! Never met him. We've got the same shoes, that's all. || ¿Yo? ¡No! Ni lo conozco. Tenemos los mismos zapatos, nada más.
+- Kukui. It's you. || Kukui. Eres tú. => {flustered} What?! No! ...What gave it away? Hypothetically. || ¡¿Qué?! ¡No! ...¿En qué se nota? Hipotéticamente.
+{neutral} He tells the crowd that a battle isn't only about beating somebody. It's about showing what your Pokémon can do. || Él le dice al público que un combate no es solo ganarle a alguien. Es mostrar lo que tus Pokémon saben hacer.
+{happy} The kids go wild. They yell his name, they do the pose. One of my own students explained his moves to me. For an hour. || Los niños se vuelven locos. Gritan su nombre, hacen la pose. Un alumno mío me explicó sus movimientos. Una hora entera.
+{smile} I took notes. The kid was right about my left arm. HIS left arm. || Tomé apuntes. El niño tenía razón sobre mi brazo izquierdo. SU brazo izquierdo.
+
+=== arc4 | Two in the Loft || En el altillo
+{neutral} We had a girl living in our loft once. Burnet found her on the beach, soaked, with nothing but a bag. || Una vez tuvimos a una niña viviendo en el altillo. Burnet la encontró en la playa, empapada, solo con una bolsa.
+{smile} She was so polite. She'd ask if it was okay to have a glass of water. For a month! || Era muy educada. Preguntaba si podía tomar un vaso de agua. ¡Durante un mes!
+- What did you do? || ¿Qué hicieron? => {neutral} Nothing special. We put a plate out for her. Every day, until she stopped asking. || Nada especial. Le poníamos un plato en la mesa. Todos los días, hasta que dejó de preguntar.
+- Why had she run away? || ¿De qué huía? => {thinking} From home. She told us when she was ready. We didn't push. || De su casa. Nos lo contó cuando pudo. No la presionamos.
+{happy} She was meant to be my assistant, but she got lost on the way to the market and couldn't watch a battle. Best one I ever had. || Se supone que era mi asistente, pero se perdía camino al mercado y no podía ver un combate. La mejor que he tenido.
+{neutral} Then one day she cut the apologies, tied up her hair and went off to change her life. I'm still mending the roof for when she visits. || Un día dejó de pedir perdón, se amarró el cabello y se fue a cambiar su vida. Sigo reparando el techo para cuando venga.
+
+=== arc5 | Dad Jokes || Chistes de papá
+{flustered} Can I tell you something kind of serious? I'll put the hammer down. || ¿Te cuento algo más o menos serio? Voy a soltar el martillo.
+{neutral} Everybody's got me down as the loud one with no shirt who makes jokes about moves. And I am! || Todos me tienen por el escandaloso sin camisa que hace chistes de movimientos. ¡Y lo soy!
+- The jokes are really bad. || Los chistes son malísimos. => {happy} They're super effective! ...See? Can't help it. || ¡Son muy eficaces! ...¿Ves? No lo puedo evitar.
+- And the serious part? || ¿Y lo serio? => {neutral} Right, right. Give me a sec. || Sí, sí. Dame un segundo.
+{thinking} When we opened the League, I realized the kids would climb up there one day and beat me. And that was the whole point. || Cuando abrimos la Liga me di cuenta de que un día los chicos subirían y me ganarían. Y que justo de eso se trataba.
+{smile} It's a funny job, building the place where you're going to lose. I wouldn't swap it. || Es un trabajo curioso, construir el lugar donde vas a perder. No lo cambio por nada.
+{neutral} You're one of the ones I'm hoping to lose to. So keep going. That's it. That's the serious part. || Tú eres de quienes espero que me ganen. Así que sigue. Eso es todo. Eso era lo serio.
+
+=== m_turn | Free Lumber || Madera gratis
+{serious} Hey. Some guys came to the beach with a truck full of wood. "A gift," they said. "For your roof." || Oye. Vinieron unos tipos a la playa con un camión de madera. "Un regalo", dijeron. "Para tu techo".
+- That's how he starts. || Así empieza él. => {neutral} Yeah. Then came the paper. New roof, and the League becomes "Cobbledome's League". || Sí. Luego salió el papel. Techo nuevo, y la Liga se llamaría "Liga Cobbledome".
+- You needed that wood. || Te hacía falta esa madera. => {smile} I really did. That's what stung. || Muchísima. Eso fue lo que dolió.
+{happy} So the Masked Royal happened to be passing by! And he showed them the way back to the road. Personally. || ¡Y justo iba pasando el Royal Enmascarado! Les enseñó el camino de regreso. Personalmente.
+{neutral} Burnet says that I'm not allowed to do that twice. Thanks for the heads-up, though. I was ready for them. || Burnet dice que no lo puedo hacer dos veces. Pero gracias por avisar. Ya los estaba esperando.
+
+=== m_malasada | Malasadas || Malasadas
+{happy} I've got a bag of malasadas here and nobody's looking! || ¡Tengo una bolsa de malasadas y nadie me está viendo!
+- How many have you had? || ¿Cuántas llevas? => {smile} Four. They're small. They're not small. || Cuatro. Son chiquitas. No son chiquitas.
+- Save me one! || ¡Guárdame una! => {happy} You've got to come and get it, and you've got to beat Snorlax to it! || ¡Tienes que venir por ella y ganarle a Snorlax!
+{neutral} Hau's grandfather brings them. He's the kahuna, the most respected man on the island, and he's always got sugar in his beard. || Las trae el abuelo de Hau. Es el kahuna, el hombre más respetado de la isla, y siempre trae azúcar en la barba.
+
+=== m_night | The Sea at Night || El mar de noche
+when: night
+{neutral} I'm sitting on the steps. The sea's flat, and there's a Lapras way out there, singing. || Estoy sentado en la entrada. El mar está quieto y allá lejos canta un Lapras.
+- You sound different. || Suenas distinto. => {smile} Quiet, you mean? It happens around this time. Don't tell my students. || ¿Callado, dices? Me pasa a esta hora. No les digas a mis alumnos.
+- I can almost hear it. || Casi lo oigo. => {neutral} Yeah? Hang on. I'll hold the phone out. || ¿Sí? Espera. Voy a acercar el teléfono.
+{thinking} My mom used to say that the moves are the easy part. The hard part's knowing when to sit still. I'm working on it. || Mi mamá decía que los movimientos son lo fácil. Lo difícil es saber cuándo quedarse quieto. Estoy en eso.
+
+=== m_rockruff | Growing Pains || Cosas de la edad
+{neutral} Rockruff bit through my shoe, howled at the wall and ran off to the hills. He's fine. It's the age. || Rockruff me rompió el zapato, le aulló a la pared y se fue al cerro. Está bien. Es la edad.
+- You're not worried? || ¿No te preocupa? => {smile} A bit. But they all do it, right before they evolve. They need to go off alone for a while. || Un poco. Pero todos lo hacen justo antes de evolucionar. Necesitan irse a solas un rato.
+- Will he come back? || ¿Va a volver? => {neutral} They always come back. Taller, and very hungry. || Siempre vuelven. Más grandes y con mucha hambre.
+{neutral} I leave the light on and don't say a thing. Then in the morning there's a Lycanroc on the mat, pretending he was never gone. || Dejo la luz prendida y no digo nada. Y en la mañana hay un Lycanroc en el tapete, como si nunca se hubiera ido.
+
+=== daily
+Alola! Got hit by a Bubble Beam before breakfast. Very refreshing! / How are you doing today? || ¡Alola! Me cayó un Rayo Burbuja antes del desayuno. ¡Muy refrescante! / ¿Cómo andas hoy?
+Fixed the roof, cousin! It lasted eleven minutes. That's a record. / Braviary's sorry. What about you? || ¡Arreglé el techo! Duró once minutos. Es un récord. / Braviary dice que perdón. ¿Y tú, qué tal?
+A student asked which move is the strongest. I said "the one your Pokémon wants to use". / Then he asked if I'd made that up. Yeah. Just then. || Un alumno me preguntó cuál es el movimiento más fuerte. Le dije: "El que tu Pokémon quiera usar". / Me preguntó si lo acababa de inventar. Sí. En ese instante.
+Burnet found my wrestling boots. I said they were for the garden. / We don't have a garden. Anyway, how's your day? || Burnet encontró mis botas de lucha. Le dije que eran para el jardín. / No tenemos jardín. En fin, ¿cómo va tu día?
+[rain] Rain in Alola! Two minutes of it, then a rainbow. / I've got nine buckets under the roof, just in case. How's the weather there? || ¡Lluvia en Alola! Dos minutos, y luego un arcoíris. / Tengo nueve cubetas bajo el techo, por si acaso. ¿Cómo está el clima por allá?
+[shop] Hau wants to know if your shop takes malasadas as payment. / I said I'd ask. I think he's serious. || Hau quiere saber si en tu tienda aceptan malasadas como pago. / Le dije que iba a preguntar. Creo que va en serio.
+
+=== checkin
+Alola! You caught me at a great time, nobody's attacking me! / What do you need? || ¡Alola! Me agarras en buen momento, ¡nadie me está atacando! / ¿Qué necesitas?
+Hey, hey! Good to hear you! / How's it going out there? || ¡Hola, hola! ¡Qué gusto oírte! / ¿Cómo va todo por allá?
+
+=== quiz
+? What's always broken at Kukui's lab? || ¿Qué está siempre roto en el laboratorio de Kukui?
+= The roof || El techo ; The phone || El teléfono ; The stove || La estufa ; The clock || El reloj
+? What does Kukui study? || ¿Qué estudia Kukui?
+= Pokémon moves || Movimientos Pokémon ; Eggs || Huevos ; Fossils || Fósiles ; Dreams || Sueños
+? Who beat him in Kanto? || ¿Quién le ganó en Kanto?
+= Lance ; Agatha ; Giovanni ; Red
+? What did he build on a snowy mountain? || ¿Qué construyó en una montaña nevada?
+= The Alola League || La Liga de Alola ; A hotel || Un hotel ; His lab || Su laboratorio ; A museum || Un museo
+? Who's the wrestler he swears he's never met? || ¿Qué luchador jura no conocer?
+= The Masked Royal || El Royal Enmascarado ; Hau ; Incineroar ; Lance
+? Where did the girl they took in sleep? || ¿Dónde dormía la niña que recibieron?
+= In the loft || En el altillo ; On the beach || En la playa ; On a boat || En un barco ; In the kitchen || En la cocina
+
+=== favours
+@ battle_wins 8
+ask: Win eight battles, and use a move you never use in at least one! || ¡Gana ocho combates y en uno usa un movimiento que nunca usas!
+done: Woo! I felt that from here! Write down which move it was! || ¡Uf! ¡Eso lo sentí hasta acá! ¡Anota qué movimiento fue!
+@ catch_type fire 3
+ask: Catch three Fire types for me! I've got a brand-new roof to... test. || ¡Atrápame tres de tipo Fuego! Tengo un techo nuevecito para... probar.
+done: So. The roof's gone. But the data! The data's beautiful! || Bueno. Ya no hay techo. ¡Pero los datos! ¡Los datos son preciosos!
+@ open_packs 5
+ask: Open five packs! My students read the moves on the cards out loud and I act them out. || ¡Abre cinco sobres! Mis alumnos leen los movimientos de las cartas y yo los actúo.
+done: I did Splash for ten minutes. My back hurts. They gave me an eight. || Hice Salpicadura diez minutos. Me duele la espalda. Me pusieron ocho.
+@ catch_type rock 3
+ask: Three Rock types, please! Rockruff wants to feel like the big brother. || ¡Tres de tipo Roca, por favor! Rockruff quiere sentirse el hermano mayor.
+done: He's showing them where the sun hits the porch. My heart! || Les está enseñando dónde da el sol en la entrada. ¡Me muero!
+@ duel_wins 6
+ask: Win six card duels! The Masked Royal wants to know how it's done. He told me. By letter. || ¡Gana seis duelos de cartas! El Royal Enmascarado quiere saber cómo se hace. Me lo dijo. Por carta.
+done: He says that was super effective! His words, not mine! || ¡Dice que estuvo muy eficaz! ¡Palabras de él, no mías!
+
+=== banter
+start: Woo! Let's go! || ¡Uf! ¡Vamos!
+start: Show me your best move! || ¡Enséñame tu mejor movimiento!
+start: No pressure, cousin. Okay, a little! || Sin presión. Bueno, ¡un poquito!
+win: Super effective! || ¡Es muy eficaz!
+win: Critical hit! || ¡Golpe crítico!
+win: Oh yeah! That's what I'm talking about! || ¡Eso! ¡De eso estoy hablando!
+lose: Not very effective. We'll get it tomorrow! || No es muy eficaz. ¡Mañana sale!
+lose: Took a hit. We're still standing! || Recibimos un golpe. ¡Seguimos de pie!
+lose: I've been knocked down by worse. Shake it off! || A mí me han tirado cosas peores. ¡Sacúdete!

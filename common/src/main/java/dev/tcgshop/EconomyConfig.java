@@ -85,9 +85,12 @@ public class EconomyConfig {
     /** Multiplier for customers arriving at your shop (1 = normal, 2 = double). */
     public double customerDemand = 1.0;
 
-    /** House duels by level (easy, normal, hard, champion): reward on win, penalty on loss in league. 1.3: rewards 100k / 200k / 400k / 800k. */
-    public long[] houseDuelRewards = {100_000, 200_000, 400_000, 800_000};
-    public long[] houseDuelPenalties = {200, 400, 800, 1_500};
+    /**
+     * House duels by level (easy, normal, hard, champion, 1.8.0: challenger): reward on win, penalty on loss in league.
+     * 1.3: rewards 100k / 200k / 400k / 800k; 1.8.0: a 5th value (1,000,000 / 2,000) added to configs that had 4.
+     */
+    public long[] houseDuelRewards = {100_000, 200_000, 400_000, 800_000, 1_000_000};
+    public long[] houseDuelPenalties = {200, 400, 800, 1_500, 2_000};
     /** 1.3 migration marker: houseDuelRewards moved from the old default {800, 1500, 3000, 6000}. Absent in old files = 0. */
     public int duelRewardsVersion = 0;
     /** Penalty for losing a league match against another player. */
@@ -362,6 +365,9 @@ public class EconomyConfig {
     public boolean sealedPackFromBox = true;
     /** 1.3.5 migration marker for the F6 sealed prices. Absent in old files = 0. */
     public int sealedPricesVersion = 0;
+    // --- 1.9.0 (Phase 5): prefab shop kits (world/prefab; new keys: older files get these defaults) ---
+    /** 1.9.0: price of each Shop Kit (building + fixtures + the tier's core, about components x 0.9 + a build fee). Scaled by the difficulty. */
+    public long prefabShopStonePrice = 145_000, prefabShopIronPrice = 380_000, prefabShopGoldPrice = 690_000;
 
     private static Map<String, Long> defaultBoxPrices() {
         Map<String, Long> m = new LinkedHashMap<>();
@@ -387,7 +393,7 @@ public class EconomyConfig {
         _help.put("phoneSellRate/wholesalerSellRate", "What they pay for your cards in quick-sell (0.5 = 50% of the value).");
         _help.put("pokeBallSellPrice/megaStoneSellPrice", "What the Wholesaler pays per Cobblemon Poke Ball, and what any trader (Wholesaler, Wandering Collector, Furniture Vendor) pays per Mega Stone. 0 = not bought. Vanilla items are priced in tcgshop-vanilla-prices.json.");
         _help.put("customerDemand", "Multiplier for customers arriving at your shop.");
-        _help.put("houseDuelRewards/houseDuelPenalties", "Reward and penalty of duels against the house per level: easy, normal, hard, champion. 1.3 defaults: rewards 100,000 / 200,000 / 400,000 / 800,000 (files that still had the old 800 / 1,500 / 3,000 / 6,000 are moved to them; customized values are kept). The reward is paid for a win against the house (friendly or League; the Wandering Duelist and tournaments pay their own prizes instead) for the first houseDuelDailyWins such wins per player per real day (UTC, friendly and League together; 0 = no limit); later wins pay nothing. The penalty only applies when losing a League match vs the AI. The difficulty in tcgshop.json can raise the rewards (Easy: income multiplier) but never lowers them.");
+        _help.put("houseDuelRewards/houseDuelPenalties", "Reward and penalty of duels against the house per level: easy, normal, hard, champion, challenger (1.8.0: the 5th value; configs with 4 values get it added from the champion value, x1.25 reward / x4/3 penalty). 1.3 defaults: rewards 100,000 / 200,000 / 400,000 / 800,000 (files that still had the old 800 / 1,500 / 3,000 / 6,000 are moved to them; customized values are kept). The reward is paid for a win against the house (friendly or League; the Wandering Duelist and tournaments pay their own prizes instead) for the first houseDuelDailyWins such wins per player per real day (UTC, friendly and League together; 0 = no limit); later wins pay nothing. The penalty only applies when losing a League match vs the AI. The difficulty in tcgshop.json can raise the rewards (Easy: income multiplier) but never lowers them.");
         _help.put("pvpHouseBonus/pvpHouseBonusDailyWins", "1.3: when a League match between two players ends with a winner (phone queue or play table; not friendly challenges nor tournament matches), the house pays the winner pvpHouseBonus, for at most pvpHouseBonusDailyWins such wins per player per real day (UTC; counted in the League save). Anti-farming: at most pvpHouseBonusPerOpponent of those paid wins per day against the same opponent, and only if the match reached pvpHouseBonusMinTurns turns and lasted pvpHouseBonusMinMinutes real minutes (an early concede pays nothing). The difficulty in tcgshop.json can raise it (Easy: income multiplier) but never lowers it. pvpHouseBonus or pvpHouseBonusDailyWins 0 = off.");
         _help.put("lockTopPackSets", "The N sets with the most expensive sealed pack (e.g. Base Set) cannot be obtained: not from shops, chests, the starter kit, the Mystery Box or NPCs. 0 = off. Ones you already own are not touched.");
         _help.put("lockedPacksMinShopTier", "Shop tier you need to buy the locked sets on the phone and from the Wholesaler.");
@@ -439,6 +445,7 @@ public class EconomyConfig {
         _help.put("theftRepInfluence", "1.1: the lower the reputation, the more thieves: at reputation 0 thieves are (1 + this) times as likely, at 50 unchanged, at 100 (1 - this) times. Guards, detectors and detection upgrades still lower it. 0 = off.");
         _help.put("markupFalloff*/haggleMarkupRepMin", "1.1: customers refuse prices above market (after the reputation premium) fast: the buy chance is multiplied by exp(-over / width), width from markupFalloffLowRep (reputation 0) to markupFalloffHighRep (100). Hagglers keep haggleMarkupRepMin of their above-market ceiling at reputation 0 (all of it at 100).");
         _help.put("charm*", "1.1: when a customer's first offer is already good for you, haggling makes them leave; instead you can tell a joke, give a compliment, tell a story or make small talk (charmChance* base success, + up to charmCharismaBonus at charisma 20, plus or minus by personality). Success raises the tip (or lowers a seller's price); charmMaxPerDeal attempts per deal (+1 from charisma 10), each option once.");
+        _help.put("prefabShop*", "1.9.0: price of the stone / iron / gold Shop Kits (a ready-built shop with its fixtures and core; phone Store and Wholesaler). Default about the fixtures and core x 0.9 plus a build fee of 15,000 / 50,000 / 85,000. Scaled by the difficulty in tcgshop.json.");
         _help.put("decorDifficulty", "1.1: how much decor the shop's decoration liking needs (Manager Goggles bar, decor tooltips). 1 = default, 2 = twice as much.");
         _help.put("statue*", "1.1: luxury statues (Furniture Vendor exclusives) in the shop: +statueSpawnBonusPerTier customer arrivals and +statueBuyBonusPerTier buy chance per tier of the best statue; statueExtraBuyChance (+0.03 per tier) that a buyer looks for one more item; statueMissingRemarkChance that a customer mentions the shop has no statue.");
         _help.put("setComplete*", "1.1: reward the first time each set is complete in your binders (1.3.5: every card of the set across all your General Binders and carried Personal Binders; each set pays once per player, every new set you complete pays again): setCompleteMoney CobbleDollars and setCompleteMasterBalls Master Balls (Cobblemon). Only cards the player got from the game (pack pulls, NPC gifts) count, so a set traded between accounts pays once. Unpaid money (no CobbleDollars) is kept and paid later. 0 = none.");
@@ -481,7 +488,9 @@ public class EconomyConfig {
             c.staffCapsVersion = 1;
         }
         if (c.duelRewardsVersion < 1) { // 1.3 (C1): house duel prizes 100k / 200k / 400k / 800k; only the OLD default moves
-            if (java.util.Arrays.equals(c.houseDuelRewards, new long[]{800, 1_500, 3_000, 6_000})) c.houseDuelRewards = new long[]{100_000, 200_000, 400_000, 800_000};
+            // 1.8.0: sanitize() already added the challenger value, so compare the first four only
+            if (c.houseDuelRewards.length >= 4 && java.util.Arrays.equals(java.util.Arrays.copyOf(c.houseDuelRewards, 4), new long[]{800, 1_500, 3_000, 6_000}))
+                c.houseDuelRewards = new long[]{100_000, 200_000, 400_000, 800_000, 1_000_000};
             c.duelRewardsVersion = 1;
         }
         if (c.shopTiersVersion < 1) { // the Wood shop is now 10×10 and costs 10,000; old default 15,000
@@ -515,8 +524,9 @@ public class EconomyConfig {
         Map<String, Long> merged = new LinkedHashMap<>(ShopServer.defaultFixedPrices());
         for (Map.Entry<String, Long> e : itemPrices.entrySet()) if (e.getValue() != null) merged.put(e.getKey(), Math.max(0, e.getValue()));
         itemPrices = merged;
-        houseDuelRewards = len(houseDuelRewards, new long[]{100_000, 200_000, 400_000, 800_000});
-        houseDuelPenalties = len(houseDuelPenalties, new long[]{200, 400, 800, 1_500});
+        // 1.8.0: pre-1.8 configs have 4 values (no challenger): keep them and add a 5th from the champion's one
+        houseDuelRewards = len(addLevel(houseDuelRewards, 1.25), new long[]{100_000, 200_000, 400_000, 800_000, 1_000_000});
+        houseDuelPenalties = len(addLevel(houseDuelPenalties, 4.0 / 3.0), new long[]{200, 400, 800, 1_500, 2_000});
         gradingBaseFees = len(gradingBaseFees, new long[]{2_500, 6_000, 15_000});
         if (gradingValuePct == null || gradingValuePct.length != 3) gradingValuePct = new double[]{0.03, 0.06, 0.10};
         restoreBaseFee = Math.max(0, Math.min(100_000_000L, restoreBaseFee));
@@ -649,7 +659,18 @@ public class EconomyConfig {
         statueMissingRemarkChance = clamp(statueMissingRemarkChance, 0, 1);
         scalperShopVisitChance = clamp(scalperShopVisitChance, 0, 1);
         if (scalperShopMinTier == null || dev.tcgshop.shop.ShopTier.byKey(scalperShopMinTier) == null) scalperShopMinTier = "stone";
+        prefabShopStonePrice = Math.max(0, prefabShopStonePrice); // 1.9.0
+        prefabShopIronPrice = Math.max(0, prefabShopIronPrice);
+        prefabShopGoldPrice = Math.max(0, prefabShopGoldPrice);
         if (_help == null) _help = new LinkedHashMap<>();
+    }
+
+    /** 1.8.0: a 4-value per-level table (easy..champion) gets the challenger value = champion × factor; anything else is returned as is. */
+    private static long[] addLevel(long[] a, double factor) {
+        if (a == null || a.length != 4) return a;
+        long[] out = java.util.Arrays.copyOf(a, 5);
+        out[4] = Math.max(0, Math.round(Math.max(0, a[3]) * factor));
+        return out;
     }
 
     private static long[] len(long[] a, long[] def) {

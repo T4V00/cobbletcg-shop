@@ -1,0 +1,137 @@
+# The Wholesaler. Rings maybe once in four hours. Never shows a face, never says a name, dislikes the phone.
+# Drives with two cousins who also deliver. Something about a van, a mother, and a crate that never got collected.
+
+=== w_name | Do Not Save This || No guardes esto
+[start]
+{neutral} You put me in your contacts. || Me guardaste en tus contactos.
+- As "Wholesaler". || Como "Mayorista". -> as
+- What should I have put? || ¿Qué debía poner? -> what
+
+[as]
+{neutral} Good. My mother has me as "Work". || Bien. Mi mamá me tiene como "Trabajo".
+-> end
+
+[what]
+{thinking} Nothing. You had a van outside every week for a month and never once asked. I liked that. || Nada. Tuviste una camioneta afuera cada semana, un mes entero, y nunca preguntaste. Eso me gustaba.
+-> end
+
+=== w_crate | Crate 14 || La caja 14
+[start]
+{serious} Question. If a thing's paid for and nobody comes for it, whose is it? || Pregunta. Si algo está pagado y nadie lo recoge, ¿de quién es?
+- Whoever paid. || De quien pagó. -> paid (set:crate_paid)
+- Yours, after long enough. || Tuyo, pasado un tiempo. -> yours (set:crate_mine)
+- What's in it? || ¿Qué tiene? -> what (set:crate_asked)
+
+[paid]
+{neutral} Eleven years I've driven it about. Springs on that side are gone. || Once años la llevo paseando. Los amortiguadores de ese lado ya murieron.
+-> end
+
+[yours]
+{thinking} That's what my cousin says. My cousin has other people's ladders. || Eso dice mi primo. Mi primo tiene escaleras ajenas.
+-> end
+
+[what]
+{neutral} Didn't ask. It says Celadon on it. || No pregunté. Dice Ciudad Azulona.
+-> end
+
+=== w_cousins | The Other Two || Los otros dos
+when: set:two_vans
+[start]
+{neutral} You ordered twice the other day. Two of us came. You looked at both of us a long time. || Pediste dos veces el otro día. Llegamos dos. Nos miraste mucho rato a los dos.
+- I thought there was one of you. || Creí que eras una sola persona. -> one
+- You're all the same height. || Miden todos lo mismo. -> height
+
+[one]
+{neutral} There's three. We have one good coat pattern. || Somos tres. Tenemos un solo molde de abrigo.
+-> end
+
+[height]
+{serious} No. || No.
+{neutral} The short one stands on the step. Don't mention it. || Quien es más chico se para en el escalón. No lo menciones.
+-> end
+
+=== w_night | Lay-by || En la orilla
+when: night
+[start]
+{neutral} Parked. Rain on the roof. Thought I'd see if this thing works at night. || Estacioné. Llueve en el techo. Quise ver si esto funciona de noche.
+- It does. || Funciona. -> does
+- Is something wrong? || ¿Pasó algo? -> wrong
+
+[does]
+{thinking} Hm. Clearer than in the day. || Mm. Se oye mejor que de día.
+{neutral} That's all. || Era eso.
+-> end
+
+[wrong]
+{neutral} No. You people always ask that. || No. Ustedes siempre preguntan eso.
+-> end
+
+=== w_price | Eggs || Huevos
+[start]
+{serious} Holdings rang. They'll pay me not to stop at yours on Fridays. || Llamó Holdings. Me pagan por no parar en tu tienda los viernes.
+- And? || ¿Y? -> and
+- I'll match it. || Yo te igualo la oferta. -> match
+- Take the money. || Acepta el dinero. -> take
+
+[and]
+{neutral} And I've never once come on a Friday. So I said yes. || Y jamás fui un viernes. Así que acepté.
+-> end
+
+[match]
+{neutral} You don't know what it is. It's eggs. They pay in eggs. || No sabes cuánto es. Son huevos. Pagan con huevos.
+-> end
+
+[take]
+{thinking} Practical. I'd worried you were one of the nice ones. || Muy práctico. Me preocupaba que fueras de la gente amable.
+-> end
+
+=== w_celadon | The Kettle || La tetera
+when: set:crate_paid
+[start]
+{neutral} I opened it. Crate 14. The bottom went, so I had to. || La abrí. La caja 14. Se le cayó el fondo, no había opción.
+{thinking} Binders. And a kettle. Gave me a shock, and it isn't even plugged in. || Carpetas. Y una tetera. Me dio un toque, y ni siquiera está enchufada.
+- Bring it here. It's paid for. || Tráela. Está pagada. -> bring
+- Keep the kettle. || Quédate con la tetera. -> keep
+
+[bring]
+{neutral} It's not on your way. || Tu tienda no me queda de paso.
+{neutral} It isn't on anybody's way. I'll see. || No le queda de paso a nadie. Ya veré.
+-> end
+
+[keep]
+{serious} I don't drink tea. || No tomo té.
+{neutral} Fine. || Bueno.
+-> end
+
+=== w_road | Asked About You || Preguntaron por ti
+when: league
+[start]
+{neutral} Man at the depot asked what you're like. || En el depósito me preguntaron cómo eres.
+- What did you say? || ¿Qué dijiste? -> say
+- Which man? || ¿Quién preguntó? -> who
+
+[say]
+{neutral} That you sign where I point and don't talk while I'm counting. || Que firmas donde señalo y no hablas mientras cuento.
+{thinking} He's getting the wrong idea. He thinks I like you. || Se está haciendo una idea equivocada. Cree que me caes bien.
+-> end
+
+[who]
+{neutral} Tall. Hat. Bought nothing. Tipped. || Alto. Sombrero. No compró nada. Dejó propina.
+-> end
+
+=== w_last | Van || La camioneta
+when: champion
+[start]
+{neutral} Warehouse opened. They had us drive it out all night. Forty vans. I've never seen another van on that road. || Abrió la bodega. Repartimos toda la noche. Cuarenta camionetas. Nunca había visto otra en esa ruta.
+{thinking} We flashed our lights. I don't know who started it. || Nos hicimos luces. No sé quién empezó.
+- Was it you? || ¿Fuiste tú? -> you
+- Sounds like a good night. || Suena a buena noche. -> good
+
+[you]
+{neutral} I'm losing signal. || Se corta la señal.
+-> end
+
+[good]
+{neutral} It was a lot of lifting. || Fue mucho cargar.
+{neutral} Yes. || Sí.
+-> end

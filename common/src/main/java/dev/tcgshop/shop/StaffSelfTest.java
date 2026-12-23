@@ -26,7 +26,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  *  · a cashier serves a queue of customers at a register on the floor and at one standing on a counter, with the
  *    register placed facing either side (walking up to the ones not at the counter);
  *  · a cashier with the "handles hagglers" upgrade closes a waiting haggler at a fair price;
- *  · up to three guards (save / load, removal shifts the slots), the tip cap and theft risk vs reputation.
+ *  · up to three guards (save / load, removal shifts the slots), the tip cap and theft risk vs reputation;
+ *  · 2.3.0: a thief killed with nowhere to shelve its loot drops every stolen stack once (no loss, no duplicate).
  * Everything it creates is removed again (the world time is restored too).
  */
 public final class StaffSelfTest {
@@ -60,6 +61,7 @@ public final class StaffSelfTest {
             if (frozen < 0) throw new IllegalStateException("a guard left with NoAI never moved again");
             z.guard = false;
             for (int i = 0; i < 4; i++) sec.guard[i] = 0;
+            killedThiefDrops(w, z, origin, spawned); // 2.3.0
             // ---- cashiers: a queue of 3 at a register on the floor and on a counter, facing either way
             z.cashier = true;
             z.cashierName = "Cashier";
@@ -83,6 +85,37 @@ public final class StaffSelfTest {
             zones.remove(z);
             w.setDayTime(dayTime);
         }
+    }
+
+    /**
+     * 2.3.0: a fleeing thief carrying 1 paper + a haul of 3 diamonds from a display that no longer exists is killed:
+     * exactly those 4 items lie at the body (nothing turned into register money), it carries nothing any more, and a
+     * second die() call hands out nothing.
+     */
+    private static void killedThiefDrops(ServerLevel w, ShopZones.Zone z, BlockPos origin, List<Entity> spawned) {
+        CustomerEntity thief = TcgEntities.CUSTOMER.create(w);
+        if (thief == null) throw new IllegalStateException("no customer type");
+        thief.moveTo(origin.getX() + 3.5, origin.getY() + 1, origin.getZ() + 3.5, 0, 0);
+        w.addFreshEntity(thief);
+        spawned.add(thief);
+        thief.debugFleeingThief(z, new ItemStack(Items.PAPER), ThiefTiers.SHOPLIFTER);
+        thief.debugAddHaul(origin.offset(2, 1, 2), 0, new ItemStack(Items.DIAMOND, 3));
+        long balance = z.balance;
+        net.minecraft.world.phys.AABB box = thief.getBoundingBox().inflate(4);
+        for (net.minecraft.world.entity.item.ItemEntity e : w.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) e.discard();
+        thief.hurt(w.damageSources().genericKill(), 1000f);
+        if (thief.isAlive()) throw new IllegalStateException("the thief did not die");
+        thief.die(w.damageSources().genericKill()); // a second death call must not drop anything again
+        int paper = 0, diamonds = 0;
+        for (net.minecraft.world.entity.item.ItemEntity e : w.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) {
+            if (e.getItem().is(Items.PAPER)) paper += e.getItem().getCount();
+            if (e.getItem().is(Items.DIAMOND)) diamonds += e.getItem().getCount();
+            e.discard();
+        }
+        TcgShop.LOGGER.info("[selftest] staff: killed thief dropped {} paper / {} diamonds", paper, diamonds);
+        if (paper != 1 || diamonds != 3) throw new IllegalStateException("killed thief drops: paper " + paper + ", diamonds " + diamonds + " (want 1 / 3)");
+        if (thief.debugCarrying()) throw new IllegalStateException("the dead thief still carries its loot");
+        if (z.balance != balance) throw new IllegalStateException("the stolen goods turned into register money");
     }
 
     /** Logic with no world: guard slots, the tip cap, theft risk vs reputation. */

@@ -128,7 +128,7 @@ public final class Conventions implements EmpireSystem {
     private static void host(ServerPlayer p, CompoundTag a) {
         String title = "tcgshop.empire.sys.conventions.name";
         if (!c().convEnabled) {
-            PhoneApps.notice(p, "error", title, "tcgshop.cards.err.disabled");
+            PhoneApps.noticeCat(p, "events", "error", title, "tcgshop.cards.err.disabled");
             Empire.send(p);
             return;
         }
@@ -140,15 +140,15 @@ public final class Conventions implements EmpireSystem {
         long now = CompeteHub.now(s);
         CompeteState.ZoneCompete old = st.peek(z.id);
         if (old != null && running(old, now)) {
-            PhoneApps.notice(p, "error", title, "tcgshop.conv.err.running");
+            PhoneApps.noticeCat(p, "events", "error", title, "tcgshop.conv.err.running");
             return;
         }
         if (old != null && old.convNext > now) {
-            PhoneApps.notice(p, "error", title, "tcgshop.conv.err.cooldown");
+            PhoneApps.noticeCat(p, "events", "error", title, "tcgshop.conv.err.cooldown");
             return;
         }
         if (z.closed) {
-            PhoneApps.notice(p, "error", title, "tcgshop.conv.err.closed");
+            PhoneApps.noticeCat(p, "events", "error", title, "tcgshop.conv.err.closed");
             return;
         }
         long price = price(z, size);
@@ -165,7 +165,7 @@ public final class Conventions implements EmpireSystem {
         zc.convOwner = p.getUUID();
         zc.convPaid = price;
         st.setDirty();
-        PhoneApps.notice(p, "success", title, "tcgshop.conv.started", PhoneApps.KEY_ARG + "tcgshop.conv.size." + size, PriceService.format(price), c().convHours[size]);
+        PhoneApps.noticeCat(p, "events", "success", title, "tcgshop.conv.started", PhoneApps.KEY_ARG + "tcgshop.conv.size." + size, PriceService.format(price), c().convHours[size]);
         p.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1f, 1.0f);
         if (size >= c().convAnnounceFrom)
             EmpireKit.broadcast(s, Component.translatable("tcgshop.conv.announce", p.getDisplayName(), Component.translatable("tcgshop.conv.size." + size),
@@ -183,14 +183,14 @@ public final class Conventions implements EmpireSystem {
         CompeteState.ZoneCompete zc = CompeteState.get(s).peek(z.id);
         long now = CompeteHub.now(s);
         if (zc == null || !running(zc, now) || zc.tourOver || zc.tourWon >= ROUNDS) {
-            PhoneApps.notice(p, "error", title, "tcgshop.conv.err.no_tour");
+            PhoneApps.noticeCat(p, "events", "error", title, "tcgshop.conv.err.no_tour");
             return;
         }
         int round = zc.tourWon;
         UUID zoneId = z.id;
         long started = zc.convStart;
         if (!CompeteHub.AiMatch.start(p, RIVALS[round], ROUND_LEVEL[round], (u, r) -> roundEnded(zoneId, started, round, u, r))) return;
-        PhoneApps.notice(p, "info", title, "tcgshop.conv.round_start", round + 1, RIVALS[round]);
+        PhoneApps.noticeCat(p, "events", "info", title, "tcgshop.conv.round_start", round + 1, RIVALS[round]);
         Empire.send(p);
     }
 

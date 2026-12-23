@@ -1,0 +1,229 @@
+{
+  "name": {
+    "literal": "Fannie"
+  },
+  "identity": "Gym Leader Fannie",
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 5
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 5
+    }
+  ],
+  "team": [
+    {
+      "species": "dusknoir",
+      "gender": "MALE",
+      "level": 55,
+      "nature": "relaxed",
+      "ability": "frisk",
+      "moveset": [
+        "trickroom",
+        "poltergeist",
+        "willowisp",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 4,
+        "def": 252,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "banette",
+      "gender": "FEMALE",
+      "level": 55,
+      "nature": "brave",
+      "ability": "frisk",
+      "moveset": [
+        "poltergeist",
+        "knockoff",
+        "willowisp",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:banettite"
+      ]
+    },
+    {
+      "species": "trevenant",
+      "gender": "MALE",
+      "level": 55,
+      "nature": "brave",
+      "ability": "harvest",
+      "moveset": [
+        "trickroom",
+        "woodhammer",
+        "poltergeist",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "mismagius",
+      "gender": "FEMALE",
+      "level": 55,
+      "nature": "modest",
+      "ability": "levitate",
+      "moveset": [
+        "shadowball",
+        "dazzlinggleam",
+        "mysticalfire",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "spell_tag"
+      ],
+      "gimmicks": {
+        "tera": "fairy"
+      }
+    },
+    {
+      "species": "froslass",
+      "gender": "FEMALE",
+      "level": 55,
+      "nature": "timid",
+      "ability": "cursedbody",
+      "moveset": [
+        "icywind",
+        "shadowball",
+        "willowisp",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    },
+    {
+      "species": "drifblim",
+      "gender": "FEMALE",
+      "level": 55,
+      "nature": "timid",
+      "ability": "unburden",
+      "moveset": [
+        "tailwind",
+        "willowisp",
+        "shadowball",
+        "strengthsap"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "air_balloon"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

@@ -45,6 +45,7 @@ public final class EventRegistry implements ResourceManagerReloadListener {
                 JsonObject o = JsonParser.parseReader(r).getAsJsonObject();
                 if (o.has("enabled") && !o.get("enabled").getAsBoolean()) continue;
                 EventDef def = validate(id, o);
+                for (String m : EventSchema.validate(id, o)) TcgShop.LOGGER.warn("[events] schema {}", m); // 2.0.0: typos in datapacks
                 out.put(id, def);
             } catch (Exception ex) {
                 String msg = id + ": " + ex.getMessage();

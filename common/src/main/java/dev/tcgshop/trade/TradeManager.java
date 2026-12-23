@@ -53,6 +53,11 @@ public final class TradeManager {
 
     private TradeManager() {}
 
+    /** 2.0.0 (Phase 6): is the player in an in-person trade right now? (phone trades refuse to start meanwhile) */
+    public static boolean busy(UUID p) {
+        return SESSIONS.containsKey(p);
+    }
+
     public static boolean tradeable(ItemStack st) {
         if (!CardInfo.isCard(st) || dev.tcgshop.grading.Grading.isGraded(st) || dev.tcgshop.grading.Grading.isDamaged(st)) return false;
         Rarity r = Rarity.of(st);

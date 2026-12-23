@@ -28,9 +28,12 @@ public final class PhoneWallpaper {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = Platform.INSTANCE.configDir().resolve("tcgshop-phone-client.json");
 
-    /** Wallpaper keys (translation: tcgshop.wallpaper.<key>). The last one is the solid color. */
-    public static final String[] KEYS = {"aurora", "sunset", "ocean", "forest", "synth", "candy", "midnight", "cards", "solid"};
-    public static final int SOLID = KEYS.length - 1;
+    /**
+     * Wallpaper keys (translation: tcgshop.wallpaper.<key>). Saved by index, so new keys are only appended.
+     * 2.3.0 (partners phase 3): "partner" = the partner's art crop, unlocked at bond 45 (aurora while locked).
+     */
+    public static final String[] KEYS = {"aurora", "sunset", "ocean", "forest", "synth", "candy", "midnight", "cards", "solid", "partner"};
+    public static final int SOLID = 8, PARTNER = 9;
     /** Ready-made colors of the picker. */
     public static final int[] SWATCHES = {
             0x1B1F3A, 0x2B2A8A, 0x1565C0, 0x00897B, 0x2E7D32, 0x9E9D24, 0xF9A825, 0xEF6C00,
@@ -45,12 +48,19 @@ public final class PhoneWallpaper {
     }
 
     public static Settings INSTANCE = new Settings();
+    /** 2.0.0: the "home" object of the same file (phone home layout and options, see client.phone.home.PhoneClientConfig); null = none yet. */
+    private static com.google.gson.JsonObject home;
 
     public static void load() {
         try {
             if (Files.exists(FILE)) try (Reader r = Files.newBufferedReader(FILE)) {
-                Settings s = GSON.fromJson(r, Settings.class);
-                if (s != null) INSTANCE = s;
+                com.google.gson.JsonElement raw = com.google.gson.JsonParser.parseReader(r); // 2.0.0: read once, keep "home"
+                if (raw != null && raw.isJsonObject()) {
+                    Settings s = GSON.fromJson(raw, Settings.class);
+                    if (s != null) INSTANCE = s;
+                    com.google.gson.JsonElement h = raw.getAsJsonObject().get("home");
+                    home = h != null && h.isJsonObject() ? h.getAsJsonObject() : null;
+                }
             }
         } catch (Exception e) {
             dev.tcgshop.TcgShop.LOGGER.warn("Could not read {}", FILE, e);
@@ -63,10 +73,23 @@ public final class PhoneWallpaper {
 
     public static void save() {
         try (Writer w = Files.newBufferedWriter(FILE)) {
-            GSON.toJson(INSTANCE, w);
+            com.google.gson.JsonObject o = GSON.toJsonTree(INSTANCE).getAsJsonObject();
+            if (home != null) o.add("home", home); // 2.0.0: the home layout lives in the same file
+            GSON.toJson(o, w);
         } catch (Exception e) {
             dev.tcgshop.TcgShop.LOGGER.warn("Could not save {}", FILE, e);
         }
+    }
+
+    /** 2.0.0: the saved "home" object (a copy), or null. */
+    public static com.google.gson.JsonObject home() {
+        return home == null ? null : home.deepCopy();
+    }
+
+    /** 2.0.0: replaces the "home" object and writes the file. */
+    public static void saveHome(com.google.gson.JsonObject h) {
+        home = h == null ? null : h.deepCopy();
+        save();
     }
 
     public static void select(int index) {
@@ -98,22 +121,102 @@ public final class PhoneWallpaper {
         draw(ctx, x, y, w, h, t, INSTANCE.wallpaper, INSTANCE.color);
     }
 
+    /**
+     * 1.5.0: the chosen wallpaper; with {@code bake} (the phone's home screen while it is not rotating) the static layer
+     * of forest, sunset and synth comes from a texture baked once by StyleBake and only the animated part is drawn live.
+     */
+    public static void draw(GuiGraphics ctx, int x, int y, int w, int h, double t, boolean bake) {
+        if (dev.tcgshop.client.phone.home.PhoneClientConfig.dataSaver()) t = 0; // 2.0.0: data saver = a still wallpaper
+        draw(ctx, x, y, w, h, t, INSTANCE.wallpaper, INSTANCE.color, bake);
+    }
+
     /** Draws wallpaper {@code index} (solid = {@code rgb}) clipped to that rectangle. */
     public static void draw(GuiGraphics ctx, int x, int y, int w, int h, double t, int index, int rgb) {
+        draw(ctx, x, y, w, h, t, index, rgb, false);
+    }
+
+    private static void draw(GuiGraphics ctx, int x, int y, int w, int h, double t, int index, int rgb, boolean bake) {
         if (w <= 0 || h <= 0) return;
+        String key0 = KEYS[Math.floorMod(index, KEYS.length)];
+        if (key0.equals("partner") && partnerWallpaper(ctx, x, y, w, h, t)) return; // 2.3.0 (phase 3)
+        String key = key0.equals("partner") ? "aurora" : key0;
+        // 1.5.0: same pixels: the baked layer is exactly what these designs draw before their first animated fill (synth's
+        // static vertical grid lines move before the scrolling horizontal ones: same colour, so the blending commutes)
+        boolean baked = bake && hasStaticLayer(key)
+                && dev.tcgshop.client.binder.StyleBake.wallpaper(ctx, key + "|" + rgb, x, y, w, h, g -> staticLayer(g, key, x, y, w, h));
         ctx.enableScissor(x, y, x + w, y + h);
-        switch (KEYS[Math.floorMod(index, KEYS.length)]) {
-            case "sunset" -> sunset(ctx, x, y, w, h, t);
-            case "ocean" -> ocean(ctx, x, y, w, h, t);
-            case "forest" -> forest(ctx, x, y, w, h, t);
-            case "synth" -> synth(ctx, x, y, w, h, t);
-            case "candy" -> candy(ctx, x, y, w, h, t);
-            case "midnight" -> midnight(ctx, x, y, w, h, t);
-            case "cards" -> cards(ctx, x, y, w, h, t);
-            case "solid" -> solid(ctx, x, y, w, h, rgb);
-            default -> aurora(ctx, x, y, w, h, t);
-        }
+        // 1.5.0: every design is fill-only: one draw call for the whole wallpaper instead of one per fill
+        dev.tcgshop.client.screen.Draw.managed(ctx, () -> {
+            if (baked) liveLayer(ctx, key, x, y, w, h, t);
+            else switch (key) {
+                case "sunset" -> sunset(ctx, x, y, w, h, t);
+                case "ocean" -> ocean(ctx, x, y, w, h, t);
+                case "forest" -> forest(ctx, x, y, w, h, t);
+                case "synth" -> synth(ctx, x, y, w, h, t);
+                case "candy" -> candy(ctx, x, y, w, h, t);
+                case "midnight" -> midnight(ctx, x, y, w, h, t);
+                case "cards" -> cards(ctx, x, y, w, h, t);
+                case "solid" -> solid(ctx, x, y, w, h, rgb);
+                default -> aurora(ctx, x, y, w, h, t);
+            }
+        });
         ctx.disableScissor();
+    }
+
+    /** 2.3.0 (phase 3): the partner wallpaper is unlocked (a partner chosen with bond 45+). */
+    public static boolean partnerUnlocked() {
+        String id = dev.tcgshop.client.partners.ClientPartners.current();
+        return !id.isEmpty() && dev.tcgshop.client.partners.ClientPartners.bond(id) >= dev.tcgshop.partners.Bond.COSMETICS;
+    }
+
+    /** 2.3.0 (phase 3): the partner's video crop over their accent colour; false = locked (the caller draws aurora). */
+    private static boolean partnerWallpaper(GuiGraphics ctx, int x, int y, int w, int h, double t) {
+        if (!partnerUnlocked()) return false;
+        String id = dev.tcgshop.client.partners.ClientPartners.current();
+        dev.tcgshop.partners.Partners.Partner p = dev.tcgshop.partners.Partners.find(id);
+        if (p == null) return false;
+        ctx.enableScissor(x, y, x + w, y + h);
+        int acc = p.accent();
+        ctx.fillGradient(x, y, x + w, y + h, Ui.brighten(acc, 10), Ui.darken(acc, 70));
+        int fw = Math.max(1, Math.round(Math.max(w, h * 0.55f * 4 / 3f))), fh = Math.round(fw * 3 / 4f);
+        int fx = x + (w - fw) / 2, fy = y + Math.max(0, (int) (h * 0.16f));
+        dev.tcgshop.client.partners.PartnerPortrait.drawAnimated(ctx, id, "happy", fx, fy, fw, fh, t, 0f);
+        ctx.fillGradient(x, fy + fh - Math.min(24, fh / 3), x + w, fy + fh, 0x00000000, Ui.darken(acc, 70));
+        ctx.fillGradient(x, y, x + w, fy + 10, withAlpha(Ui.darken(acc, 40), 0.9f), 0x00000000);
+        ctx.disableScissor();
+        return true;
+    }
+
+    /**
+     * 1.5.0: designs whose animation is only drawn on top of a static picture. The others (aurora's drifting glows,
+     * ocean's rays, candy's and cards' scrolling, midnight's stars under the moon) stay fully live; solid is one fill.
+     */
+    public static boolean hasStaticLayer(String key) {
+        return key.equals("forest") || key.equals("sunset") || key.equals("synth");
+    }
+
+    private static void staticLayer(GuiGraphics g, String key, int x, int y, int w, int h) {
+        switch (key) {
+            case "forest" -> forestBase(g, x, y, w, h);
+            case "sunset" -> sunsetBase(g, x, y, w, h);
+            case "synth" -> {
+                synthBase(g, x, y, w, h);
+                synthVertical(g, x, y, w, h);
+            }
+            default -> {}
+        }
+    }
+
+    private static void liveLayer(GuiGraphics ctx, String key, int x, int y, int w, int h, double t) {
+        switch (key) {
+            case "forest" -> forestFlies(ctx, x, y, w, h, t);
+            case "sunset" -> sunsetWater(ctx, x, y, w, h, t);
+            case "synth" -> {
+                synthHorizontal(ctx, x, y, w, h, t);
+                synthStars(ctx, x, y, w, h, t);
+            }
+            default -> {}
+        }
     }
 
     /** The original phone wallpaper (until 1.0 the only one). */
@@ -149,6 +252,11 @@ public final class PhoneWallpaper {
     }
 
     private static void sunset(GuiGraphics ctx, int x, int y, int w, int h, double t) {
+        sunsetBase(ctx, x, y, w, h);
+        sunsetWater(ctx, x, y, w, h, t);
+    }
+
+    private static void sunsetBase(GuiGraphics ctx, int x, int y, int w, int h) {
         ctx.fillGradient(x, y, x + w, y + h * 2 / 3, 0xFF3A1C6B, 0xFFFF8A4C);
         ctx.fillGradient(x, y + h * 2 / 3, x + w, y + h, 0xFF5A2A4A, 0xFF1A0E22);
         int cx = x + w / 2, cy = y + h * 2 / 3 - 6, r = Math.min(w, h) / 4;
@@ -163,6 +271,11 @@ public final class PhoneWallpaper {
         mountain(ctx, x, w, base, x + w * 4 / 5, h / 5, w / 3, 0xFF22122E);
         mountain(ctx, x, w, base, x + w / 2, h / 9, w / 4, 0xFF331A40);
         ctx.fill(x, base, x + w, y + h, 0xFF1A0E22);
+    }
+
+    /** 1.5.0: sunset's animated part (drawn last). */
+    private static void sunsetWater(GuiGraphics ctx, int x, int y, int w, int h, double t) {
+        int cx = x + w / 2, r = Math.min(w, h) / 4, base = y + h * 2 / 3 + 4;
         for (int i = 0; i < 6; i++) { // reflections on the water
             int ry = base + 6 + i * 9, rw = Math.max(4, r - i * 6);
             int off = (int) Math.round(Math.sin(t * 1.3 + i) * 3);
@@ -193,6 +306,11 @@ public final class PhoneWallpaper {
     }
 
     private static void forest(GuiGraphics ctx, int x, int y, int w, int h, double t) {
+        forestBase(ctx, x, y, w, h);
+        forestFlies(ctx, x, y, w, h, t);
+    }
+
+    private static void forestBase(GuiGraphics ctx, int x, int y, int w, int h) {
         ctx.fillGradient(x, y, x + w, y + h, 0xFF1F4A3A, 0xFF07150F);
         StylePainter.circle(ctx, x + w * 3 / 4, y + h / 5, Math.min(w, h) / 9, 0x55FFF4C8);
         int[] layer = {0xFF173A2C, 0xFF102A20, 0xFF0A1C15};
@@ -208,6 +326,10 @@ public final class PhoneWallpaper {
             }
             ctx.fill(x, base + 6, x + w, y + h, layer[l]);
         }
+    }
+
+    /** 1.5.0: forest's animated part (drawn last). */
+    private static void forestFlies(GuiGraphics ctx, int x, int y, int w, int h, double t) {
         for (int k = 0; k < 18; k++) { // fireflies
             double a = t * 0.4 + k * 2.3;
             int fx = x + (int) ((k * 71L) % Math.max(1, w)) + (int) Math.round(Math.sin(a) * 6);
@@ -218,6 +340,16 @@ public final class PhoneWallpaper {
     }
 
     private static void synth(GuiGraphics ctx, int x, int y, int w, int h, double t) {
+        synthBase(ctx, x, y, w, h);
+        synthHorizontal(ctx, x, y, w, h, t);
+        synthVertical(ctx, x, y, w, h);
+        synthStars(ctx, x, y, w, h, t);
+    }
+
+    /** 1.5.0: the grid colour of synth (its two line sets share it, so their drawing order does not matter). */
+    private static final int SYNTH_GRID = 0xAAFF4FD8;
+
+    private static void synthBase(GuiGraphics ctx, int x, int y, int w, int h) {
         int horizon = y + h * 11 / 20;
         ctx.fillGradient(x, y, x + w, horizon, 0xFF12052A, 0xFF6A1B6A);
         ctx.fillGradient(x, horizon, x + w, y + h, 0xFF1A0630, 0xFF05010C);
@@ -225,13 +357,20 @@ public final class PhoneWallpaper {
         StylePainter.circle(ctx, cx, horizon - r / 3, r, 0xFFFF5FA2);
         for (int i = 0; i < 6; i++) ctx.fill(cx - r, horizon - r / 3 + i * 5, cx + r, horizon - r / 3 + i * 5 + 2, 0xFF6A1B6A);
         ctx.fill(x, horizon, x + w, y + h, 0xFF14052A);
-        int grid = 0xAAFF4FD8;
+    }
+
+    private static void synthHorizontal(GuiGraphics ctx, int x, int y, int w, int h, double t) {
+        int horizon = y + h * 11 / 20, grid = SYNTH_GRID;
         double scroll = (t * 0.6) % 1.0;
         for (int i = 0; i < 10; i++) { // horizontal lines, closer near the horizon
             double f = (i + scroll) / 10.0;
             int ly = horizon + (int) (Math.pow(f, 2.2) * (y + h - horizon));
             ctx.fill(x, ly, x + w, ly + 1, grid);
         }
+    }
+
+    private static void synthVertical(GuiGraphics ctx, int x, int y, int w, int h) {
+        int horizon = y + h * 11 / 20, cx = x + w / 2, grid = SYNTH_GRID;
         for (int i = -8; i <= 8; i++) { // converging vertical lines
             for (int ly = horizon; ly < y + h; ly += 2) {
                 double k = (ly - horizon) / (double) Math.max(1, y + h - horizon);
@@ -239,6 +378,10 @@ public final class PhoneWallpaper {
                 ctx.fill(lx, ly, lx + 1, ly + 2, grid);
             }
         }
+    }
+
+    private static void synthStars(GuiGraphics ctx, int x, int y, int w, int h, double t) {
+        int horizon = y + h * 11 / 20;
         stars(ctx, x, y, w, horizon - y - 10, t, 14, 0.5f);
     }
 
@@ -315,11 +458,16 @@ public final class PhoneWallpaper {
             int cx = x + (i % cols) * (tw + 6), cy = y + (i / cols) * (th + 14);
             boolean sel = i == INSTANCE.wallpaper, hover = Ui.in(mouseX, mouseY, cx, cy, tw, th);
             draw(ctx, cx, cy, tw, th, t, i, INSTANCE.color);
+            boolean locked = i == PARTNER && !partnerUnlocked(); // 2.3.0 (phase 3): bond 45 with the partner
+            if (locked) {
+                ctx.fill(cx, cy, cx + tw, cy + th, 0xA0101018);
+                Ui.text(ctx, Component.literal("\u2665 " + dev.tcgshop.partners.Bond.COSMETICS), cx, cy + th / 2 - 5, tw, 11, 0xFFFF8AC0, true);
+            }
             Ui.outline(ctx, cx, cy, tw, th, sel ? Ui.GOLD : hover ? 0xFFFFFFFF : 0x55FFFFFF);
             if (sel) Ui.outline(ctx, cx - 1, cy - 1, tw + 2, th + 2, Ui.GOLD);
             Ui.text(ctx, name(i), cx, cy + th + 1, tw, 11, sel ? Ui.GOLD : 0xFFD8DCF0, false);
             final int idx = i;
-            sink.add(cx, cy, tw, th + 12, () -> select(idx));
+            if (!locked) sink.add(cx, cy, tw, th + 12, () -> select(idx));
         }
         // solid color picker
         int py = y + rowsN * (th + 14) + 2;
@@ -365,8 +513,7 @@ public final class PhoneWallpaper {
         draw(ctx, pvx, pvy, prevW, pvh, t);
         Ui.cornerMask(ctx, pvx, pvy, prevW, pvh, 8, 0xFF0A0B0E);
         long tod = Minecraft.getInstance().level != null ? (Minecraft.getInstance().level.getDayTime() + 6000) % 24000 : 0;
-        String clock = String.format(java.util.Locale.ROOT, "%02d:%02d", tod / 1000, (tod % 1000) * 60 / 1000);
-        dev.tcgshop.client.screen.Draw.scaledCentered(ctx, Component.literal(clock).withStyle(ChatFormatting.BOLD), pvx + prevW / 2f, pvy + 16, 2f, 0xFFFFFFFF);
+        dev.tcgshop.client.screen.Draw.scaledCentered(ctx, PhoneFormat.clockBold(tod), pvx + prevW / 2f, pvy + 16, 2f, 0xFFFFFFFF); // 1.5.0: cached per minute
         Ui.text(ctx, name(INSTANCE.wallpaper), pvx, pvy + pvh - 16, prevW, 10, 0xFFFFFFFF, true);
     }
 }

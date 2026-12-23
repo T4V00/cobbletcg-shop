@@ -144,6 +144,7 @@ public class RouletteScreen extends Screen {
         // amount
         amount.setY(by + 26);
         amount.render(ctx, mouseX, mouseY, delta);
+        dev.tcgshop.client.gamepad.Hotspots.add(ctx, amount.getX(), amount.getY(), amount.getWidth(), amount.getHeight()); // 2.3.0: drawn by hand
         String[] quick = {"+1k", "+10k", "+100k", "×2", "½", "Max"};
         int qx = width / 2 - (quick.length * 36) / 2, qy = by + 46;
         for (String q : quick) {

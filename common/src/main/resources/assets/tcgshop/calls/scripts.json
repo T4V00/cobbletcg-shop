@@ -1,0 +1,465 @@
+{
+ "intro": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.intro.1",
+   "tcgshop.call.s.intro.2",
+   "tcgshop.call.s.intro.3",
+   "tcgshop.call.s.intro.4"
+  ],
+  "mood": "smile"
+ },
+ "checkin": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.checkin.1",
+   "tcgshop.call.s.checkin.2"
+  ],
+  "mood": "smile"
+ },
+ "chapter_1_done": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.chapter_1_done.1",
+   "tcgshop.call.s.chapter_1_done.2",
+   "tcgshop.call.s.chapter_1_done.3"
+  ],
+  "mood": "smile"
+ },
+ "chapter_2_done": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.chapter_2_done.1",
+   "tcgshop.call.s.chapter_2_done.2",
+   "tcgshop.call.s.chapter_2_done.3"
+  ],
+  "mood": "smile"
+ },
+ "chapter_3_done": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.chapter_3_done.1",
+   "tcgshop.call.s.chapter_3_done.2",
+   "tcgshop.call.s.chapter_3_done.3"
+  ],
+  "mood": "smile"
+ },
+ "chapter_4_done": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.chapter_4_done.1",
+   "tcgshop.call.s.chapter_4_done.2",
+   "tcgshop.call.s.chapter_4_done.3"
+  ],
+  "mood": "smile"
+ },
+ "chapter_5_done": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.chapter_5_done.1",
+   "tcgshop.call.s.chapter_5_done.2",
+   "tcgshop.call.s.chapter_5_done.3"
+  ],
+  "mood": "smile"
+ },
+ "chapter_6_done": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.chapter_6_done.1",
+   "tcgshop.call.s.chapter_6_done.2",
+   "tcgshop.call.s.chapter_6_done.3"
+  ],
+  "mood": "smile"
+ },
+ "end_goal": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.end_goal.1",
+   "tcgshop.call.s.end_goal.2",
+   "tcgshop.call.s.end_goal.3",
+   "tcgshop.call.s.end_goal.4"
+  ],
+  "mood": "smile"
+ },
+ "stuck_generic": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.stuck_generic.1",
+   "tcgshop.call.s.stuck_generic.2",
+   "tcgshop.call.s.stuck_generic.3"
+  ],
+  "mood": "thinking"
+ },
+ "stuck_shop_tier": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.stuck_shop_tier.1",
+   "tcgshop.call.s.stuck_shop_tier.2",
+   "tcgshop.call.s.stuck_shop_tier.3"
+  ],
+  "mood": "thinking"
+ },
+ "stuck_money": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.stuck_money.1",
+   "tcgshop.call.s.stuck_money.2",
+   "tcgshop.call.s.stuck_money.3"
+  ],
+  "mood": "thinking"
+ },
+ "stuck_gyms": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.stuck_gyms.1",
+   "tcgshop.call.s.stuck_gyms.2",
+   "tcgshop.call.s.stuck_gyms.3"
+  ],
+  "mood": "thinking"
+ },
+ "stuck_badges": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.stuck_badges.1",
+   "tcgshop.call.s.stuck_badges.2",
+   "tcgshop.call.s.stuck_badges.3"
+  ],
+  "mood": "thinking"
+ },
+ "stuck_duels": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.stuck_duels.1",
+   "tcgshop.call.s.stuck_duels.2",
+   "tcgshop.call.s.stuck_duels.3"
+  ],
+  "mood": "thinking"
+ },
+ "stuck_collection": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.stuck_collection.1",
+   "tcgshop.call.s.stuck_collection.2",
+   "tcgshop.call.s.stuck_collection.3"
+  ],
+  "mood": "thinking"
+ },
+ "stuck_catch": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.stuck_catch.1",
+   "tcgshop.call.s.stuck_catch.2",
+   "tcgshop.call.s.stuck_catch.3"
+  ],
+  "mood": "thinking"
+ },
+ "first_shop": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.first_shop.1",
+   "tcgshop.call.s.first_shop.2",
+   "tcgshop.call.s.first_shop.3"
+  ],
+  "mood": "smile"
+ },
+ "first_rct_badge": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.first_rct_badge.1",
+   "tcgshop.call.s.first_rct_badge.2",
+   "tcgshop.call.s.first_rct_badge.3"
+  ],
+  "mood": "smile"
+ },
+ "region_complete_kanto": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.region_complete.1",
+   "tcgshop.call.s.region_complete.2",
+   "tcgshop.call.s.region_complete.3"
+  ],
+  "mood": "smile"
+ },
+ "region_complete_johto": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.region_complete.1",
+   "tcgshop.call.s.region_complete.2",
+   "tcgshop.call.s.region_complete.3"
+  ],
+  "mood": "smile"
+ },
+ "region_complete_hoenn": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.region_complete.1",
+   "tcgshop.call.s.region_complete.2",
+   "tcgshop.call.s.region_complete.3"
+  ],
+  "mood": "smile"
+ },
+ "region_complete_sinnoh": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.region_complete.1",
+   "tcgshop.call.s.region_complete.2",
+   "tcgshop.call.s.region_complete.3"
+  ],
+  "mood": "smile"
+ },
+ "netherite_shop": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.netherite_shop.1",
+   "tcgshop.call.s.netherite_shop.2",
+   "tcgshop.call.s.netherite_shop.3"
+  ],
+  "mood": "thinking"
+ },
+ "hard_gym_beaten": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.hard_gym_beaten.1",
+   "tcgshop.call.s.hard_gym_beaten.2",
+   "tcgshop.call.s.hard_gym_beaten.3"
+  ],
+  "mood": "smile"
+ },
+ "vevent_announce": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.vevent_announce.1",
+   "tcgshop.call.s.vevent_announce.2",
+   "tcgshop.call.s.vevent_announce.3"
+  ],
+  "mood": "neutral"
+ },
+ "vevent_won": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.vevent_won.1",
+   "tcgshop.call.s.vevent_won.2",
+   "tcgshop.call.s.vevent_won.3"
+  ],
+  "mood": "smile"
+ },
+ "catch_card_first": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.catch_card_first.1",
+   "tcgshop.call.s.catch_card_first.2",
+   "tcgshop.call.s.catch_card_first.3"
+  ],
+  "mood": "smile"
+ },
+ "story_ch_1": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_ch_2": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_ch_3": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_ch_4": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_ch_5": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_ch_6": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_end_goal": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_league_kanto": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_league_johto": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_league_hoenn": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_league_sinnoh": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_credentials": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_dragon": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_wither": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_finale": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_champion": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_epilogue": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "react": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.react.1"
+  ],
+  "mood": "smile"
+ },
+ "story_don_call": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_prologue": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_prologue_legacy": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "scene": {
+  "prof": "auto",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_oak_first": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_don_auction": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_case_5": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_proton": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_giovanni": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_case_10": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_second_house": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ },
+ "story_sanctuary": {
+  "prof": "oak",
+  "lines": [
+   "tcgshop.call.s.scene.1"
+  ],
+  "mood": "neutral"
+ }
+}

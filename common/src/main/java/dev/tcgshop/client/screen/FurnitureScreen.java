@@ -16,7 +16,7 @@ import java.util.List;
  * Furniture Seller's stall: CobbleFurnies furniture and plushies, buying and selling to him (FurnitureApp panel), and the
  * luxury statues in the Exclusives tab (header button).
  */
-public class FurnitureScreen extends Screen {
+public class FurnitureScreen extends Screen implements dev.tcgshop.client.NpcScreen {
     private final FurnitureApp app;
     private final int source;
     /** "★ Exclusives" header button (jumps to the luxury statues); x, y, w, h from the last frame. */
@@ -35,6 +35,10 @@ public class FurnitureScreen extends Screen {
     FurnitureApp app() { return app; }
 
     public int source() { return source; }
+
+    /** 2.4.0: the NPC waits while this is open. */
+    @Override
+    public int npcId() { return source; }
 
     @Override
     public boolean isPauseScreen() {

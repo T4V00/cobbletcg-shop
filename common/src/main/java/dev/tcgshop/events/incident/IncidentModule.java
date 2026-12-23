@@ -90,7 +90,7 @@ public final class IncidentModule {
             BlockState st = be.getBlockState();
             if (!st.is(TcgBlocks.INCIDENT)) continue;
             IncidentKind k = st.getValue(IncidentBlock.KIND);
-            if ((k == IncidentKind.PUDDLE || k == IncidentKind.DIRT || k == IncidentKind.DROPPINGS || k == IncidentKind.MESS) && ie.stillWanted(w)) n++;
+            if ((k == IncidentKind.PUDDLE || k == IncidentKind.DIRT || k == IncidentKind.DROPPINGS || k == IncidentKind.MESS || k == IncidentKind.GRAFFITI) && ie.stillWanted(w)) n++;
         }
         return n;
     }
@@ -103,7 +103,7 @@ public final class IncidentModule {
             BlockState st = be.getBlockState();
             if (!st.is(TcgBlocks.INCIDENT)) continue;
             IncidentKind k = st.getValue(IncidentBlock.KIND);
-            if (k == IncidentKind.PUDDLE || k == IncidentKind.DIRT || k == IncidentKind.DROPPINGS || k == IncidentKind.MESS) out.add(be.getBlockPos().immutable());
+            if (k == IncidentKind.PUDDLE || k == IncidentKind.DIRT || k == IncidentKind.DROPPINGS || k == IncidentKind.MESS || k == IncidentKind.GRAFFITI) out.add(be.getBlockPos().immutable());
         }
         return out;
     }
@@ -116,7 +116,7 @@ public final class IncidentModule {
         BlockState state = w.getBlockState(pos);
         if (!state.is(TcgBlocks.INCIDENT)) return false;
         IncidentKind kind = state.getValue(IncidentBlock.KIND);
-        if (kind != IncidentKind.PUDDLE && kind != IncidentKind.DIRT && kind != IncidentKind.DROPPINGS && kind != IncidentKind.MESS) return false;
+        if (kind != IncidentKind.PUDDLE && kind != IncidentKind.DIRT && kind != IncidentKind.DROPPINGS && kind != IncidentKind.MESS && kind != IncidentKind.GRAFFITI) return false;
         if (!(w.getBlockEntity(pos) instanceof IncidentBlockEntity be) || !be.stillWanted(w)) {
             removeSilently(w, pos);
             return true;
@@ -219,6 +219,7 @@ public final class IncidentModule {
             case SCORCH, SPARKS -> SoundEvents.SMITHING_TABLE_USE;
             case MESS -> SoundEvents.SCAFFOLDING_BREAK;
             case PACKAGE -> SoundEvents.BARREL_OPEN;
+            case GRAFFITI -> SoundEvents.BRUSH_GENERIC; // 2.0.0
         };
         w.playSound(null, pos, s, SoundSource.BLOCKS, 0.7f, 0.9f + w.random.nextFloat() * 0.3f);
         w.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), x, y, z, last ? 12 : 5, 0.3, 0.05, 0.3, 0.05);

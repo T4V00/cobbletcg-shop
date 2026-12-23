@@ -42,14 +42,29 @@ public class TcgShop {
         dev.tcgshop.shop.BlackShelves.init(); // 1.2: the 20 Noir shelves' decoration points
         dev.tcgshop.shop.LightingBlocks.init(); // 1.4.0 (F7): the 40 Lighting pieces (registered on class load) and their decoration points
         dev.tcgshop.luxury.LuxuryBlocks.register();
+        dev.tcgshop.world.plan.BuildingPlans.register(); // 2.7.0: buildings bought as plans, motion sensor (config/tcgshop-plans.json)
+        dev.tcgshop.foes.Foes.register(); // 2.7.0: attackers, raids (config/tcgshop-foes.json, /tcgfoes)
+        dev.tcgshop.folk.Townsfolk.register(); // 2.7.0: neutral neighbours (config/tcgshop-folk.json, /tcgfolk)
+        dev.tcgshop.world.prefab.PrefabShops.register(); // 1.9.0 (Phase 5): Shop Kits (prefab shops), TickBuilder queue, PREFAB_SITE boxes
         dev.tcgshop.lategame.LateGame.init(); // 1.3 (C1): shop sizes, Customer's Hall, late game + Empire app (config/tcgshop-lategame.json)
         dev.tcgshop.world.WorldLoot.register(); // 1.0 beta 3: trash cans + Bankrupt Card Shop (config/tcgshop-worldloot.json)
+        dev.tcgshop.world.VillageShops.register(); // 1.9.0 (Phase 5): village card shops, structure anchors, design piece, ProtectedBoxes, explorer maps
         dev.tcgshop.casino.CasinoBlocks.init(); // 1.0 beta 3 casino machines + scratch tickets (before ShopServer.init: fixed prices)
         dev.tcgshop.shop.ShopServer.init();
         dev.tcgshop.shop.VanillaPrices.load();
         EconomyConfig.load();
         dev.tcgshop.shop.ShopProtection.register();
+        dev.tcgshop.world.npcshop.NpcShops.register(); // 1.9.0 (Phase 5): village card shops (items, config, anchor handler, protected boxes, grief veto)
+        dev.tcgshop.world.npcshop.events.VillageEvents.register(); // 2.2.0 (villageevents): competitive TCG events at village shops (config, payloads, rotation sweep, payouts on join)
+        dev.tcgshop.progress.Progress.register(); // 2.2.0 (progress): objectives, chapters, end goal, HUD sync (config/tcgshop-progress.json)
+        dev.tcgshop.calls.Calls.register(); // 2.2.0 (calls): professor video calls (config/tcgshop-calls.json, ring/answer payloads, scheduler, /tcgshop call)
+        dev.tcgshop.partners.games.PartnerGames.register();
+        dev.tcgshop.scene.SceneRunner.register(); // 2.4.0: daily puzzle, quiz and favours of the partner (config/tcgshop-partnergames.json)
+        dev.tcgshop.compat.rct.HardGyms.register(); // 2.2.0 (gyms): Hard Mode Cobbleverse gym leaders (config/tcgshop-hardgyms.json, RCT patch, rewards, /tcghardgyms)
+        dev.tcgshop.packhard.PackHard.register(); // 2.3.0: Pack Hard Mode (config/tcgshop-packhard.json, /tcgshop packhard on|off|status, restart reminder on join)
         dev.tcgshop.shop.RgbLighting.register(); // 1.0 RGB displays: sneak + dye / glowstone dust sets the LEDs
+        dev.tcgshop.coins.TcgCoins.register(); // 2.2.1: collector coins (Coin Case payloads)
+        dev.tcgshop.bandolier.BallBandolier.register(); // 2.3.0: Ball Bandolier (payloads, config/tcgshop-bandolier.json)
         CollectionService.init();
 
         // network: server -> client
@@ -148,6 +163,9 @@ public class TcgShop {
                     if (pl.level().getEntity(p.data().getInt("id")) instanceof dev.tcgshop.entity.WanderingDuelistEntity d) d.answer(pl, p.data().getString("action"));
                 }
                 case "mayor" -> dev.tcgshop.npc.TaxOffice.answer(pl, p.data()); // 1.1: pay or refuse the Mayor's taxes
+                case "pack_challenge" -> { // 2.4.0: Pack Challenger's window
+                    if (pl.level().getEntity(p.data().getInt("id")) instanceof dev.tcgshop.entity.PackChallengerEntity c) c.answer(pl, p.data().getString("action"));
+                }
                 case "black_market" -> {
                     if (pl.level().getEntity(p.data().getInt("id")) instanceof dev.tcgshop.entity.BlackMarketEntity m && p.data().hasUUID("mon"))
                         m.trade(pl, p.data().getUUID("mon"));
@@ -163,24 +181,45 @@ public class TcgShop {
             if (player.level().getEntity(p.entityId()) instanceof dev.tcgshop.entity.CustomerEntity c && c.distanceToSqr(player) < 12 * 12)
                 c.respond(player, p.action(), p.counter());
         }));
+        dev.tcgshop.entity.NpcAttention.register(); // 2.4.0: NPCs wait while their screen is open (npc_talk payload)
         dev.tcgshop.shop.ShopLife.register();
+        dev.tcgshop.poster.PosterBlocks.register(); // 2.0.0 (Phase 6): poster block entity, poster_part cells, poster_open/poster_edit payloads
         dev.tcgshop.shop.GuardUpgrades.register(); // 1.0 beta 3: /tcgguard (clickable guard upgrade menu)
         dev.tcgshop.entity.CollectorTheft.register(); // 1.0 beta 3: stealing from the Wandering Collector
+        dev.tcgshop.theft.ShopTheft.register(); // 1.9.0 (Phase 5): village card shop theft, guards, Wanted, TrainerBattle
         dev.tcgshop.compat.CobblemonBattles.register();
+        dev.tcgshop.compat.CompatExtras.register(); // 2.1.0: Jade/WTHIT data, FTB Chunks claims
+        dev.tcgshop.cobblemon.MonFeatures.register(); // 2.0.0 (Phase 6): Cobblemon hooks, caught bonus, starter promo, party cry, helpers, lures, Pokémon trader
+        dev.tcgshop.cobblemon.CatchCards.register(); // 2.2.0 (misc): catching a Pokémon gives a card of that species (no-op without Cobblemon)
+        dev.tcgshop.pack.NonPackOpen.register(); // 2.2.0 (misc): trainer kits, promos and energy bundles unbox instead of opening like packs
+        dev.tcgshop.shop.DroppingsToggle.register(); // 2.2.0 (misc): per-shop / server droppings switches
         dev.tcgshop.shop.PackLock.register();
+        dev.tcgshop.binder.BinderUi.register(); // 2.0.0 (Phase 6): binder polish (personal_binder_meta component, layouts, auto-fill, WISH_MANY)
         dev.tcgshop.shop.ChestLoot.register();
         dev.tcgshop.compat.NpcPokemonDuel.register();
         dev.tcgshop.npc.TaxOffice.register(); // 1.1: Mayor + taxes (config/tcgshop-npcs.json)
+        dev.tcgshop.packduel.PackChallengers.register(); // 2.4.0: Pack Challenger (config/tcgshop-packchallengers.json)
+        dev.tcgshop.visitors.Visitors.register(); // 2.0.0 (Phase 6): visiting NPCs (Retired Pro, Card Artist, Kid), officers, Pelipper courier, "npc" event effect
+        dev.tcgshop.delivery.Deliveries.register(); // 2.4.0: phone orders and their couriers (config/tcgshop-delivery.json)
+        dev.tcgshop.phone.FurnitureWelcome.register(); // 2.4.0: the Furniture Seller's first visit
+        dev.tcgshop.world.leveler.GroundLeveler.register(); // 2.4.0: Ground Leveler jobs
+        dev.tcgshop.debug.Showroom.register(); // 2.2.1: operator staging helper (trailer / screenshots)
         dev.tcgshop.compat.MayorBattle.register(); // 1.1: the Mayor's real Cobblemon trainer battle
         dev.tcgshop.entity.CollectorHunt.register(); // 1.1: robbed collectors follow thieves who teleport
         // TCG competitive mode
         dev.tcgshop.ptcg.PtcgDuels.register();
         dev.tcgshop.ptcg.PlayTables.register(); // 1.0: chairs requirement, customer challenges and exhibitions
+        dev.tcgshop.world.sanctuary.Sanctuary.register(); // 2.6.0: Don Cobbledome's second house
+        dev.tcgshop.world.tower.Towers.register(); // 1.9.0 (Phase 5): TCG Tower (blocks, map, structure, anchor handler, /tcgtower)
+        dev.tcgshop.duel.quests.DuelQuests.register(); // 1.8.0: duel quests, first-win pack, duel pass, season rewards, Dex bonus
         dev.tcgshop.world.duelist.WanderingDuelists.register(); // 1.0: Wandering Duelist encounters (high-stakes Hard match)
+        dev.tcgshop.ptcg.challenge.Challenges.register(); // 1.8.0: PvE challenges, the weekly Challenger (spawns, payload, commands)
+        dev.tcgshop.world.gym.Gyms.register(); // 1.9.0 (Phase 5): TCG Gyms (structure type, anchor handler, protected boxes, /tcggym, phone app)
         dev.tcgshop.luxury.StatuePacks.register(); // 1.0: customers drop packs near tier 3+ statues
         dev.tcgshop.shop.Discounts.register(); // 1.0: store sale event (+ its sync payload)
         dev.tcgshop.shop.ShopOpenClose.register(); // 1.1: a removed core always drops its one linked core
         dev.tcgshop.casino.Casino.register(); // 1.0 beta 3: casino (config/tcgshop-casino.json, payloads, blackjack sessions)
+        dev.tcgshop.social.friends.FriendSocial.register(); // 2.0.0 (Phase 6): friends trading, gifts, shares, Wonder Pick
         Net.INSTANCE.s2c(PtcgPayloads.View.ID, PtcgPayloads.View.CODEC);
         Net.INSTANCE.c2s(PtcgPayloads.Action.ID, PtcgPayloads.Action.CODEC);
         Net.INSTANCE.s2c(PtcgPayloads.League.ID, PtcgPayloads.League.CODEC);
@@ -213,16 +252,11 @@ public class TcgShop {
         Net.INSTANCE.c2s(dev.tcgshop.network.FurniturePayloads.Request.ID, dev.tcgshop.network.FurniturePayloads.Request.CODEC);
         Net.INSTANCE.c2s(dev.tcgshop.network.FurniturePayloads.Trade.ID, dev.tcgshop.network.FurniturePayloads.Trade.CODEC);
         Net.INSTANCE.s2c(dev.tcgshop.network.FurniturePayloads.Open.ID, dev.tcgshop.network.FurniturePayloads.Open.CODEC);
-        // 0.9: source -1 = phone Furniture app (with minimum level); the Seller and the Wholesaler are not locked
-        Net.INSTANCE.receive(dev.tcgshop.network.FurniturePayloads.Request.ID, (p, player) -> player.server.execute(() -> {
-            if (p.source() == -1 && !dev.tcgshop.phone.PhoneUpgrades.requireApp(player, "furniture")) return;
-            dev.tcgshop.shop.FurnitureShop.handleRequest(player, p);
-        }));
-        Net.INSTANCE.receive(dev.tcgshop.network.FurniturePayloads.Trade.ID, (p, player) -> player.server.execute(() -> {
-            if (p.source() == -1 && !dev.tcgshop.phone.PhoneUpgrades.requireApp(player, "furniture")) return;
-            if (p.source() == -1 && !p.sell() && dev.tcgshop.phone.Loans.blocksPhonePurchase(player)) return; // 1.0: active loan
-            dev.tcgshop.shop.FurnitureShop.handleTrade(player, p);
-        }));
+        // 2.4.0: only the Furniture Seller trades furniture: FurnitureShop refuses the phone (source -1) and the Wholesaler and says why
+        Net.INSTANCE.receive(dev.tcgshop.network.FurniturePayloads.Request.ID, (p, player) -> player.server.execute(() ->
+                dev.tcgshop.shop.FurnitureShop.handleRequest(player, p)));
+        Net.INSTANCE.receive(dev.tcgshop.network.FurniturePayloads.Trade.ID, (p, player) -> player.server.execute(() ->
+                dev.tcgshop.shop.FurnitureShop.handleTrade(player, p)));
         // quick-sell of cards / emeralds and wandering Collector
         Net.INSTANCE.c2s(dev.tcgshop.network.MarketPayloads.Sell.ID, dev.tcgshop.network.MarketPayloads.Sell.CODEC);
         Net.INSTANCE.c2s(dev.tcgshop.network.MarketPayloads.TraderAction.ID, dev.tcgshop.network.MarketPayloads.TraderAction.CODEC);
@@ -241,10 +275,13 @@ public class TcgShop {
         Net.INSTANCE.receive(StoreBuyPayload.ID, (p, player) -> player.server.execute(() -> {
             ServerPlayer pl = player;
             if (p.source() == -1) {
-                if (pl.getInventory().contains(st -> st.is(dev.tcgshop.item.TcgItems.TCG_PHONE))) // 1.0: PhoneStore adds the result notice
+                if (dev.tcgshop.phone.BasicPhone.canUseMarket(pl)) // 1.0: PhoneStore adds the result notice; 2.1.1: a TCG Phone or a Basic Phone
                     dev.tcgshop.phone.PhoneStore.buy(p, pl, dev.tcgshop.shop.ShopServer.phoneCatalog(), dev.tcgshop.shop.ShopServer.PHONE_FACTOR);
-            } else if (pl.level().getEntity(p.source()) instanceof dev.tcgshop.entity.WholesalerEntity w && w.distanceToSqr(pl) < 10 * 10) {
+            } else if (pl.level().getEntity(p.source()) instanceof dev.tcgshop.entity.WholesalerEntity w && w.distanceToSqr(pl) < 10 * 10
+                    && !dev.tcgshop.entity.ClosingBell.isLeaving(w)) { // 2.1.1: a rung-out Wholesaler does no more business
                 dev.tcgshop.phone.PhoneStore.buy(p, pl, w.goods(), dev.tcgshop.shop.ShopServer.WHOLESALE_FACTOR);
+            } else if (pl.level().getEntity(p.source()) instanceof dev.tcgshop.entity.ShopkeeperEntity k && k.distanceToSqr(pl) < 10 * 10) { // 1.9.0: village card shop keeper
+                k.buy(pl, p.index(), p.qty());
             } else if (pl.level().getEntity(p.source()) instanceof dev.tcgshop.entity.EngineerEntity en) { // 1.1: CREATive Engineer
                 en.buy(pl, p.index(), p.qty());
             }
@@ -311,17 +348,30 @@ public class TcgShop {
     }
 
     public static void syncPrices(ServerPlayer player) {
-        if (Net.INSTANCE.canSend(player, PriceSyncPayload.ID)) {
-            Net.INSTANCE.send(player, new PriceSyncPayload(
-                    PriceService.cardUsdView(), PriceService.sealedUsdView(), PriceService.rarityMedianView(), PriceService.gradedUsdView(),
-                    new PriceSyncPayload.Market(PriceService.cdPerUsd(), PriceService.marketSeed(),
-                            PriceService.marketVolatility(), PriceService.marketDay()), EconomyConfig.toJson()));
-        }
+        if (Net.INSTANCE.canSend(player, PriceSyncPayload.ID)) Net.INSTANCE.send(player, pricePayload());
+    }
+
+    /** The full price table as sent on join (1.6.0: also encoded by the selftest to check its size). */
+    public static PriceSyncPayload pricePayload() {
+        return new PriceSyncPayload(
+                PriceService.cardUsdView(), PriceService.sealedUsdView(), PriceService.rarityMedianView(), PriceService.gradedUsdView(),
+                new PriceSyncPayload.Market(PriceService.cdPerUsd(), PriceService.marketSeed(),
+                        PriceService.marketVolatility(), PriceService.marketDay()), EconomyConfig.toJson());
     }
 
     /** Market day = total world time / configured length (not affected by /time set). */
     public static long currentMarketDay(MinecraftServer server) {
         return server.overworld().getGameTime() / TcgShopConfig.INSTANCE.marketDayTicks;
+    }
+
+    /** 2.2.2: logs a string-returning selftest step and fails it (so the harness prints FAILED, not OK) when the result reports a failure. */
+    /** "N FAIL" / "N FAILED" with N > 0 (npc_shops, village_shops and theft word their failures this way). */
+    private static final java.util.regex.Pattern SELFTEST_FAIL_COUNT = java.util.regex.Pattern.compile("\\b[1-9]\\d* FAIL(ED)?\\b");
+
+    private static void selftestReport(String step, Object result) {
+        String r = String.valueOf(result);
+        LOGGER.info("[selftest] {}: {}", step, r);
+        if (r.startsWith("FAIL") || r.contains("FAIL (") || SELFTEST_FAIL_COUNT.matcher(r).find()) throw new IllegalStateException(step + " reported a failure");
     }
 
     private static void tickMarket(MinecraftServer server) {
@@ -358,12 +408,15 @@ public class TcgShop {
                                 net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "target").getUUID()); return 1; })));
         d.register(Commands.literal("tcgshop")
                 .then(Commands.literal("tutorial").executes(ctx -> dev.tcgshop.onboarding.Onboarding.replay(ctx.getSource().getPlayerOrException())))
+                .then(Commands.literal("guide").executes(ctx -> dev.tcgshop.onboarding.StarterBook.giveCommand(ctx.getSource().getPlayerOrException()))) // 2.1.1: a new copy of the "Getting Started" book
                 .then(dev.tcgshop.social.Tournaments.node()) // 1.2: /tcgshop tourney join|leave|play (chat buttons)
                 .then(dev.tcgshop.pack.PackSpectators.node()) // 1.2: /tcgshop watch <player>|stop (chat button)
                 .then(dev.tcgshop.shop.CoreUpgrade.node()) // 1.2 (D5): /tcgshop shopcore upgrade|abandon (chat buttons)
                 .then(dev.tcgshop.command.CardCommands.node())
+                .then(dev.tcgshop.packduel.PackChallengers.node()) // 2.4.0: /tcgshop packchallenger [character|any [pack]] | cooldown
                 .then(dev.tcgshop.events.EventCommands.node())
                 .then(dev.tcgshop.luxury.house.MansionService.playerNode()) // 1.4.0 (M): /tcgshop mansion [rebuild [confirm]]
+                .then(dev.tcgshop.progress.ProgressCommands.node()) // 2.2.0 (progress): /tcgshop progress [pin|unpin|reset|complete|flag|<player>]
                 .then(Commands.literal("offer")
                         .then(Commands.literal("accept").then(Commands.argument("id", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
                                 .executes(ctx -> { dev.tcgshop.shop.SocialServer.answerOffer(ctx.getSource().getPlayerOrException(),
@@ -393,7 +446,24 @@ public class TcgShop {
                     dev.tcgshop.casino.CasinoConfig.load(); // 1.0 beta 3: config/tcgshop-casino.json
                     dev.tcgshop.shop.CleanConfig.load(); // 1.1: config/tcgshop-clean.json
                     dev.tcgshop.social.SocialConfig.load(); // 1.2: config/tcgshop-social.json (spectators, tournaments)
+                    dev.tcgshop.world.tower.TowerConfig.load(); // 1.9.0: config/tcgshop-tower.json
+                    dev.tcgshop.world.npcshop.NpcShopConfig.load(); // 1.9.0: config/tcgshop-npcshops.json
+                    dev.tcgshop.world.npcshop.events.VillageEventsConfig.load(); // 2.2.0: config/tcgshop-village-events.json
+                    dev.tcgshop.progress.Progress.reload(server); // 2.2.0: config/tcgshop-progress.json (+ fresh HUD data)
+                    dev.tcgshop.calls.CallsConfig.load(); // 2.2.0: config/tcgshop-calls.json
+                    dev.tcgshop.partners.games.GamesConfig.load(); // 2.4.0: config/tcgshop-partnergames.json
+                    dev.tcgshop.story.StoryConfig.load(); // 2.3.0: config/tcgshop-story.json
+                    dev.tcgshop.compat.rct.HardGymsConfig.load(); // 2.2.0: config/tcgshop-hardgyms.json (re-applies Hard Mode at once)
+                    dev.tcgshop.theft.TheftConfig.load(); // 1.9.0: config/tcgshop-theft.json
+                    dev.tcgshop.world.gym.GymConfig.load(); // 1.9.0: config/tcgshop-gyms.json
+                    dev.tcgshop.cobblemon.MonConfig.load(); // 2.0.0: config/tcgshop-cobblemon.json
+                    dev.tcgshop.delivery.DeliveryConfig.load(); // 2.4.0: config/tcgshop-delivery.json
+                    dev.tcgshop.visitors.VisitorsConfig.load(); // 2.0.0 (Phase 6): config/tcgshop-visitors.json
+                    dev.tcgshop.world.plan.PlanConfig.load(); // 2.7.0 (prices: applied with the economy file)
+                    dev.tcgshop.foes.FoeConfig.load(); // 2.7.0
+                    dev.tcgshop.folk.FolkConfig.load(); // 2.7.0
                     dev.tcgshop.npc.NpcConfig.load(); // 1.1: config/tcgshop-npcs.json (Mayor, collectors, Engineer)
+                    dev.tcgshop.packduel.PackChallengerConfig.load(); // 2.4.0: config/tcgshop-packchallengers.json
                     dev.tcgshop.lategame.LateGame.reload(); // 1.3: config/tcgshop-lategame.json
                     ctx.getSource().sendSuccess(() -> Component.translatable("tcgshop.cmd.reloaded").withStyle(ChatFormatting.GREEN), true);
                     return 1;
@@ -486,12 +556,16 @@ public class TcgShop {
                         .then(dev.tcgshop.luxury.house.MansionService.debugNode()) // 0.9.5: /tcgshop debug mansion [force|dry]
                         .then(dev.tcgshop.npc.NpcSelfTest.debugMayor()) // 1.1: /tcgshop debug mayor (your taxes fall due now)
                         .then(dev.tcgshop.npc.NpcSelfTest.debugEngineer()) // 1.1: /tcgshop debug engineer (needs Create)
+                        .then(dev.tcgshop.debug.DrawCallsCommand.node()) // 1.5.0: /tcgshop debug drawcalls [delaySeconds] (host client only)
+                        .then(dev.tcgshop.debug.TickProfiler.node()) // 1.5.0: /tcgshop debug tickprof [ticks|stop]
                         .then(Commands.literal("selftest").executes(ctx -> {
                             // creates shop entities and blocks in the Overworld and logs any error
                             var world = ctx.getSource().getServer().overworld();
                             var base = world.getSharedSpawnPos().above(2);
-                            String[] steps = {"scalper", "wholesaler", "trader", "display_case", "booster_box", "multiblock", "customer", "scalper_brawl", "grading", "rarity", "masterball_api", "duel", "chest_loot", "box_odds", "home_display", "display_slots", "mansion", "shop_close", "progression", "staff", "customers", "cleanliness", "checkout", "staff_access", "black_shelves", "lighting", "npcs", "phone_systems", "loader_parity", "pack_spectate", "tournaments", "trade_filters", "staff_raises", "shop_core", "npc_protection", "grading_odds", "pack_hits", "restorer", "shop_core_wood", "big_doors", "statues", "render_caches", "gui_caches", "server_caches", "sync_caches", "api_caches", "price_caches", "halls", "disconnect_safety", "registry_audit"};
+                            String[] steps = {"scalper", "wholesaler", "trader", "display_case", "booster_box", "multiblock", "customer", "scalper_brawl", "grading", "rarity", "masterball_api", "duel", "chest_loot", "box_odds", "home_display", "display_slots", "mansion", "shop_close", "progression", "staff", "customers", "cleanliness", "checkout", "staff_access", "black_shelves", "lighting", "npcs", "phone_systems", "loader_parity", "pack_spectate", "tournaments", "trade_filters", "staff_raises", "shop_core", "npc_protection", "grading_odds", "pack_hits", "restorer", "shop_core_wood", "big_doors", "statues", "render_caches", "gui_caches", "server_caches", "sync_caches", "api_caches", "price_caches", "halls", "disconnect_safety", "registry_audit", "sealed", "sealed_prices", "quests", "challenges", "formats", "duel_levels", "tower", "sanctuary", "npc_shops", "prefabs", "theft", "gyms", "village_shops", "binder_ui", "social_trades", "cobblemon_hooks", "posters", "phone_layout", "npcs_events", "compat_extras", "pocket_format", "pocket_cards", "official_art", "lottery_recipients", "basic_items", "real_price", "starter_book", "furniture_tier", "closing_bell", "ui_layout", "misc_22", "village_events", "pocket_look", "progress", "calls", "story", "scenes", "partners", "goods_split", "ground_leveler", "deliveries", "npc_hold", "pack_challenger", "partner_games", "dialogue", "rct_hard_gyms", "models_22", "night_mode", "tcg_coins", "bandolier", "pack_hard", "phone_upgrade", "plans", "foes", "folk"};
+                            String only = System.getenv("TCGSHOP_SELFTEST"); // dev: "plans,foes" runs just those
                             for (String step : steps) {
+                                if (only != null && !only.isBlank() && !java.util.Arrays.asList(only.split(",")).contains(step)) continue;
                                 try {
                                     switch (step) {
                                         case "scalper" -> world.addFreshEntity(java.util.Objects.requireNonNull(TcgEntities.SCALPER.create(world)));
@@ -651,9 +725,10 @@ public class TcgShop {
                                                 throw new IllegalStateException("the API aliases cobbletcg: ids without the migration add-on");
                                             if (!dev.masterball.api.card.CardInfo.migrate("cobbletcg:mew151/cards/mew006").equals(NS + ":mew151/cards/mew006"))
                                                 throw new IllegalStateException("migrate(String)");
-                                            // 0.9: TCG Pocket removed (physical cards only); anything saved with those ids is discarded without error and without losing the container
+                                            // 0.9: the OLD TCG Pocket ids stay removed; anything saved with those ids is discarded without error and without losing the container.
+                                            // 1.6.0: Pocket is back as collectibles under new tcgp_* ids, so only the removed ids must never load.
                                             for (var psi : dev.masterball.api.card.CardCatalog.sets())
-                                                if (psi.pocket() || dev.masterball.api.card.CardCatalog.REMOVED_SETS.contains(psi.id())) throw new IllegalStateException("TCG Pocket set loaded: " + psi.id());
+                                                if (dev.masterball.api.card.CardCatalog.REMOVED_SETS.contains(psi.id())) throw new IllegalStateException("removed TCG Pocket set loaded: " + psi.id());
                                             if (net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NS, "gapex/sealed_gapex")))
                                                 throw new IllegalStateException("a TCG Pocket pack is still registered");
                                             if (ItemStack.parse(regs, net.minecraft.nbt.TagParser.parseTag("{id:\"masterball:gapex/cards/a1-001\",count:2}")).isPresent())
@@ -693,7 +768,9 @@ public class TcgShop {
                                                 for (int k = 0; k < 40; k++) {
                                                     for (int tier = 1; tier <= 3; tier++) {
                                                         var got = dev.masterball.api.pack.PackContents.open(si.id(), tier, rnd);
-                                                        if (got.size() != 5) throw new IllegalStateException(si.id() + " type " + tier + ": " + got.size() + " cards");
+                                                        // 1.6.0: Pocket packs hold 4 (deluxe), 5 or 6 (+1) cards
+                                                        if (si.pocket() ? got.size() < 4 || got.size() > 6 : got.size() != 5)
+                                                            throw new IllegalStateException(si.id() + " type " + tier + ": " + got.size() + " cards");
                                                         for (ItemStack c : got) {
                                                             if (!CardInfo.setId(CardInfo.id(c)).equals(si.id())) throw new IllegalStateException(si.id() + ": card from another set " + CardInfo.id(c));
                                                             if (tier == 3 && godFa && !dev.masterball.api.card.FullArt.isFullArt(c))
@@ -707,6 +784,19 @@ public class TcgShop {
                                             // every set from Black & White (2011) onwards has full arts: ~48 of the 68 sets
                                             LOGGER.info("[selftest] god packs: {} of {} sets full art only (the rest use their highest rarities)", godFullArtSets, sets);
                                             if (godFullArtSets < 40) throw new IllegalStateException("too few sets with full-art god packs: " + godFullArtSets + "/" + sets);
+                                            // 1.6.0 (API 1.0): pack items of every set, Pocket rarity families and Pocket pull odds (Monte-Carlo vs pocket_rates.json)
+                                            LOGGER.info("[selftest] api catalog: {}", dev.masterball.api.diag.CatalogSelfTest.run());
+                                            // 2.1.0 (art): every card, pack item and sealed product of the catalog has an official art source
+                                            LOGGER.info("[selftest] api art sources: {}", dev.masterball.api.diag.ArtSourcesSelfTest.run());
+                                            // 1.6.0: the join price packet must stay well under the 1 MiB custom-payload limit, and decode to the same table
+                                            var pbuf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), world.registryAccess());
+                                            var payload = pricePayload();
+                                            PriceSyncPayload.CODEC.encode(pbuf, payload);
+                                            int priceBytes = pbuf.readableBytes();
+                                            var decoded = PriceSyncPayload.CODEC.decode(pbuf);
+                                            LOGGER.info("[selftest] price packet: {} cards, {} KB", payload.cardsUsd().size(), priceBytes / 1024);
+                                            if (priceBytes > 900_000) throw new IllegalStateException("price packet too large: " + priceBytes + " bytes");
+                                            if (!decoded.cardsUsd().equals(payload.cardsUsd())) throw new IllegalStateException("price packet does not round-trip");
                                             int[] tiers = new int[4];
                                             for (int k = 0; k < 100_000; k++) tiers[dev.masterball.api.pack.PackContents.rollTier(rnd)]++;
                                             // the observed counts must match the API's actual pull odds (± ~5 sigma, 100,000 rolls)
@@ -779,19 +869,74 @@ public class TcgShop {
                                         case "checkout" -> dev.tcgshop.shop.CheckoutSelfTest.run(world, base); // 1.2: pay from the floor (never on the register/counter), leave at once, smell sweeps
                                         case "staff_access" -> dev.tcgshop.shop.StaffAccessSelfTest.run(world, base); // 1.2 group B: partners, 5 cashiers/guards, guards vs mobs, janitor
                                         case "big_doors" -> dev.tcgshop.shop.BigDoorSelfTest.run(world, base); // 1.2 C3/C4: 3x4-5x6 shutters, iron rules, roll animation
-                                        case "render_caches" -> LOGGER.info("[selftest] render_caches: {}", dev.tcgshop.shop.RenderCacheSelfTest.run()); // 1.4.0 (O): render tables = formulas
-                                        case "gui_caches" -> LOGGER.info("[selftest] gui_caches: {}", dev.tcgshop.shop.GuiCacheSelfTest.run()); // 1.4.0 (O, B2): GUI cache helpers (tracked sets, fill merging)
-                                        case "server_caches" -> LOGGER.info("[selftest] server_caches: {}", dev.tcgshop.shop.ServerCacheSelfTest.run(world, base)); // 1.4.0 (O, B3): shop AI scans and caches = the old searches
-                                        case "api_caches" -> LOGGER.info("[selftest] api_caches: {}", dev.tcgshop.shop.ApiCacheSelfTest.run()); // 1.4.0 (O, B5): masterball-api texture id / rarity memos = uncached
-                                        case "price_caches" -> LOGGER.info("[selftest] price_caches: {}", dev.tcgshop.pricing.PriceCacheSelfTest.run()); // 1.4.0 (O, B6): price format, per-id and revision-keyed price memos = uncached
-                                        case "sync_caches" -> LOGGER.info("[selftest] sync_caches: {}", dev.tcgshop.collection.SyncSelfTest.run(ctx.getSource().getServer())); // 1.4.0 (O, B4): sync deltas, pocket ids, Binder views, zone flush
+                                        case "render_caches" -> selftestReport("render_caches", dev.tcgshop.shop.RenderCacheSelfTest.run()); // 1.4.0 (O): render tables = formulas
+                                        case "gui_caches" -> selftestReport("gui_caches", dev.tcgshop.shop.GuiCacheSelfTest.run()); // 1.4.0 (O, B2): GUI cache helpers (tracked sets, fill merging)
+                                        case "server_caches" -> selftestReport("server_caches", dev.tcgshop.shop.ServerCacheSelfTest.run(world, base)); // 1.4.0 (O, B3): shop AI scans and caches = the old searches
+                                        case "api_caches" -> selftestReport("api_caches", dev.tcgshop.shop.ApiCacheSelfTest.run()); // 1.4.0 (O, B5): masterball-api texture id / rarity memos = uncached
+                                        case "price_caches" -> selftestReport("price_caches", dev.tcgshop.pricing.PriceCacheSelfTest.run()); // 1.4.0 (O, B6): price format, per-id and revision-keyed price memos = uncached
+                                        case "sync_caches" -> selftestReport("sync_caches", dev.tcgshop.collection.SyncSelfTest.run(ctx.getSource().getServer())); // 1.4.0 (O, B4): sync deltas, pocket ids, Binder views, zone flush
                                         case "statues" -> dev.tcgshop.luxury.StatueSelfTest.run(world, base); // 1.2 C5: big statues, placement / break of every tier, old saves, bonuses
-                                        case "black_shelves" -> LOGGER.info("[selftest] black_shelves: {}", // 1.2 group C: the 20 Noir shelves
+                                        case "black_shelves" -> selftestReport("black_shelves", // 1.2 group C: the 20 Noir shelves
                                                 dev.tcgshop.shop.BlackShelves.selfTest(world, base.offset(-12, 24, 0)));
-                                        case "disconnect_safety" -> LOGGER.info("[selftest] disconnect_safety: {}", CrashHardeningSelfTest.disconnectSafety()); // 1.4.0 (X): safe DISCONNECT listeners, seen-batch copy
-                                        case "registry_audit" -> LOGGER.info("[selftest] registry_audit: {}", CrashHardeningSelfTest.registryAudit()); // 1.4.0 (X): masterball-api RegistryAudit finds every problem kind, ours clean
+                                        case "disconnect_safety" -> selftestReport("disconnect_safety", CrashHardeningSelfTest.disconnectSafety()); // 1.4.0 (X): safe DISCONNECT listeners, seen-batch copy
+                                        case "sealed" -> selftestReport("sealed", dev.tcgshop.shop.sealed.SealedSelfTest.run()); // 1.7.0 (Phase 3): sealed products open into their packs, vaults, no special-set boxes
+                                        case "formats" -> selftestReport("formats", dev.tcgshop.ptcg.DeckPools.selfTest()); // 1.8.0: format files, deck pools, League decks per format (engine part logs later)
+                                        case "duel_levels" -> selftestReport("duel_levels", dev.tcgshop.ptcg.PtcgDuels.selfTestLevels()); // 1.8.0: 5 AI levels, per-level tables, startAi overload, duelist roll, level-4 engine bot
+                                        case "village_shops" -> selftestReport("village_shops", dev.tcgshop.world.VillageShopSelfTest.run(world, base)); // 1.9.0: 40 designs load + validate, each built, ProtectedBoxes vetoes mob break/TNT/piston
+                                        case "gyms" -> selftestReport("gyms", dev.tcgshop.world.gym.GymSelfTest.run(world, base)); // 1.9.0: 15 leaders, deck ids resolve, designs load, badges/advancements exist
+                                        case "pocket_cards" -> selftestReport("pocket_cards", dev.tcgshop.ptcg.pocket.PocketCardsSelfTest.run(world, base)); // 2.1.0: generated Pocket card map + engine Pocket cards
+                                        case "pocket_format" -> selftestReport("pocket_format", dev.tcgshop.ptcg.pocket.PocketSelfTest.run(world, base)); // 2.1.0: Pocket rules constants, League deck/zone, house pool, deck builder caps
+                                        case "compat_extras" -> selftestReport("compat_extras", dev.tcgshop.compat.CompatExtrasSelfTest.run(world, base)); // 2.1.0: tooltip plugin wiring, server data, FTB Chunks fail-soft, lang
+                                        case "npcs_events" -> selftestReport("npcs_events", dev.tcgshop.visitors.VisitorsSelfTest.run(world, base)); // 2.0.0: 4 visitor/officer types, 8 events, event schema + lang, signed value, Kecleon team levels
+                                        case "phone_layout" -> selftestReport("phone_layout", dev.tcgshop.client.phone.home.PhoneLayoutSelfTest.run(world, base)); // 2.0.0: home layout migration, edits, round trip (pure)
+                                        case "official_art" -> selftestReport("official_art", dev.masterball.api.diag.OfficialArtSelfTest.run()); // 2.1.0: opt-in official art engine, URL list, decoders
+                                        case "real_price" -> selftestReport("real_price", dev.tcgshop.pricing.RealPriceSelfTest.run()); // 2.1.1: real-world USD price lookup (sources, graded, sealed, Pocket)
+                                        case "lottery_recipients" -> selftestReport("lottery_recipients", dev.tcgshop.lategame.highroller.Lottery.selfTestRecipients()); // 2.1.1: lottery draw messages reach only ticket holders + the winner
+                                        case "basic_items" -> selftestReport("basic_items", dev.tcgshop.phone.BasicItemsSelfTest.run(world, base)); // 2.1.1: Basic Card Stand + Basic Phone: registered, recipes, Market-only apps, upgrade keeps data
+                                        case "starter_book" -> selftestReport("starter_book", dev.tcgshop.onboarding.StarterBook.selfTest()); // 2.1.1: "Getting Started" book: title/author, pages, every page fits
+                                        case "ui_layout" -> selftestReport("ui_layout", dev.tcgshop.client.layout.UiLayoutSelfTest.run()); // 2.1.1: binder / phone layout math at 320x240..854x480, en + es (pure)
+                                        case "night_mode" -> selftestReport("night_mode", dev.tcgshop.client.ui.NightModeSelfTest.run()); // 2.2.1: night mode palettes (contrast 4.5:1), duel light-palette remap, Auto rule (dusk 12500 - dawn 23500, dark dimensions), lang (pure)
+                                        case "bandolier" -> selftestReport("bandolier", dev.tcgshop.bandolier.BandolierSelfTest.run()); // 2.3.0: Ball Bandolier storage math, component, ball detection
+                                        case "tcg_coins" -> selftestReport("tcg_coins", dev.tcgshop.coins.CoinsSelfTest.run()); // 2.2.1: collector coin designs, Cosmetics ITEM coins, item/component/model/textures, prices, sources, AI coin, lang
+                                        case "goods_split" -> selftestReport("goods_split", dev.tcgshop.shop.GoodsSplitSelfTest.run()); // 2.4.0: every old good still sold, none on both sides
+                                        case "ground_leveler" -> selftestReport("ground_leveler", dev.tcgshop.world.leveler.LevelerSelfTest.run(world, base)); // 2.4.0: rules, uses, a real 9x9 job
+                                        case "deliveries" -> selftestReport("deliveries", dev.tcgshop.delivery.DeliverySelfTest.run(world)); // 2.4.0: order machine, saving, hand-over
+                                        case "plans" -> selftestReport("plans", dev.tcgshop.world.plan.PlanSelfTest.run(world, base)); // 2.7.0
+                                        case "foes" -> selftestReport("foes", dev.tcgshop.foes.FoeSelfTest.run(world, base)); // 2.7.0
+                                        case "folk" -> selftestReport("folk", dev.tcgshop.folk.FolkSelfTest.run(world, base)); // 2.7.0
+                                        case "phone_upgrade" -> selftestReport("phone_upgrade", dev.tcgshop.phone.PhoneUpgradeSelfTest.run(ctx.getSource().getServer())); // 2.2.1: upgrade purchase end to end
+                                        case "pack_hard" -> selftestReport("pack_hard", dev.tcgshop.packhard.PackHardSelfTest.run()); // 2.3.0: Pack Hard Mode JSON5 / TOML key edits + exact restore, datapack name match (pure)
+                                        case "furniture_tier" -> selftestReport("furniture_tier", dev.tcgshop.phone.FurnitureTierSelfTest.run()); // 2.1.1: Furniture app + phone Market furniture top tier only, NPC sources unaffected, tier descriptions
+                                        case "npc_hold" -> selftestReport("npc_hold", dev.tcgshop.entity.NpcHoldSelfTest.run()); // 2.4.0: an NPC waits while its window is open (pure)
+                                        case "pack_challenger" -> selftestReport("pack_challenger", dev.tcgshop.packduel.PackDuelSelfTest.run()); // 2.4.0: difficulty curve, pack pick, teams, lines
+                                        case "closing_bell" -> selftestReport("closing_bell", dev.tcgshop.entity.ClosingBellSelfTest.run(world, base)); // 2.1.1: Closing Bell eligibility + despawn rules (pure), item / recipe / price, a Wholesaler sent away
+                                        case "village_events" -> selftestReport("village_events", dev.tcgshop.world.npcshop.events.VillageEventsSelfTest.run(world, base)); // 2.2.0 (villageevents): rotation, fee/prize tables, state NBT, entrant transitions, pays once, opponents, lang
+                                        case "misc_22" -> selftestReport("misc_22", dev.tcgshop.shop.Misc22SelfTest.run(world, base)); // 2.2.0 (misc): droppings switches, counterfeit Netherite gate + warning, catch cards, non-pack products
+                                        case "pocket_look" -> selftestReport("pocket_look", dev.tcgshop.client.pocket.PocketLookSelfTest.run()); // 2.2.0 (pocketlook): Pocket vs official formats, rarity symbols, lang, Energy pack art + routing, PackDrawers containment
+                                        case "progress" -> selftestReport("progress", dev.tcgshop.progress.ProgressSelfTest.run(world, base)); // 2.2.0 (progress): objectives table, metrics, lang + fit, ordering/requirements/optional, grade, flags, end goal once, rctmod absent, HUD layout
+                                        case "rct_hard_gyms" -> selftestReport("rct_hard_gyms", dev.tcgshop.compat.rct.RctHardSelfTest.run(world, base)); // 2.2.0 (gyms): 32-leader table, team files + gimmick budget, leader card + overrides, lang, rewards NBT/pay-once/owed, rctmod absent no-op, live ON/OFF when present
+                                        case "calls" -> selftestReport("calls", dev.tcgshop.calls.CallsSelfTest.run(world, base)); // 2.2.0 (calls): scheduler math, phones, scripts/qa/lang + fit, art sizes, payload/state NBT, sounds, context without rctmod
+                                        case "story" -> selftestReport("story", dev.tcgshop.story.StorySelfTest.run(world, base)); // 2.3.0 (story): modes, phone-open screens, gates, old saves, acts, beats, Fair Market, state NBT, League table, scripts/lang/fit
+                                        case "scenes" -> selftestReport("scenes", dev.tcgshop.scene.SceneSelfTest.run()); // 2.4.0: conversations, gates, memory
+                                        case "dialogue" -> selftestReport("dialogue", dev.tcgshop.partners.DialogueSelfTest.run(world, base)); // 2.3.0 (story phase 3): variant grammar, no-repeat picks, conditions, context bands, reactions bus rules, heard NBT, generic/optional lang
+                                        case "partner_games" -> selftestReport("partner_games", dev.tcgshop.partners.games.PartnerGamesSelfTest.run()); // 2.4.0: clue marks, seeds, difficulty, one attempt a day, streaks, quiz scores, favour counters, saves, packet limit, screen layout, lang (pure)
+                                        case "partners" -> selftestReport("partners", dev.tcgshop.partners.PartnersSelfTest.run(world, base)); // 2.3.0 (partners): roster (32, v1 12), card keys in the catalog, crops inside, selectable rule, parser, lang en/es, CallState partner NBT + migration; 2.3.0 phase 2: per-partner lines en/es (fit, args, orphans, fallbacks) + voice (speed, ringtone, moods)
+                                        case "models_22" -> selftestReport("models_22", dev.tcgshop.client.render.Models22SelfTest.run()); // 2.2.0 (models): 3D item models (parse/elements/UVs/textures/display), box print grain + foil atlas, BoxArt22 box/crate/kit/promo geometry bounds, KitBoxDrawer registered (client), lang
+                                        case "posters" -> selftestReport("posters", dev.tcgshop.poster.PosterSelfTest.run(world, base)); // 2.0.0: NBT round trip, edit validation, legacy DecorEntity upgrade, multiblock place/break
+                                        case "cobblemon_hooks" -> selftestReport("cobblemon_hooks", dev.tcgshop.cobblemon.CobblemonHooksSelfTest.run(world, base)); // 2.0.0: fail-soft without Cobblemon, caught bonus, lure roll, trader fairness, 1.8 items gated
+                                        case "social_trades" -> selftestReport("social_trades", dev.tcgshop.social.friends.SocialTradesSelfTest.run(world, base)); // 2.0.0: TradeCore property test, caps, pending gifts, Wonder Pick
+                                        case "binder_ui" -> selftestReport("binder_ui", dev.tcgshop.binder.BinderUiSelfTest.run(world, base)); // 2.0.0: meta codecs, 4/9/12 paging, auto-fill order + no duplicates, WISH_MANY, duplicates filter
+                                        case "theft" -> selftestReport("theft", dev.tcgshop.theft.TheftSelfTest.run(world, base)); // 1.9.0: TheftCase transitions, Wanted, fines, old save, TrainerBattle specs, guards
+                                        case "prefabs" -> selftestReport("prefabs", dev.tcgshop.world.prefab.PrefabSelfTest.run(world, base)); // 1.9.0: 3 designs, prices, one-shop rule, TickBuilder jobs, a stone build + core hand-over
+                                        case "npc_shops" -> selftestReport("npc_shops", dev.tcgshop.world.npcshop.NpcShopSelfTest.run(world, base)); // 1.9.0: hydration <= 6 fixtures, price windows, restock math, despawn, protection
+                                        case "sanctuary" -> selftestReport("sanctuary", dev.tcgshop.world.sanctuary.SanctuarySelfTest.run(world, base)); // 2.6.0
+                                        case "tower" -> selftestReport("tower", dev.tcgshop.world.tower.TowerSelfTest.run(world, base)); // 1.9.0: tower design, bitmask, gates/lift, prize lock
+                                        case "sealed_prices" -> selftestReport("sealed_prices", dev.tcgshop.pricing.SealedPriceSelfTest.run()); // 1.7.0: every sold sealed product priced and in the phone, vault prices finite and capped
+                                        case "challenges" -> selftestReport("challenges", dev.tcgshop.ptcg.challenge.ChallengeSelfTest.run(ctx.getSource().getServer())); // 1.8.0: challenge JSON, decks / scripts / cosmetics / advancements resolve
+                                        case "quests" -> selftestReport("quests", dev.tcgshop.duel.quests.QuestSelfTest.run()); // 1.8.0: quest rotation, pass tiers, season boundary
+                                        case "registry_audit" -> selftestReport("registry_audit", CrashHardeningSelfTest.registryAudit()); // 1.4.0 (X): masterball-api RegistryAudit finds every problem kind, ours clean
                                         case "halls" -> dev.tcgshop.lategame.hall.HallSelfTest.run(world, base); // 1.4.0 (H): both hall types, 4 halls per shop, registry v1 -> v2, arrivals
-                                        case "lighting" -> LOGGER.info("[selftest] lighting: {}", // 1.4.0 F7: 30 ceiling lamps + 10 lighting forms
+                                        case "lighting" -> selftestReport("lighting", // 1.4.0 F7: 30 ceiling lamps + 10 lighting forms
                                                 dev.tcgshop.shop.LightingBlocks.selfTest(world, base.offset(12, 24, 0)));
                                         case "npcs" -> dev.tcgshop.npc.NpcSelfTest.run(world, base); // 1.1: Mayor taxes, collector hunt + trades, Engineer
                                         case "phone_systems" -> dev.tcgshop.phone.PhoneSystemsSelfTest.run(world, base); // 1.1 group E: G10 prices, ranking, Diamond loan, set reward, markup, gloves, binders, tables, events, sounds

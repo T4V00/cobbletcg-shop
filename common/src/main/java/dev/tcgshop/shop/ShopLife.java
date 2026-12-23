@@ -187,7 +187,7 @@ public final class ShopLife {
                             if (gr > 0) { graded++; if (gr >= 100) gemGraded++; }
                         }
                         if (any) stockedDisplays++;
-                    } else if (be instanceof DecorBlocks.DecorEntity) {
+                    } else if (be instanceof DecorBlocks.DecorEntity || be instanceof dev.tcgshop.poster.PosterBlockEntity) { // 2.0.0: posters have their own BE
                         BlockState s = be.getBlockState();
                         if (s.is(TcgBlocks.THEFT_DETECTOR)) detectors++;
                         else if (s.is(TcgBlocks.CASH_REGISTER)) { register = true; registers++; }
@@ -473,7 +473,8 @@ public final class ShopLife {
                 * dev.tcgshop.lategame.peak.ShopPeak.arrivalMult(world, z) // 1.3 (C4a): marketing campaign, celebration buzz
                 * dev.tcgshop.lategame.staff.StaffHub.arrivalMult(world, z) // 1.3 (C4b): night shift
                 * dev.tcgshop.lategame.compete.CompeteHub.arrivalMult(world, z) // 1.3 (C5): convention, celebrity, Don Cobbledome's price war / your ad blitz
-                * dev.tcgshop.lategame.life.LifeHub.arrivalMult(world, z); // 1.3 (C6): ranch fame, mascot, private island
+                * dev.tcgshop.lategame.life.LifeHub.arrivalMult(world, z) // 1.3 (C6): ranch fame, mascot, private island
+                * dev.tcgshop.partners.PartnerHangouts.shiftMult(world, z); // 2.3.0 (partners phase 4): the partner's shop shift
         if (world.random.nextDouble() > chance) return;
         if (present >= full) {
             // someone was coming, but the shop and the queue are full: they turn around (counts toward suggesting an upgrade)
@@ -1196,7 +1197,7 @@ public final class ShopLife {
                 for (BlockEntity be : ch.getBlockEntities().values()) {
                     BlockPos p = be.getBlockPos();
                     if (!z.contains(p)) continue;
-                    boolean shopThing = be instanceof ShopDisplayBlockEntity || be instanceof DecorBlocks.DecorEntity;
+                    boolean shopThing = be instanceof ShopDisplayBlockEntity || be instanceof DecorBlocks.DecorEntity || be instanceof dev.tcgshop.poster.PosterBlockEntity; // 2.0.0
                     if (!shopThing) continue;
                     minX = Math.min(minX, p.getX()); maxX = Math.max(maxX, p.getX());
                     minZ = Math.min(minZ, p.getZ()); maxZ = Math.max(maxZ, p.getZ());
@@ -1207,7 +1208,8 @@ public final class ShopLife {
                             if (st.isEmpty()) continue;
                             if (dev.masterball.api.card.CardInfo.isCard(st)) cards = true;
                             else if (dev.masterball.api.card.CardInfo.isPack(st)) { packs = true; e.packs++; }
-                            else if (st.is(TcgBlocks.BOOSTER_BOX_ITEM)) boxes = true;
+                            // 1.7.0: sealed products and vaults count as the boxed-product kind (variety bonus)
+                            else if (st.is(TcgBlocks.BOOSTER_BOX_ITEM) || ShopServer.isSealedProduct(st) || ShopServer.isVault(st)) boxes = true;
                             else if (ShopServer.isPokedoll(st)) dolls = true;
                         }
                     }

@@ -1,0 +1,132 @@
+# ELESA. 2.6.1: every call stands alone; what she tells comes from the games.
+
+=== don | Shocking News || Una noticia de alto voltaje
+[if !known] {smile} Elesa speaking. If you're calling for a booking, I hope you're ready for a jolt. ...That was a pun. || Habla Elesa. Si llamas por una contratación, espero que aguantes la descarga. ...Era un chiste.
+[if known] {happy} Hello, you! I was sitting here, charging. My phone too. || ¡Hola! Estaba aquí sentada, cargándome. El teléfono también.
+- Don Cobbledome wants to ruin you. No pun. || Don Cobbledome te quiere arruinar. Sin chiste. => {serious} ...No. I can hear that. Go on. || ...No. Se nota. Sigue.
+- That was terrible. And I've got worse. || Estuvo malísimo. Y traigo algo peor. => {smile} Worse than that? Impossible. ...Oh. You mean really worse. Tell me. || ¿Peor? Imposible. ...Ah. Peor de verdad. Dime.
+{neutral} I know him. He wanted the lights in Nimbasa to spell his name. The Ferris wheel, the stadiums, everything. || Lo conozco. Quería que las luces de Ciudad Mayólica formaran su nombre. La noria, los estadios, todo.
+{serious} When I refused, there was no power on our street for two days. I couldn't prove it. I still can't. || Cuando me negué, nuestra calle estuvo dos días sin luz. No pude probarlo. Sigo sin poder.
+- He steals Pokémon now. || Ahora roba Pokémon. => {serious} Then let's put some light on him. That's one thing I'm good at. || Entonces hay que echarle luz encima. Eso sí me sale bien.
+- What did you do for two days? || ¿Qué hiciste esos dos días? => {smile} Emolga and Zebstrika lit up the street. Everybody brought food. It was the best party of my life. || Emolga y Zebstrika alumbraron la calle. Todos llevaron comida. Fue la mejor fiesta de mi vida.
+{smile} Thank you for warning me. Watt would I do without you? ...I'm sorry. It's how I cope. || Gracias por avisar. Me dejaste con los pelos de punta. ...Perdón. Así manejo los nervios.
+
+=== arc1 | The Joke Notebook || La libreta de chistes
+{flustered} I made a joke today in front of four hundred people. You could hear someone cough. || Hoy conté un chiste frente a cuatrocientas personas. Se oyó a alguien toser.
+- Tell me the joke. || Cuéntame el chiste. => {happy} Why did Emolga get detention? For bad conduct...or! || ¿Qué le dijo un Emolga a otro? ¡Qué buena onda... de choque!
+- Oh, Elesa. || Ay, Elesa. => {flustered} It was a good one! It had a pause in it! || ¡Era bueno! ¡Tenía una pausa!
+{neutral} I write them in a notebook. I've got nine of those full. Skyla's the only one who's read them. || Los apunto en una libreta. Ya llené nueve. Skyla es la única que las ha leído.
+{thinking} People see me on the runway, and they're almost afraid to talk to me. I hated that. So I started telling jokes. || La gente me ve en la pasarela y casi le da miedo hablarme. Lo odiaba. Por eso empecé a contar chistes.
+{smile} When a joke's that bad, nobody's scared of you any more. They groan, and then they sit down next to you. || Cuando un chiste es así de malo, ya nadie te tiene miedo. Se quejan y luego se sientan a tu lado.
+
+=== arc2 | Skyla || Skyla
+{smile} Skyla's just picked me up in her plane. She said, "Get in, you're stressed." And we went to buy bread. || Skyla acaba de pasar por mí en su avión. Dijo: "Súbete, estás estresada". Y fuimos por pan.
+- By plane? || ¿En avión? => {happy} Two hours each way! It was very good bread! || ¡Dos horas de ida y dos de vuelta! ¡Estaba buenísimo!
+- She sounds great. || Suena genial. => {neutral} The best. She's never once been impressed by me. || La mejor. Jamás la he impresionado.
+{neutral} We met when I was starting out. I was crying in a hangar, in a silver dress. It's a long story. || Nos conocimos cuando yo empezaba. Yo lloraba en un hangar, con un vestido plateado. Es una historia larga.
+{thinking} She was under an engine. She slid out, all covered in grease, and said, "Can you pass me the wrench?" That's all. || Ella estaba debajo de un motor. Salió llena de grasa y me dijo: "¿Me pasas la llave?". Nada más.
+{smile} I passed her wrenches for three hours. The dress was ruined. I've still got it. It's my favorite one. || Le pasé llaves durante tres horas. El vestido se arruinó. Todavía lo tengo. Es mi favorito.
+
+=== arc3 | Somebody's Father || El papá de alguien
+{neutral} Something happened in Nimbasa a while ago, and I still think about it. || Hace tiempo pasó algo en Ciudad Mayólica y todavía lo pienso.
+{thinking} A man came to take his daughter home. She was traveling with her Pokémon, and he said that it was too dangerous for her. || Un señor vino a llevarse a su hija. Ella viajaba con sus Pokémon y él decía que era muy peligroso.
+- What did she say? || ¿Qué dijo ella? => {neutral} That she was having the time of her life. She was so scared of him, and she said it anyway. || Que nunca había sido tan feliz. Le tenía miedo, y aun así se lo dijo.
+- Did you step in? || ¿Te metiste? => {thinking} I almost didn't. It wasn't my business. But she looked so small there. || Casi no. No era asunto mío. Pero se veía tan chiquita ahí parada.
+{neutral} I told him that yes, she'd get hurt, and she'd meet people who don't think like her. And that's how she'd find out who she is. || Le dije que sí, que se iba a lastimar y a conocer gente que piensa distinto. Y que así iba a descubrir quién es.
+{smile} He was quiet, and then he let her go. She sends me postcards. She's got terrible handwriting, and she's so happy. || Se quedó callado y la dejó ir. Ella me manda postales. Tiene una letra horrible y es muy feliz.
+
+=== arc4 | The Runway || La pasarela
+{neutral} Do you want to know what I think about when I'm on the runway? || ¿Quieres saber en qué pienso cuando voy por la pasarela?
+- The clothes? || ¿En la ropa? => {smile} In not falling over. The clothes are on their own. || En no caerme. La ropa se las arregla sola.
+- Your jokes? || ¿En tus chistes? => {happy} YES! That's why I sometimes look like I'm holding back a laugh! || ¡SÍ! ¡Por eso a veces parece que me aguanto la risa!
+{thinking} I fell once. Right at the end, flat on my face, with wings on. The music went on without me. || Una vez me caí. Justo al final, de cara, con unas alas puestas. La música siguió sin mí.
+{neutral} I looked up, and Emolga was sitting in the front row. She jumped onto my back, and I got up as if it had been planned. || Levanté la cara y Emolga estaba en primera fila. Se me subió a la espalda y me paré como si así estuviera planeado.
+{smile} It was in every magazine. "Bold." You see? You only need somebody who jumps on just in time. || Salió en todas las revistas. "Audaz". ¿Ves? Solo hace falta alguien que se te suba justo a tiempo.
+
+=== arc5 | When the Lights Go Out || Cuando se apagan las luces
+{neutral} The show's finished and they're turning off the lights. I always stay for that part. || Terminó el desfile y están apagando las luces. Siempre me quedo a esa parte.
+- Why? || ¿Por qué? => {thinking} It's like seeing a friend take off their coat. || Es como ver a una amiga quitarse el abrigo.
+- Isn't it sad? || ¿No es triste? => {thinking} I used to think so. Now it feels like a friend taking off their coat. || Antes me lo parecía. Ahora es como ver a una amiga quitarse el abrigo.
+{neutral} I've changed my look so many times. My hair, my clothes. Every time someone says, "But I liked the old Elesa!" || He cambiado de estilo muchas veces. El cabello, la ropa. Siempre alguien me dice: "¡Pero me gustaba la Elesa de antes!".
+{thinking} And I was afraid that there'd be nobody under all of that. Only a very well-dressed switch. || Y me daba miedo que debajo de todo eso no hubiera nadie. Solo un interruptor muy bien vestido.
+{smile} But I've told you nine notebooks of jokes in the dark, and you stayed on the line. So there's somebody here. Nice to meet you. || Pero te he contado nueve libretas de chistes a oscuras y sigues en la línea. Así que sí hay alguien. Mucho gusto.
+
+=== m_turn | Lights Out || Apagón
+{serious} There was a blackout at my show. Exactly when all of the Pokémon were backstage. || Hubo un apagón en mi desfile. Justo cuando todos los Pokémon estaban tras bambalinas.
+- That was no accident. || No fue casualidad. => {serious} No. There were four men with torches and a cart. || No. Había cuatro hombres con linternas y un carrito.
+- Did they take any? || ¿Se llevaron a alguno? => {smile} They tried. But I'd changed the plan after you called. || Lo intentaron. Pero yo había cambiado el plan después de tu llamada.
+{neutral} Zebstrika was waiting in the dark. I said, "Now." You've never seen four people so well lit. || Zebstrika estaba esperando a oscuras. Le dije: "Ahora". Nunca viste a cuatro personas tan bien iluminadas.
+{smile} The police asked what had happened, and I said, "They got a shock." Nobody laughed. I don't care. It was perfect. || La policía preguntó qué había pasado y dije: "Les dio un toque de queda". Nadie se rió. No me importa. Fue perfecto.
+
+=== m_wheel | The Ferris Wheel || La noria
+{neutral} I'm at the top of the Ferris wheel. It's stopped. || Estoy hasta arriba de la noria. Se paró.
+- Are you scared? || ¿Te da miedo? => {neutral} No. I've asked them not to hurry. || No. Les pedí que no se apuren.
+- Can you fix it? || ¿La puedes arreglar? => {smile} I could. I'm an Electric-type Gym Leader. I'm not going to say that to them yet. || Podría. Soy líder de tipo Eléctrico. Todavía no se los pienso decir.
+{thinking} You can see the whole city. When I was new here, I counted the lights until I stopped feeling alone. I got to three hundred. || Se ve toda la ciudad. Cuando llegué contaba las luces hasta dejar de sentirme sola. Llegué a trescientas.
+
+=== m_night | One Bulb || Un foco
+when: night
+{neutral} It's late, and there's only one bulb on. Joltik's sleeping on it. || Es tarde y solo hay un foco prendido. Joltik está dormido encima.
+- Turn it off and go to bed. || Apágalo y vete a dormir. => {smile} And wake Joltik? Do you have a heart? || ¿Y despertar a Joltik? ¿No tienes corazón?
+- What are you doing up? || ¿Qué haces a estas horas? => {neutral} Taking off my make-up. It takes a while. There was a lot of silver. || Me estoy desmaquillando. Tarda. Era mucho plateado.
+{smile} One last joke and then I'll let you go. What do you call a sleeping Joltik? ...A night light. That one's true, though. || Un último chiste y te dejo. ¿Qué es un Joltik dormido? ...Una lamparita de noche. Aunque ese sí es cierto.
+
+=== m_static | Static || Estática
+{flustered} My hair's standing straight up, and I've got a shoot in twenty minutes. || Tengo todo el cabello parado y una sesión en veinte minutos.
+- What happened? || ¿Qué pasó? => {neutral} Emolga hugged me. She was really pleased to see me. || Emolga me abrazó. Le dio muchísimo gusto verme.
+- Tell them it's a style. || Diles que es un estilo. => {happy} That's what I did last time! There were people copying it for months! || ¡Eso hice la otra vez! ¡La gente lo copió durante meses!
+{smile} It isn't going down. All right. I'm going like this. I'll say it's a "current" trend. || No se baja. Bueno. Voy así. Voy a decir que es la última "corriente" de la moda.
+
+=== daily
+What did the plug say to the socket? "I feel a connection." / ...Hello? Are you there? How are you? || ¿Qué le dijo el enchufe al contacto? "Siento una conexión". / ...¿Hola? ¿Sigues ahí? ¿Cómo estás?
+I walked past a poster of me today and tripped. / On a poster of me. On the floor. How was your day? || Hoy pasé junto a un cartel mío y me tropecé. / Con un cartel mío. En el piso. ¿Qué tal tu día?
+Emolga's hidden an acorn in every one of my shoes. / I found out on a runway. Very crunchy. What's new with you? || Emolga escondió una bellota en cada uno de mis zapatos. / Me enteré en la pasarela. Muy crujiente. ¿Qué hay de nuevo?
+A child told me that my headphones look like spaghetti. / I haven't been able to think about anything else. How are things? || Un niño me dijo que mis audífonos parecen espagueti. / No he podido pensar en otra cosa. ¿Cómo va todo?
+[night] I like calling at night. You sound the same as in the day. / Most people don't. How did it go today? || Me gusta llamar de noche. Suenas igual que de día. / Casi nadie suena igual. ¿Cómo te fue hoy?
+[shop] I went by your shop. I loved the lighting. I'm serious, it's something I notice. / Whoever chose those lamps is very... bright. || Pasé por tu tienda. Me encantó la iluminación. Es en serio, en eso me fijo. / Quien escogió esas lámparas tiene una mente... brillante.
+
+=== checkin
+Hello! I felt a spark just before it rang. It was the toaster, but still. / What's up? || ¡Hola! Sentí una chispa justo antes de que sonara. Era el tostador, pero cuenta. / ¿Qué pasa?
+Oh, lovely, it's you. I've got a new joke, but you go first. / How are you? || Ay, qué lindo, eres tú. Tengo un chiste nuevo, pero primero tú. / ¿Cómo estás?
+
+=== quiz
+? What does Elesa write in notebooks? || ¿Qué apunta Elesa en sus libretas?
+= Jokes || Chistes ; Recipes || Recetas ; Poems || Poemas ; Scores || Marcadores
+? Who's her best friend? || ¿Quién es su mejor amiga?
+= Skyla ; Nessa ; Iris ; Cynthia
+? How did they go to buy bread? || ¿En qué fueron por pan?
+= By plane || En avión ; By train || En tren ; By bike || En bicicleta ; On foot || A pie
+? Which Pokémon jumped on her back? || ¿Quién se le subió a la espalda?
+= Emolga ; Joltik ; Zebstrika ; Eelektross
+? Which city is hers? || ¿Cuál es su ciudad?
+= Nimbasa || Ciudad Mayólica ; Castelia || Ciudad Porcelana ; Striaton || Ciudad Gres ; Mistralton || Ciudad Loza
+? What did Skyla ask her to pass? || ¿Qué le pidió Skyla que le pasara?
+= A wrench || Una llave ; A sandwich || Un sándwich ; A map || Un mapa ; A screw || Un tornillo
+
+=== favours
+@ catch_type electric 3
+ask: Three Electric types, please. I need an audience with energy. || Tres de tipo Eléctrico, por favor. Necesito un público con energía.
+done: They laughed! Or it was static. I've decided that they laughed. || ¡Se rieron! O fue estática. Ya decidí que se rieron.
+@ catch_type flying 2
+ask: Two Flying types. Skyla thinks hers are the only ones with style. || Dos de tipo Volador. Skyla cree que los suyos son los únicos con estilo.
+done: I've put little scarves on them. She's furious. She asked where I bought them. || Les puse unas bufanditas. Está furiosa. Me preguntó dónde las compré.
+@ battle_wins 6
+ask: Win six battles. And between them, tell somebody a joke. It relaxes the other side. || Gana seis combates. Y entre uno y otro, cuenta un chiste. Relaja al rival.
+done: Did they laugh? No? Good. They were thinking about the joke. That's strategy. || ¿Se rieron? ¿No? Bien. Estaban pensando en el chiste. Es estrategia.
+@ open_packs 5
+ask: Open five packs. I want to know if any of them shine. For professional reasons. || Abre cinco sobres. Quiero saber si alguna brilla. Por razones profesionales.
+done: A shiny one! I'd wear that. I'm going to ask someone if I can wear that. || ¡Una brillante! Yo me la pondría. Voy a preguntar si me la puedo poner.
+@ duel_wins 5
+ask: Win five card duels. Skyla and I bet a dress on it. It's my favorite dress. || Gana cinco duelos de cartas. Skyla y yo apostamos un vestido. Es mi vestido favorito.
+done: The dress is safe! It's still covered in grease, but it's safe! || ¡El vestido está a salvo! Sigue lleno de grasa, ¡pero a salvo!
+
+=== banter
+start: Lights... and go. || Luces... y va.
+start: Stay grounded. Ha. || Pies en la tierra. Es por seguridad. Ja.
+start: I can feel the tension. Get it? || Siento la tensión. ¿Entendiste?
+win: Electrifying! || ¡Electrizante!
+win: That was brilliant. Literally. || Eso fue brillante. Literalmente.
+win: You light up the room! || ¡Iluminas el lugar!
+lose: A short circuit. It happens. || Un cortocircuito. Pasa.
+lose: Don't be shocked. || Que no te dé un toque.
+lose: We'll recharge. Tomorrow. || Nos recargamos. Mañana.

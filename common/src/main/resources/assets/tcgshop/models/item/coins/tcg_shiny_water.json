@@ -1,0 +1,9 @@
+{
+ "parent": "tcgshop:item/tcg_coin_base",
+ "textures": {
+  "heads": "tcgshop:item/coin/tcg_shiny_water_heads",
+  "tails": "tcgshop:item/coin/tcg_shiny_water_tails",
+  "rim": "tcgshop:item/coin/tcg_shiny_water_rim",
+  "particle": "tcgshop:item/coin/tcg_shiny_water_rim"
+ }
+}

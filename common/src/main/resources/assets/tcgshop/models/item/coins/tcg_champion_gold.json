@@ -1,0 +1,9 @@
+{
+ "parent": "tcgshop:item/tcg_coin_base",
+ "textures": {
+  "heads": "tcgshop:item/coin/tcg_champion_gold_heads",
+  "tails": "tcgshop:item/coin/tcg_champion_gold_tails",
+  "rim": "tcgshop:item/coin/tcg_champion_gold_rim",
+  "particle": "tcgshop:item/coin/tcg_champion_gold_rim"
+ }
+}

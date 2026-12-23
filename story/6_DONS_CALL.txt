@@ -1,0 +1,493 @@
+MASTERBALL TRADERS CO. DON’S PHONE CALL
+
+PART 1: FULL VERSION For new worlds where the story starts from the
+beginning.
+
+THE CALL
+
+1.  Don EN: Hi. I understand you don’t speak much. Good. Just listen to
+    me. ES: Hola. Entiendo que no hablas mucho. Bien. Solo escúchame.
+
+2.  Don EN: You probably already know me. I’m Don, and yes, I have
+    millions and millions of Cobbledollars. ES: Probablemente ya me
+    conoces. Soy Don y, sí, tengo millones y millones de Cobbledólares.
+
+3.  Don EN: But you know what? It’s never enough. You can have more
+    money than you could ever spend and still want more. That’s the
+    difference between having money and knowing how to build an empire.
+    ES: Pero ¿sabes qué? Nunca es suficiente. Puedes tener más dinero
+    del que jamás podrías gastar y aun así querer más. Esa es la
+    diferencia entre tener dinero y saber construir un imperio.
+
+4.  Don EN: I train people to become professional scalpers. Four
+    thousand of them this spring alone. They even bring folding chairs
+    and are willing to fight over cardboard. Funny, isn’t it? ES:
+    Entreno personas para convertirlas en revendedores profesionales.
+    Solo esta primavera entrené a cuatro mil. Incluso llevan sillas
+    plegables y están dispuestos a pelearse por un pedazo de cartón.
+    Gracioso, ¿no?
+
+5.  Don EN: We take everything. Every box in every town. I leave the
+    shelves empty for days. And when people finally find something to
+    buy, guess who’s waiting for them? ES: Nos llevamos todo. Cada caja
+    de cada pueblo. Dejo los estantes vacíos durante días. Y cuando la
+    gente por fin encuentra algo que comprar, ¿adivina quién los está
+    esperando?
+
+6.  Don EN: Pokémon are no different. We steal them right out of
+    people’s homes, hold them hostage, and wait for their owners to
+    become desperate enough to pay for their return. You’d be surprised
+    what people will pay to get their little friends back. ES: Los
+    Pokémon no son diferentes. Los robamos directamente de las casas de
+    sus dueños, los mantenemos como rehenes y esperamos a que sus
+    entrenadores estén lo suficientemente desesperados como para pagar
+    por recuperarlos. Te sorprendería saber cuánto está dispuesta a
+    pagar la gente por recuperar a sus pequeños amigos.
+
+7.  Don EN: Anyway, I’m calling because I need you to get rid of a few
+    people. People who somehow think they can call themselves my
+    competition. They’re nothing, really. But the market would be much
+    easier to control without them. ES: En fin, te llamo porque necesito
+    que te encargues de algunas personas. Personas que, por alguna
+    razón, creen que pueden considerarse mi competencia. En realidad no
+    son nadie. Pero controlar el mercado sería mucho más fácil sin
+    ellas.
+
+8.  Don EN: Soon, I am buying The Pokémon Company. They say it isn’t for
+    sale, but everything has a price. ES: Pronto compraré The Pokémon
+    Company. Dicen que no está en venta, pero todo tiene un precio.
+
+9.  Don EN: I trust I’m speaking to the right person. I was told you
+    were the one who could take care of this little assignment. ES:
+    Confío en que estoy hablando con la persona indicada. Me dijeron que
+    tú eras quien podía encargarse de este pequeño trabajo.
+
+10. Don EN: Now, your part. There are a few people who could get in my
+    way. I want them dealt with before they even realize what’s
+    happening. ES: Ahora viene tu parte. Hay algunas personas que
+    podrían interponerse en mi camino. Quiero que te encargues de ellas
+    antes de que siquiera se den cuenta de lo que está pasando.
+
+11. Don EN: I need you to arrange fake meetings with them, scam them,
+    whatever it takes. Get them all bankrupt before they can gather the
+    funds to fight back. ES: Necesito que organices reuniones falsas con
+    ellos, los estafes, lo que sea necesario. Déjalos a todos en la
+    ruina antes de que puedan reunir el dinero para contraatacar.
+
+12. Don EN: I’m sending you the list right now… One second… ES: Te estoy
+    enviando la lista ahora mismo… Un segundo…
+
+13. Don EN: There. You have the list now, along with their private
+    numbers. Let me know when you’ve got it. ES: Ahí está. Ya tienes la
+    lista, junto con sus números privados. Avísame cuando la hayas
+    recibido.
+
+PLAYER’S FIRST RESPONSE
+
+14A. Wrong number EN: I think you’ve got the wrong number. ES: Creo que
+se equivocó de número.
+
+14B. Play along EN: Got it. I’ll take care of everything. ES: Entendido.
+Yo me encargo de todo.
+
+14C. Ask questions EN: Hold on. Who exactly are these people? ES:
+Espera. ¿Quiénes son exactamente estas personas?
+
+14D. Silence EN: (Say nothing.) ES: (No decir nada.)
+
+PATH A: WRONG NUMBER
+
+15A. Don EN: …Excuse me? ES: …¿Disculpa?
+
+16A. Don EN: No. I don’t get numbers wrong. Not when there’s this much
+money involved. ES: No. Yo no me equivoco de número. No cuando hay tanto
+dinero de por medio.
+
+17A. Don EN: Let me ask you something. Who am I speaking to? ES: Déjame
+preguntarte algo. ¿Con quién estoy hablando?
+
+PLAYER OPTIONS
+
+18A. EN: Nobody you need to worry about. ES: Nadie de quien deba
+preocuparse.
+
+19A. EN: Someone who just heard a very interesting business proposal.
+ES: Alguien que acaba de escuchar una propuesta de negocios bastante
+interesante.
+
+IF PLAYER CHOOSES 18A
+
+20A. Don EN: That’s usually what people say right before I start
+worrying about them. ES: Eso es lo que suele decir la gente justo antes
+de que empiece a preocuparme por ella.
+
+IF PLAYER CHOOSES 19A
+
+21A. Don EN: Interesting? My dear, you haven’t even heard the numbers
+yet. ES: ¿Interesante? Querido, ni siquiera has escuchado las cifras
+todavía.
+
+22A. Don EN: Either way, I suggest you forget this conversation. You
+have no idea what you’ve just stepped into. ES: En cualquier caso, te
+sugiero que olvides esta conversación. No tienes idea de en qué te
+acabas de meter.
+
+Continue to COMMON ENDING.
+
+PATH B: PLAY ALONG The player pretends to be the employee Don was
+expecting.
+
+15B. Don EN: Good. Straight to business. I was told you were a man of
+few words. ES: Bien. Directos al negocio. Me dijeron que eras un hombre
+de pocas palabras.
+
+16B. Don EN: Now, before we continue, I want to make sure we’re on the
+same page. You understand what I expect from you, don’t you? ES: Ahora,
+antes de continuar, quiero asegurarme de que estamos en la misma
+sintonía. Entiendes lo que espero de ti, ¿verdad?
+
+PLAYER OPTIONS
+
+17B. EN: I understand. They’ll be bankrupt before they know what hit
+them. ES: Entendido. Estarán en la ruina antes de que sepan qué los
+golpeó.
+
+18B. EN: I thought we were supposed to keep this conversation short. ES:
+Creí que se suponía que esta conversación sería breve.
+
+IF PLAYER CHOOSES 17B
+
+19B. Don EN: That’s the spirit. Confidence is important in this
+business. Results are even more important. ES: Esa es la actitud. La
+confianza es importante en este negocio. Los resultados lo son todavía
+más.
+
+20B. Don EN: And remember, I don’t want them simply out of business. I
+want them too broke to even afford an Ultra Ball. ES: Y recuerda, no
+quiero simplemente que quiebren. Quiero que queden tan arruinados que ni
+siquiera puedan comprar una Ultra Ball.
+
+IF PLAYER CHOOSES 18B
+
+21B. Don EN: Ha! You’re right. I suppose that’s why I hired you in the
+first place. ES: ¡Ja! Tienes razón. Supongo que por eso te contraté en
+primer lugar.
+
+22B. Don EN: Fine. I’ll let you get to work. Don’t make me regret this.
+ES: Bien. Te dejaré trabajar. No hagas que me arrepienta de esto.
+
+23B. Don EN: Oh, one more thing. Remind me, what did we agree your
+payment would be? ES: Ah, una cosa más. Recuérdame, ¿cuánto habíamos
+acordado que sería tu pago?
+
+PLAYER OPTIONS
+
+24B. EN: We’ll discuss that when the job is done. ES: Lo discutiremos
+cuando el trabajo esté terminado.
+
+25B. EN: Whatever you think is fair. ES: Lo que usted considere justo.
+
+26B. EN: I don’t remember discussing a number. ES: No recuerdo que
+hayamos hablado de una cifra.
+
+IF PLAYER CHOOSES 24B
+
+27B. Don EN: …Interesting. That’s not what I remember agreeing to. But
+perhaps you’re right. We’ll discuss it later. ES: …Interesante. No es lo
+que recuerdo haber acordado. Pero quizás tengas razón. Lo discutiremos
+después.
+
+IF PLAYER CHOOSES 25B
+
+28B. Don EN: That’s a dangerous answer. I assure you, my definition of
+fair is very different from yours. ES: Esa es una respuesta peligrosa.
+Te aseguro que mi definición de lo justo es muy diferente a la tuya.
+
+IF PLAYER CHOOSES 26B
+
+29B. Don EN: …You don’t? That’s odd. I could have sworn we discussed it.
+ES: …¿No lo recuerdas? Qué extraño. Juraría que lo habíamos hablado.
+
+30B. Don EN: You know what? I think we’ve had enough for tonight. I’ll
+be in touch. ES: ¿Sabes qué? Creo que ya hemos hablado suficiente por
+esta noche. Me pondré en contacto contigo.
+
+Continue to COMMON ENDING.
+
+PATH C: ASK QUESTIONS
+
+15C. Don EN: What do you mean, who are they? Their names are on the
+list. ES: ¿Cómo que quiénes son? Sus nombres están en la lista.
+
+16C. Don EN: I don’t need you to know their life stories. I need you to
+make sure they can’t interfere with my business. ES: No necesito que
+conozcas sus historias de vida. Necesito que te asegures de que no
+puedan interferir con mis negocios.
+
+17C. Don EN: Is there a problem? ES: ¿Hay algún problema?
+
+PLAYER OPTIONS
+
+18C. EN: You haven’t told me why these people are so important. ES: No
+me has dicho por qué estas personas son tan importantes.
+
+19C. EN: You want me to bankrupt all these people without even knowing
+who they are? ES: ¿Quieres que lleve a todas estas personas a la
+bancarrota sin siquiera saber quiénes son?
+
+20C. EN: I just want to know what I’m getting into. ES: Solo quiero
+saber en qué me estoy metiendo.
+
+IF PLAYER CHOOSES 18C
+
+21C. Don EN: Because they are obstacles. And I don’t like obstacles. Is
+that simple enough for you? ES: Porque son obstáculos. Y no me gustan
+los obstáculos. ¿Así de sencillo?
+
+IF PLAYER CHOOSES 19C
+
+22C. Don EN: I want you to do your job. I don’t ask my employees to
+understand the business. I ask them to make it work. ES: Quiero que
+hagas tu trabajo. No les pido a mis empleados que entiendan el negocio.
+Les pido que hagan que funcione.
+
+IF PLAYER CHOOSES 20C
+
+23C. Don EN: You’re getting into a very profitable arrangement. That’s
+all you need to know. ES: Estás entrando en un acuerdo muy lucrativo.
+Eso es todo lo que necesitas saber.
+
+24C. Don EN: Now, are we going to do this, or have I wasted my time? ES:
+Ahora, ¿vamos a hacer esto o he perdido mi tiempo?
+
+PLAYER OPTIONS
+
+25C. EN: I’ll think about it. ES: Lo pensaré.
+
+26C. EN: I think you’ve got the wrong person. ES: Creo que se equivocó
+de persona.
+
+27C. EN: Let’s just say I have the list. ES: Digamos simplemente que
+tengo la lista.
+
+IF PLAYER CHOOSES 25C
+
+28C. Don EN: Don’t take too long. Opportunities like this don’t wait
+around. ES: No te demores demasiado. Las oportunidades como esta no
+esperan para siempre.
+
+IF PLAYER CHOOSES 26C
+
+29C. Don EN: That’s twice you’ve avoided answering me. I’m beginning to
+think this isn’t a coincidence. ES: Ya has evitado responderme dos
+veces. Empiezo a pensar que esto no es una coincidencia.
+
+IF PLAYER CHOOSES 27C
+
+30C. Don EN: That’s all I needed to hear. Just make sure that list
+doesn’t end up in the wrong hands. ES: Eso era todo lo que necesitaba
+escuchar. Solo asegúrate de que esa lista no termine en las manos
+equivocadas.
+
+Continue to COMMON ENDING.
+
+PATH D: SAY NOTHING
+
+15D. Don EN: Nothing? Not even a confirmation? ES: ¿Nada? ¿Ni siquiera
+una confirmación?
+
+16D. Don EN: I was told you weren’t much of a talker, but this is
+ridiculous. ES: Me dijeron que no eras muy conversador, pero esto ya es
+ridículo.
+
+17D. Don EN: …Are you still there? ES: …¿Sigues ahí?
+
+18D. Don EN: You know what? Never mind. I’ll figure out what’s going on.
+ES: ¿Sabes qué? Olvídalo. Ya averiguaré qué está pasando.
+
+Continue to COMMON ENDING.
+
+COMMON ENDING
+
+19. Don EN: There’s something I haven’t quite figured out yet. ES: Hay
+    algo que todavía no termino de entender.
+
+20. Don EN: I was expecting a very different conversation tonight. And
+    somehow, I don’t think I’m getting the one I was supposed to have.
+    ES: Esta noche esperaba tener una conversación muy diferente. Y, de
+    alguna manera, no creo que esté teniendo la conversación que se
+    suponía que debía tener.
+
+21. Don EN: So here’s what we’re going to do. You forget this call, and
+    I forget this little misunderstanding. ES: Así que esto es lo que
+    vamos a hacer. Tú olvidas esta llamada y yo olvido este pequeño
+    malentendido.
+
+22. Don EN: Keep that list if you want. But if you decide to use it,
+    make sure you understand what you’re getting yourself into. ES:
+    Quédate con esa lista si quieres. Pero si decides usarla, asegúrate
+    de entender en qué te estás metiendo.
+
+PLAYER OPTIONS
+
+23. EN: I’ll be seeing you, Don. ES: Nos volveremos a ver, Don.
+
+24. EN: I think we’re done here. ES: Creo que ya terminamos aquí.
+
+IF PLAYER CHOOSES 23
+
+25. Don EN: …I wouldn’t be so sure about that. ES: …Yo no estaría tan
+    seguro de eso.
+
+IF PLAYER CHOOSES 24
+
+26. Don EN: For your sake, I hope so. ES: Por tu propio bien, eso
+    espero.
+
+27. Don (text message) EN: I don’t know who you are, but I know how to
+    find out. Keep that list, make your move, or tell anyone what you
+    heard tonight, and I’ll make sure you regret it. You have no idea
+    who you’re dealing with. D.C. ES: No sé quién eres, pero sé cómo
+    averiguarlo. Quédate con esa lista, haz tu movimiento o cuéntale a
+    alguien lo que escuchaste esta noche, y me aseguraré de que te
+    arrepientas. No tienes idea de con quién te estás metiendo. D.C.
+
+PART 2: SHORT VERSION For worlds where a shop already existed before the
+story was introduced.
+
+THE CALL
+
+1.  Don EN: Hi. I understand you don’t speak much. Good. Just listen to
+    me. ES: Hola. Entiendo que no hablas mucho. Bien. Solo escúchame.
+
+2.  Don EN: I’m Don. I have millions and millions of Cobbledollars, four
+    thousand professional scalpers, and enough money to buy just about
+    anything. ES: Soy Don. Tengo millones y millones de Cobbledólares,
+    cuatro mil revendedores profesionales y suficiente dinero para
+    comprar prácticamente cualquier cosa.
+
+3.  Don EN: But it’s never enough. We take every box in every town,
+    leave the shelves empty, and sell everything back at whatever price
+    we please. ES: Pero nunca es suficiente. Nos llevamos cada caja de
+    cada pueblo, dejamos los estantes vacíos y revendemos todo al precio
+    que nos dé la gana.
+
+4.  Don EN: Pokémon are no different. We steal them from their owners
+    and hold them hostage until someone is desperate enough to pay for
+    their return. ES: Los Pokémon no son diferentes. Los robamos de sus
+    entrenadores y los mantenemos como rehenes hasta que alguien esté lo
+    suficientemente desesperado como para pagar por recuperarlos.
+
+5.  Don EN: Soon, I am buying The Pokémon Company. They say it isn’t for
+    sale. Everything has a price. ES: Pronto compraré The Pokémon
+    Company. Dicen que no está en venta. Todo tiene un precio.
+
+6.  Don EN: There’s just one little problem. A few people still think
+    they can stand in my way. I want them dealt with before they become
+    a real inconvenience. ES: Solo hay un pequeño problema. Algunas
+    personas todavía creen que pueden interponerse en mi camino. Quiero
+    que te encargues de ellas antes de que se conviertan en una
+    verdadera molestia.
+
+7.  Don EN: Arrange fake meetings, scam them, bankrupt them. Whatever it
+    takes to make sure they can’t afford to fight back. ES: Organiza
+    reuniones falsas, estafalos, llévalos a la bancarrota. Lo que sea
+    necesario para asegurarte de que no puedan costear una respuesta.
+
+8.  Don EN: I’m sending you the list now… There. You have the list,
+    along with their private numbers. Let me know when you’ve got it.
+    ES: Te estoy enviando la lista ahora… Ahí está. Ya tienes la lista,
+    junto con sus números privados. Avísame cuando la hayas recibido.
+
+PLAYER’S FIRST RESPONSE
+
+9A. Wrong number EN: I think you’ve got the wrong number. ES: Creo que
+se equivocó de número.
+
+9B. Play along EN: Got it. I’ll take care of everything. ES: Entendido.
+Yo me encargo de todo.
+
+9C. Ask questions EN: Hold on. Who exactly are these people? ES: Espera.
+¿Quiénes son exactamente estas personas?
+
+9D. Silence EN: (Say nothing.) ES: (No decir nada.)
+
+SHORT PATH A: WRONG NUMBER
+
+10A. Don EN: No. I don’t get numbers wrong. Not when there’s this much
+money involved. ES: No. Yo no me equivoco de número. No cuando hay tanto
+dinero de por medio.
+
+11A. Don EN: Who am I speaking to, then? ES: Entonces, ¿con quién estoy
+hablando?
+
+12A. Don EN: Forget this conversation. You have no idea what you’ve just
+stepped into. ES: Olvida esta conversación. No tienes idea de en qué te
+acabas de meter.
+
+Continue to SHORT ENDING.
+
+SHORT PATH B: PLAY ALONG
+
+10B. Don EN: Good. Straight to business. You understand what I expect
+from you, don’t you? ES: Bien. Directos al negocio. Entiendes lo que
+espero de ti, ¿verdad?
+
+11B. Don EN: I want every single one of them out of my way. Don’t
+disappoint me. ES: Quiero que todos y cada uno desaparezcan de mi
+camino. No me decepciones.
+
+12B. Don EN: Oh, one more thing. Remind me, what did we agree your
+payment would be? ES: Ah, una cosa más. Recuérdame, ¿cuánto habíamos
+acordado que sería tu pago?
+
+13B. Don EN: …That’s not quite what I remember. We’ll discuss it later.
+ES: …No es exactamente lo que recuerdo. Lo discutiremos después.
+
+Continue to SHORT ENDING.
+
+SHORT PATH C: ASK QUESTIONS
+
+10C. Don EN: Their names are on the list. I don’t need you to know their
+life stories. I need you to make sure they can’t interfere with my
+business. ES: Sus nombres están en la lista. No necesito que conozcas
+sus historias de vida. Necesito que te asegures de que no puedan
+interferir con mis negocios.
+
+11C. Don EN: Is there a problem? ES: ¿Hay algún problema?
+
+12C. Don EN: You’re getting into a very profitable arrangement. That’s
+all you need to know. ES: Estás entrando en un acuerdo muy lucrativo.
+Eso es todo lo que necesitas saber.
+
+Continue to SHORT ENDING.
+
+SHORT PATH D: SAY NOTHING
+
+10D. Don EN: Still not much of a talker, I see. ES: Veo que sigues sin
+ser muy conversador.
+
+11D. Don EN: Fine. I prefer results over conversation. I’ll be in touch.
+ES: Bien. Prefiero los resultados a las conversaciones. Me pondré en
+contacto contigo.
+
+Continue to SHORT ENDING.
+
+SHORT ENDING
+
+12. Don EN: Something doesn’t feel right. I think we’ve both made a
+    little mistake tonight. ES: Algo no me cuadra. Creo que ambos hemos
+    cometido un pequeño error esta noche.
+
+13. Don EN: Forget this call. Forget the list. And whatever you do,
+    don’t make me regret dialing this number. ES: Olvida esta llamada.
+    Olvida la lista. Y hagas lo que hagas, no me hagas arrepentirme de
+    haber marcado este número.
+
+14. Don (text message) EN: I don’t know who you are, but I know how to
+    find out. Keep that list, make your move, or tell anyone what you
+    heard tonight, and I’ll make sure you regret it. You have no idea
+    who you’re dealing with. D.C. ES: No sé quién eres, pero sé cómo
+    averiguarlo. Quédate con esa lista, haz tu movimiento o cuéntale a
+    alguien lo que escuchaste esta noche, y me aseguraré de que te
+    arrepientas. No tienes idea de con quién te estás metiendo. D.C.

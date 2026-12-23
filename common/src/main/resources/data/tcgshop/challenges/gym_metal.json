@@ -1,0 +1,45 @@
+{
+  "type": "gym",
+  "order": 8,
+  "format": "standard",
+  "best_of": 1,
+  "fee": 7500,
+  "color": "#8E99A8",
+  "icon": "minecraft:iron_block",
+  "requires": [
+    "gym_darkness"
+  ],
+  "stages": [
+    {
+      "name": "tcgshop.challenge.gym_metal.trainer",
+      "level": 2,
+      "script": "generic",
+      "decks": [
+        [
+          "archaludon"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.gym_metal.leader",
+      "level": 3,
+      "script": "excadrill",
+      "decks": [
+        [
+          "excadrill",
+          "archaludon"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 26000,
+    "points": 16,
+    "cosmetics": [
+      "sleeve:gym_metal"
+    ],
+    "advancement": "challenge_gym_metal",
+    "sealed": 0,
+    "repeat_money": 6500
+  }
+}

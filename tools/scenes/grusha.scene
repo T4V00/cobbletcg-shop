@@ -1,0 +1,136 @@
+# GRUSHA. 2.6.1: every call stands alone; what he tells comes from the games.
+
+=== don | Who Is This || ¿Quién habla?
+[if !known] {neutral} ...Grusha. It's cold and I have gloves on. This had better be quick. || ...Grusha. Hace frío y traigo guantes. Que sea rápido.
+[if known] {neutral} Oh. It's you. Fine. I'll take my gloves off. || Ah. Eres tú. Bueno. Me quito los guantes.
+- Don Cobbledome wants to ruin you. You're on a list. || Don Cobbledome te quiere arruinar. Estás en una lista. => {thinking} Huh. I thought there wasn't much left to ruin. || Mira nada más. Creí que ya no quedaba mucho que arruinar.
+- Quick, then: someone's after you. || Rápido, entonces: alguien va tras de ti. => {serious} ...Okay. That's worth taking a glove off for. Talk. || ...Bueno. Por eso sí me quito un guante. Habla.
+{neutral} He turned up here after my accident. He wanted to buy my old snowboard. The one I was on. || Vino después de mi accidente. Quería comprar mi tabla vieja. La que traía ese día.
+{serious} "It's worth more broken," he said. I was still on crutches. || "Rota vale más", me dijo. Yo todavía andaba con muletas.
+- That's disgusting. || Qué asco de tipo. => {neutral} Yeah. I've got it on the wall. I look at it when somebody's being nice to me for no reason. || Sí. La tengo en la pared. La miro cuando alguien es amable conmigo sin motivo.
+- He's stealing Pokémon now. || Ahora roba Pokémon. => {serious} Then he shouldn't come up my mountain. Cetitan doesn't like strangers. || Entonces que no suba a mi montaña. A Cetitan no le gustan los desconocidos.
+{neutral} Thanks. You didn't have to call. ...You can again, if you want. I'm usually here. || Gracias. No tenías por qué llamar. ...Puedes volver a hacerlo, si quieres. Casi siempre estoy aquí.
+
+=== arc1 | The Accident || El accidente
+{neutral} You've never asked about it. Everyone asks about it. || Nunca me has preguntado. Todos preguntan.
+- I figured you'd tell me if you wanted to. || Pensé que me lo contarías si querías. => {thinking} ...Yeah. I think I want to. || ...Sí. Creo que quiero.
+- About the snowboarding? || ¿Por lo de la tabla? => {neutral} Yeah. That. || Sí. Por eso.
+{neutral} I was a professional. I was good. It was an easy jump, one I'd done a thousand times. There was ice where there shouldn't have been. || Era profesional. Era bueno. Fue un salto fácil, lo había hecho mil veces. Había hielo donde no debía.
+{serious} I remember the sound. After that I remember a ceiling. And a doctor talking very slowly. || Me acuerdo del ruido. Luego me acuerdo de un techo. Y de un doctor hablando muy despacio.
+{thinking} People said, "You'll be back." They meant well. I had to say no to each of them, one at a time. || La gente me decía: "Vas a volver". Lo decían de buena fe. Tuve que decirles que no a todos, uno por uno.
+{neutral} So that's it. That's the whole story. It's shorter than I thought. || Eso es todo. Esa es la historia completa. Es más corta de lo que creía.
+
+=== arc2 | Why the Mountain || Por qué la montaña
+{neutral} Someone asked why I took a Gym on a mountain full of snow. If I hate slipping so much. || Alguien me preguntó por qué acepté un Gimnasio en una montaña nevada. Si tanto odio resbalarme.
+- It's a fair question. || Es buena pregunta. => {thinking} It is. I said, "The rent's cheap." || Sí. Le dije: "La renta es barata".
+- Because you love it. || Porque te gusta. => {flustered} ...I told him that the rent was cheap. || ...Le dije que la renta era barata.
+{neutral} The truth is, I went away for a while. To the coast. Sun, beaches, all of it. I couldn't sleep. || La verdad es que me fui un tiempo. A la costa. Sol, playa, todo eso. No podía dormir.
+{thinking} There's a sound that snow makes when it's falling hard. It's like someone turned the world down. I missed that. || La nieve hace un ruido cuando cae fuerte. Como si le bajaran el volumen al mundo. Eso extrañaba.
+{smile} So I came back. I walk now, instead of flying. You see more. There's a fox that lives by the third turn. || Así que volví. Ahora camino en vez de volar. Se ven más cosas. Hay un zorro que vive en la tercera curva.
+
+=== arc3 | Cetoddle || Cetoddle
+{neutral} Do you want to know how I met Cetitan? It's embarrassing. || ¿Quieres saber cómo conocí a Cetitan? Es vergonzoso.
+- Obviously I do. || Obvio que sí. => {neutral} Figured. || Ya lo sabía.
+- Only if you want to tell it. || Solo si quieres contarlo. => {neutral} ...That's why I'm telling you and nobody else. || ...Por eso te lo cuento a ti y a nadie más.
+{neutral} I was learning to walk again. Out on the snow, so that nobody would see. I fell about every ten steps. || Estaba aprendiendo a caminar otra vez. En la nieve, para que nadie me viera. Me caía cada diez pasos.
+{thinking} There was this Cetoddle watching me. Every time I fell down, he fell down as well. On purpose. || Había un Cetoddle mirándome. Cada vez que yo me caía, él también se caía. A propósito.
+{flustered} I thought he was making fun of me. I threw snow at him. He was delighted. || Creí que se burlaba. Le aventé nieve. Se puso feliz.
+{smile} After a while I fell less. He didn't. He kept on doing it. He still does, and now he weighs seven hundred kilos. || Con el tiempo yo me caía menos. Él no. Lo siguió haciendo. Todavía lo hace, y ahora pesa setecientos kilos.
+
+=== arc4 | Iono's Show || El programa de Iono
+{flustered} I need you to not laugh. I was on Iono's show. || Necesito que no te rías. Salí en el programa de Iono.
+- I'm not laughing. || No me río. => {neutral} I can hear you not laughing. || Oigo cómo no te ríes.
+- What did you do on it? || ¿Y qué hiciste? => {neutral} I sat there. || Me senté.
+{neutral} She asked me forty questions. I answered with my eyebrows. I couldn't think of anything to say in front of that many people. || Me hizo cuarenta preguntas. Contesté con las cejas. No se me ocurría nada que decir frente a tanta gente.
+{thinking} I used to watch her when I was in the hospital. The old ones, with nobody there. She'd laugh at her own jokes for an hour. || Yo la veía cuando estaba en el hospital. Los primeros, cuando nadie la veía. Se reía una hora de sus propios chistes.
+{neutral} I wanted to tell her that. What came out was, "Your old videos were better." || Quería decirle eso. Lo que me salió fue: "Tus videos viejos eran mejores".
+{smile} She called me later and asked what I'd meant. So I told her. She was quiet. That must be a record. || Después me llamó para preguntar qué quise decir. Se lo conté. Se quedó callada. Eso debe ser un récord.
+
+=== arc5 | Down the Hill || Cuesta abajo
+{neutral} I did something stupid this morning. || Hoy en la mañana hice una tontería.
+- What did you do? || ¿Qué hiciste? => {neutral} I took a board out. || Saqué una tabla.
+- Are you hurt? || ¿Te lastimaste? => {neutral} No. I'm fine. I took a board out. || No. Estoy bien. Saqué una tabla.
+{neutral} Not the slope. The little hill behind the Gym. The one the kids use. || No en la pista. En la lomita de atrás del Gimnasio. La que usan los niños.
+{thinking} It was maybe nine seconds. A six-year-old passed me. She said, "Bend your knees, mister." || Fueron como nueve segundos. Me rebasó una niña de seis años. Me dijo: "Dobla las rodillas, señor".
+{smile} So I bent my knees. I got to the bottom, and I was smiling. My face was so cold that it stayed that way. || Así que doblé las rodillas. Llegué abajo y estaba sonriendo. Tenía la cara tan fría que se me quedó así.
+{flustered} I'm not going back to competing. It isn't that. I just wanted to tell someone. I wanted to tell you. || No voy a volver a competir. No es eso. Solo quería contárselo a alguien. Quería contártelo a ti.
+
+=== m_turn | The Comeback Offer || La oferta del regreso
+{serious} Some guy showed up with a contract. New board, best doctors, my "big comeback". With posters and everything. || Llegó un tipo con un contrato. Tabla nueva, los mejores doctores, mi "gran regreso". Con carteles y todo.
+- And the catch? || ¿Y el truco? => {serious} My Pokémon would stay with the sponsor while I trained. "So you can focus." || Mis Pokémon se quedarían con el patrocinador mientras yo entrenaba. "Para que te concentres".
+- Were you tempted? || ¿Te tentó? => {thinking} For about three seconds. Then he said that my Pokémon would stay with the sponsor. || Como tres segundos. Luego dijo que mis Pokémon se quedarían con el patrocinador.
+{neutral} If you hadn't told me who Don was, I might've kept reading. That's the part that bothers me. || Si no me hubieras dicho quién es Don, a lo mejor habría seguido leyendo. Eso es lo que me molesta.
+{smile} Cetitan sat on the contract. It's still under him. Thanks. || Cetitan se sentó en el contrato. Todavía lo tiene debajo. Gracias.
+
+=== m_inspection | Inspection || Inspección
+{neutral} Hide me. I've got a League inspection today. || Escóndeme. Hoy tengo inspección de la Liga.
+- What do they inspect? || ¿Qué revisan? => {neutral} Whether I'm "motivated". There's a box for it. || Si estoy "motivado". Hay una casilla para eso.
+- You'll be fine. || Te va a ir bien. => {neutral} They said that I "lack enthusiasm". I told them I was enthusiastic. They wrote something down. || Dicen que me "falta entusiasmo". Les dije que estaba entusiasmado. Anotaron algo.
+{smile} Altaria's wearing the scarf I knitted her. She got top marks. I got "acceptable". || Altaria trae la bufanda que le tejí. A ella le pusieron la nota más alta. A mí, "aceptable".
+
+=== m_night | Snowplow || Quitanieves
+when: night
+{neutral} It's still snowing. I can't get the door open. || Sigue nevando. No puedo abrir la puerta.
+- Are you trapped? || ¿Quedaste sin poder salir? => {neutral} Technically. I've got soup and a blanket. There are worse things. || Técnicamente. Tengo sopa y una cobija. Hay cosas peores.
+- Do you want me to call someone? || ¿Le hablo a alguien? => {smile} No. Cetitan's digging. He'll get here by morning. He stops to eat it. || No. Cetitan está escarbando. Llega en la mañana. Es que se detiene a comérsela.
+{neutral} It's nice, actually. Nobody can come up and nobody can ask me anything. Except you. You're fine. || La verdad está bien. Nadie puede subir y nadie me puede preguntar nada. Menos tú. Tú no molestas.
+
+=== m_snow | The Right Snow || La nieve buena
+{neutral} There are kinds of snow. People don't know that. || Hay tipos de nieve. La gente no lo sabe.
+- Like what? || ¿Como cuáles? => {neutral} Dry, wet, the kind that squeaks. The kind that lies to you. || Seca, mojada, la que rechina. La que te miente.
+- Isn't it just snow? || ¿No es nieve y ya? => {serious} ...I'm going to pretend that you didn't say that. || ...Voy a hacer como que no dijiste eso.
+{smile} Today it's the good kind. Light. A Snom fell off a tree and it just went "pff". You'd have liked it. || Hoy es de la buena. Ligera. Un Snom se cayó de un árbol y nada más hizo "pff". Te habría gustado.
+
+=== daily
+My tea froze. I'd only gone to get a spoon. / So, normal day. You? || Se me congeló el té. Nada más fui por una cuchara. / O sea, un día normal. ¿Y tú?
+A challenger brought sunscreen up here. He was right, actually. I've got a red nose. / Don't tell anyone. How's it going? || Un retador trajo bloqueador hasta acá arriba. Tenía razón, la verdad. Traigo la nariz roja. / No le digas a nadie. ¿Cómo vas?
+I finished a scarf. It's too long. / Altaria's wearing one end and Cetitan's got the other. They can't leave the room. || Terminé una bufanda. Quedó muy larga. / Altaria trae una punta y Cetitan la otra. No pueden salir del cuarto.
+Beartic made a snowman that looks like me. It isn't smiling. / ...It's pretty good. What did you do today? || Beartic hizo un muñeco de nieve que se parece a mí. No sonríe. / ...Le quedó bien. ¿Tú qué hiciste hoy?
+[night] I'm awake. The wind's loud. / You don't have to say anything interesting. How was today? || No me duermo. El viento está fuerte. / No tienes que decir nada interesante. ¿Cómo te fue?
+[shop] I went by your shop. It was full, so I looked in through the window and left. / It looked warm. I'll go some day when it's empty. || Pasé por tu tienda. Había mucha gente, así que miré por la ventana y me fui. / Se veía calientita. Un día voy cuando esté vacía.
+
+=== checkin
+Hey. No, you're not bothering me. / What is it? || Hola. No, no molestas. / ¿Qué pasa?
+...Oh, good. I thought it was the League. / Talk. I'm listening. || ...Ah, qué bueno. Creí que era la Liga. / Habla. Te oigo.
+
+=== quiz
+? What did Grusha do before the Gym? || ¿Qué hacía Grusha antes del Gimnasio?
+= Snowboarding || Snowboard ; Singing || Cantar ; Cooking || Cocinar ; Fishing || Pescar
+? What did Cetoddle do when he fell? || ¿Qué hacía Cetoddle cuando él se caía?
+= Fell down as well || También se caía ; Ran away || Huía ; Laughed || Se reía ; Slept || Se dormía
+? Where did he go, and couldn't sleep? || ¿Adónde se fue y no podía dormir?
+= To the coast || A la costa ; To the desert || Al desierto ; To Galar || A Galar ; To a forest || A un bosque
+? Whose show was he on? || ¿En qué programa salió?
+= Iono's || El de Iono ; Geeta's || El de Geeta ; Nemona's || El de Nemona ; Brassius's || El de Brassius
+? Who told him to bend his knees? || ¿Quién le dijo que doblara las rodillas?
+= A little girl || Una niña ; A doctor || Un doctor ; Iono ; His coach || Su entrenador
+? What does he knit? || ¿Qué teje?
+= Scarves || Bufandas ; Socks || Calcetines ; Hats || Gorros ; Gloves || Guantes
+
+=== favours
+@ catch_type ice 3
+ask: Catch three Ice types. They're better company than people. No offense. || Atrapa tres de tipo Hielo. Son mejor compañía que la gente. Sin ofender.
+done: They've covered my bed in frost. I'm not mad. I'm on the couch. || Me llenaron la cama de escarcha. No me enojo. Estoy en el sillón.
+@ battle_wins 7
+ask: Win seven battles. Don't show off. That's how you fall. || Gana siete combates. Sin presumir. Así es como uno se cae.
+done: Seven. Clean landings. I noticed. || Siete. Aterrizajes limpios. Lo noté.
+@ open_packs 4
+ask: Open four packs. If there's a Cetoddle, tell me. It's for... research. || Abre cuatro sobres. Si sale un Cetoddle, me dices. Es para... una investigación.
+done: Okay. Thanks. I've got a small collection. Very small. It's forty cards. || Bueno. Gracias. Tengo una colección chica. Muy chica. Son cuarenta cartas.
+@ catch_type fire 1
+ask: One Fire type. Just one. My heater broke. || Uno de tipo Fuego. Nada más uno. Se me descompuso el calentador.
+done: It's sitting by my feet. I'm not getting attached. ...It has a name now. || Está sentado junto a mis pies. No me voy a encariñar. ...Ya tiene nombre.
+@ duel_wins 5
+ask: Win five card duels. It's the only sport where I haven't broken anything. || Gana cinco duelos de cartas. Es el único deporte en el que no me he roto nada.
+done: Nice. I got a paper cut. So that's over. || Bien. Yo me corté con una carta. Ya ni eso.
+
+=== banter
+start: Don't rush the start. || No te apures en la salida.
+start: Okay. Go. || Ya. Dale.
+start: I'm not nervous. You're nervous. || Yo no estoy nervioso. Son tus nervios.
+win: Clean landing. || Aterrizaje limpio.
+win: ...That was cool. Don't make a thing of it. || ...Estuvo genial. No hagas escándalo.
+win: Yeah. That's it. || Sí. Eso es.
+lose: You fell. So what. || Te caíste. ¿Y qué?
+lose: It was icy. || Estaba resbaloso.
+lose: Get up. We'll go again tomorrow. || Arriba. Mañana otra vez.

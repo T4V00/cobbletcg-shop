@@ -1,0 +1,134 @@
+# IONO. 2.6.1: every call stands alone; what she tells comes from the games.
+
+=== don | Off the Air || Fuera del aire
+[if !known] {happy} 'Ello, 'ello, hola! Iono here! ...Wait, this is my private number. Who gave you my private number? || ¡Holita, holita, hola! ¡Habla Iono! ...Espera, este es mi número privado. ¿Quién te dio mi número privado?
+[if known] {happy} 'Ello, 'ello, hola! Relax, I'm not streaming. It's just me, in slippers. || ¡Holita, holita, hola! Tranqui, no estoy transmitiendo. Soy yo nada más, en pantuflas.
+- Don Cobbledome wants to ruin you. I have his list. || Don Cobbledome te quiere arruinar. Tengo su lista. => {flustered} Is this a prank? Because I do pranks, and that's... that isn't how you'd do one. Oh no. || ¿Es una broma? Porque yo hago bromas, y así... así no se hacen. Ay, no.
+- It's not for your show. It's serious. || No es para tu programa. Es serio. => {serious} Okay. Normal voice, then. This is my normal voice. Go ahead. || Bueno. Entonces voz normal. Esta es mi voz normal. Dime.
+{neutral} Cobbledome wanted to sponsor me once. It was a LOT of money. I had the contract in my hand. || Cobbledome quiso patrocinarme una vez. Era MUCHÍSIMO dinero. Tuve el contrato en la mano.
+{serious} I had to open packs and pretend I'd found a rare one, so people would buy more. I'd be lying to my own viewers. || Tenía que abrir sobres y fingir que me salía una rara, para que la gente comprara más. Mentirle a mi propio público.
+- You said no? || ¿Dijiste que no? => {smile} I said no. Then I ate noodles for a month. Worth it. || Dije que no. Luego comí fideos un mes. Valió la pena.
+- He's stealing Pokémon now. || Ahora roba Pokémon. => {serious} From people? That's sick. I've got millions of people listening to me. I can use that. || ¿A la gente? Qué asco. A mí me escuchan millones de personas. Eso puede servir.
+{smile} Thanks for telling me first and not the internet. You wouldn't believe how rare that is. || Gracias por decírmelo a mí primero y no a internet. No sabes lo raro que es eso.
+
+=== arc1 | Zero Viewers || Cero espectadores
+{smile} Want to hear about my first stream ever? I talked for three hours. Do you know how many people were watching? || ¿Quieres saber de mi primera transmisión? Hablé tres horas. ¿Sabes cuánta gente me vio?
+- A hundred? || ¿Cien? => {happy} One! And it was me, on my other phone! || ¡Una! ¡Y era yo, en mi otro teléfono!
+- None? || ¿Nadie? => {happy} One! Me! On my other phone! || ¡Una! ¡Yo! ¡En mi otro teléfono!
+{neutral} I didn't stop, though. I said, "Hi, everybody!" to nobody. I even read out comments. I wrote those too. || Pero no paré. Le decía "¡hola a todos!" a nadie. Hasta leía comentarios. También los escribía yo.
+{thinking} Then one night a real one came in. It said, "ur magnets are cute". I had to go off and cry in the bathroom. || Una noche llegó uno de verdad. Decía: "qué lindos tus imanes". Me tuve que ir a llorar al baño.
+{smile} That person still watches me. They never write much. When they do, I read that one first. || Esa persona todavía me ve. Casi nunca escribe. Cuando escribe, leo ese mensaje primero.
+
+=== arc2 | The Magnemite Clips || Los broches de Magnemite
+{happy} Everybody asks me if the Magnemite in my hair are real! || ¡Todos me preguntan si los Magnemite de mi cabello son de verdad!
+- Are they? || ¿Y lo son? => {smile} They're clips! ...They do turn around when I'm angry, though, and I've never worked out why. || ¡Son broches! ...Aunque giran cuando me enojo, y nunca supe por qué.
+- They're clips, right? || Son broches, ¿no? => {thinking} Yes! I bought them! They came in a box! ...They do turn around when I'm angry. || ¡Sí! ¡Los compré! ¡Venían en una caja! ...Aunque giran cuando me enojo.
+{neutral} The whole look took me a year. The jacket's too big for me, the sleeves get in my soup. || Todo el estilo me tomó un año. La chaqueta me queda enorme, las mangas se me meten en la sopa.
+{thinking} I made her up, you know? Iono, the one on the show. She's loud and she isn't scared of anything. || Me la inventé, ¿sabes? A Iono, la del programa. Es escandalosa y no le tiene miedo a nada.
+{smile} At first I'd put her on like a costume. Now I'm not really sure which one of us picks up the phone. || Al principio me la ponía como un disfraz. Ahora ya no sé bien cuál de las dos contesta el teléfono.
+
+=== arc3 | Bellibolt || Bellibolt
+{neutral} The Gym Leader part, I'm really serious about it. People think it's just for the show. || Lo de ser líder de Gimnasio me lo tomo muy en serio. La gente cree que es puro espectáculo.
+{happy} It's because of Bellibolt! He was a Tadbulb when I found him. He'd light up every time I laughed. || ¡Es por Bellibolt! Era un Tadbulb cuando lo encontré. Se prendía cada vez que yo me reía.
+- That's the cutest thing ever. || Es lo más tierno del mundo. => {happy} I KNOW! I learned like forty jokes! || ¡YA SÉ! ¡Me aprendí como cuarenta chistes!
+- So you told a lot of jokes. || Entonces le contabas chistes. => {happy} All night! I ran out and started on the shampoo bottle! || ¡Toda la noche! ¡Se me acabaron y empecé con la botella del champú!
+{neutral} One night the power went out in my building. The whole city, actually. No stream, no lights, nothing. || Una noche se fue la luz en mi edificio. Bueno, en toda la ciudad. Sin transmisión, sin luces, sin nada.
+{smile} He sat down in the middle of the room and glowed. We just sat there. Best night ever, and nobody saw it. || Él se sentó en medio del cuarto y se puso a brillar. Nos quedamos ahí. La mejor noche de todas, y no la vio nadie.
+
+=== arc4 | Collab Problems || Problemas de colaboración
+{flustered} I did something bad. Well, not BAD bad. I invited a Gym Leader on my show without asking properly. || Hice algo malo. Bueno, no TAN malo. Invité a un líder de Gimnasio a mi programa sin preguntarle bien.
+- Who was it? || ¿A quién? => {flustered} Grusha! The ice guy! He sat there with his scarf up for forty minutes! || ¡A Grusha! ¡El del hielo! ¡Estuvo cuarenta minutos sentado con la bufanda hasta la nariz!
+- How did it go? || ¿Y cómo salió? => {flustered} Badly! Grusha didn't say a word for forty minutes! You could hear the lamp! || ¡Mal! ¡Grusha no dijo nada en cuarenta minutos! ¡Se oía la lámpara!
+{thinking} I kept getting louder to fill it up. At the end he said, "Your old videos were better. You were having fun." || Yo hablaba cada vez más fuerte para llenar el silencio. Al final me dijo: "Tus videos viejos eran mejores. Te divertías".
+{serious} I was SO mad. Then I went and watched them. And, ugh. He was right. || Me enojé MUCHÍSIMO. Luego me puse a verlos. Y, ay. Tenía razón.
+{smile} So I did a stream with nothing planned, like before. Fewer people came. I laughed so hard that I fell off the chair. || Así que hice una transmisión sin planear nada, como antes. Vino menos gente. Me reí tanto que me caí de la silla.
+
+=== arc5 | Nobody's Watching || Nadie está mirando
+{thinking} Hey. Can I tell you something and you don't put it anywhere? || Oye. ¿Te cuento algo y no lo publicas en ningún lado?
+- Promise. || Lo prometo. => {smile} Okay. I believe you. That's weird for me. || Bueno. Te creo. Eso es raro en mí.
+- Who would I tell? || ¿A quién se lo diría? => {smile} Ha! Fair. || ¡Ja! Cierto.
+{neutral} When something nice happens to me, the first thing I think is, "How do I show this?" A sunset, a sandwich. Everything. || Cuando me pasa algo bonito, lo primero que pienso es "¿cómo lo enseño?". Un atardecer, un sándwich. Todo.
+{thinking} And then I'm looking at the number and not at the sunset. I've got so many pictures of things I didn't really see. || Y termino viendo el número y no el atardecer. Tengo muchísimas fotos de cosas que en realidad no vi.
+{neutral} With you I don't do that. We hang up and there's nothing left of it. No views, no clip. || Contigo no me pasa. Colgamos y no queda nada. Ni vistas, ni clip.
+{smile} And I remember every one of our calls. So maybe that's what it's for. || Y me acuerdo de todas nuestras llamadas. A lo mejor para eso sirve.
+
+=== m_turn | The Fake Giveaway || El sorteo falso
+{serious} Someone's using my name! A fake account! "Iono's giveaway, send your Pokémon and win a rare one!" || ¡Alguien está usando mi nombre! ¡Una cuenta falsa! "Sorteo de Iono, ¡manda a tu Pokémon y gana uno raro!".
+- Did anyone fall for it? || ¿Alguien cayó? => {serious} Almost. A kid wrote to ask me if his Pawmi would get scared in the box. || Casi. Un niño me escribió para preguntarme si su Pawmi se iba a asustar en la caja.
+- That's Don. || Es Don. => {serious} Yeah. And a kid had already written to ask if his Pawmi would be scared in the box. || Sí. Y un niño ya me había escrito para preguntar si su Pawmi se iba a asustar en la caja.
+{neutral} I went live in ten seconds. No makeup, one sleeve on. "It isn't me. Don't send anybody." Two million people. || Transmití a los diez segundos. Sin maquillaje, con una sola manga. "No soy yo. No manden a nadie". Dos millones de personas.
+{smile} Nobody lost a Pokémon. If you hadn't told me about him, I'd have thought it was just a troll. You're the best! || Nadie perdió a su Pokémon. Si no me hubieras avisado, habría pensado que era un troll cualquiera. ¡Eres lo máximo!
+
+=== m_seek | Hide and Seek || Escondidas
+{happy} For my Gym test people have to find somebody hidden in the city! And today it all went wrong! || ¡Para mi prueba de Gimnasio hay que encontrar a alguien escondido en la ciudad! ¡Y hoy todo salió mal!
+- Why? || ¿Por qué? => {happy} He's the director of a school! And he hid so well that WE couldn't find him! || ¡Es el director de una escuela! ¡Y se escondió tan bien que NOSOTROS no lo encontrábamos!
+- Who was hiding? || ¿Quién se escondía? => {happy} The director of the academy! And nobody could find him! Not even us! || ¡El director de la academia! ¡Y nadie lo encontraba! ¡Ni nosotros!
+{neutral} He was behind a vending machine, standing perfectly still, in a suit. For three hours. He took it very seriously. || Estaba detrás de una máquina de refrescos, quietecito, de traje. Tres horas. Se lo tomó muy en serio.
+{smile} He said it was the most restful afternoon he'd had since he took the job. || Dijo que fue la tarde más tranquila que ha tenido desde que es director.
+
+=== m_night | Battery at Two Percent || Batería al dos por ciento
+when: night
+{thinking} The stream's over. It's always so quiet right after. Like someone turned the sound off. || Ya acabó la transmisión. Siempre queda un silencio... Como si alguien le bajara al volumen.
+- Good show? || ¿Estuvo buena? => {smile} Great show! I danced. I hit the lamp. People loved the lamp part. || ¡Buenísima! Bailé. Le pegué a la lámpara. Lo de la lámpara les encantó.
+- Have you eaten? || ¿Ya cenaste? => {flustered} I ate a chip. On air. It was a sponsored chip. || Me comí una papita. Al aire. Era una papita patrocinada.
+{smile} I'm having soup now. Bellibolt's keeping it warm. Stay two minutes and tell me something that isn't on the internet. || Ahora me voy a comer una sopa. Bellibolt me la mantiene caliente. Quédate dos minutos y cuéntame algo que no esté en internet.
+
+=== m_wattrel | Wattrel vs. the Router || Wattrel contra el módem
+{flustered} Wattrel built a nest on my router! I've got no internet! ME! || ¡Wattrel hizo un nido encima de mi módem! ¡No tengo internet! ¡YO!
+- Move the nest. || Quita el nido. => {serious} There are EGGS in it! I'm not a monster! || ¡Tiene HUEVOS! ¡No soy un monstruo!
+- How long will it take? || ¿Cuánto va a tardar? => {flustered} I looked it up! No, I didn't! I CAN'T look it up! || ¡Lo busqué! ¡No, no lo busqué! ¡NO PUEDO buscarlo!
+{smile} So I'm on vacation, I guess. I read a book this morning. Paper! You just turn it and there's more! || Supongo que estoy de vacaciones. Hoy leí un libro. ¡De papel! ¡Le das vuelta a la hoja y hay más!
+
+=== daily
+'Ello, 'ello, hola! I tried to be quiet for a whole hour. For science. / Eleven minutes! New record! What about you? || ¡Holita, holita, hola! Intenté estar callada una hora entera. Por la ciencia. / ¡Once minutos! ¡Nuevo récord! ¿Y tú qué?
+A little old lady stopped me for a picture, and she thought I was a weather girl. / So I told her it'd be sunny. It was! I'm amazing! || Una viejita me pidió una foto porque creía que yo daba el clima. / Le dije que iba a hacer sol. ¡Y sí! ¡Soy increíble!
+Bellibolt sat on my keyboard and posted "ggggggg". / It's my most popular post this month. I'm not okay. How are you? || Bellibolt se sentó en mi teclado y publicó "ggggggg". / Es mi publicación más popular del mes. No estoy bien. ¿Y tú?
+I ordered one pizza and nine arrived. Somebody in my chat, probably. / I've fed the whole building. What did you eat? || Pedí una pizza y llegaron nueve. Seguro fue alguien de mi chat. / Ya le di de cenar a todo el edificio. ¿Tú qué comiste?
+[night] Psst. Are you up? I can't stop thinking about whether fish get thirsty. / Anyway, hi. How was today? || Psst. ¿Tampoco puedes dormir? Yo no dejo de pensar si a los peces les da sed. / En fin, hola. ¿Qué tal hoy?
+[shop] So I just said on my show that I like your shop. I wasn't paid! I just said it! / If you suddenly get a lot of people, um, sorry. Or you're welcome! || Dije en mi programa que me gusta tu tienda. ¡No me pagaron! ¡Lo dije porque sí! / Si de pronto te llega mucha gente, eh, perdón. ¡O de nada!
+
+=== checkin
+'Ello, 'ello, hola! You're live with... nobody! It's just us! / What's up? || ¡Holita, holita, hola! ¡Estás en vivo con... nadie! ¡Solo nosotros! / ¿Qué onda?
+Ooh, a real call! Nobody ever calls, they just send me stickers. / Tell me everything! || ¡Uy, una llamada de verdad! Nadie llama, puros stickers me mandan. / ¡Cuéntamelo todo!
+
+=== quiz
+? How many people saw her first stream? || ¿Cuánta gente vio su primera transmisión?
+= Just her || Solo ella ; A hundred || Cien ; A thousand || Mil ; Ten || Diez
+? What does she wear in her hair? || ¿Qué lleva en el cabello?
+= Magnemite clips || Broches de Magnemite ; Flowers || Flores ; A Pawmi || Un Pawmi ; Headphones || Audífonos
+? What did Bellibolt evolve from? || ¿De quién evolucionó Bellibolt?
+= Tadbulb ; Wattrel ; Pawmi ; Magnemite
+? Who told her the old videos were better? || ¿Quién le dijo que sus videos viejos eran mejores?
+= Grusha ; Geeta ; Raihan ; Bellibolt
+? Where did the director hide? || ¿Dónde se escondió el director?
+= Behind a vending machine || Atrás de una máquina ; Up a tree || En un árbol ; In a car || En un auto ; In a box || En una caja
+? What do people do in her Gym test? || ¿Qué se hace en su prueba de Gimnasio?
+= Find someone hidden || Buscar a alguien ; Dance || Bailar ; Cook || Cocinar ; Race || Correr
+
+=== favours
+@ catch_type electric 4
+ask: Catch four Electric types for me! My building's power bill is a crime! || ¡Atrápame cuatro de tipo Eléctrico! ¡La cuenta de la luz de mi edificio es un robo!
+done: We've got lights! And my hair's standing up! Both of those are great! || ¡Ya hay luz! ¡Y tengo los pelos parados! ¡Las dos cosas me encantan!
+@ open_packs 6
+ask: Open six packs, and give me your real reactions! I'm studying what real ones sound like! || ¡Abre seis sobres y quiero tus reacciones de verdad! ¡Estoy estudiando cómo suenan las de verdad!
+done: You went "oh". Just "oh". It's perfect. I scream too much. || Hiciste "ah". Nada más "ah". Es perfecto. Yo grito demasiado.
+@ battle_wins 7
+ask: Win seven battles! I'll do the commentary from here, to nobody! Old school! || ¡Gana siete combates! ¡Yo los narro desde aquí, para nadie! ¡Como antes!
+done: SEVEN! The crowd goes wild! The crowd's Bellibolt! || ¡SIETE! ¡El público enloquece! ¡El público es Bellibolt!
+@ duel_wins 6
+ask: Six card duel wins, please! I bet someone in my chat and now I'm nervous! || ¡Seis duelos de cartas ganados, por favor! ¡Aposté con alguien del chat y ya me puse nerviosa!
+done: YES! He has to change his name to "Iono was right"! || ¡SÍ! ¡Se tiene que cambiar el nombre a "Iono tenía razón"!
+@ catch_type flying 2
+ask: Two Flying types, pretty please! Wattrel needs babysitters! || ¡Dos de tipo Volador, porfis! ¡Wattrel necesita niñeras!
+done: They're so good at it! I've got internet back! ...I kind of miss the book. || ¡Son buenísimos! ¡Ya volvió el internet! ...Como que extraño el libro.
+
+=== banter
+start: And we're ON! || ¡Y estamos al AIRE!
+start: Suspense music! I'm humming it! || ¡Música de suspenso! ¡La estoy tarareando!
+start: No pressure! Only everyone's watching! Kidding! || ¡Sin presión! ¡Solo te ve todo el mundo! ¡Mentira!
+win: LET'S GOOO! || ¡VAMOOOS!
+win: Clip that! Somebody clip that! || ¡Hagan clip! ¡Que alguien haga clip!
+win: Shockingly good! || ¡Electrizante!
+lose: Noooo! Cut! Go to ads! || ¡Nooo! ¡Corte! ¡Comerciales!
+lose: It's fine! Fails get more views! || ¡No pasa nada! ¡Los fallos tienen más vistas!
+lose: Season two tomorrow! || ¡Mañana la segunda parte!

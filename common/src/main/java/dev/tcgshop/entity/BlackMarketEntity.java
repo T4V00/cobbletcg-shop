@@ -89,6 +89,9 @@ public class BlackMarketEntity extends PathfinderMob implements TcgNpc {
 
     public void setForPlayer(UUID id) { forPlayer = id; }
 
+    /** 2.1.1 (Closing Bell): the player his offer is for, or null. */
+    @org.jetbrains.annotations.Nullable public UUID forPlayer() { return forPlayer; }
+
     @Override
     public void tick() {
         super.tick();
@@ -96,6 +99,8 @@ public class BlackMarketEntity extends PathfinderMob implements TcgNpc {
             if (tickCount % 6 == 0) level().addParticle(ParticleTypes.SMOKE, getX() + (random.nextDouble() - 0.5) * 0.6, getY() + 0.2, getZ() + (random.nextDouble() - 0.5) * 0.6, 0, 0.02, 0);
             return;
         }
+        if (ClosingBell.tick(this)) return; // 2.1.1: rung out: walking away
+        if (NpcAttention.talking(this)) return; // 2.4.0: someone has its window open: the stay does not run out
         if (!hasCustomName()) {
             setCustomName(Component.translatable("tcgshop.bm.name").withStyle(ChatFormatting.DARK_PURPLE));
             setCustomNameVisible(true);
@@ -149,7 +154,7 @@ public class BlackMarketEntity extends PathfinderMob implements TcgNpc {
 
     /** The player confirmed: hands over that Pokémon and gets the pack (only if the Pokémon really left the party). */
     public void trade(ServerPlayer p, UUID mon) {
-        if (traded || offer.isEmpty() || !isAlive() || distanceToSqr(p) > 8 * 8) return;
+        if (traded || offer.isEmpty() || !isAlive() || distanceToSqr(p) > 8 * 8 || ClosingBell.isLeaving(this)) return; // 2.1.1: not once rung out
         traded = true; // blocks double clicks / two players at once
         boolean removed = CobblemonParty.remove(p, mon);
         if (!removed) {

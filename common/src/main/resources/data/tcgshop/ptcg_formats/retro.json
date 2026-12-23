@@ -1,0 +1,73 @@
+{
+ "id": "retro",
+ "anyOf": [
+  {
+   "id": "retro_classic",
+   "sets": [
+    "BS",
+    "JU",
+    "FO",
+    "TR",
+    "G1",
+    "G2",
+    "SI",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "LC",
+    "EX",
+    "AQ",
+    "SK",
+    "PR",
+    "BP"
+   ]
+  },
+  {
+   "id": "retro_2025",
+   "sets": [
+    "SVI",
+    "PAL",
+    "OBF",
+    "MEW",
+    "PAR",
+    "PAF",
+    "TEF",
+    "TWM",
+    "SFA",
+    "SCR",
+    "SSP",
+    "PRE",
+    "JTG",
+    "DRI",
+    "BLK",
+    "WHT",
+    "MEG",
+    "PFL",
+    "ASC",
+    "POR",
+    "CRI",
+    "PBL",
+    "DLR",
+    "30C",
+    "MEP",
+    "M-P",
+    "MEE",
+    "SVE",
+    "SVP",
+    "SV-P",
+    "M7",
+    "M7a"
+   ],
+   "marks": [
+    "G",
+    "H",
+    "I"
+   ],
+   "pending": [
+    "M7",
+    "M7a"
+   ]
+  }
+ ]
+}

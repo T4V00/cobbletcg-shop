@@ -1,0 +1,46 @@
+{
+  "type": "gym",
+  "order": 7,
+  "format": "standard",
+  "best_of": 1,
+  "fee": 6000,
+  "color": "#2A2A3A",
+  "icon": "minecraft:wither_rose",
+  "requires": [
+    "gym_fighting"
+  ],
+  "stages": [
+    {
+      "name": "tcgshop.challenge.gym_darkness.trainer",
+      "level": 2,
+      "script": "generic",
+      "decks": [
+        [
+          "rockets_honchkrow",
+          "honchkrow"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.gym_darkness.leader",
+      "level": 3,
+      "script": "zoroark",
+      "decks": [
+        [
+          "zoroark",
+          "ns_zoroark"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 22000,
+    "points": 14,
+    "cosmetics": [
+      "sleeve:gym_darkness"
+    ],
+    "advancement": "challenge_gym_darkness",
+    "sealed": 0,
+    "repeat_money": 5500
+  }
+}

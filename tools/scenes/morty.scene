@@ -1,0 +1,132 @@
+# MORTY. 2.6.1: every call stands alone; what he tells comes from the games and the anime.
+
+=== don | I Dreamed of a Telephone || Soñé con un teléfono
+[if !known] {thinking} ...I dreamed that this phone would ring. I didn't see who it was. Hello. I'm Morty. || ...Soñé que este teléfono iba a sonar. No vi quién era. Hola. Soy Morty.
+[if known] {neutral} It's you. Gengar was sitting next to the phone, so I thought it might be. || Eres tú. Gengar estaba sentado junto al teléfono, así que lo sospeché.
+- Don Cobbledome wants to ruin you. I have a list with your name. || Don Cobbledome te quiere arruinar. Tengo una lista con tu nombre. => {serious} So that's what it was about. The dream wasn't a good one. || Así que era eso. El sueño no era de los buenos.
+- Did you dream why I'm calling? || ¿También soñaste por qué llamo? => {smile} It doesn't work that well. You'll have to tell me. || No funciona tan bien. Me lo vas a tener que contar.
+{neutral} I've heard of him. He tried to buy the Burned Tower. He wanted to charge people to walk through it. || He oído hablar de él. Intentó comprar la Torre Quemada. Quería cobrar por entrar.
+{serious} The city said no. A week later nobody in Ecruteak could find a pack of cards, or lamp oil, or rice. || La ciudad le dijo que no. Una semana después nadie encontraba en Ciudad Iris ni cartas, ni aceite para lámparas, ni arroz.
+- And now he's stealing Pokémon. || Y ahora roba Pokémon. => {serious} Then there will be people searching for them. I can help with that. It's what I do. || Entonces habrá gente buscándolos. En eso puedo ayudar. Es lo mío.
+- How did you all get by? || ¿Cómo le hicieron? => {neutral} We shared. It took a week. He got bored before we did. || Compartimos. Duró una semana. Él se aburrió antes que nosotros.
+{neutral} Thank you for calling. Most people wait until I dream it. || Gracias por llamar. Casi todos esperan a que lo sueñe.
+
+=== arc1 | Lost Things || Cosas perdidas
+{neutral} People think that seeing the future is my job. Mostly I find things. Keys. Rings. Cats. || La gente cree que mi trabajo es ver el futuro. Casi siempre encuentro cosas. Llaves. Anillos. Gatos.
+{thinking} An old lady came to ask where her husband's watch was. It was in her coat. She'd known it for a year. || Una señora vino a preguntar dónde estaba el reloj de su esposo. Estaba en su abrigo. Ella lo sabía desde hacía un año.
+- Then why did she come? || ¿Entonces por qué fue? => {neutral} She wanted somebody to tell her that it was all right to wear it. || Quería que alguien le dijera que estaba bien usarlo.
+- What did you tell her? || ¿Qué le dijiste? => {neutral} That it was five minutes slow. She laughed, and she put it on. || Que iba cinco minutos atrasado. Se rió y se lo puso.
+{smile} I've had this since I was small. My mother stopped hiding birthday presents. There was no point. || Lo tengo desde chico. Mi mamá dejó de esconder los regalos de cumpleaños. No tenía caso.
+{neutral} And yes, I still lose my own scarf. It doesn't work on yourself. || Y sí, yo pierdo mi bufanda. No funciona con uno mismo.
+
+=== arc2 | Waiting for Ho-Oh || Esperando a Ho-Oh
+{neutral} I trained for years for one thing. In Ecruteak they say that a rainbow Pokémon will return to a trainer with a true heart. || Entrené años por una sola cosa. En Ciudad Iris dicen que un Pokémon arcoíris volverá ante quien tenga un corazón sincero.
+{thinking} I was sure it would be me. I'd seen someone standing before Ho-Oh in my dreams, only I could never make out the face. || Estaba seguro de que sería yo. En sueños veía a alguien frente a Ho-Oh, pero nunca distinguía la cara.
+- And it wasn't you. || Y no eras tú. => {neutral} No. It was a trainer who had come to my Gym for a badge. I'd given them directions. || No. Fue alguien que vino a mi Gimnasio por una medalla. Hasta le di indicaciones.
+- What happened? || ¿Qué pasó? => {neutral} It came to someone else. A trainer who'd passed through my Gym a few weeks before. || Fue con otra persona. Alguien que había pasado por mi Gimnasio unas semanas antes.
+{serious} I went up the tower that night, and I was angry until morning. Gastly stayed with me. || Esa noche subí a la torre y estuve enojado hasta el amanecer. Gastly se quedó conmigo.
+{smile} Then the sun came up and I noticed that I still loved the place. So it hadn't only been about Ho-Oh. || Luego salió el sol y noté que el lugar me seguía gustando. Entonces no era solo por Ho-Oh.
+
+=== arc3 | Eusine || Eusine
+{neutral} I have a friend who has chased the same Pokémon since he was a boy. Eusine. White cape, big gestures. || Tengo un amigo que persigue al mismo Pokémon desde niño. Eusine. Capa blanca, muchos ademanes.
+{smile} He's looking for Suicune. He walks into my house at midnight to tell me he almost touched it. || Busca a Suicune. Entra a mi casa a medianoche para contarme que casi lo toca.
+- Does he ever knock? || ¿Nunca toca la puerta? => {neutral} Never. My ghosts used to frighten him. Now they bring him his slippers. || Nunca. Antes mis fantasmas lo asustaban. Ahora le traen las pantuflas.
+- Will he ever catch it? || ¿Lo atrapará algún día? => {thinking} I looked once. I didn't tell him what I saw, and he's never asked. || Una vez miré. No le dije qué vi, y él nunca ha preguntado.
+{neutral} We were both waiting for a legend. His ran away from him, and mine never came. || Los dos esperábamos una leyenda. La suya huía de él y la mía nunca vino.
+{smile} We had dinner about it. It was one of the best evenings I can remember. || Cenamos para hablar de eso. Fue una de las mejores noches que recuerdo.
+
+=== arc4 | The Three in the Tower || Los tres de la torre
+{neutral} Do you know what happened in the Burned Tower? They teach it to children here. || ¿Sabes qué pasó en la Torre Quemada? Aquí se lo enseñan a los niños.
+{thinking} Lightning struck it, and it burned for three days. A sudden rain put it out. Three Pokémon had died inside. || Le cayó un rayo y ardió tres días. La apagó una lluvia repentina. Tres Pokémon habían muerto adentro.
+- That's terrible. || Qué terrible. => {neutral} Ho-Oh came down and gave them life again. They became Raikou, Entei and Suicune. || Ho-Oh bajó y les devolvió la vida. Se volvieron Raikou, Entei y Suicune.
+- And then? || ¿Y después? => {neutral} Ho-Oh brought them back. But people were so afraid of what they saw that they attacked them. || Ho-Oh los revivió. Pero la gente se asustó tanto de lo que vio que los atacó.
+{serious} They didn't fight back. They just left, and they've been running ever since. || Ellos no se defendieron. Solo se fueron, y desde entonces no han dejado de correr.
+{neutral} I think of that whenever people want to put something rare in a cage. It's nearly always fear, dressed up as something else. || Pienso en eso cuando alguien quiere enjaular algo raro. Casi siempre es miedo disfrazado de otra cosa.
+
+=== arc5 | What I Don't Look At || Lo que no miro
+{thinking} People ask me if I look into their future without telling them. I don't. It's like reading somebody's letters. || La gente me pregunta si miro su futuro sin decirles. No lo hago. Es como leer cartas ajenas.
+- Not even mine? || ¿Ni el mío? => {neutral} Not even yours. I was curious. I washed the dishes instead. || Ni el tuyo. Me dio curiosidad. Mejor lavé los platos.
+- Would you, if I asked? || ¿Y si te lo pidiera? => {neutral} If you asked, yes. But I'd rather you called and told me yourself. || Si lo pides, sí. Pero prefiero que me llames y me lo cuentes tú.
+{neutral} When you know how a thing ends, you stop listening to the middle. I've lost friends like that. || Cuando sabes cómo termina algo, dejas de escuchar la parte de en medio. Así he perdido amigos.
+{smile} With you I don't know what's coming. You can't imagine how restful it is. || Contigo no sé qué viene. No te imaginas cómo descansa eso.
+
+=== m_turn | They Don't Like Ghosts || No les gustan los fantasmas
+{neutral} Don's people came. They told me that my Gym was unsafe and that they would kindly look after my Pokémon. || Vino la gente de Don. Dijeron que mi Gimnasio era inseguro y que con gusto cuidarían a mis Pokémon.
+- What did you do? || ¿Qué hiciste? => {smile} I turned off the lights so they could see for themselves. || Apagué la luz para que lo comprobaran.
+- Are your Pokémon safe? || ¿Tus Pokémon están a salvo? => {neutral} All of them. They enjoyed it more than I did. || Todos. Lo disfrutaron más que yo.
+{serious} One dropped a notebook when he ran. It had the names of my Pokémon in it, and a price beside each one. || A uno se le cayó un cuaderno al huir. Tenía los nombres de mis Pokémon y, junto a cada uno, un precio.
+{neutral} I'm keeping it for the police. If you hadn't told me, I'd have thought it was just another bad dream. || Lo guardo para la policía. Si no me hubieras dicho, habría creído que era otro mal sueño.
+
+=== m_gengar | Gengar's Jokes || Las bromas de Gengar
+{neutral} Sorry if I sound tired. Gengar hid in my shadow all day and moved it whenever I sat down. || Perdona si me oyes con sueño. Gengar se escondió en mi sombra todo el día y la movía cada vez que me sentaba.
+- Is that a joke, for him? || ¿Para él eso es una broma? => {smile} It's his best one. He's been working on it since he was a Haunter. || Es la mejor que tiene. La practica desde que era Haunter.
+- Doesn't it scare you? || ¿No te da miedo? => {neutral} The first time, yes. Now I only worry when he's quiet. || La primera vez, sí. Ahora solo me preocupo cuando está callado.
+{neutral} They say a room gets colder when a Gengar is near. In summer everyone wants to sit beside me. || Dicen que un cuarto se enfría si hay un Gengar cerca. En verano todos se quieren sentar conmigo.
+
+=== m_night | The Quiet Hour || La hora callada
+when: night
+{neutral} This is when my Gym is busiest. Nobody's here, but it's very busy. || A esta hora es cuando más movimiento hay en mi Gimnasio. No hay nadie, pero hay mucho movimiento.
+- That's a bit creepy, Morty. || Eso da un poco de miedo, Morty. => {smile} Is it? Misdreavus is singing. She's off key, but she means well. || ¿Sí? Misdreavus está cantando. Desafina, pero con buena intención.
+- What do they do all night? || ¿Qué hacen toda la noche? => {neutral} They play, mostly. They blow out a candle and wait for me to light it again. || Más que nada juegan. Apagan una vela y esperan a que yo la prenda.
+{neutral} I used to be alone at this hour when I was a boy. That's how we met. || De niño siempre estaba solo a esta hora. Así nos conocimos.
+
+=== m_rain | The Leaves || Las hojas
+when: rain
+{neutral} It's raining on the maples. The whole street has gone red. || Llueve sobre los arces. La calle entera se puso roja.
+- It sounds beautiful. || Suena precioso. => {neutral} It is. It's also very slippery. I fell in front of the Kimono Girls. || Lo es. También resbala mucho. Me caí delante de las Chicas Kimono.
+- Is Ecruteak always that quiet? || ¿Ciudad Iris siempre es tan tranquila? => {neutral} In the rain, yes. Then you hear the bells from the tower. They only ring by themselves. || Con lluvia, sí. Se oyen las campanas de la torre. Suenan solas.
+{thinking} When I was little, they told me that rain was the Pokémon in the tower saying thank you. I still like to think so. || De chico me decían que la lluvia eran los Pokémon de la torre dando las gracias. Todavía me gusta creerlo.
+
+=== daily
+Good morning. I woke up knowing where my neighbour's ladder was. / It was on my roof. I don't know why. How are you? || Buenos días. Desperté sabiendo dónde estaba la escalera de mi vecino. / Estaba en mi techo. No sé por qué. ¿Cómo estás?
+A child asked my Gastly if it was sad to be made of gas. / Gastly thought about it, and then it tickled him. That was the answer. || Un niño le preguntó a mi Gastly si era triste ser de gas. / Gastly lo pensó y luego le hizo cosquillas. Esa fue la respuesta.
+I'm sweeping leaves off the Gym steps. Haunter puts them back. / We've been doing it since breakfast. Tell me something about your day. || Estoy barriendo las hojas de la entrada. Haunter las vuelve a poner. / Llevamos así desde el desayuno. Cuéntame algo de tu día.
+A challenger closed his eyes for the whole battle because he was scared. / He won. I'm thinking about trying it. || Alguien peleó todo el combate con los ojos cerrados porque le daba miedo. / Ganó. Estoy pensando en intentarlo.
+[night] You're awake too. I thought I'd call before something else did. / That was a joke. How was today? || Tú tampoco duermes. Quise llamar antes de que lo hiciera otra cosa. / Era broma. ¿Qué tal estuvo el día?
+[shop] Somebody came to ask me where to find a certain card. I only had to close my eyes. / It was in your shop. Second row. They didn't need a seer, just a bus. || Vino alguien a preguntarme dónde encontrar cierta carta. Me bastó cerrar los ojos. / Estaba en tu tienda. Segunda fila. No necesitaba un vidente, sino un autobús.
+
+=== checkin
+Hello. I had a feeling. No, really, I did. / What's on your mind? || Hola. Tuve un presentimiento. En serio. / ¿Qué tienes en mente?
+It's good that you called. It was getting a little too quiet here. / How are things? || Qué bueno que llamaste. Esto ya estaba demasiado callado. / ¿Cómo va todo?
+
+=== quiz
+? Which Pokémon did Morty wait for? || ¿A qué Pokémon esperaba Morty?
+= Ho-Oh ; Lugia ; Suicune ; Celebi
+? Which Pokémon is his friend Eusine chasing? || ¿A qué Pokémon persigue su amigo Eusine?
+= Suicune ; Entei ; Raikou ; Mew
+? What do people mostly ask Morty to do? || ¿Qué le pide casi siempre la gente a Morty?
+= Find lost things || Encontrar cosas perdidas ; Tell jokes || Contar chistes ; Cook || Cocinar ; Fix clocks || Arreglar relojes
+? How long did the tower burn? || ¿Cuánto ardió la torre?
+= Three days || Tres días ; One hour || Una hora ; A week || Una semana ; A month || Un mes
+? Which of his things does Morty lose? || ¿Qué cosa suya pierde Morty?
+= His scarf || Su bufanda ; His shoes || Sus zapatos ; His phone || Su teléfono ; His badge || Su medalla
+? Where does Gengar like to hide? || ¿Dónde le gusta esconderse a Gengar?
+= In his shadow || En su sombra ; In the fridge || En el refri ; Under the bed || Bajo la cama ; In a pot || En una olla
+
+=== favours
+@ catch_type ghost 3
+ask: Would you catch three Ghost types? Mine know all of each other's jokes by now. || ¿Atraparías tres de tipo Fantasma? Los míos ya se saben todas sus bromas.
+done: They've been laughing for an hour. I don't know at what, and I'm not going to ask. || Llevan una hora riéndose. No sé de qué, y no pienso preguntar.
+@ battle_wins 6
+ask: Win six battles. I promise not to look at how they end. || Gana seis combates. Prometo no mirar cómo terminan.
+done: Six. I didn't look. I did cross my fingers, which isn't cheating. || Seis. No miré. Sí crucé los dedos, pero eso no es trampa.
+@ open_packs 5
+ask: Open five packs. Before each one, guess. I want to know if you've got it too. || Abre cinco sobres. Antes de cada uno, adivina. Quiero saber si tú también lo tienes.
+done: One right out of five is normal. Two would have worried me. || Una de cinco es lo normal. Dos me habrían preocupado.
+@ catch_type psychic 3
+ask: Three Psychic types, please. It'd be nice to talk with someone who also knows too early. || Tres de tipo Psíquico, por favor. Me gustaría hablar con alguien que también se entera antes de tiempo.
+done: We sat in silence all afternoon. It was a great conversation. || Pasamos la tarde en silencio. Fue una gran conversación.
+@ duel_wins 6
+ask: Win six card duels. Eusine says I'd be unbeatable at it. I've lost every one. || Gana seis duelos de cartas. Eusine dice que yo sería invencible. Los he perdido todos.
+done: Thank you. I'm going to tell him that at least I know a winner. || Gracias. Le voy a decir que por lo menos conozco a alguien que gana.
+
+=== banter
+start: I won't look ahead. I promise. || No voy a adelantarme. Lo prometo.
+start: Take a breath first. || Primero respira.
+start: Gengar wants to play too. Ignore him. || Gengar también quiere jugar. No le hagas caso.
+win: Good. I didn't see that coming, and I mean it. || Bien. No lo vi venir, y lo digo en serio.
+win: Right. That was all you. || Correcto. Todo fue mérito tuyo.
+win: Gengar's grinning. More than usual, I mean. || Gengar sonríe. Más de lo normal, digo.
+lose: It was hidden well. || Estaba bien escondido.
+lose: No. But you were near. || No. Pero estuviste cerca.
+lose: Tomorrow is another day. That much I can see. || Mañana será otro día. Eso sí lo alcanzo a ver.

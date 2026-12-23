@@ -1,0 +1,26 @@
+{
+ "id": "pk_ninetales_rapidash",
+ "name": "Ninetales / Rapidash",
+ "format": "pocket",
+ "tier": 3,
+ "weight": 0.6,
+ "script": "generic",
+ "source": "play.limitlesstcg.com/decks/ninetales-a1-rapidash-a1a (POCKET, A1a era tournament list)",
+ "zone": [
+  "fire"
+ ],
+ "cards": [
+  "A1a 10 x2",
+  "A1a 11 x1",
+  "A1 43 x1",
+  "A1 37 x2",
+  "A1 38 x2",
+  "P-A 7 x2",
+  "A1 221 x2",
+  "A1 225 x1",
+  "A1 223 x1",
+  "P-A 5 x2",
+  "P-A 2 x2",
+  "P-A 1 x2"
+ ]
+}

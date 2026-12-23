@@ -52,6 +52,9 @@ public final class PhoneApps {
         else if (a.startsWith("raise_")) dev.tcgshop.shop.StaffRaises.handle(p, d); // 1.2: staff raise requests (Messages app)
         else if (a.equals("empire") || a.startsWith("emp_")) dev.tcgshop.lategame.empire.Empire.handle(p, d); // 1.3: Empire app (late game)
         else if (a.equals("park") || a.startsWith("park_")) dev.tcgshop.lategame.park.ParkNet.handle(p, d); // 1.3 (C7): Park app (theme park)
+        else if (a.startsWith("gyms")) dev.tcgshop.world.gym.Gyms.handlePhone(p, d); // 1.9.0: Gyms app
+        else if (a.startsWith("mon_")) dev.tcgshop.cobblemon.ShopHelpers.handlePhone(p, d); // 2.0.0: Helpers app (shop helper Pokémon)
+        else if (a.equals("open_phone")) PhoneOpen.handle(p, d); // 2.0.0: an app link opens the phone (PhoneScreen.openTo)
     }
 
     private static void tick(MinecraftServer server) {
@@ -67,6 +70,24 @@ public final class PhoneApps {
         if (p == null || !Net.INSTANCE.canSend(p, PhonePayloads.Apps.ID)) return;
         CompoundTag d = new CompoundTag();
         d.putString("k", "notice");
+        d.putString("kind", kind);
+        d.putString("title", titleKey);
+        d.putString("body", bodyKey);
+        ListTag l = new ListTag();
+        for (Object o : args) l.add(StringTag.valueOf(String.valueOf(o)));
+        d.put("args", l);
+        Net.INSTANCE.send(p, new PhonePayloads.Apps(d));
+    }
+
+    /**
+     * 2.0.0: like {@link #notice}, with a category (messages|shop|social|events|system) the client filters by Settings ->
+     * Notifications (errors always show).
+     */
+    public static void noticeCat(ServerPlayer p, String category, String kind, String titleKey, String bodyKey, Object... args) {
+        if (p == null || !Net.INSTANCE.canSend(p, PhonePayloads.Apps.ID)) return;
+        CompoundTag d = new CompoundTag();
+        d.putString("k", "notice");
+        d.putString("cat", category == null ? "system" : category);
         d.putString("kind", kind);
         d.putString("title", titleKey);
         d.putString("body", bodyKey);

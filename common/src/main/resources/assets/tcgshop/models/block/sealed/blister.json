@@ -1,0 +1,229 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "tcgshop:block/sealed/body",
+    "body": "tcgshop:block/sealed/body",
+    "foil": "tcgshop:block/sealed/foil",
+    "window": "tcgshop:block/sealed/window",
+    "label": "tcgshop:block/sealed/label_blister"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        6
+      ],
+      "to": [
+        12,
+        1,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#body",
+          "uv": [
+            4,
+            15,
+            12,
+            16
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#body",
+          "uv": [
+            4,
+            15,
+            12,
+            16
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#body",
+          "uv": [
+            6,
+            15,
+            10,
+            16
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#body",
+          "uv": [
+            6,
+            15,
+            10,
+            16
+          ],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            4,
+            6,
+            12,
+            10
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#body",
+          "uv": [
+            4,
+            6,
+            12,
+            10
+          ],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        1,
+        7.5
+      ],
+      "to": [
+        12,
+        13,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#body",
+          "uv": [
+            4,
+            3,
+            12,
+            15
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#body",
+          "uv": [
+            4,
+            3,
+            12,
+            15
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#body",
+          "uv": [
+            7.5,
+            3,
+            8.5,
+            15
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#body",
+          "uv": [
+            7.5,
+            3,
+            8.5,
+            15
+          ],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            4,
+            7.5,
+            12,
+            8.5
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#body",
+          "uv": [
+            4,
+            7.5,
+            12,
+            8.5
+          ],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2.5,
+        6.5
+      ],
+      "to": [
+        11,
+        11.5,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#window",
+          "uv": [
+            5,
+            4.5,
+            11,
+            13.5
+          ]
+        },
+        "south": {
+          "texture": "#window",
+          "uv": [
+            5,
+            4.5,
+            11,
+            13.5
+          ]
+        },
+        "east": {
+          "texture": "#window",
+          "uv": [
+            6.5,
+            4.5,
+            7.5,
+            13.5
+          ]
+        },
+        "west": {
+          "texture": "#window",
+          "uv": [
+            6.5,
+            4.5,
+            7.5,
+            13.5
+          ]
+        },
+        "up": {
+          "texture": "#window",
+          "uv": [
+            5,
+            6.5,
+            11,
+            7.5
+          ]
+        },
+        "down": {
+          "texture": "#window",
+          "uv": [
+            5,
+            6.5,
+            11,
+            7.5
+          ]
+        }
+      }
+    }
+  ]
+}

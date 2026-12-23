@@ -1,0 +1,6 @@
+{
+ "parent": "tcgshop:item/gym_leader_card_base",
+ "textures": {
+  "front": "tcgshop:item/leader_cards/hoenn_norman"
+ }
+}

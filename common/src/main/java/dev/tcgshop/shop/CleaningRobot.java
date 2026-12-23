@@ -76,6 +76,12 @@ public final class CleaningRobot {
     /** Loaded robots (server / client), tracked from the block entity's setLevel / setRemoved. */
     private static final Set<CleaningRobotBlock.RobotEntity> SERVER = Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Set<CleaningRobotBlock.RobotEntity> CLIENT = Collections.newSetFromMap(new IdentityHashMap<>());
+    /**
+     * 1.5.0: the server tick's copy of SERVER (same order as a fresh copy), rebuilt only after SERVER changed instead of a
+     * new list every tick. Never mutated in place, so a robot (un)tracked during the loop is still safe and seen next tick.
+     */
+    private static CleaningRobotBlock.RobotEntity[] serverSnap = new CleaningRobotBlock.RobotEntity[0];
+    private static boolean serverDirty;
 
     private CleaningRobot() {}
 
@@ -86,7 +92,11 @@ public final class CleaningRobot {
     /** From CleanBlocks.init (TcgShop.init): registers the robot (class load) and its server tick. */
     public static void init() {
         ServerEvents.TICK_END.register(CleaningRobot::tick);
-        ServerEvents.STOPPED.register(s -> SERVER.clear());
+        ServerEvents.STOPPED.register(s -> {
+            SERVER.clear();
+            serverSnap = new CleaningRobotBlock.RobotEntity[0]; // 1.5.0: the tick copy must not keep the stopped world alive
+            serverDirty = false;
+        });
     }
 
     // ------------------------------------------------------------------ catalog / price
@@ -108,12 +118,13 @@ public final class CleaningRobot {
     // ------------------------------------------------------------------ tracking
 
     static void track(CleaningRobotBlock.RobotEntity be, boolean client) {
-        (client ? CLIENT : SERVER).add(be);
+        if ((client ? CLIENT : SERVER).add(be) && !client) serverDirty = true; // 1.5.0: the server tick copy is rebuilt
     }
 
     /** Only from the side's own set (server thread / render thread: the two sets are never touched across threads). */
     static void untrack(CleaningRobotBlock.RobotEntity be, boolean client) {
-        (client ? CLIENT : SERVER).remove(be);
+        if ((client ? CLIENT : SERVER).remove(be) && !client) serverDirty = true;
+        if (!client && SERVER.isEmpty()) serverSnap = new CleaningRobotBlock.RobotEntity[0]; // 1.5.0: don't keep removed ones (and their level) alive
     }
 
     /**
@@ -226,10 +237,24 @@ public final class CleaningRobot {
 
     // ------------------------------------------------------------------ server tick (every tick, wall clock)
 
+    /** 1.5.0: SERVER as the tick walks it: copied only when the set changed (was a new ArrayList every tick). */
+    private static CleaningRobotBlock.RobotEntity[] tickCopy() {
+        if (serverDirty) {
+            serverSnap = SERVER.toArray(new CleaningRobotBlock.RobotEntity[0]);
+            serverDirty = false;
+        }
+        return serverSnap;
+    }
+
+    /** 1.5.0, for the selftest: the tick copy equals a fresh copy of SERVER (same entries, same order). */
+    static boolean tickCopyMatches() {
+        return java.util.Arrays.asList(tickCopy()).equals(new ArrayList<>(SERVER));
+    }
+
     private static void tick(MinecraftServer server) {
         if (SERVER.isEmpty()) return;
         long now = System.currentTimeMillis();
-        for (CleaningRobotBlock.RobotEntity be : new ArrayList<>(SERVER)) {
+        for (CleaningRobotBlock.RobotEntity be : tickCopy()) {
             if (be.isRemoved() || !(be.getLevel() instanceof ServerLevel w) || w.getServer() != server) continue;
             try {
                 if (be.job != null) stepJob(w, be, now);

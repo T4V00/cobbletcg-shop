@@ -1,0 +1,24 @@
+{
+ "id": "pk_marowak_sandslash",
+ "name": "Marowak ex / Sandslash",
+ "format": "pocket",
+ "tier": 3,
+ "weight": 0.6,
+ "script": "generic",
+ "source": "play.limitlesstcg.com/decks/marowak-ex-sandslash-a1 (POCKET, A1 era tournament list)",
+ "zone": [
+  "fighting"
+ ],
+ "cards": [
+  "A1 151 x2",
+  "A1 153 x2",
+  "A1 137 x2",
+  "A1 138 x2",
+  "A1 154 x2",
+  "A1 223 x2",
+  "A1 225 x2",
+  "P-A 7 x2",
+  "P-A 5 x2",
+  "P-A 2 x2"
+ ]
+}

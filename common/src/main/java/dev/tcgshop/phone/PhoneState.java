@@ -21,6 +21,8 @@ public class PhoneState extends SavedData {
         public long lastCallTick = -1;
         /** 1.1: same, for the daily Furniture Seller call (its own cooldown). */
         public long lastFurnCallTick = -1;
+        /** 2.4.0: the Furniture Seller's free first visit (FurnitureWelcome): 0 = never, above 0 = ticks left, -1 = done. */
+        public int furnWelcome;
 
         CompoundTag write() {
             CompoundTag c = new CompoundTag();
@@ -28,6 +30,7 @@ public class PhoneState extends SavedData {
             c.putBoolean("legacy", legacy);
             c.putLong("callTick", lastCallTick);
             if (lastFurnCallTick >= 0) c.putLong("furnTick", lastFurnCallTick);
+            if (furnWelcome != 0) c.putInt("furnWelcome", furnWelcome);
             return c;
         }
 
@@ -37,6 +40,7 @@ public class PhoneState extends SavedData {
             e.legacy = c.getBoolean("legacy");
             e.lastCallTick = c.contains("callTick") ? c.getLong("callTick") : -1;
             e.lastFurnCallTick = c.contains("furnTick") ? c.getLong("furnTick") : -1;
+            e.furnWelcome = c.getInt("furnWelcome");
             return e;
         }
     }

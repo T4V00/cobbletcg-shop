@@ -3,6 +3,7 @@ package dev.tcgshop.client.screen;
 import dev.masterball.api.card.CardInfo;
 import dev.masterball.api.card.Rarity;
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.pricing.PriceService;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -257,7 +258,10 @@ public final class CardPickGrid {
             if (c.on || slot == highlight || c.hover) drawBatch(ctx, tr, cw, ch, mx, t);
             batch.add(c);
             if (c.hover) hovered = st;
-            if (cy >= y - ch / 2 && cy + ch <= y + h + ch / 2) rects.add(new int[]{cx, Math.max(cy, y), cw, Math.min(ch, y + h - Math.max(cy, y)), slot, c.lock ? 1 : 0});
+            if (cy >= y - ch / 2 && cy + ch <= y + h + ch / 2) {
+                rects.add(new int[]{cx, Math.max(cy, y), cw, Math.min(ch, y + h - Math.max(cy, y)), slot, c.lock ? 1 : 0});
+                Hotspots.add(ctx, cx, cy, cw, ch); // 2.3.0: controller target (clipped to the grid's scissor)
+            }
         }
         drawBatch(ctx, tr, cw, ch, mx, t);
         ctx.disableScissor();

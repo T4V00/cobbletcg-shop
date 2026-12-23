@@ -213,7 +213,7 @@ public final class Celebrations implements EmpireSystem {
     public void handle(ServerPlayer p, CompoundTag a) {
         String title = "tcgshop.empire.sys.celebrations.name";
         if (!c().celebrateEnabled) {
-            PhoneApps.notice(p, "error", title, "tcgshop.cards.err.disabled");
+            PhoneApps.noticeCat(p, "events", "error", title, "tcgshop.cards.err.disabled");
             Empire.send(p);
             return;
         }
@@ -225,7 +225,7 @@ public final class Celebrations implements EmpireSystem {
             case "buy" -> {
                 if (show < 0) return;
                 if (ch[show] >= c().maxCharges) {
-                    PhoneApps.notice(p, "error", title, "tcgshop.celebrate.err.max", c().maxCharges);
+                    PhoneApps.noticeCat(p, "events", "error", title, "tcgshop.celebrate.err.max", c().maxCharges);
                     return;
                 }
                 long price = c().showPrice[show];
@@ -233,7 +233,7 @@ public final class Celebrations implements EmpireSystem {
                 ch[show]++;
                 d.putIntArray("ch", ch);
                 Empire.dirty(p.getServer());
-                PhoneApps.notice(p, "success", title, "tcgshop.celebrate.bought", PhoneApps.KEY_ARG + "tcgshop.celebrate.show." + show, PriceService.format(price));
+                PhoneApps.noticeCat(p, "events", "success", title, "tcgshop.celebrate.bought", PhoneApps.KEY_ARG + "tcgshop.celebrate.show." + show, PriceService.format(price));
             }
             case "auto_god", "auto_mile" -> {
                 d.putInt(a.getString("op").equals("auto_god") ? "ag" : "am", show);
@@ -242,11 +242,11 @@ public final class Celebrations implements EmpireSystem {
             case "launch" -> {
                 if (show < 0) return;
                 if (running(p.getUUID())) {
-                    PhoneApps.notice(p, "error", title, "tcgshop.celebrate.err.running");
+                    PhoneApps.noticeCat(p, "events", "error", title, "tcgshop.celebrate.err.running");
                     return;
                 }
                 if (ch[show] <= 0) {
-                    PhoneApps.notice(p, "error", title, "tcgshop.celebrate.err.none");
+                    PhoneApps.noticeCat(p, "events", "error", title, "tcgshop.celebrate.err.none");
                     return;
                 }
                 launch(p, d, ch, show, "tcgshop.celebrate.why.manual");

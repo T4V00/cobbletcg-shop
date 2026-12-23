@@ -96,6 +96,7 @@ public final class PhoneAppsClient {
         stats = null;
         tourney = null;
         tourneyCards = null;
+        OrdersStrip.reset(); // 2.4.0
         dev.tcgshop.lategame.empire.client.EmpireClient.reset(); // 1.3
         dev.tcgshop.lategame.park.client.ParkClient.reset(); // 1.3 (C7)
         dev.tcgshop.lategame.LateGame.resetClient();
@@ -146,6 +147,11 @@ public final class PhoneAppsClient {
     private static void apply(CompoundTag d) {
         switch (d.getString("k")) {
             case "messages" -> onMessages(d);
+            case "msg_delta" -> { // 2.0.0: one message read / deleted (the whole inbox is no longer resent)
+                long id = d.getLong("id");
+                if (d.getString("op").equals("delete")) inbox.removeIf(m -> m.id == id);
+                else inbox.replaceAll(x -> x.id == id && !x.read ? new Msg(x.id, x.sender, x.senderName, x.contact, x.body, true, x.gold, x.day, x.kind, x.extra) : x);
+            }
             case "loans" -> {
                 loans = d;
                 day = d.getLong("day");
@@ -156,12 +162,16 @@ public final class PhoneAppsClient {
             }
             case "box_ask" -> Minecraft.getInstance().setScreen(new dev.tcgshop.client.screen.BoxGlovesScreen(d)); // 1.1: Box-Opening Gloves
             case "ranking" -> ranking = d; // 1.1: Ranking app
+            case "orders" -> OrdersStrip.accept(d); // 2.4.0: phone purchases on their way
             case "sales_history" -> SalesHistoryPanel.accept(d); // 1.3.5 (F4): Shop app > History page
             case "tourney" -> tourney = d; // 1.2: Tournaments app
             case "tourney_cards" -> tourneyCards = d;
             case "empire" -> dev.tcgshop.lategame.empire.client.EmpireClient.accept(d); // 1.3: Empire app (late game)
             case "emp_sys" -> dev.tcgshop.lategame.empire.client.EmpireClient.acceptSystem(d); // 1.4.0 (O): one open system refreshed
             case "park" -> dev.tcgshop.lategame.park.client.ParkClient.accept(d); // 1.3 (C7): Park app (theme park)
+            case "gyms", "gyms_wp" -> dev.tcgshop.world.gym.client.GymsClient.accept(d); // 1.9.0: Gyms app sync, Xaero waypoint for a found gym
+            case "mon_helpers" -> dev.tcgshop.cobblemon.client.MonClient.accept(d); // 2.0.0: Helpers app sync
+            case "badge_case" -> Minecraft.getInstance().setScreen(new dev.tcgshop.world.gym.client.BadgeCaseScreen(d)); // 2.0.0: Badge Case screen
             case "lategame" -> dev.tcgshop.lategame.LateGame.acceptInfo(d); // 1.3: server values for the hall / size tooltips
             case "nobles" -> dev.tcgshop.lategame.nobility.client.NobleClient.accept(d); // 1.3 (C2): noble titles / prestige / milestone badges
             case "notice" -> {
@@ -172,8 +182,8 @@ public final class PhoneAppsClient {
                 };
                 Object[] a = args(d.getList("args", Tag.TAG_STRING));
                 PhoneNotices.push(kind, Component.translatable(d.getString("title")), Component.translatable(d.getString("body"), a),
-                        new ItemStack(TcgItems.TCG_PHONE));
-                if (!phoneOpen()) overlay(Component.translatable(d.getString("body"), a).withStyle(kind == PhoneNotices.Kind.ERROR ? ChatFormatting.RED : ChatFormatting.GREEN));
+                        new ItemStack(TcgItems.TCG_PHONE), d.contains("cat") ? d.getString("cat") : "system"); // 2.0.0: notice category filter
+                if (!phoneOpen() && (kind == PhoneNotices.Kind.ERROR || dev.tcgshop.client.phone.home.PhoneClientConfig.notify(d.contains("cat") ? d.getString("cat") : "system"))) overlay(Component.translatable(d.getString("body"), a).withStyle(kind == PhoneNotices.Kind.ERROR ? ChatFormatting.RED : ChatFormatting.GREEN));
             }
             default -> {}
         }

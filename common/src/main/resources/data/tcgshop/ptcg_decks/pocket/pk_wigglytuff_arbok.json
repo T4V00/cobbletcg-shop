@@ -1,0 +1,25 @@
+{
+ "id": "pk_wigglytuff_arbok",
+ "name": "Wigglytuff ex / Arbok",
+ "format": "pocket",
+ "tier": 3,
+ "weight": 0.6,
+ "script": "generic",
+ "source": "play.limitlesstcg.com/decks/wigglytuff-ex-arbok-a1 (POCKET, A1 era tournament list)",
+ "zone": [
+  "darkness"
+ ],
+ "cards": [
+  "A1 164 x2",
+  "A1 165 x2",
+  "A1 176 x2",
+  "A1 177 x2",
+  "P-A 22 x1",
+  "A1 195 x1",
+  "A1 225 x2",
+  "P-A 7 x2",
+  "A1 222 x2",
+  "P-A 2 x2",
+  "P-A 5 x2"
+ ]
+}

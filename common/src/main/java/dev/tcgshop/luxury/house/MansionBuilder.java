@@ -8,6 +8,7 @@ import dev.tcgshop.luxury.StatuePieceBlock;
 import dev.tcgshop.luxury.StatueTier;
 import dev.tcgshop.shop.ShopDisplayBlock;
 import dev.tcgshop.shop.ShopDisplayBlockEntity;
+import dev.tcgshop.world.build.TickBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,13 +19,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,7 +32,6 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -55,6 +53,9 @@ import java.util.Map;
  * and resumes on the next startup. At most {@link #MAX_ATTEMPTS} attempts; after that, an op can use
  * {@code /tcgshop debug mansion resume|remove <dueño>}.
  * <p>
+ * 1.9.0: the queue, per-tick budget, chunk tickets and retries now live in {@link TickBuilder} (shared with the prefab
+ * shops); this class keeps its phases, records and public API and runs as a TickBuilder job.
+ * <p>
  * 1.4.0 (M), rebuilds and resumes are safe for what the design itself placed:
  *  · phase 0 keeps every block that already matches the design's decoration (a chest keeps its contents, a display its
  *    cards, a statue stays whole) and the pieces of a statue that matches the design;
@@ -67,33 +68,32 @@ import java.util.Map;
  *    blocks a later rebuild like any other) only on the owner's first build ({@link MansionState#hadLoot}).
  */
 public final class MansionBuilder {
-    private static final TicketType<ChunkPos> TICKET = TicketType.create("tcgshop_mansion", Comparator.comparingLong(ChunkPos::toLong));
-    /** Time budget per tick with the server idle / busy / very busy. */
-    private static final long NANOS_IDLE = 10_000_000L, NANOS_BUSY = 6_000_000L, NANOS_LAGGING = 3_000_000L;
     /** Build attempts (serious failures + resumes on startup) before giving up. */
     public static final int MAX_ATTEMPTS = 5;
     /** Failed blocks in a build before treating it as broken (something is very wrong if that many fail). */
     private static final int MAX_BLOCK_ERRORS = 2000;
     /** Edge foundations go down until they reach solid ground, at most this many blocks below Y_MIN. */
     static final int EDGE_FILL_EXTRA = 24;
+    /** 1.9.0: the mansion builds queued in TickBuilder (for busy / running / the MAX_JOBS limit). */
     private static final List<Job> JOBS = new ArrayList<>();
 
     private MansionBuilder() {}
 
-    private static final class Job {
+    /** 1.9.0: a mansion build is a TickBuilder job (the shared queue owns the tick loop, budget and chunk tickets). */
+    private static final class Job implements TickBuilder.Job {
         final ServerLevel world;
         final MansionState.Record rec;
         final MansionDesign design;
         final MansionPlan plan;
-        final List<MansionDesign.Deco> decor;
+        List<MansionDesign.Deco> decor;
         final Map<BlockState, BlockState> rotated = new HashMap<>();
-        final List<ChunkPos> chunks = new ArrayList<>();
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int phase, cursor, lastPct = -1, errors;
-        boolean ticketed;
         /** Design generation the estate had before this job (0.9.5 statues to replace) and the loot decision. */
         final int fromVersion;
-        final boolean lootPending;
+        boolean lootPending;
+        /** Record attempts when the job was queued: TickBuilder gives up after MAX_ATTEMPTS - this + 1 failures. */
+        final int startAttempts;
 
         Job(ServerLevel world, MansionState.Record rec, MansionDesign design) {
             this(world, rec, design, rec.designVersion);
@@ -104,11 +104,63 @@ public final class MansionBuilder {
             this.rec = rec;
             this.design = design;
             this.plan = rec.plan();
-            this.decor = new ArrayList<>(design.decor());
             this.fromVersion = fromVersion;
+            this.startAttempts = rec.attempts;
+            reset();
+        }
+
+        /** Fresh cursors (a new job used to be created on retry; 1.9.0: the same job starts over). */
+        void reset() {
+            decor = new ArrayList<>(design.decor());
+            phase = 0;
+            cursor = 0;
+            lastPct = -1;
+            errors = 0;
             // rec.designVersion is only bumped when the build reaches phase 4: until then it keeps the generation the
             // estate had, so a resume after a restart still knows which old statues are the estate's own
-            this.lootPending = LuxuryConfig.INSTANCE.mansionChestLoot && !rec.lootGiven && !hadLoot(world.getServer(), rec.owner);
+            lootPending = LuxuryConfig.INSTANCE.mansionChestLoot && !rec.lootGiven && !hadLoot(world.getServer(), rec.owner);
+        }
+
+        @Override
+        public String id() {
+            return "mansion:" + rec.id;
+        }
+
+        @Override
+        public ServerLevel world() {
+            return world;
+        }
+
+        @Override
+        public AABB box() {
+            return plan.box();
+        }
+
+        @Override
+        public boolean step(TickBuilder.Budget b) {
+            return MansionBuilder.step(this, b);
+        }
+
+        @Override
+        public void finish(boolean ok) {
+            if (!ok) TcgShop.LOGGER.error("[mansion] {}'s build gave up after {} attempts", rec.ownerName, rec.attempts);
+            MansionBuilder.finish(this, ok);
+        }
+
+        @Override
+        public int maxAttempts() {
+            return MAX_ATTEMPTS - startAttempts + 1;
+        }
+
+        /** Serious failure: the build goes back into the queue (at the end) without waiting for a restart. */
+        @Override
+        public void retry() {
+            rec.attempts++;
+            MansionState.get(world).setDirty();
+            reset();
+            TcgShop.LOGGER.warn("[mansion] {}'s build goes back into the queue (attempt {})", rec.ownerName, rec.attempts);
+            ServerPlayer owner = world.getServer().getPlayerList().getPlayer(rec.owner);
+            if (owner != null) owner.displayClientMessage(Component.translatable("tcgshop.mansion.retrying", rec.attempts).withStyle(ChatFormatting.YELLOW), false);
         }
     }
 
@@ -130,10 +182,13 @@ public final class MansionBuilder {
 
     /** Adds the build to the queue. */
     static void start(ServerLevel world, MansionState.Record rec, MansionDesign design) {
-        JOBS.add(new Job(world, rec, design));
+        Job j = new Job(world, rec, design);
+        JOBS.add(j);
+        TickBuilder.register(); // 1.9.0: idempotent; the shared queue ticks every build
+        TickBuilder.submit(j);
     }
 
-    /** On server stop: the queue is forgotten (chunk tickets go away with the server). */
+    /** On server stop: the queue is forgotten (chunk tickets go away with the server; TickBuilder clears itself). */
     static void clear() {
         JOBS.clear();
     }
@@ -156,35 +211,6 @@ public final class MansionBuilder {
         }
     }
 
-    // ------------------------------------------------------------------ tick
-
-    static void tick(MinecraftServer server) {
-        if (JOBS.isEmpty()) return;
-        Job job = JOBS.get(0);
-        try {
-            if (step(job)) finish(job, true);
-        } catch (Throwable t) {
-            TcgShop.LOGGER.error("[mansion] {}'s build failed in phase {}", job.rec.ownerName, job.phase, t);
-            retry(job);
-        }
-    }
-
-    /** Serious failure: the build goes back into the queue (at the end) without waiting for a restart, up to MAX_ATTEMPTS attempts. */
-    private static void retry(Job job) {
-        if (job.rec.attempts >= MAX_ATTEMPTS) {
-            finish(job, false);
-            return;
-        }
-        JOBS.remove(job);
-        releaseTickets(job);
-        job.rec.attempts++;
-        MansionState.get(job.world).setDirty();
-        JOBS.add(new Job(job.world, job.rec, job.design, job.fromVersion));
-        TcgShop.LOGGER.warn("[mansion] {}'s build goes back into the queue (attempt {})", job.rec.ownerName, job.rec.attempts);
-        ServerPlayer owner = job.world.getServer().getPlayerList().getPlayer(job.rec.owner);
-        if (owner != null) owner.displayClientMessage(Component.translatable("tcgshop.mansion.retrying", job.rec.attempts).withStyle(ChatFormatting.YELLOW), false);
-    }
-
     /** Op command: re-queues that record's build (repairs whatever is missing). false if it is already running. */
     static boolean requeue(ServerLevel world, MansionState.Record rec) {
         if (running(rec)) return false;
@@ -203,7 +229,7 @@ public final class MansionBuilder {
             Job j = it.next();
             if (!j.rec.id.equals(rec.id)) continue;
             it.remove();
-            releaseTickets(j);
+            TickBuilder.cancel(j.id()); // releases its chunk tickets
         }
     }
 
@@ -212,22 +238,8 @@ public final class MansionBuilder {
         return false;
     }
 
-    /** This tick's budget: smaller the more loaded the server already is (average of the last ticks). */
-    private static long budget(MinecraftServer server) {
-        long avg;
-        try {
-            avg = server.getAverageTickTimeNanos();
-        } catch (Throwable t) {
-            return NANOS_BUSY;
-        }
-        if (avg > 40_000_000L) return NANOS_LAGGING;
-        if (avg > 25_000_000L) return NANOS_BUSY;
-        return NANOS_IDLE;
-    }
-
     private static void finish(Job job, boolean ok) {
         JOBS.remove(job);
-        releaseTickets(job);
         MansionState st = MansionState.get(job.world);
         if (ok) job.rec.done = true;
         st.setDirty();
@@ -241,34 +253,10 @@ public final class MansionBuilder {
         }
     }
 
-    private static void ensureTickets(Job job) {
-        if (job.ticketed) return;
-        job.ticketed = true;
-        AABB b = job.plan.box();
-        int cx0 = ((int) Math.floor(b.minX)) >> 4, cx1 = ((int) Math.floor(b.maxX - 1)) >> 4;
-        int cz0 = ((int) Math.floor(b.minZ)) >> 4, cz1 = ((int) Math.floor(b.maxZ - 1)) >> 4;
-        for (int cx = cx0; cx <= cx1; cx++)
-            for (int cz = cz0; cz <= cz1; cz++) {
-                ChunkPos cp = new ChunkPos(cx, cz);
-                job.world.getChunkSource().addRegionTicket(TICKET, cp, 1, cp);
-                job.chunks.add(cp);
-            }
-    }
-
-    private static void releaseTickets(Job job) {
-        for (ChunkPos cp : job.chunks) {
-            try {
-                job.world.getChunkSource().removeRegionTicket(TICKET, cp, 1, cp);
-            } catch (Throwable ignored) {}
-        }
-        job.chunks.clear();
-    }
-
     /** One tick of work. true = build finished. */
-    private static boolean step(Job job) {
-        ensureTickets(job);
-        int maxSets = LuxuryConfig.INSTANCE.mansionBlocksPerTick, maxChecks = maxSets * 12;
-        long deadline = System.nanoTime() + budget(job.world.getServer());
+    private static boolean step(Job job, TickBuilder.Budget budget) {
+        int maxSets = budget.maxSets(), maxChecks = maxSets * 12;
+        long deadline = budget.deadlineNanos();
         int sets = 0, checks = 0;
         ServerLevel w = job.world;
         final int layer = MansionDesign.W * MansionDesign.D;
@@ -571,12 +559,8 @@ public final class MansionBuilder {
         if (owner != null) owner.displayClientMessage(Component.translatable("tcgshop.mansion.progress", pct).withStyle(ChatFormatting.GOLD), true);
     }
 
-    /** Is there a build in progress that overlaps that box? */
+    /** Is there a build in progress that overlaps that box? 1.9.0: any TickBuilder build (mansions and prefab shops). */
     static boolean overlapsJob(ServerLevel w, AABB box) {
-        for (Iterator<Job> it = JOBS.iterator(); it.hasNext(); ) {
-            Job j = it.next();
-            if (j.world == w && j.plan.box().intersects(box)) return true;
-        }
-        return false;
+        return TickBuilder.overlapsJob(w, box);
     }
 }

@@ -29,6 +29,11 @@ public final class VisitorSpec {
     /** Lines on entering: tcgshop.evline.&lt;lines&gt;.&lt;n&gt; (n &lt; linesCount). */
     public String lines = "";
     public int linesCount;
+    /**
+     * 2.3.0 (partners phase 4): the player's partner visiting in person (partner id; "" = an ordinary visitor). They
+     * speak their own lines on arriving, browsing and buying (PartnerLines visit_*).
+     */
+    public String partner = "";
     /** Returning regular customer (null = a new one). */
     @Nullable
     public ShopZones.Regular regular;

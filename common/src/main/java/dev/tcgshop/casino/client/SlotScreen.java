@@ -4,6 +4,7 @@ import dev.tcgshop.TcgSounds;
 import dev.tcgshop.casino.CasinoGame;
 import dev.tcgshop.casino.SlotMath;
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.client.screen.Draw;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -154,7 +155,10 @@ public class SlotScreen extends CasinoScreen {
         CasinoDraw.disc(ctx, lx + 3, knobY - 2, 2, 0xFFFF8A80);
         ctx.fill(lx, lyTop + 58, lx + 10, lyTop + 66, 0xFF424242);
         boolean can = !spinning() && !waiting() && economy && bet <= balance;
-        if (can) areas.add(new Area(lx - 4, lyTop - 6, 18, 76, this::spin));
+        if (can) {
+            areas.add(new Area(lx - 4, lyTop - 6, 18, 76, this::spin));
+            Hotspots.add(ctx, lx - 4, lyTop - 6, 18, 76); // 2.3.0: the lever is a controller cursor target
+        }
 
         // ---- paytable
         int px = mxL + mw + 22, pw = x + w - 10 - px;

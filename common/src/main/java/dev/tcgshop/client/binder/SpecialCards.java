@@ -16,6 +16,7 @@ public final class SpecialCards {
 
     /** Small corner tag on the card face: the grade, or a diamond for a print variant. */
     public static void badge(GuiGraphics ctx, Font tr, ItemStack st, int x, int y, int w) {
+        dev.tcgshop.client.partners.SignedOverlay.cell(ctx, st, x, y, w); // 2.3.0: a partner's gold signature
         int g = Grading.grade(st);
         boolean dmg = Grading.isDamaged(st); // 1.2: partially damaged (cracked slab)
         String s = g > 0 ? Grading.format(g) : dmg ? "✕" : "◆";
@@ -40,6 +41,8 @@ public final class SpecialCards {
         if (g > 0) out.add(Component.translatable("tcgshop.binder.special.grade", Grading.format(g)).withColor(Grading.color(g) & 0xFFFFFF));
         int dmg = Grading.damagedFrom(st);
         if (dmg > 0) out.add(Component.translatable("tcgshop.damaged.tooltip", Grading.format(dmg)).withStyle(ChatFormatting.RED));
+        Component signed = dev.tcgshop.client.partners.SignedOverlay.line(st); // 2.3.0: signed by a partner
+        if (signed != null) out.add(signed);
         return out;
     }
 }

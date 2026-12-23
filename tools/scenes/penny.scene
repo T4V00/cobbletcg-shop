@@ -1,0 +1,137 @@
+# PENNY. 2.6.1: every call stands alone; what she tells comes from the games.
+
+=== don | How Did You Get This Number || ¿De dónde sacaste el número?
+[if !known] {flustered} ...This number's hidden behind three servers. How did you get it? || ...Este número está escondido detrás de tres servidores. ¿Cómo lo conseguiste?
+[if known] {neutral} Oh, hey. You could've texted. ...But it's fine. What? || Ah, hola. Pudiste mandar mensaje. ...Pero está bien. ¿Qué?
+- From a list. Don Cobbledome's. He wants to ruin you. || De una lista. De Don Cobbledome. Te quiere arruinar. => {serious} Cobbledome. Great. Give me a second, I'm closing nine windows. || Cobbledome. Genial. Dame un segundo, estoy cerrando nueve ventanas.
+- Don't hang up. Somebody's coming after you. || No cuelgues. Alguien viene por ti. => {flustered} That's exactly what somebody creepy would say. ...Go on, though. || Eso es justo lo que diría alguien raro. ...Pero sigue.
+{neutral} I looked at his company's network once. For fun. His password was his own name. With an exclamation mark. || Una vez me asomé a la red de su empresa. Por diversión. Su contraseña era su propio nombre. Con signo de exclamación.
+{thinking} There was a folder called "Buy Everything". I thought it was a joke. || Había una carpeta que se llamaba "Comprarlo todo". Pensé que era un chiste.
+- He's stealing Pokémon now. || Ahora roba Pokémon. => {serious} ...Not mine. I've got six Eevee evolutions asleep on my legs. Not one of them. || ...A los míos no. Tengo un montón de evoluciones de Eevee dormidas en las piernas. A ninguna.
+- You HACKED him? || ¿Lo HACKEASTE? => {flustered} I "looked". It's different. The academy already had this talk with me. || Me "asomé". Es distinto. En la academia ya me dieron esa plática.
+{neutral} I'll keep an eye on his accounts. Quietly. And, um. Thanks for calling. I don't get many calls that aren't my dad. || Voy a vigilar sus cuentas. Sin hacer ruido. Y, eh. Gracias por llamar. Casi nadie me llama, aparte de mi papá.
+
+=== arc1 | The Eevee Bag || La mochila de Eevee
+{neutral} Somebody at the academy said that my backpack's for little kids. The Eevee one. || Alguien en la academia dijo que mi mochila es para niños chiquitos. La de Eevee.
+- What did you say? || ¿Qué le dijiste? => {flustered} Nothing. I thought of something great to say, four hours later, in the shower. || Nada. Se me ocurrió una respuesta buenísima cuatro horas después, en la regadera.
+- It's a great bag. || Es una gran mochila. => {smile} It IS a great bag. It's got ears. || SÍ es una gran mochila. Tiene orejas.
+{neutral} I got it when I came from Galar. I didn't know anybody here. It was something to hold on to, I guess. || Me la compré cuando llegué de Galar. No conocía a nadie aquí. Supongo que era algo de qué agarrarme.
+{thinking} Eevee can turn into so many things. People love that. But everyone asks it, "What are you going to be?" Like now isn't enough. || Eevee puede volverse muchas cosas. A la gente le encanta. Pero todos le preguntan "¿en qué te vas a convertir?". Como si así no bastara.
+{smile} So I tell mine that they can take all the time they want. One of them never evolved. She's the boss of everyone. || Yo a los míos les digo que se tomen su tiempo. Una nunca evolucionó. Es la jefa de todos.
+
+=== arc2 | Team Star || El Team Star
+{thinking} Did you ever hear of Team Star? The delinquents who skipped school and set up camps? || ¿Oíste hablar del Team Star? ¿Los rebeldes que no iban a clases y pusieron campamentos?
+- Were you one of them? || ¿Tú eras parte? => {flustered} I... founded it. Kind of. I was the boss. || Yo... lo fundé. Más o menos. Era la jefa.
+- They sounded scary. || Sonaban peligrosos. => {smile} They sew their own costumes. One of them writes songs. We're SO scary. || Cosen sus propios trajes. Uno compone canciones. Damos MUCHO miedo.
+{neutral} There were kids at the academy who made us miserable. Every day. And nobody did anything. So the ones who got picked on got together. || En la academia había gente que nos hacía la vida imposible. A diario. Y nadie hacía nada. Así que nos juntamos los que la pasábamos mal.
+{serious} We only wanted to stand in front of them once, all of us. They got scared and left the school. Every last one. || Solo queríamos plantarnos frente a ellos una vez, todos juntos. Se asustaron y dejaron la escuela. Todos.
+{thinking} And then everybody thought WE were the bad ones. I told my friends to break it up. They wouldn't. They were waiting for me. || Y entonces todos creyeron que los malos éramos NOSOTROS. Les dije a mis amigos que se separaran. No quisieron. Me estaban esperando.
+{smile} For so long. In tents. Idiots. ...They're the best people I know. || Muchísimo tiempo. En carpas. Qué tontos. ...Son la mejor gente que conozco.
+
+=== arc3 | Talking on the Phone || Hablar por teléfono
+{flustered} I had to call the dentist today. I wrote a script. || Hoy tuve que llamar al dentista. Escribí un guion.
+- A script? || ¿Un guion? => {neutral} "Hello. Good morning. I would like an appointment." It had branches. || "Hola. Buenos días. Quisiera una cita". Tenía ramas.
+- How did it go? || ¿Cómo te fue? => {flustered} She said "good afternoon". I hadn't planned for that. || Me dijo "buenas tardes". No lo tenía previsto.
+{neutral} I'm fine typing. I ran a whole gang by message, with a voice changer, and nobody knew it was me. || Escribiendo no tengo problema. Dirigí a toda una banda por mensajes, con la voz cambiada, y nadie sabía que era yo.
+{thinking} I called myself Cassiopeia. She was so cool. She always knew what to say. She was me, with ten seconds to think. || Me hacía llamar Cassiopeia. Era genial. Siempre sabía qué decir. Era yo, con diez segundos para pensar.
+{smile} I don't have a script for you, by the way. I did at first. It's in a folder. I deleted it a while ago. || Para ti no tengo guion, por cierto. Al principio sí. Estaba en una carpeta. Lo borré hace tiempo.
+
+=== arc4 | My Dad || Mi papá
+{flustered} My dad's sent me forty stickers today. FORTY. All of them hearts. || Mi papá me ha mandado cuarenta stickers hoy. CUARENTA. Puros corazones.
+- That's adorable. || Qué lindo. => {flustered} It's a cyberattack. || Es un ciberataque.
+- Did you reply? || ¿Le contestaste? => {neutral} I sent a thumbs up. He sent nine more. || Le mandé un pulgar arriba. Me mandó nueve más.
+{neutral} He's a big deal in Galar. Then he did something bad for work, with his boss, and it was all over the news. With pink sunglasses on. || En Galar es alguien importante. Luego hizo algo malo en el trabajo, con su jefe, y salió en todas las noticias. Con lentes rosas.
+{thinking} At school in Galar everybody knew. That's part of why I came here. We didn't talk for ages. || En mi escuela de Galar todos sabían. En parte por eso vine. Estuvimos muchísimo sin hablar.
+{neutral} He came to visit and cried at the airport. Loudly. People took pictures. He'd brought me a Sylveon plushie bigger than me. || Vino a visitarme y lloró en el aeropuerto. A gritos. La gente le tomó fotos. Me trajo un peluche de Sylveon más grande que yo.
+{smile} I was so embarrassed. I sleep with it. If you tell anyone, I'll sign you up for four hundred newsletters. || Qué pena me dio. Duermo con él. Si se lo cuentas a alguien, te suscribo a cuatrocientos boletines.
+
+=== arc5 | I Went Outside || Salí a la calle
+{smile} Guess where I am. || Adivina dónde estoy.
+- In your room? || ¿En tu cuarto? => {smile} Nope! On a bench. With the sun on me. It's horrible. || ¡No! En una banca. Dándome el sol. Es horrible.
+- Outside?! || ¡¿Afuera?! => {smile} Voluntarily! On a bench! There's a bug! || ¡Por mi propia voluntad! ¡En una banca! ¡Hay un bicho!
+{neutral} The people from Star are here. We have a legal club now, with a form and everything. Nemona signed it for us. || Están aquí los de Star. Ya somos un club legal, con formulario y todo. Nos lo firmó Nemona.
+{thinking} I used to think I liked being alone. I do, a bit. But mostly I liked not getting hurt, and I'd mixed them up. || Antes creía que me gustaba estar sola. Un poco sí. Pero más que nada me gustaba que no me lastimaran, y los confundí.
+{flustered} You were kind of practice. For people. ...That sounded bad. It's a compliment. || Tú fuiste como mi práctica. Para la gente. ...Sonó mal. Es un cumplido.
+{smile} You called, and nothing bad happened. And then again. After enough times, my brain believed it. So, thanks. || Llamabas y no pasaba nada malo. Y otra vez. A la larga mi cerebro se lo creyó. Así que gracias.
+
+=== m_turn | I Read His Mail || Leí su correo
+{serious} Okay. Don't ask how I know this. || Bueno. No preguntes cómo sé esto.
+- How do you know this? || ¿Cómo sabes esto? => {neutral} ...I literally just said. || ...Te lo acabo de decir.
+- Okay, I won't. || Bueno, no pregunto. => {smile} Thank you. That's why I like you. || Gracias. Por eso me caes bien.
+{serious} There was a message to every student who's far from home. "We'll look after your Pokémon during exams. Free." || Había un mensaje para cada estudiante que vive lejos de su casa. "Cuidamos a tus Pokémon durante los exámenes. Gratis".
+{neutral} It came from one of Don's companies. I'd been watching them since you called. It was going to go out to nine hundred people. || Venía de una de las compañías de Don. Las vigilaba desde que me llamaste. Le iba a llegar a novecientas personas.
+{smile} It didn't go out. What went out was nine hundred pictures of my Eevee. No idea how that happened. || No salió. Lo que salió fueron novecientas fotos de mi Eevee. Ni idea de cómo pasó.
+{thinking} He picks people who don't have anybody to ask. I'd have been one of those. So thanks for being somebody. || Escoge a la gente que no tiene a quién preguntarle. Yo habría sido una de esas. Así que gracias por estar.
+
+=== m_umbreon | Umbreon Glows || Umbreon brilla
+{flustered} I haven't slept. Umbreon glows in the dark, and she's decided that she sleeps on my face now. || No he dormido. Umbreon brilla en la oscuridad y decidió que ahora duerme encima de mi cara.
+- Move her. || Quítala. => {serious} She looked so comfortable. I'm not a criminal. ...About that. || Se veía muy cómoda. No soy una criminal. ...En eso.
+- Wear a mask. || Ponte un antifaz. => {neutral} I did. Now she sleeps on the mask. || Me lo puse. Ahora duerme encima del antifaz.
+{smile} It's like having a really affectionate traffic light. || Es como tener un semáforo muy cariñoso.
+
+=== m_night | Three Monitors || Tres monitores
+when: night
+{neutral} Oh, good, you're awake. This is when I'm most alive. || Ah, qué bien, no duermes. A esta hora es cuando estoy más viva.
+- What are you doing? || ¿Qué haces? => {smile} Fixing the academy's website. They didn't ask me to. It was just bothering me. || Arreglo la página de la academia. No me lo pidieron. Es que me molestaba.
+- Go to bed, Penny. || Duérmete, Penny. => {neutral} You first. ...That's what I thought. || Tú primero. ...Ya decía yo.
+{neutral} It's so quiet. Just the fan and six Pokémon snoring in different keys. I should record it. || Está muy callado. Solo el ventilador y mis Pokémon roncando en distintos tonos. Debería grabarlo.
+
+=== m_group | The Group Chat || El chat del grupo
+{thinking} Nemona made a group chat. There's four of us and nine hundred messages. All of them are hers. || Nemona hizo un chat de grupo. Somos cuatro y hay novecientos mensajes. Todos son de ella.
+- What does she say? || ¿Qué dice? => {neutral} "BATTLE?" Three hundred times. And one picture of her foot. || "¿COMBATE?" Trescientas veces. Y una foto de su pie.
+- Do you answer? || ¿Contestas? => {neutral} I sent a full stop. Arven replied with a lasagna recipe. || Mandé un punto. Arven contestó con una receta de lasaña.
+{smile} I've muted it. I read it every night, though. All of it. || Lo tengo silenciado. Pero lo leo todas las noches. Completo.
+
+=== daily
+I've said eleven words out loud today. These are twelve to... whatever, I lost count. / How are you? || Hoy he dicho once palabras en voz alta. Con estas van doce... ya perdí la cuenta. / ¿Cómo estás?
+I fixed the vending machine at the academy. Now it gives you what you asked for. / People are confused. What's up with you? || Arreglé la máquina de refrescos de la academia. Ahora te da lo que pediste. / La gente está confundida. ¿Y tú qué?
+Vaporeon slept in the sink, so I washed my face in the shower. / I'm not in charge here. How was your day? || Vaporeon se durmió en el lavabo, así que me lavé la cara en la regadera. / Aquí no mando yo. ¿Qué tal tu día?
+A teacher told me that I "participated" today. I'd sneezed. / I'll take it. Did you do anything? || Un maestro me dijo que hoy "participé". Había estornudado. / Lo acepto. ¿Hiciste algo tú?
+[night] You're up. I'm up. Statistically we should be asleep. / Anyway. How'd it go today? || Tú no duermes. Yo no duermo. Estadísticamente, deberíamos. / En fin. ¿Cómo te fue hoy?
+[shop] I checked your shop's website. It didn't have one. So I made it one. / It's only an Eevee waving. But it loads really fast. || Busqué la página de tu tienda. No tenía. Así que le hice una. / Es solo un Eevee que saluda. Pero carga rapidísimo.
+
+=== checkin
+Hey. I let it ring twice so I wouldn't seem desperate. / Forget I said that. What's up? || Hola. Dejé que sonara dos veces para no parecer desesperada. / Olvida que dije eso. ¿Qué pasa?
+Oh. You. Good. I thought it was the dentist. / What do you need? || Ah. Eres tú. Bien. Creí que era el dentista. / ¿Qué necesitas?
+
+=== quiz
+? What shape is Penny's backpack? || ¿De qué es la mochila de Penny?
+= Eevee ; Pikachu ; Star || Estrella ; Umbreon
+? What group did she start? || ¿Qué grupo fundó?
+= Team Star ; Team Yell ; Team Skull ; The chess club || El club de ajedrez
+? What was her secret name? || ¿Cuál era su nombre secreto?
+= Cassiopeia ; Andromeda ; Orion ; Sylveon
+? What region is she from? || ¿De qué región es?
+= Galar ; Paldea ; Kanto ; Alola
+? What does her dad send her? || ¿Qué le manda su papá?
+= Heart stickers || Stickers de corazones ; Money || Dinero ; Books || Libros ; Cakes || Pasteles
+? Which of her Pokémon sleeps on her face? || ¿Quién duerme encima de su cara?
+= Umbreon ; Vaporeon ; Jolteon ; Leafeon
+
+=== favours
+@ catch_type normal 2
+ask: Can you catch two Normal types? Eevee bosses everybody around and she's run out of people. || ¿Atrapas dos de tipo Normal? Eevee manda a todos y ya se le acabó la gente.
+done: She's already given them a schedule. They seem happy. I think it's a cult. || Ya les hizo un horario. Se ven contentos. Creo que es una secta.
+@ open_packs 5
+ask: Open five packs. I'm writing a program that predicts them. It's not cheating, it's science. || Abre cinco sobres. Estoy haciendo un programa que los predice. No es trampa, es ciencia.
+done: It got zero right. I've renamed it "Horoscope". || No le atinó a nada. Ya le cambié el nombre a "Horóscopo".
+@ battle_wins 6
+ask: Win six battles so Nemona has someone else to message. Please. I'm begging. || Gana seis combates para que Nemona le escriba a alguien más. Por favor. Te lo ruego.
+done: She's sent me a six-page analysis of YOUR battles. This backfired. || Me mandó un análisis de seis páginas de TUS combates. Salió contraproducente.
+@ catch_type dark 2
+ask: Two Dark types. They like the hours I keep. || Dos de tipo Siniestro. Tienen mis mismos horarios.
+done: We're all awake and nobody's talking. It's perfect. || Todos sin dormir y nadie habla. Es perfecto.
+@ duel_wins 6
+ask: Win six card duels. You're allowed to be quiet while you play. It's my kind of thing. || Gana seis duelos de cartas. Se puede estar en silencio mientras juegas. Es lo mío.
+done: Nice. I played one with a stranger. We both said "gg". That's basically a friendship. || Bien. Yo jugué uno con alguien que no conozco. Los dos dijimos "gg". Eso es casi una amistad.
+
+=== banter
+start: Loading... okay. Go. || Cargando... ya. Dale.
+start: Don't look it up. I'll know. || No lo busques. Me voy a enterar.
+start: No timer. I turned it off. || Sin cronómetro. Lo apagué.
+win: Access granted. || Acceso concedido.
+win: Okay, that was cool. || Bueno, eso estuvo genial.
+win: Eevee nodded. That's huge. || Eevee asintió. Eso es muchísimo.
+lose: Error 404. || Error 404.
+lose: It's fine. I crash all the time. || No pasa nada. Yo fallo todo el tiempo.
+lose: Reboot. Try tomorrow. || Reinicia. Mañana otra vez.

@@ -1,0 +1,133 @@
+# TURO. 2.6.1: every call stands alone; what he tells comes from the games and the anime.
+
+=== don | An Unknown Caller || Una llamada no prevista
+[if !known] {neutral} Turo. The odds of anyone dialing this number by chance are one in nine billion. Congratulations. || Turo. La probabilidad de marcar este número al azar es de una en nueve mil millones. Felicidades.
+[if known] {neutral} You're four minutes later than my estimate. I'm glad you called. || Llamas cuatro minutos después de lo que calculé. Me alegra que llames.
+- Don Cobbledome wants to ruin you. Your name's on a list. || Don Cobbledome lo quiere arruinar. Su nombre está en una lista. => {serious} Cobbledome. Yes. I once told him no in writing, with graphs. || Cobbledome. Sí. Una vez le dije que no por escrito, con gráficas.
+- This isn't chance. Someone's after you. || No es azar. Alguien va tras usted. => {thinking} Then the calculation was wrong. Go on. I prefer facts to luck. || Entonces el cálculo estaba mal. Adelante. Prefiero los hechos a la suerte.
+{neutral} He asked me to look into the future and tell him which cards would be worth the most. That was his only question. || Me pidió que mirara el futuro y le dijera qué cartas valdrían más. Esa fue su única pregunta.
+{serious} I had a window open to another age, and he wanted a price list. || Yo tenía una ventana abierta a otra era y él quería una lista de precios.
+- Now he steals Pokémon. || Ahora roba Pokémon. => {serious} Then mine must stay hidden. He'd see machines in them, not lives. I made that mistake myself. || Entonces los míos deben seguir ocultos. Él vería máquinas, no vidas. Yo cometí ese error.
+- Can you see how it ends? || ¿Puede ver cómo termina? => {smile} No. The machine brings things here. It doesn't answer questions. I've tried. || No. La máquina trae cosas. No contesta preguntas. Ya lo intenté.
+{neutral} I'll change the access codes. Keep this number. It will ring, and I will answer. That much I can promise. || Voy a cambiar los códigos de acceso. Guarda este número. Va a sonar y voy a contestar. Eso sí lo puedo prometer.
+
+=== arc1 | The Violet Book || El Libro Púrpura
+{neutral} I was a child who took clocks apart. My mother gave me a book so that she could keep one that worked. || Yo era un niño que desarmaba relojes. Mi madre me dio un libro para poder conservar uno que funcionara.
+{smile} It was the diary of an expedition to Area Zero. In it there was a drawing of a Pokémon made of metal. || Era el diario de una expedición al Área Cero. Tenía el dibujo de un Pokémon hecho de metal.
+- A robot? || ¿Un robot? => {neutral} That's what everyone said. But he'd drawn it asleep. Nobody draws a robot asleep. || Eso decían todos. Pero él lo dibujó dormido. Nadie dibuja dormido a un robot.
+- And you believed it. || Y usted lo creyó. => {smile} Completely. I stopped taking clocks apart. I began trying to build one. || Por completo. Dejé de desarmar relojes. Empecé a tratar de construir uno.
+{thinking} Everyone else asked if it was true. I asked when it would be. || Los demás preguntaban si era cierto. Yo preguntaba cuándo lo sería.
+{neutral} I still have that copy. There's jam on page forty. It's the only page of my life I haven't corrected. || Todavía tengo ese ejemplar. La página cuarenta tiene mermelada. Es la única página de mi vida que no he corregido.
+
+=== arc2 | Miraidon's First Day || El primer día de Miraidon
+{neutral} When Miraidon came through the machine, I had prepared nineteen tests. He failed the first one. || Cuando Miraidon salió de la máquina, yo tenía preparadas diecinueve pruebas. Reprobó la primera.
+- What was the test? || ¿Cuál era la prueba? => {neutral} To stand still. He followed me round the laboratory all day. || Quedarse quieto. Me siguió todo el día por el laboratorio.
+- Poor thing! || ¡Pobrecito! => {neutral} He wasn't upset at all. He thought we were playing. || No le afectó nada. Creía que estábamos jugando.
+{thinking} He has engines where others have paws. I expected a machine. Then he yawned, and he fell asleep on my shoes. || Tiene motores donde otros tienen patas. Yo esperaba una máquina. Entonces bostezó y se durmió sobre mis zapatos.
+{serious} I brought another one later. It was aggressive, and it drove the first one away. I'd considered every variable except that one. || Después traje a otro. Era agresivo y ahuyentó al primero. Consideré todas las variables menos esa.
+{neutral} I didn't move my feet for two hours that first day. It's in the log. "No progress." It was the best day we had. || Aquel primer día no moví los pies en dos horas. Está en el registro: "Sin avances". Fue el mejor día que tuvimos.
+
+=== arc3 | My Son's Birthday || El cumpleaños de mi hijo
+{thinking} I have a system of reminders. Eleven alarms a day. I want to tell you about one that I turned off. || Tengo un sistema de recordatorios. Once alarmas al día. Quiero contarte de una que apagué.
+{serious} It said, "Arven, birthday." I thought, "Five more minutes." It was a very promising reading. || Decía: "Arven, cumpleaños". Pensé: "Cinco minutos más". Era una lectura muy prometedora.
+- And five minutes became...? || ¿Y los cinco minutos fueron...? => {serious} Two days. || Dos días.
+- Did you call him? || ¿Lo llamó? => {neutral} Two days late. He said it was fine. He was eight and he already knew how to say that. || Dos días tarde. Me dijo que no pasaba nada. Tenía ocho años y ya sabía decir eso.
+{neutral} He'd made his own cake. He told me the temperature of the oven, because he knew I'd ask for a number. || Había hecho su propio pastel. Me dijo la temperatura del horno, porque sabía que yo preguntaría un número.
+{thinking} I remember the number. One hundred and eighty. I don't remember what I was measuring that day. || Me acuerdo del número. Ciento ochenta. No me acuerdo de qué estaba midiendo ese día.
+
+=== arc4 | What the Future Is Like || Cómo es el futuro
+{neutral} People ask me what the future is like. They expect flying cities. || La gente me pregunta cómo es el futuro. Esperan ciudades voladoras.
+- And what is it like? || ¿Y cómo es? => {thinking} I've never seen it. Only what comes from it. They arrive hungry, like everyone. || Nunca lo he visto. Solo lo que llega de ahí. Llegan con hambre, como todos.
+- Are there flying cities? || ¿Hay ciudades voladoras? => {smile} I couldn't say. Nobody's ever arrived with a postcard. || No sabría decirte. Nadie ha llegado con una postal.
+{serious} I wanted to bring that future here early, so that everyone could enjoy it. It didn't occur to me to ask today's Pokémon. || Quería traer ese futuro antes de tiempo, para que todos lo disfrutaran. No se me ocurrió preguntarles a los Pokémon de hoy.
+{neutral} An Iron Treads rolled through a meadow once. It did what it does. There hasn't been a Pawmi there since. || Una vez un Ferrodada rodó por un prado. Hizo lo que hace. Desde entonces no se ha visto ahí ni un Pawmi.
+{thinking} The future isn't better for having come later. It's only later. I wish I'd written that on the first page. || El futuro no es mejor por venir después. Solo viene después. Ojalá lo hubiera escrito en la primera página.
+
+=== arc5 | No Agenda || Sin orden del día
+{neutral} I have set a new alarm. I wanted you to be the first to know. || Puse una alarma nueva. Quería que lo supieras antes que nadie.
+- What is it for? || ¿Para qué es? => {smile} To call Arven. Every week, whatever the readings say. || Para llamar a Arven. Cada semana, digan lo que digan las lecturas.
+- Another one? || ¿Otra más? => {neutral} This one has no "later" button. I removed it. || Esta no tiene botón de "más tarde". Se lo quité.
+{flustered} I made the first call. It lasted forty seconds. He asked if something was wrong. || Hice la primera llamada. Duró cuarenta segundos. Me preguntó si había pasado algo malo.
+{thinking} I said no, that I'd only wanted to hear him. He was quiet for eleven seconds. I counted, I can't help it. || Le dije que no, que solo quería oírlo. Se quedó callado once segundos. Los conté, no lo puedo evitar.
+{smile} Then he told me what he was having for dinner. I learned how to do that from you. Calling without an agenda. || Luego me contó qué iba a cenar. Eso lo aprendí de ti. Llamar sin orden del día.
+
+=== m_turn | An Offer in Writing || Una oferta por escrito
+{serious} A company offered to "store" Miraidon for his own protection. The contract had sixty pages. I read them all. || Una compañía ofreció "guardar" a Miraidon por su propia seguridad. El contrato tenía sesenta páginas. Las leí todas.
+- What did it say? || ¿Qué decía? => {serious} On page fifty-eight, that he would become their property after thirty days. || En la página cincuenta y ocho, que a los treinta días sería propiedad de ellos.
+- Nobody reads all that. || Nadie lee todo eso. => {neutral} That's what they were counting on. || Con eso contaban.
+{neutral} It was signed by one of Don Cobbledome's companies. You'd told me the name, so I knew it at once. || Lo firmaba una de las compañías de Don Cobbledome. Tú me habías dicho el nombre, así que lo reconocí de inmediato.
+{smile} I returned it with a hundred and four corrections. Miraidon added a bite. Thank you. || Lo devolví con ciento cuatro correcciones. Miraidon agregó una mordida. Gracias.
+
+=== m_toaster | The Toaster || El tostador
+{serious} I have a technical problem. Miraidon has grown fond of the toaster. || Tengo un problema técnico. Miraidon se encariñó con el tostador.
+- Fond how? || ¿Cómo que se encariñó? => {neutral} He sleeps beside it. When the toast jumps up, he applauds. || Duerme junto a él. Cuando salta el pan, aplaude.
+- Let him have it! || ¡Déjeselo! => {neutral} I have. I now eat bread as it comes. || Ya se lo dejé. Ahora como el pan así nada más.
+{thinking} I explained that it wasn't alive. He looked at me, and he covered it with a cloth so that it wouldn't hear. || Le expliqué que no estaba vivo. Me miró y lo tapó con un trapo para que no oyera.
+
+=== m_night | An Hour of Silence || Una hora de silencio
+when: night
+{neutral} At this hour the machine rests, and I can hear the crater. || A esta hora la máquina descansa y alcanzo a oír el cráter.
+- What does it sound like? || ¿A qué suena? => {thinking} Like glass, from far away. It's the crystals cooling. || A vidrio, desde lejos. Son los cristales al enfriarse.
+- You should rest too. || Usted también debería descansar. => {neutral} I've calculated that I should have slept in the year I started. || Según mis cálculos, debí dormir el año en que empecé.
+{neutral} I used to think of silence as wasted time. Tonight I let it go on, and nothing was lost. It's a small result, but it's clean. || Antes creía que el silencio era tiempo perdido. Hoy lo dejé seguir y no se perdió nada. Es un resultado pequeño, pero limpio.
+
+=== m_joke | A Joke || Un chiste
+{serious} I've prepared a joke. I'd like to test it on you before using it with my son. || Preparé un chiste. Quisiera probarlo contigo antes de usarlo con mi hijo.
+- Go ahead. || Adelante. => {neutral} Why did the time traveler never finish his dinner? Because he always went back for seconds. || ¿Por qué el viajero del tiempo nunca llega tarde? Porque siempre vuelve en un segundo.
+- Are you sure? || ¿Seguro? => {neutral} No. Why did the time traveler never finish his dinner? Because he always went back for seconds. || No. ¿Por qué el viajero del tiempo nunca llega tarde? Porque siempre vuelve en un segundo.
+{flustered} ...You may laugh now. If it applies. || ...Ya puedes reírte. Si corresponde.
+{smile} Miraidon laughed. He also laughs at the toaster, but I'm counting it. || Miraidon se rió. También se ríe del tostador, pero lo voy a contar.
+
+=== daily
+All the readings are normal today. I checked them twice, because I didn't believe it. / How are your readings? || Hoy todas las lecturas son normales. Las revisé dos veces porque no lo creía. / ¿Cómo están las tuyas?
+I timed how long it takes me to make coffee. Four minutes, twelve seconds. / I then forgot to drink it. What did you do today? || Medí cuánto tardo en hacer café. Cuatro minutos y doce segundos. / Luego olvidé tomármelo. ¿Qué hiciste hoy?
+Miraidon opened a window I'd described as impossible to open. / I've updated the description. How are you? || Miraidon abrió una ventana que yo había descrito como imposible de abrir. / Ya actualicé la descripción. ¿Cómo estás?
+An Iron Valiant bowed to me in the corridor. I bowed too. He bowed again. / That took most of the morning. And you? || Un Ferropaladín me hizo una reverencia en el pasillo. Yo hice otra. Él repitió. / En eso se me fue casi toda la mañana. ¿Y tú?
+[night] It's past the time I'd set aside for sleep. I note that it's past yours too. / Shall we call it an even result? How was today? || Ya pasó la hora que aparté para dormir. Observo que la tuya también. / ¿Lo dejamos en empate? ¿Cómo te fue hoy?
+[shop] I bought a pack from your shop. The odds of a rare card were low, and I knew them exactly. / I was still disappointed. Fascinating. || Compré un sobre de tu tienda. La probabilidad de una carta rara era baja y yo la sabía con exactitud. / Aun así me decepcioné. Fascinante.
+
+=== checkin
+Turo here. I have eleven minutes, and I'd like to spend them on this. / What's new? || Habla Turo. Tengo once minutos y me gustaría usarlos en esto. / ¿Qué hay de nuevo?
+You called. I hadn't predicted it. That's welcome. / How are you? || Llamaste. No lo había previsto. Se agradece. / ¿Cómo estás?
+
+=== quiz
+? Which book did Turo read as a boy? || ¿Qué libro leía Turo de niño?
+= The Violet Book || El Libro Púrpura ; A dictionary || Un diccionario ; A cookbook || Un recetario ; An atlas || Un atlas
+? What did he take apart as a boy? || ¿Qué desarmaba de niño?
+= Clocks || Relojes ; Radios ; Bicycles || Bicicletas ; Toasters || Tostadores
+? How many tests had he prepared for Miraidon? || ¿Cuántas pruebas preparó para Miraidon?
+= Nineteen || Diecinueve ; Three || Tres ; One hundred || Cien ; Seven || Siete
+? Which alarm did he turn off? || ¿Qué alarma apagó?
+= Arven's birthday || La del cumpleaños ; Lunch || La de la comida ; The fire alarm || La de incendios ; The morning one || La de la mañana
+? What has Miraidon grown fond of? || ¿Con qué se encariñó Miraidon?
+= The toaster || El tostador ; A clock || Un reloj ; A sock || Un calcetín ; The fridge || El refri
+? Where do his Pokémon come from? || ¿De dónde vienen sus Pokémon?
+= The future || Del futuro ; The past || Del pasado ; A factory || De una fábrica ; The sea || Del mar
+
+=== favours
+@ catch_type electric 3
+ask: Please catch three Electric types. Miraidon needs friends who aren't appliances. || Atrapa tres de tipo Eléctrico, por favor. Miraidon necesita amigos que no sean electrodomésticos.
+done: He introduced them to the toaster. I'd say it went well. || Les presentó al tostador. Yo diría que salió bien.
+@ catch_type steel 2
+ask: Two Steel types. I want to compare them with some that haven't been born yet. || Dos de tipo Acero. Quiero compararlos con unos que todavía no nacen.
+done: The resemblance is clear. They also both like being polished. || El parecido es claro. Y a todos les gusta que los pulan.
+@ open_packs 5
+ask: Open five packs and tell me the result. I've written my prediction in an envelope. || Abre cinco sobres y dime el resultado. Escribí mi predicción y la guardé en un sobre.
+done: I was wrong about all five. I've framed the envelope. || Fallé en los cinco. Ya enmarqué mi predicción.
+@ battle_wins 7
+ask: Win seven battles. I estimated how many you could manage and I'd like to be surprised. || Gana siete combates. Calculé cuántos podías ganar y me gustaría llevarme una sorpresa.
+done: Seven. My estimate was five. I'm delighted to be corrected. || Siete. Yo había calculado cinco. Es un placer que me corrijan.
+@ duel_wins 5
+ask: Win five card duels. Arven mentioned the game. I want to be able to ask a good question. || Gana cinco duelos de cartas. Arven mencionó el juego. Quiero poder hacerle una buena pregunta.
+done: I asked him about energy. He talked for six minutes. A record. || Le pregunté por las energías. Habló seis minutos. Un récord.
+
+=== banter
+start: I won't tell you the odds. || No te voy a decir la probabilidad.
+start: Begin when you're ready. I'm timing it. I'm sorry. || Empieza cuando quieras. Lo voy a cronometrar. Perdón.
+start: Reason it out. || Razónalo.
+win: Correct. Beautifully efficient. || Correcto. De una eficiencia preciosa.
+win: As I'd hoped. Not as I'd calculated. || Como esperaba. No como calculé.
+win: Excellent. Miraidon's spinning. || Excelente. Miraidon está dando vueltas.
+lose: Incorrect. The data's still good. || Incorrecto. El dato sigue siendo bueno.
+lose: One error. I've made larger ones. || Un error. Yo he cometido más grandes.
+lose: We'll run it again tomorrow. || Mañana lo repetimos.

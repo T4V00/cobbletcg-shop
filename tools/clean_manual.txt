@@ -1,0 +1,55 @@
+# 2.6.1 hand-written replacements for tools/clean_lines.py. key base | EN || ES   (.1 is added for numbered families; repeat = .2)
+pline.kukui.first_shop | Your own shop! I'm eating a malasada in your honor! || ¡Tu propia tienda! ¡Me estoy comiendo una malasada en tu honor!
+pline.kukui.first_shop | Fair prices, full shelves, clean floor. The rest is saying hello. || Precios justos, estantes llenos, piso limpio. Lo demás es saludar.
+pline.acerola.first_shop | You opened your own shop! Every good shop needs a spooky corner. Think about it! || ¡Abriste tu propia tienda! Toda buena tienda necesita un rincón tenebroso. ¡Piénsalo!
+pline.acerola.first_shop | The kids want to know if you sell stickers. Please say yes. || Los niños preguntan si vendes calcomanías. Por favor, di que sí.
+pline.raihan.anniversary | Been a while, you and me on the phone. There's a sealed box coming. Don't you dare resell it. || Llevamos rato hablando por teléfono, tú y yo. Te va una caja sellada. Ni se te ocurra revenderla.
+pline.leon.birthday | It's my birthday! I've got a curry the size of a tyre and nobody to finish it with! || ¡Es mi cumpleaños! ¡Tengo un curry del tamaño de una llanta y nadie que me ayude a acabarlo!
+pline.iono.visit_arrive | Okay, real life! No chat, no lag! So this is your shop! I LOVE it! || ¡Bueno, vida real! ¡Sin chat, sin lag! ¡Así que esta es tu tienda! ¡Me ENCANTA!
+pline.gardenia.pick | Me? Good call! Let's grow something together. || ¿Yo? ¡Buena elección! Hagamos crecer algo.
+pline.gardenia.intro | You got a phone! Now I can call between watering rounds. || ¡Tienes teléfono! Ahora te llamo entre riego y riego.
+pline.gardenia.intro | Your goals sit in the corner of your screen. Take them one at a time. || Tus metas están en la esquina de la pantalla. Ve de una en una.
+pline.gardenia.intro | Need me? Ring me from the Calls app. I'm no professor, but I'll answer. || ¿Me necesitas? Llámame desde la app de Llamadas. No soy profesora, pero contesto.
+pline.skyla.pick | You picked me? Great! Strap in! || ¿Me elegiste? ¡Genial! ¡Abróchate el cinturón!
+pline.leon.pick | Me? Brilliant! This'll be a champion time! || ¿Yo? ¡Genial! ¡Vamos a pasarla de campeones!
+pline.iris.pick | You picked me? Yes! Dragon power! || ¿Me elegiste? ¡Sí! ¡Poder de dragón!
+pline.lillie.stuck_generic | You've been on the same goal for a few days. That's all right. Some chapters are long. || Llevas unos días con la misma meta. Está bien. Algunos capítulos son largos.
+pline.lillie.stuck_generic | Read it once more and do one small thing for it today. || Léela una vez más y haz hoy una cosa pequeña para avanzar.
+pline.brock.vevent_won | You won a village card event! I'd cook to celebrate, if you lived closer. || ¡Ganaste un torneo de cartas de la aldea! Si vivieras más cerca, te cocinaba para celebrar.
+pline.brock.vevent_won | Keep entering them. Your League rating climbs with each win. || Sigue entrando. Tu puntuación de la Liga sube con cada victoria.
+pline.brock.react_badge_kanto_koga | Koga's badge. Poison gyms are no joke. Do you have Antidotes left? || La medalla de Koga. Los gimnasios Veneno no son broma. ¿Te quedan Antídotos?
+pline.brock.react_badge_kanto_koga | Buy some before the next one. I mean it. || Compra unos antes del siguiente. Lo digo en serio.
+pline.cynthia.react_badge | %1$s's badge. That was well earned. Did your team get a rest? || La medalla de %1$s. Bien ganada. ¿Ya descansó tu equipo?
+pline.cynthia.react_shiny_card | A shiny %1$s, and %2$s came with it. I'd keep a pair like that together. || Un %1$s variocolor, y vino con %2$s. Yo guardaría juntos un par así.
+pline.lillie.react_badge_sinnoh_bianca | %1$s's badge! Snowpoint. Was it as cold as they say? Please tell me you wore gloves. || ¡La medalla de %1$s! Puntaneva. ¿Hacía tanto frío como dicen? Dime que llevabas guantes.
+pline.iono.react_giovanni | You talked to GIOVANNI?! On the PHONE?! What does he sound like?! || ¿¡Hablaste con GIOVANNI!? ¿¡Por TELÉFONO!? ¿¡Cómo suena!?
+pline.oak.react_act_1 | Two kinds of theft and one kind of silence. You have a better ear for this than I do. || Dos clases de robo y una sola clase de silencio. Tienes mejor oído que yo para esto.
+pline.oak.react_shiny | A shiny %1$s! Marvellous! I've met very few in my life. || ¡Un %1$s variocolor! ¡Qué maravilla! He conocido muy pocos en mi vida.
+pline.turo.react_shiny | A shiny %1$s. I checked the odds twice. Congratulations. || Un %1$s variocolor. Revisé dos veces la probabilidad. Felicidades.
+pline.magnolia.react_shiny | A shiny %1$s! How lovely, dear. Is it a friendly one? || ¡Un %1$s variocolor! Qué belleza. ¿Es de buen carácter?
+pline.kukui.react_shiny | A shiny %1$s! No way! What moves does it know?! || ¡Un %1$s variocolor! ¡No puede ser! ¿¡Qué movimientos sabe!?
+pline.iono.react_shiny | A SHINY %1$s?! I scream-typed that! Congrats! || ¿¡Un %1$s VARIOCOLOR!? ¡Lo escribí gritando! ¡Felicidades!
+pline.erika.react_shiny | A shiny %1$s. How rare. I hope it isn't shy about it. || Un %1$s variocolor. Qué raro es. Ojalá no le dé pena.
+pline.misty.react_shiny | A shiny %1$s?! I'm not jealous. I'm a bit jealous. || ¿¡Un %1$s variocolor!? No me da envidia. Me da un poquito de envidia.
+pline.morty.react_shiny | A shiny %1$s. People here would call that a good omen. || Un %1$s variocolor. Aquí dirían que es buen augurio.
+pline.magnolia.intro | You have a phone now. How marvellous. Sonia set mine up. I only know the green button. || Ya tienes teléfono. Qué maravilla. El mío lo configuró Sonia. Yo solo conozco el botón verde.
+pline.magnolia.intro | Your goals are in the corner of your screen, dear. One at a time. || Tus metas están en la esquina de la pantalla. Una a la vez.
+pline.magnolia.intro | And if you'd like a chat, I'm in the Calls app. I'm usually awake. || Y si quieres platicar, estoy en la app de Llamadas. Casi siempre estoy despierta.
+preact.generic.former | It's been a while. I just wanted to know how you are. || Ha pasado un tiempo. Solo quería saber cómo estás.
+preact.generic.react_back | You're back! No news here. Tell me yours when you can. || ¡Volviste! Por aquí no hay novedades. Cuéntame las tuyas cuando puedas.
+preact.generic.react_act_1 | So it isn't only Pokémon. It isn't only cards. Somebody planned this. || Entonces no son solo los Pokémon. Ni solo las cartas. Alguien lo planeó.
+preact.generic.react_act_2 | A raffle that steals your Pokémon. I'm never filling in a form again. || Una rifa que te roba los Pokémon. No vuelvo a llenar un formulario.
+preact.generic.react_nether | You went into the Nether? Your clothes are going to smell of smoke for a week. || ¿Fuiste al Nether? La ropa te va a oler a humo una semana.
+hangout.line.hangout_pack | Go on, open one. Read me the names as they come out. || Anda, abre uno. Léeme los nombres conforme vayan saliendo.
+hangout.line.hangout_photo | Send me a photo of where you are. Anything will do. || Mándame una foto de donde estás. Lo que sea.
+hangout.line.hangout_shift | I'll stay on the line while you work. Don't mind me. || Me quedo en la línea mientras trabajas. Tú como si nada.
+hangout.line.pull_loved | %1$s! I've wanted that one forever. Look after it. || ¡%1$s! Esa la quiero desde siempre. Cuídala.
+hangout.line.pull_great | %1$s! Good pull. Sleeve it. || ¡%1$s! Buena carta. Ponle funda.
+hangout.line.anniversary | There's a sealed box in the mail, for all these calls. || Te mandé una caja sellada, por todas estas llamadas.
+hangout.line.birthday | It's my birthday today. I wanted to spend a bit of it on this call. || Hoy es mi cumpleaños. Quería pasar un ratito en esta llamada.
+hangout.line.visit_arrive | Hi. In person, for once. So this is your shop. || Hola. En persona, por fin. Así que esta es tu tienda.
+hangout.line.visit_browse | You told me about these shelves. They're better up close. || Me habías contado de estos estantes. De cerca son mejores.
+call.s.stuck_generic | I noticed you've been on the same goal for a few days. || Noté que llevas unos días con la misma meta.
+call.s.stuck_generic | No rush! But check the details of your goal on the HUD. || ¡Sin prisa! Pero revisa los detalles de tu meta en el HUD.
+call.s.stuck_generic | Small steps add up: open a pack, play a duel, catch something. || Los pasos pequeños suman: abre un sobre, juega un duelo, atrapa algo.
+pline.giovanni.react_shiny_card | Shiny %1$s, and with it, %2$s. I would keep both. I rarely advise that. || Un %1$s variocolor, y con él, %2$s. Yo conservaría los dos. Rara vez aconsejo eso.

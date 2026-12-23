@@ -308,7 +308,7 @@ public final class GeneralManager implements EmpireSystem {
         for (Container c : stock)
             for (int s = 0; s < c.getContainerSize(); s++) {
                 ItemStack st = c.getItem(s);
-                if (st.isEmpty() || !d.canPlaceItem(slot, st) || Counterfeits.is(st)) continue;
+                if (st.isEmpty() || !d.canPlaceItem(slot, st) || Counterfeits.is(st) || dev.tcgshop.partners.PartnerSigned.isSigned(st)) continue; // 2.3.0: never stocks a partner-signed card
                 if (!dev.masterball.api.card.CardInfo.isCard(st) && !ShopServer.needsCashier(st)) continue; // only cards, packs and boxes
                 long v = ShopServer.priceOf(st.copyWithCount(1), 1.0);
                 if (v > bv) { bv = v; best = st.copyWithCount(1); }

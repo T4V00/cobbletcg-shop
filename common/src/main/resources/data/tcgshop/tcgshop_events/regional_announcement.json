@@ -1,0 +1,42 @@
+{
+  "_comment": "2.0.0 (Phase 6): a regional championship is announced: players chase the newest cards and drop old ones; a Retired Pro stops by to share a deck recipe.",
+  "category": "neutral",
+  "tier": "uncommon",
+  "template": "regional_news",
+  "duration": "day",
+  "effects": [
+    {
+      "type": "modifier",
+      "buy": [
+        {
+          "filter": "newest_set",
+          "mult": 1.2
+        },
+        {
+          "filter": "old_sets",
+          "mult": 0.9
+        }
+      ]
+    },
+    {
+      "type": "npc",
+      "npc": "retired_pro",
+      "count": 1,
+      "delay": [
+        600,
+        2400
+      ],
+      "stay": 6000
+    }
+  ],
+  "review": {
+    "tag": "fun_event",
+    "chance": 0.15,
+    "mood": 0
+  },
+  "notify": {
+    "lines": "v_regional",
+    "count": 6,
+    "chance": 0.3
+  }
+}

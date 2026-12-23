@@ -1,0 +1,136 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "t": "tcgshop:block/motion_sensor_on",
+  "particle": "tcgshop:block/motion_sensor"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    5,
+    14
+   ],
+   "to": [
+    11,
+    11,
+    16
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      8,
+      6,
+      11
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      0,
+      8,
+      6,
+      11
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      0,
+      8,
+      6,
+      11
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      0,
+      8,
+      6,
+      11
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      0,
+      0,
+      6,
+      6
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      6,
+      6
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    6,
+    13
+   ],
+   "to": [
+    10,
+    10,
+    14
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      8,
+      6,
+      11
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      0,
+      8,
+      6,
+      11
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      0,
+      8,
+      6,
+      11
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      0,
+      8,
+      6,
+      11
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      8,
+      0,
+      12,
+      4
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}

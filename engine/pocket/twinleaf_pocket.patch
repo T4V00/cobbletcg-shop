@@ -1,0 +1,639 @@
+diff --git a/ptcg-server/src/game/cards/deck-analyser.ts b/ptcg-server/src/game/cards/deck-analyser.ts
+index 4be20bf..e6547df 100644
+--- a/ptcg-server/src/game/cards/deck-analyser.ts
++++ b/ptcg-server/src/game/cards/deck-analyser.ts
+@@ -34,7 +34,8 @@ export class DeckAnalyser {
+     let arceusCount = 0;
+ 
+     // Pre-Release format uses 40 cards, all other formats use 60
+-    const requiredDeckSize = format === Format.PRE_RELEASE ? 40 : 60;
++    // 2.1.0: Pocket decks have 20 cards
++    const requiredDeckSize = format === Format.PRE_RELEASE ? 40 : format === Format.POCKET ? 20 : 60;
+     if (this.cards.length !== requiredDeckSize) {
+       return false;
+     }
+diff --git a/ptcg-server/src/game/game-message.ts b/ptcg-server/src/game/game-message.ts
+index 5bebaef..0b159b1 100644
+--- a/ptcg-server/src/game/game-message.ts
++++ b/ptcg-server/src/game/game-message.ts
+@@ -70,6 +70,9 @@ export enum GameStoreMessage {
+   MULLIGAN = 'MULLIGAN',
+   CHOOSE_PRIZES_SETUP = 'CHOOSE_PRIZES_SETUP',
+   WANT_TO_DRAW_CARDS = 'WANT_TO_DRAW_CARDS',
++  // 2.1.0: Pocket Energy Zone
++  POCKET_ZONE_EMPTY = 'POCKET_ZONE_EMPTY',
++  POCKET_ZONE_USED = 'POCKET_ZONE_USED',
+ }
+ 
+ export enum GameCardMessage {
+@@ -300,6 +303,12 @@ export enum GameLog {
+   LOG_PLAYER_MOVES_CARD = 'LOG_PLAYER_MOVES_CARD', // { name, card, from, to }
+   LOG_PLAYER_POKEMON_SPECIAL_CONDITION = 'LOG_PLAYER_POKEMON_SPECIAL_CONDITION', // { name, pokemon, condition }
+   LOG_PLAYER_POKEMON_RECOVERS_SPECIAL_CONDITION = 'LOG_PLAYER_POKEMON_RECOVERS_SPECIAL_CONDITION', // { name, pokemon, condition }
++  // 2.1.0: Pocket rules
++  LOG_POCKET_HAND_FULL = 'LOG_POCKET_HAND_FULL', // { name }
++  LOG_POCKET_NO_DRAW = 'LOG_POCKET_NO_DRAW', // { name }
++  LOG_POCKET_TURN_LIMIT = 'LOG_POCKET_TURN_LIMIT', // { turn }
++  LOG_POCKET_POINTS = 'LOG_POCKET_POINTS', // { name, points }
++  LOG_POCKET_CONFUSED_FAIL = 'LOG_POCKET_CONFUSED_FAIL', // { name }
+ 
+ }
+ 
+diff --git a/ptcg-server/src/game/store/actions/game-actions.ts b/ptcg-server/src/game/store/actions/game-actions.ts
+index d3285eb..f00623a 100644
+--- a/ptcg-server/src/game/store/actions/game-actions.ts
++++ b/ptcg-server/src/game/store/actions/game-actions.ts
+@@ -77,6 +77,18 @@ export class RetreatStartAction implements Action {
+ 
+ }
+ 
++/** 2.1.0: Pocket: attach this turn's Energy Zone Energy to one of your Pokémon. */
++export class AttachZoneEnergyAction implements Action {
++
++  readonly type: string = 'ATTACH_ZONE_ENERGY';
++
++  constructor(
++    public clientId: number,
++    public target: CardTarget
++  ) { }
++
++}
++
+ export class PassTurnAction implements Action {
+ 
+   readonly type: string = 'PASS_TURN';
+diff --git a/ptcg-server/src/game/store/card/card-types.ts b/ptcg-server/src/game/store/card/card-types.ts
+index 2ad6d36..e6cce55 100644
+--- a/ptcg-server/src/game/store/card/card-types.ts
++++ b/ptcg-server/src/game/store/card/card-types.ts
+@@ -1360,6 +1360,8 @@ export enum Format {
+   SV,
+   THEME,
+   PRE_RELEASE,
++  // 2.1.0: TCG Pocket rules (20-card decks, Energy Zone, 3 points)
++  POCKET,
+ }
+ 
+ export const Energy = {
+diff --git a/ptcg-server/src/game/store/effect-reducers/check-effect.ts b/ptcg-server/src/game/store/effect-reducers/check-effect.ts
+index f30f616..c166039 100644
+--- a/ptcg-server/src/game/store/effect-reducers/check-effect.ts
++++ b/ptcg-server/src/game/store/effect-reducers/check-effect.ts
+@@ -3,6 +3,7 @@ import { GameLog, GameMessage } from '../../game-message';
+ import { PlayerType, SlotType } from '../actions/play-card-action';
+ import { EnergyCard } from '../card/energy-card';
+ import { CardType } from '../card/card-types';
++import { Format } from '../card/card-types'; // 2.1.0: Pocket points and bench
+ import { PokemonCard } from '../card/pokemon-card';
+ import { CheckHpEffect, CheckAttackCostEffect, CheckProvidedEnergyEffect, CheckTableStateEffect, CheckRetreatCostEffect, CheckPokemonTypeEffect } from '../effects/check-effects';
+ import { Effect } from '../effects/effect';
+@@ -209,8 +210,37 @@ function autoTakePrizeCards(
+   return prizesToTake.length;
+ }
+ 
++/**
++ * 2.1.0: Pocket points: each KO empties point slots (1, ex 2, Mega 3); the point markers leave the game (never to
++ * hand or discard) and no prompt is opened. The win itself is found by checkWinner (all slots empty).
++ */
++function takePocketPoints(store: StoreLike, state: State, prizeGroups: PrizeGroup[][]): void {
++  for (let i = 0; i < state.players.length; i++) {
++    const player = state.players[i];
++    let count = prizeGroups[i].reduce((sum, g) => sum + g.count, 0);
++    for (const slot of player.prizes) {
++      if (count <= 0) {
++        break;
++      }
++      if (slot.cards.length > 0) {
++        slot.cards = [];
++        count--;
++        player.prizesTakenThisTurn = (player.prizesTakenThisTurn || 0) + 1;
++      }
++    }
++    const taken = player.prizes.filter(p => p.cards.length === 0).length;
++    if (prizeGroups[i].some(g => g.count > 0)) {
++      store.log(state, GameLog.LOG_POCKET_POINTS, { name: player.name, points: taken });
++    }
++  }
++}
++
+ function choosePrizeCards(store: StoreLike, state: State, prizeGroups: PrizeGroup[][]): ChoosePrizePrompt[] {
+   const prompts: ChoosePrizePrompt[] = [];
++  if (state.gameSettings?.format === Format.POCKET) {
++    takePocketPoints(store, state, prizeGroups);
++    return prompts;
++  }
+ 
+   for (let i = 0; i < state.players.length; i++) {
+     const player = state.players[i];
+@@ -354,6 +384,14 @@ export function checkWinner(store: StoreLike, state: State, onComplete?: () => v
+ 
+   // Check for Sudden Death condition
+   if (points[0] > 0 && points[1] > 0) {
++    // 2.1.0: Pocket has no sudden death: both winning at once is a draw
++    if (state.gameSettings?.format === Format.POCKET) {
++      state = endGame(store, state, GameWinner.DRAW);
++      if (onComplete) {
++        onComplete();
++      }
++      return state;
++    }
+     return initiateSuddenDeath(store, state);
+   }
+ 
+@@ -444,7 +482,9 @@ export function* executeCheckState(next: Function, store: StoreLike, state: Stat
+   }
+ 
+   // Check table state and handle bench size after KOs
+-  const checkTableStateEffect = new CheckTableStateEffect([5, 5]);
++  // 2.1.0: Pocket benches hold 3
++  const benchSize = state.gameSettings?.format === Format.POCKET ? 3 : 5;
++  const checkTableStateEffect = new CheckTableStateEffect([benchSize, benchSize]);
+   store.reduceEffect(state, checkTableStateEffect);
+   state.players.forEach(player => {
+     player.forEachPokemon(PlayerType.BOTTOM_PLAYER, cardList => {
+diff --git a/ptcg-server/src/game/store/effect-reducers/game-effect.ts b/ptcg-server/src/game/store/effect-reducers/game-effect.ts
+index de06e02..8029058 100644
+--- a/ptcg-server/src/game/store/effect-reducers/game-effect.ts
++++ b/ptcg-server/src/game/store/effect-reducers/game-effect.ts
+@@ -1,6 +1,7 @@
+ import { GameError } from '../../game-error';
+ import { GameLog, GameMessage } from '../../game-message';
+ import { CardTag, CardType, SpecialCondition, SuperType } from '../card/card-types';
++import { Format } from '../card/card-types'; // 2.1.0: Pocket confusion
+ import { PokemonCard, getPrimaryCardType } from '../card/pokemon-card';
+ import { Power, PowerType, Resistance, Weakness } from '../card/pokemon-types';
+ import { ApplyWeaknessEffect, DealDamageEffect, DiscardCardsEffect } from '../effects/attack-effects';
+@@ -267,8 +268,13 @@ function* useAttack(next: Function, store: StoreLike, state: State, effect: UseA
+     }
+ 
+     if (flip === false) {
+-      store.log(state, GameLog.LOG_HURTS_ITSELF);
+-      player.active.damage += player.active.confusionDamage;
++      // 2.1.0: Pocket confusion: tails = the attack fails, no damage to itself
++      if (state.gameSettings?.format === Format.POCKET) {
++        store.log(state, GameLog.LOG_POCKET_CONFUSED_FAIL, { name: player.name });
++      } else {
++        store.log(state, GameLog.LOG_HURTS_ITSELF);
++        player.active.damage += player.active.confusionDamage;
++      }
+       state = store.reduceEffect(state, new EndTurnEffect(player));
+       return state;
+     }
+diff --git a/ptcg-server/src/game/store/effect-reducers/game-phase-effect.ts b/ptcg-server/src/game/store/effect-reducers/game-phase-effect.ts
+index 2710af1..82dca40 100644
+--- a/ptcg-server/src/game/store/effect-reducers/game-phase-effect.ts
++++ b/ptcg-server/src/game/store/effect-reducers/game-phase-effect.ts
+@@ -4,6 +4,7 @@ import { GameError } from '../../game-error';
+ import { GameMessage, GameLog } from '../../game-message';
+ import { Player } from '../state/player';
+ import { BoardEffect, CardTag, SpecialCondition } from '../card/card-types';
++import { CardType, Format } from '../card/card-types'; // 2.1.0: Pocket rules
+ import { State, GamePhase, GameWinner } from '../state/state';
+ import { StoreLike } from '../store-like';
+ import { checkState, endGame } from './check-effect';
+@@ -20,6 +21,30 @@ function getActivePlayer(state: State): Player {
+   return state.players[state.activePlayer];
+ }
+ 
++/** 2.1.0: Pocket hand size cap: the turn draw is skipped at this many cards. */
++const POCKET_HAND_MAX = 10;
++
++/**
++ * 2.1.0: Pocket Energy Zone at the start of `player`'s turn: the previewed Energy becomes this turn's Energy and a
++ * new preview is rolled. The first player gets no Energy on turn 1.
++ */
++function pocketZoneTurn(state: State, player: Player): void {
++  for (const p of state.players) {
++    if (p !== player) {
++      p.zoneEnergy = CardType.NONE;
++    }
++    if (p.zoneNext === CardType.NONE) {
++      p.zoneNext = p.rollZone();
++    }
++  }
++  if (state.turn === 1) {
++    player.zoneEnergy = CardType.NONE;
++    return;
++  }
++  player.zoneEnergy = player.zoneNext !== CardType.NONE ? player.zoneNext : player.rollZone();
++  player.zoneNext = player.rollZone();
++}
++
+ function runBetweenTurnsEffects(store: StoreLike, state: State, onComplete: () => void): State {
+   for (const player of state.players) {
+     store.reduceEffect(state, new BetweenTurnsEffect(player));
+@@ -72,6 +97,17 @@ export function initNextTurn(store: StoreLike, state: State): State {
+   state.turn++;
+   store.log(state, GameLog.LOG_TURN, { turn: state.turn });
+ 
++  // 2.1.0: optional turn limit (Pocket: 30): past it the game is a draw
++  if (state.rules.turnLimit > 0 && state.turn > state.rules.turnLimit) {
++    store.log(state, GameLog.LOG_POCKET_TURN_LIMIT, { turn: state.rules.turnLimit });
++    return endGame(store, state, GameWinner.DRAW);
++  }
++
++  const pocket = state.gameSettings?.format === Format.POCKET;
++  if (pocket) {
++    pocketZoneTurn(state, player);
++  }
++
+   // Clear movement tracking for the new turn
+   player.movedToActiveThisTurn = [];
+   player.movedFromActiveToBenchThisTurn = [];
+@@ -84,6 +120,19 @@ export function initNextTurn(store: StoreLike, state: State): State {
+ 
+   state.phase = GamePhase.DRAW;
+ 
++  // 2.1.0: Pocket: an empty deck is not a loss and a full hand (10) skips the draw
++  if (pocket && (player.deck.cards.length === 0 || player.hand.cards.length >= POCKET_HAND_MAX)) {
++    store.log(state, player.deck.cards.length === 0 ? GameLog.LOG_POCKET_NO_DRAW : GameLog.LOG_POCKET_HAND_FULL, { name: player.name });
++    store.reduceEffect(state, new BeginTurnEffect(player));
++    return store.prompt(
++      state,
++      new WaitPrompt(player.id, PHASE_TRANSITION_WAIT_MS, undefined, false),
++      () => {
++        state.phase = GamePhase.PLAYER_TURN;
++      },
++    );
++  }
++
+   // Draw card at the beginning
+   store.log(state, GameLog.LOG_PLAYER_DRAWS_CARD, { name: player.name });
+   if (player.deck.cards.length === 0) {
+diff --git a/ptcg-server/src/game/store/pokemon-evolution.ts b/ptcg-server/src/game/store/pokemon-evolution.ts
+index 05d0966..954c3cb 100644
+--- a/ptcg-server/src/game/store/pokemon-evolution.ts
++++ b/ptcg-server/src/game/store/pokemon-evolution.ts
+@@ -1,6 +1,11 @@
+ import { Stage } from './card/card-types';
+ import type { PokemonCard } from './card/pokemon-card';
+ 
++/** 2.1.0: TCG Pocket set ids (A1, A1a, A2b, P-A, ...). Paper set codes never match. */
++function isPocketSetId(set: unknown): boolean {
++  return typeof set === 'string' && /^(A\d+[a-z]?|P-A)$/.test(set);
++}
++
+ function asTypeList(cardType: PokemonCard['cardType']): number[] {
+   return Array.isArray(cardType) ? cardType : [cardType as unknown as number];
+ }
+@@ -24,7 +29,8 @@ export function matchesNamedEvolution(
+   if (evolvesFrom && evolvesFrom === targetPokemon.name) {
+     return true;
+   }
+-  if (evolvesFrom && targetPokemon.name?.startsWith(`${evolvesFrom} `)) {
++  // 2.1.0: not for Pocket cards (Raichu must not evolve from Pikachu ex); Pocket Eevee ex uses evolvesFromBase
++  if (evolvesFrom && targetPokemon.name?.startsWith(`${evolvesFrom} `) && !isPocketSetId((targetPokemon as any).set)) {
+     return true;
+   }
+   if (targetPokemon.evolvesTo?.includes(evolutionCard.name)) {
+diff --git a/ptcg-server/src/game/store/prefabs/trainer-prefabs.ts b/ptcg-server/src/game/store/prefabs/trainer-prefabs.ts
+index 163918c..ebb847f 100644
+--- a/ptcg-server/src/game/store/prefabs/trainer-prefabs.ts
++++ b/ptcg-server/src/game/store/prefabs/trainer-prefabs.ts
+@@ -213,7 +213,8 @@ export function CAN_PLAY_TRAINER_CARD(
+     switch (trainerCard.trainerType) {
+       case TrainerType.SUPPORTER:
+         // Can't play supporter on turn 1 unless card allows it
+-        if (state.turn === 1 && !trainerCard.firstTurn) {
++        // 2.1.0: Pocket allows Supporters on the first turn
++        if (state.turn === 1 && !trainerCard.firstTurn && state.gameSettings?.format !== Format.POCKET) {
+           return false;
+         }
+         // Can't play supporter if one already played this turn
+diff --git a/ptcg-server/src/game/store/reducers/play-card-reducer.ts b/ptcg-server/src/game/store/reducers/play-card-reducer.ts
+index 6fabf27..8c0e80c 100644
+--- a/ptcg-server/src/game/store/reducers/play-card-reducer.ts
++++ b/ptcg-server/src/game/store/reducers/play-card-reducer.ts
+@@ -13,6 +13,7 @@ import { State, GamePhase } from '../state/state';
+ import { StoreLike } from '../store-like';
+ import { TrainerCard } from '../card/trainer-card';
+ import { TrainerType, CardTag } from '../card/card-types';
++import { Format } from '../card/card-types'; // 2.1.0: Pocket
+ import { assembleDualStadiumFromHand } from '../dual-stadium-utils';
+ import { assembleDualLegendFromHand } from '../dual-legend-utils';
+ import { Effect } from '../effects/effect';
+@@ -108,7 +109,8 @@ export function playCardReducer(store: StoreLike, state: State, action: Action):
+         let effect: Effect;
+         switch (handCard.trainerType) {
+           case TrainerType.SUPPORTER:
+-            if (state.turn === 1 && handCard.firstTurn !== true) {
++            // 2.1.0: Pocket allows Supporters on the first turn
++            if (state.turn === 1 && handCard.firstTurn !== true && state.gameSettings?.format !== Format.POCKET) {
+               throw new GameError(GameMessage.CANNOT_PLAY_THIS_CARD);
+             }
+             if (player.supporter.cards.length > 0) {
+diff --git a/ptcg-server/src/game/store/reducers/player-turn-reducer.ts b/ptcg-server/src/game/store/reducers/player-turn-reducer.ts
+index f700ec7..791ad84 100644
+--- a/ptcg-server/src/game/store/reducers/player-turn-reducer.ts
++++ b/ptcg-server/src/game/store/reducers/player-turn-reducer.ts
+@@ -13,11 +13,100 @@ import { CheckPokemonAttacksEffect, CheckPokemonPowersEffect } from '../effects/
+ import { Attack } from '../card/pokemon-types';
+ import { TrainerCard } from '../card/trainer-card';
+ import { EnergyCard } from '../card/energy-card';
++// 2.1.0: Pocket Energy Zone
++import { AttachZoneEnergyAction } from '../actions/game-actions';
++import { CardType, EnergyType, Format } from '../card/card-types';
++import { CardManager } from '../../cards/card-manager';
++import { AttachEnergyEffect } from '../effects/play-card-effects';
++import { PokemonCardList } from '../state/pokemon-card-list';
++import { Player } from '../state/player';
++
++/** 2.1.0: catalogue name of the basic Energy used for each Pocket zone type (Scarlet & Violet Energy preferred). */
++const zoneEnergyNames: { [type: number]: string } = {};
++
++/** 2.1.0: catalogue basic Energy card providing exactly `type` (shared instance: clone before putting it in play). */
++export function pocketZoneEnergyTemplate(type: CardType): EnergyCard | undefined {
++  const cm = CardManager.getInstance();
++  let name = zoneEnergyNames[type];
++  if (name === undefined) {
++    let best: EnergyCard | undefined;
++    for (const c of cm.getAllCards()) {
++      if (c instanceof EnergyCard && c.energyType === EnergyType.BASIC && c.provides.length === 1 && c.provides[0] === type) {
++        if (!best || (c.set === 'SVE' && best.set !== 'SVE')) {
++          best = c;
++        }
++      }
++    }
++    if (!best) {
++      return undefined;
++    }
++    name = best.fullName;
++    zoneEnergyNames[type] = name;
++  }
++  return cm.getAllCards().find(c => c.fullName === name) as EnergyCard | undefined;
++}
++
++/** 2.1.0: a fresh basic Energy of `type` registered in the match (new card id), not in any zone yet. */
++export function pocketZoneEnergyCard(state: State, type: CardType): EnergyCard {
++  const template = pocketZoneEnergyTemplate(type);
++  if (!template) {
++    throw new GameError(GameMessage.POCKET_ZONE_EMPTY);
++  }
++  const card = CardManager.getInstance().getCardByName(template.fullName) as EnergyCard;
++  state.cardNames.push(card.fullName);
++  card.id = state.cardNames.length - 1;
++  return card;
++}
++
++/**
++ * 2.1.0: attaches a zone Energy through the normal hand path (AttachEnergyEffect from the hand), so every
++ * on-attach effect and lock applies. The card never stays in the hand: if the attachment is stopped it is removed.
++ */
++export function pocketAttachZoneCard(store: StoreLike, state: State, player: Player, card: EnergyCard, target: PokemonCardList): State {
++  player.hand.cards.push(card);
++  try {
++    state = store.reduceEffect(state, new AttachEnergyEffect(player, card, target));
++  } finally {
++    const i = player.hand.cards.indexOf(card);
++    if (i >= 0) {
++      player.hand.cards.splice(i, 1);
++    }
++  }
++  return state;
++}
+ 
+ export function playerTurnReducer(store: StoreLike, state: State, action: Action): State {
+ 
+   if (state.phase === GamePhase.PLAYER_TURN) {
+ 
++    // 2.1.0: Pocket: attach this turn's zone Energy (counts as the turn's Energy attachment)
++    if (action instanceof AttachZoneEnergyAction) {
++      const player = state.players[state.activePlayer];
++      if (player === undefined || player.id !== action.clientId) {
++        throw new GameError(GameMessage.NOT_YOUR_TURN);
++      }
++      if (state.gameSettings?.format !== Format.POCKET || player.zoneEnergy === CardType.NONE) {
++        throw new GameError(player.energyPlayedTurn === state.turn ? GameMessage.POCKET_ZONE_USED : GameMessage.POCKET_ZONE_EMPTY);
++      }
++      if (player.energyPlayedTurn === state.turn && player.usedDragonsWish !== true && state.rules.unlimitedEnergyAttachments !== true) {
++        throw new GameError(GameMessage.POCKET_ZONE_USED);
++      }
++      let target: PokemonCardList | undefined;
++      try {
++        target = StateUtils.getTarget(state, player, action.target);
++      } catch {
++        target = undefined;
++      }
++      if (!(target instanceof PokemonCardList) || target.getPokemonCard() === undefined) {
++        throw new GameError(GameMessage.INVALID_TARGET);
++      }
++      const card = pocketZoneEnergyCard(state, player.zoneEnergy);
++      state = pocketAttachZoneCard(store, state, player, card, target);
++      player.energyPlayedTurn = state.turn;
++      player.zoneEnergy = CardType.NONE;
++      return state;
++    }
++
+     if (action instanceof PassTurnAction) {
+       const player = state.players[state.activePlayer];
+ 
+diff --git a/ptcg-server/src/game/store/reducers/setup-reducer.ts b/ptcg-server/src/game/store/reducers/setup-reducer.ts
+index cb5e95b..b527b2d 100644
+--- a/ptcg-server/src/game/store/reducers/setup-reducer.ts
++++ b/ptcg-server/src/game/store/reducers/setup-reducer.ts
+@@ -26,6 +26,30 @@ import { ShowMulliganPrompt } from '../prompts/show-mulligan-prompt';
+ import { ConfirmPrompt } from '../prompts/confirm-prompt';
+ import { STAMP_STARTING_ABILITY_LOCKS } from '../prefabs/ability-lock';
+ 
++/** 2.1.0: Pocket point marker: one per point slot (the prize lists), never in hand, deck or discard. */
++export class PocketPointCard extends Card {
++  public set: string = 'PKT';
++  public superType: SuperType = SuperType.NONE;
++  public format: Format = Format.POCKET;
++  public name: string = 'Pocket Point';
++  public fullName: string = 'Pocket Point PKT';
++  public setNumber: string = '0';
++}
++
++/** 2.1.0: Pocket rules gate (every Pocket change in the engine checks this). */
++export function isPocketState(state: State): boolean {
++  return state.gameSettings?.format === Format.POCKET;
++}
++
++/** 2.1.0: Pocket opening hand: 5 cards with a guaranteed Basic, no mulligans. */
++function pocketOpeningHand(state: State, player: Player): void {
++  const basic = player.deck.cards.find(c => isStartingPokemonCandidate(state, c));
++  if (basic) {
++    player.deck.moveCardTo(basic, player.hand);
++  }
++  player.deck.moveTo(player.hand, basic ? 4 : 5);
++}
++
+ function sandboxAllPokemonBasicEnabled(state: State): boolean {
+   return Boolean(state.gameSettings?.sandboxMode && state.gameSettings?.sandboxAllPokemonBasic);
+ }
+@@ -97,6 +121,16 @@ function putStartingPokemonsAndPrizes(player: Player, cards: Card[], state: Stat
+     player.hand.moveCardTo(cards[i], player.bench[i - 1]);
+     player.bench[i - 1].isSecret = true;
+   }
++  // 2.1.0: Pocket: the point slots hold point markers instead of cards from the deck
++  if (isPocketState(state)) {
++    for (const slot of player.prizes) {
++      const point = new PocketPointCard();
++      state.cardNames.push(point.fullName);
++      point.id = state.cardNames.length - 1;
++      slot.cards.push(point);
++    }
++    return;
++  }
+   // Pre-Release format uses 4 prize cards, all other formats use 6
+   const prizeCount = state.gameSettings?.format === Format.PRE_RELEASE ? 4 : 6;
+   for (let i = 0; i < prizeCount; i++) {
+@@ -385,7 +419,9 @@ export function* setupGame(next: Function, store: StoreLike, state: State): Iter
+ 
+   const player = state.players[0];
+   const opponent = state.players[1];
+-  const chooseCardsOptions = { min: 1, max: 6, allowCancel: false };
++  // 2.1.0: Pocket: Active + 3 Bench
++  const pocket = isPocketState(state);
++  const chooseCardsOptions = { min: 1, max: pocket ? 4 : 6, allowCancel: false };
+ 
+   // 1. Decide who goes first
+   const whoBeginsEffect = new WhoBeginsEffect();
+@@ -425,8 +461,14 @@ export function* setupGame(next: Function, store: StoreLike, state: State): Iter
+   ], orders => {
+     player.deck.applyOrder(orders[0]);
+     opponent.deck.applyOrder(orders[1]);
+-    player.deck.moveTo(player.hand, 7);
+-    opponent.deck.moveTo(opponent.hand, 7);
++    if (pocket) {
++      // 2.1.0: Pocket: 5 cards with a guaranteed Basic
++      pocketOpeningHand(state, player);
++      pocketOpeningHand(state, opponent);
++    } else {
++      player.deck.moveTo(player.hand, 7);
++      opponent.deck.moveTo(opponent.hand, 7);
++    }
+     next();
+   });
+ 
+@@ -636,7 +678,9 @@ function createPlayer(id: number, name: string, format?: Format): Player {
+   player.name = name;
+ 
+   // Pre-Release format uses 4 prize cards, all other formats use 6
+-  const prizeCount = format === Format.PRE_RELEASE ? 4 : 6;
++  // 2.1.0: Pocket: 3 point slots and a Bench of 3
++  const pocket = format === Format.POCKET;
++  const prizeCount = pocket ? 3 : format === Format.PRE_RELEASE ? 4 : 6;
+   // Empty prizes, places for prize cards
+   for (let i = 0; i < prizeCount; i++) {
+     const prize = new CardList();
+@@ -645,7 +689,7 @@ function createPlayer(id: number, name: string, format?: Format): Player {
+   }
+ 
+   // Empty bench, places for 5 pokemons
+-  for (let i = 0; i < 5; i++) {
++  for (let i = 0; i < (pocket ? 3 : 5); i++) {
+     const bench = new PokemonCardList();
+     bench.isPublic = true;
+     player.bench.push(bench);
+diff --git a/ptcg-server/src/game/store/state/player.ts b/ptcg-server/src/game/store/state/player.ts
+index 690eb6f..8115126 100644
+--- a/ptcg-server/src/game/store/state/player.ts
++++ b/ptcg-server/src/game/store/state/player.ts
+@@ -154,6 +154,32 @@ export class Player {
+   public ignoreAttackCostTurnsRemaining = 0;
+   public ancientPokemonAttackedLastTurn = false;
+ 
++  /** 2.1.0: Pocket Energy Zone types (empty outside Format.POCKET). */
++  public zoneTypes: CardType[] = [];
++  /** 2.1.0: Pocket zone Energy available this turn (NONE once used or on the first player's turn 1). */
++  public zoneEnergy: CardType = CardType.NONE;
++  /** 2.1.0: Pocket zone Energy preview for the next turn. */
++  public zoneNext: CardType = CardType.NONE;
++  /** 2.1.0: Pocket zone roll state (xorshift32; 0 = seed on first roll). */
++  public zoneSeed: number = 0;
++
++  /** 2.1.0: rolls one Energy type from zoneTypes (NONE when the zone is empty). */
++  public rollZone(): CardType {
++    if (this.zoneTypes.length === 0) {
++      return CardType.NONE;
++    }
++    if (this.zoneTypes.length === 1) {
++      return this.zoneTypes[0];
++    }
++    let s = this.zoneSeed >>> 0;
++    if (s === 0) {
++      s = (Math.floor(Math.random() * 4294967295) >>> 0) || 1;
++    }
++    s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0;
++    this.zoneSeed = s;
++    return this.zoneTypes[s % this.zoneTypes.length];
++  }
++
+   /** Apply attack-sourced play locks for this player's upcoming turn(s). */
+   public applyPlayLocks(locks: {
+     item?: boolean;
+diff --git a/ptcg-server/src/game/store/state/rules.ts b/ptcg-server/src/game/store/state/rules.ts
+index db8b27c..e9fe9ea 100644
+--- a/ptcg-server/src/game/store/state/rules.ts
++++ b/ptcg-server/src/game/store/state/rules.ts
+@@ -36,6 +36,9 @@ export class Rules {
+   // Stage 2 from any Stage 1 of the same type. Other stages keep normal rules.
+   public mutantEvolution = false;
+ 
++  // 2.1.0: when > 0, the game ends in a draw once the global turn counter goes past this (Pocket uses 30).
++  public turnLimit = 0;
++
+   constructor(init: Partial<Rules> = {}) {
+     Object.assign(this, init);
+   }
+diff --git a/ptcg-server/src/simple-bot/simple-tactics/attach-energy-tactic.ts b/ptcg-server/src/simple-bot/simple-tactics/attach-energy-tactic.ts
+index e668f13..eab2734 100644
+--- a/ptcg-server/src/simple-bot/simple-tactics/attach-energy-tactic.ts
++++ b/ptcg-server/src/simple-bot/simple-tactics/attach-energy-tactic.ts
+@@ -2,6 +2,10 @@ import { Action, Player, State, EnergyCard, PlayCardAction, CardTarget,
+   PlayerType, Card} from '../../game';
+ import { SimpleTactic } from './simple-tactics';
+ import { EnergyScore } from '../state-score/energy-score';
++// 2.1.0: Pocket Energy Zone
++import { AttachZoneEnergyAction } from '../../game/store/actions/game-actions';
++import { CardType, Format } from '../../game/store/card/card-types';
++import { pocketZoneEnergyTemplate } from '../../game/store/reducers/player-turn-reducer';
+ 
+ export class AttachEnergyTactic extends SimpleTactic {
+ 
+@@ -10,6 +14,11 @@ export class AttachEnergyTactic extends SimpleTactic {
+       return undefined;
+     }
+ 
++    // 2.1.0: Pocket: attach the zone Energy where it raises the energy score most
++    if (state.gameSettings?.format === Format.POCKET) {
++      return this.useZone(state, player);
++    }
++
+     // Distinct list with player's energies.
+     const energies: EnergyCard[] = [];
+     player.hand.cards.forEach(c => {
+@@ -47,4 +56,31 @@ export class AttachEnergyTactic extends SimpleTactic {
+     return new PlayCardAction(player.id, index, target); 
+   }
+ 
++  /** 2.1.0: Pocket zone attachment (same scoring as a hand Energy). */
++  private useZone(state: State, player: Player): Action | undefined {
++    if (player.zoneEnergy === CardType.NONE) {
++      return undefined;
++    }
++    const card = pocketZoneEnergyTemplate(player.zoneEnergy);
++    if (!card) {
++      return undefined;
++    }
++    const energyScore = new EnergyScore(this.options);
++    let best: CardTarget | undefined;
++    let bestScore = -Infinity;
++    player.forEachPokemon(PlayerType.BOTTOM_PLAYER, (cardList, pokemon, target) => {
++      cardList.cards.push(card);
++      const score = energyScore.getScore(state, player.id);
++      cardList.cards.pop();
++      if (score > bestScore) {
++        bestScore = score;
++        best = target;
++      }
++    });
++    // the zone Energy is lost at the end of the turn: attach it even when no Pokémon gains score
++    if (best === undefined) {
++      return undefined;
++    }
++    return new AttachZoneEnergyAction(player.id, best);
++  }
+ }

@@ -71,7 +71,11 @@ public final class BoxOddsSelfTest {
     public static void run() {
         long t0 = System.currentTimeMillis();
         List<String> sets = new ArrayList<>();
-        for (var si : CardCatalog.sets()) if (!BoosterBox.isDeadSet(si.id())) sets.add(si.id());
+        // 1.6.0: only series that were sold in 36-pack booster boxes (promos, McDonald's, POP, kits and Pocket never were;
+        // Phase 3 stops the shop from selling those boxes)
+        java.util.Set<String> noBoxes = java.util.Set.of("promo", "mcd", "pop", "kits", "other", "pocket");
+        for (var si : CardCatalog.sets())
+            if (BoosterBox.sold(si.id()) && !noBoxes.contains(si.seriesKey())) sets.add(si.id());
         int total = sets.size();
         if (total == 0) throw new IllegalStateException("no set with sealed packs");
         // seeded shuffle: if the budget runs out, the sets simulated are a fair sample
@@ -95,7 +99,7 @@ public final class BoxOddsSelfTest {
             for (int b = 0; b < BOXES_PER_SET; b++) {
                 long box = 0;
                 for (int k = 0; k < BoosterBox.PACKS; k++) {
-                    int tier = PackContents.rollTier(rnd);
+                    int tier = PackContents.rollTier(set, rnd);
                     List<ItemStack> cards = PackContents.open(set, tier, rnd);
                     for (int slot = 0; slot < cards.size(); slot++) {
                         ItemStack c = cards.get(slot);
@@ -128,7 +132,13 @@ public final class BoxOddsSelfTest {
         List<SetResult> byP = new ArrayList<>(results);
         byP.sort(Comparator.comparingDouble(SetResult::pProfit));
         List<SetResult> anchored = new ArrayList<>();
-        for (SetResult r : byP) if (r.contentPriced()) anchored.add(r);
+        // 1.6.0: the band is for modern sets (Black & White, 2011, onwards). Vintage sealed packs (WotC, e-Card, EX, DP,
+        // HGSS...) carry a real collector premium over their contents, so their boxes are expected to almost never pay.
+        java.util.Set<String> vintage = java.util.Set.of("wotc", "ecard", "ex", "dp", "pt", "hgss", "col");
+        for (SetResult r : byP) {
+            var info = CardCatalog.set(r.set());
+            if (r.contentPriced() && (info == null || !vintage.contains(info.seriesKey()))) anchored.add(r);
+        }
         Stats all = stats(byP), content = stats(anchored);
         long ms = System.currentTimeMillis() - t0;
         TcgShop.LOGGER.info("[selftest] box_odds: {} of {} sets with sealed packs{}, {} boxes x {} packs each, {} ms",
@@ -146,8 +156,17 @@ public final class BoxOddsSelfTest {
         TcgShop.LOGGER.info("[selftest] box_odds all (P%/ratio, * = content-priced): {}", line.toString().trim());
         if (evPullSum > evRefSum * 1.0001)
             throw new IllegalStateException("pull odds are more generous than the pricing reference odds");
-        if (all.max() > MAX_SET)
-            throw new IllegalStateException("set " + all.maxSet() + " profits in " + pct(all.max()) + "% of boxes (max " + pct(MAX_SET) + "%)");
+        // 2.2.0: sets with an owner-fixed box price (EconomyConfig.sealedBoxPrices: sridge / aquapolis / baseset) are left
+        // out of the per-set cap: that box price ignores the daily trend while their cards follow it, so their P(profit)
+        // drifts with the market day of the world (Skyridge went 36 % -> 57 % across dev runs of the same world), not
+        // with the pull odds this step checks. They are still simulated and logged above.
+        for (int i = byP.size() - 1; i >= 0; i--) {
+            SetResult r = byP.get(i);
+            if (PriceService.fixedBoxCd(r.set()) > 0) continue;
+            if (r.pProfit() > MAX_SET)
+                throw new IllegalStateException("set " + r.set() + " profits in " + pct(r.pProfit()) + "% of boxes (max " + pct(MAX_SET) + "%)");
+            break; // sorted by P(profit): the first non-fixed set from the top is the worst one
+        }
         if (content.n() < 5) throw new IllegalStateException("only " + content.n() + " content-priced sets: the pricing changed?");
         if (content.median() < MEDIAN_MIN || content.median() > MEDIAN_MAX)
             throw new IllegalStateException("content-priced median P(profit) " + pct(content.median()) + "% outside [" + pct(MEDIAN_MIN) + ", " + pct(MEDIAN_MAX) + "]%");

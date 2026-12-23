@@ -19,6 +19,8 @@ import java.util.Map;
  * being fixed), "resolved" (only AFTER being fixed) or "auto" (unresolved for negative events, always for the rest).
  */
 public final class ModifierEffect implements EventEffect {
+    /** 2.0.0: buy filter meaning "the species picked by this event". */
+    public static final String PICK_FILTER = "species:@pick";
     final double spawnMult, buyMult, perceivedMult, haggleMult, patienceMult, serviceMult, revenueMult;
     final int maxCustAdd, moodStart, repDelta, lightDelta, decorDelta, lighting;
     final Map<String, Double> typeW = new LinkedHashMap<>();
@@ -78,7 +80,13 @@ public final class ModifierEffect implements EventEffect {
         b.decorDelta += decorDelta;
         if (lighting >= 0) b.lightingOverride = b.lightingOverride < 0 ? lighting : Math.min(b.lightingOverride, lighting);
         typeW.forEach(b::type);
-        b.buyFilters.addAll(buy);
+        for (Mods.FilteredMult f : buy) {
+            // 2.0.0: "species:@pick" = the species this instance picked ("pickSpecies"); nothing until one is picked
+            if (f.filter().equalsIgnoreCase(PICK_FILTER)) {
+                String sp = EventDef.pickedSpecies(inst);
+                if (!sp.isEmpty()) b.buyFilters.add(new Mods.FilteredMult("species:" + sp, f.mult()));
+            } else b.buyFilters.add(f);
+        }
     }
 
     @Override

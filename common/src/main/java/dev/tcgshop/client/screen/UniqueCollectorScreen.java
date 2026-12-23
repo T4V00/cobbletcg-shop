@@ -4,6 +4,7 @@ import dev.masterball.api.platform.Platform;
 import dev.masterball.api.platform.ClientPlatform;
 import dev.masterball.api.card.CardInfo;
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.network.UiPayloads;
 import dev.tcgshop.pricing.PriceService;
 import net.minecraft.ChatFormatting;
@@ -69,6 +70,7 @@ public class UniqueCollectorScreen extends Screen {
         Draw.glow(ctx, cx + cw / 2f, cy + ch / 2f, cw * 1.4f, ch * 1.2f, Ui.GOLD, (0.25f + 0.1f * (float) Math.sin(t * 2.5)) * in);
         if (!card.isEmpty()) Draw.cardFace(ctx, CardInfo.texture(CardInfo.id(card)), card, cx, cy, cw, ch, in);
         Ui.outline(ctx, cx, cy, cw, ch, 0xFFFFFFFF);
+        if (!blocked && !card.isEmpty()) Hotspots.add(ctx, cx, cy, cw, ch); // 2.3.0: controller hotspot (tooltip, X = zoom)
         if (in >= 1) OwnedBadge.draw(ctx, card, cx, cy, cw); // 1.2: how many copies you own
         // text
         int tx = cx + cw + 14, tw = x + w - 12 - tx, ty = y + 30;
@@ -104,7 +106,9 @@ public class UniqueCollectorScreen extends Screen {
         declineRect = new int[]{x + 20 + bw, by, bw, 18};
         Ui.button(ctx, acceptRect[0], by, bw, 18, Component.translatable("tcgshop.onb.collector.accept_btn"), mx, my, !card.isEmpty(), 0xFF3A9A4A);
         Ui.button(ctx, declineRect[0], by, bw, 18, Component.translatable("tcgshop.onb.collector.decline_btn"), mx, my, true, 0xFF8A1F1F);
+        if (summary.isOpen()) Hotspots.cover(); // 2.3.0: the summary covers the screen: no controller targets underneath
         summary.render(ctx, width, height, mx0, my0);
+        if (zoom.isOpen()) Hotspots.cover(); // 2.3.0: the zoomed card covers the screen: no controller targets underneath
         zoom.render(ctx, width, height, mx0, my0);
     }
 

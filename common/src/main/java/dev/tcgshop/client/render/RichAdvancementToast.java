@@ -51,9 +51,13 @@ public class RichAdvancementToast implements Toast {
         AdvancementType frame = d.getType();
         int accent = frame == AdvancementType.CHALLENGE ? 0xFFD66BFF : frame == AdvancementType.GOAL ? 0xFF6BC5FF : 0xFFFFD34D;
         int h = height();
+        // 2.3.0: the HUD layout places the mod's toasts (or hides them)
+        if (!dev.tcgshop.client.hud.Hud.beginToast(ctx, WIDTH, h)) return Visibility.HIDE;
+        try {
+        String hid = dev.tcgshop.client.hud.HudElements.TOASTS;
         // Fully opaque background (it used to be 94% alpha and the text under it showed through). The ToastManager
         // mixin flushes the HUD/screen batch and clears depth before the toasts, so this panel really covers it.
-        Ui.roundGradient(ctx, 0, 0, WIDTH, h, 0xFF262A3C, 0xFF161925);
+        Ui.roundGradient(ctx, 0, 0, WIDTH, h, dev.tcgshop.client.hud.Hud.bg(hid, 0xFF262A3C), dev.tcgshop.client.hud.Hud.bg(hid, 0xFF161925));
         Ui.outline(ctx, 0, 0, WIDTH, h, accent);
         ctx.fill(1, 1, 4, h - 1, accent);
         // icon
@@ -69,6 +73,9 @@ public class RichAdvancementToast implements Toast {
             y += 9;
         }
         ctx.flush(); // this toast is complete before the next one (or anything else) is drawn
+        } finally {
+            dev.tcgshop.client.hud.Hud.end(ctx);
+        }
         if (!soundPlayed && startTime > 0L) {
             soundPlayed = true;
             if (frame == AdvancementType.CHALLENGE) {

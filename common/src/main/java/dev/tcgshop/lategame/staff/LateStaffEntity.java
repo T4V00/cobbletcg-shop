@@ -156,6 +156,7 @@ public class LateStaffEntity extends PathfinderMob implements TcgNpc {
         if (z == null || !StaffHub.npcWanted(w.getServer(), z, role())) { discard(); return; }
         if (tickCount % 200 == 0 && duplicate(w, z)) { discard(); return; }
         if (talkCooldown > 0) talkCooldown -= 10;
+        if (dev.tcgshop.entity.NpcAttention.talking(this)) return; // 2.4.0: someone has its window open: no walking or teleport back
         if (!z.contains(blockPosition()) && caught == null) {
             outsideTicks += 10;
             if (outsideTicks >= 20 * 30) {

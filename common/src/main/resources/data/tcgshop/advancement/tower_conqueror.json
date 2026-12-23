@@ -1,0 +1,23 @@
+{
+ "display": {
+  "icon": {
+   "id": "minecraft:end_crystal"
+  },
+  "title": {
+   "translate": "advancement.tcgshop.tower_conqueror.title"
+  },
+  "description": {
+   "translate": "advancement.tcgshop.tower_conqueror.desc"
+  },
+  "frame": "challenge",
+  "show_toast": true,
+  "announce_to_chat": true,
+  "hidden": false
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "tcgshop:tower_floor_1"
+}

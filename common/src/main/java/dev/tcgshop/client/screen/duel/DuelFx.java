@@ -102,11 +102,16 @@ public final class DuelFx {
         m.translate(x - tr.width(s) * scale / 2f, y, 0);
         m.scale(scale, scale, 1);
         if ((outline >>> 24) > 8) {
-            ctx.drawString(tr, s, -1, 0, outline, false);
-            ctx.drawString(tr, s, 1, 0, outline, false);
-            ctx.drawString(tr, s, 0, -1, outline, false);
-            ctx.drawString(tr, s, 0, 1, outline, false);
-            ctx.drawString(tr, s, 1, 1, outline, false);
+            dev.tcgshop.client.ui.NightMode.pause(); // 2.2.1: the dark outline stays dark at night
+            try {
+                ctx.drawString(tr, s, -1, 0, outline, false);
+                ctx.drawString(tr, s, 1, 0, outline, false);
+                ctx.drawString(tr, s, 0, -1, outline, false);
+                ctx.drawString(tr, s, 0, 1, outline, false);
+                ctx.drawString(tr, s, 1, 1, outline, false);
+            } finally {
+                dev.tcgshop.client.ui.NightMode.resume();
+            }
         }
         ctx.drawString(tr, s, 0, 0, color, false);
         m.popPose();

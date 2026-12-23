@@ -1,0 +1,133 @@
+# LILLIE. 2.6.1: every call stands alone; what she tells comes from the games and the anime.
+
+=== don | Um, Hello? || Eh, ¿hola?
+[if !known] {flustered} Um, hello? This is Lillie. I'm sorry, I don't think I know your voice. || Eh, ¿hola? Habla Lillie. Perdón, creo que no conozco tu voz.
+[if known] {happy} Oh, hello! I was hoping someone would call. I've been reading out loud to myself. || ¡Ah, hola! Tenía ganas de que alguien llamara. Estaba leyendo en voz alta yo sola.
+- Don Cobbledome wants to ruin you. I found your name on a list. || Don Cobbledome te quiere arruinar. Vi tu nombre en una lista. => {flustered} My name? But I haven't done anything! ...Have I? || ¿Mi nombre? ¡Pero si no hice nada! ...¿O sí?
+- Please don't be scared, but I have to warn you about someone. || No te asustes, pero tengo que avisarte de alguien. => {serious} All right. I'm sitting down. Please, just tell me. || Está bien. Ya me senté. Dímelo, por favor.
+{thinking} Mr. Cobbledome came to my mother's foundation once. He looked at the Pokémon in their tanks and he said, "How much for the room?" || El señor Cobbledome fue una vez a la fundación de mi madre. Miró a los Pokémon y dijo: "¿Cuánto por la sala completa?".
+{serious} I was little, and I hid behind a door. I remember thinking that nobody there had asked the Pokémon. || Yo era chica y me escondí detrás de una puerta. Recuerdo que pensé que nadie les había preguntado a los Pokémon.
+- He's taking them from people now. || Ahora se los quita a la gente. => {serious} That's horrible. I know what it's like to protect one with nothing but a bag. I want to help. || Es horrible. Yo sé lo que es proteger a uno sin nada más que una bolsa. Quiero ayudar.
+- You don't have to do anything. || No tienes que hacer nada. => {serious} But I want to. I used to wait for other people to be brave. || Pero quiero. Antes esperaba a que otros fueran valientes.
+{smile} Thank you for telling me. If you'd like, you can call me again. I promise I'll stop apologizing. Sorry. Oh! || Gracias por decírmelo. Si quieres, puedes volver a llamarme. Prometo dejar de pedir perdón. Perdón. ¡Ay!
+
+=== arc1 | Get Back in the Bag! || ¡Vuelve a la bolsa!
+{smile} I used to carry a Pokémon everywhere in my bag. I called him Nebby. He was the size of a pillow. || Antes llevaba a un Pokémon a todas partes en mi bolsa. Le decía Nebby. Era del tamaño de una almohada.
+{neutral} Nobody was supposed to see him. And he loved to come out. In the street, in shops, in front of a policeman. || Nadie debía verlo. Y a él le encantaba salirse. En la calle, en las tiendas, enfrente de un policía.
+- What did you say to people? || ¿Qué le decías a la gente? => {flustered} That it was a balloon! Balloons don't giggle! || ¡Que era un globo! ¡Los globos no se ríen!
+- He sounds adorable. || Suena adorable. => {happy} He was! He was also impossible! "Get back in the bag, Nebby!" I must have said it a thousand times. || ¡Lo era! ¡Y también imposible! "¡Nebby, vuelve a la bolsa!". Lo habré dicho mil veces.
+{serious} Some people wanted to use him, and it was hurting him. So one night I picked him up and I ran. || Unas personas querían usarlo y le hacían daño. Así que una noche lo tomé en brazos y me fui corriendo.
+{thinking} I'd never even crossed a road on my own. But he was so light, and he was looking at me. I didn't really decide it. My feet did. || Nunca había cruzado una calle sola. Pero pesaba tan poquito, y me estaba mirando. Yo no lo decidí. Lo decidieron mis pies.
+
+=== arc2 | Snowy || Snowy
+{flustered} Can I tell you something silly? There was a time when I couldn't touch Pokémon. Not one. || ¿Te cuento algo tonto? Hubo un tiempo en que no podía tocar a ningún Pokémon. A ninguno.
+- Were you afraid of them? || ¿Les tenías miedo? => {neutral} I'd read every book about them. I loved them! But my hand would stop, just before. || Había leído todos los libros sobre ellos. ¡Los quería! Pero la mano se me detenía justo antes.
+- That isn't silly. || No es tonto. => {smile} Thank you. At school I used to explain Pokémon to everyone else while standing behind a chair. || Gracias. En la escuela les explicaba los Pokémon a los demás parada detrás de una silla.
+{neutral} Then I was given an egg to take care of. Eggs don't move much, so I was all right with that. || Luego me dieron un huevo para cuidarlo. Los huevos casi no se mueven, así que con eso podía.
+{happy} And it hatched, and it was a little white Vulpix! She was in danger one day, and I grabbed her without thinking! || ¡Y nació un Vulpix blanquito! Un día estuvo en peligro, ¡y la agarré sin pensarlo!
+{smile} She was cold, like the inside of a glass. I named her Snowy. I didn't let go of her until dinner. || Estaba fría, como un vaso con hielo. Le puse Snowy. No la solté hasta la cena.
+
+=== arc3 | My Own Clothes || Mi propia ropa
+{thinking} When I was little, my mother picked all of my clothes. What I wore, how I did my hair. Everything was white. || Cuando era chica, mi madre escogía toda mi ropa. Qué me ponía, cómo me peinaba. Todo era blanco.
+{neutral} The first thing I ever bought by myself was a T-shirt. I stood in the shop for an hour. I kept looking round for someone to ask. || Lo primero que me compré sola fue una camiseta. Estuve una hora en la tienda. Volteaba a ver a quién preguntarle.
+- What color was it? || ¿De qué color era? => {happy} Blue! No. Well, white with some blue. But I chose the blue! || ¡Azul! No. Bueno, blanca con algo de azul. ¡Pero el azul lo escogí yo!
+- What did your mother say? || ¿Qué dijo tu madre? => {serious} She said that I wasn't beautiful any more. That day it hurt less than I'd expected. || Que yo ya no era hermosa. Ese día me dolió menos de lo que esperaba.
+{serious} She wasn't well. She loved things so much that she wanted them never to change. Even us. || No estaba bien. Quería tanto las cosas que deseaba que nunca cambiaran. Hasta nosotros.
+{smile} I tied my hair up myself that morning. It was crooked. I've got a picture of it, and I love it. || Esa mañana me amarré el cabello yo sola. Quedó chueco. Tengo una foto y me encanta.
+
+=== arc4 | My Brother Gladion || Mi hermano Gladion
+{smile} My brother Gladion called me today! He said, "Hey. You alive? Okay." And he hung up. || ¡Hoy me llamó mi hermano Gladion! Dijo: "Oye. ¿Sigues viva? Bueno". Y colgó.
+- That's all? || ¿Nada más? => {happy} For him, that's a long letter! || ¡Para él eso es una carta larguísima!
+- He sounds caring. In his way. || Se preocupa por ti. A su modo. => {smile} He does. He stands with one hand on his face and says dramatic things, but he does. || Sí. Se tapa la cara con una mano y dice cosas dramáticas, pero sí.
+{serious} He left home before I did. He took a Pokémon that they'd locked away, and I woke up and his room was empty. || Se fue de casa antes que yo. Se llevó a un Pokémon que tenían encerrado, y cuando desperté su cuarto estaba vacío.
+{thinking} I was angry with him for a long time. Then I did exactly the same thing, with a different Pokémon. || Estuve mucho tiempo enojada con él. Y luego hice exactamente lo mismo, con otro Pokémon.
+{smile} He came to find me, afterwards. He'd learned to make pancakes. They were terrible. I had three. || Después fue a buscarme. Había aprendido a hacer hotcakes. Estaban horribles. Me comí tres.
+
+=== arc5 | The Boat to Kanto || El barco a Kanto
+{neutral} My mother was very ill after everything that happened, so I took her to Kanto to find help. || Después de todo lo que pasó, mi madre quedó muy enferma, así que la llevé a Kanto a buscar ayuda.
+{flustered} I said goodbye to my friends on the dock, and I was so brave! And then I cried until the third island. || Me despedí de mis amigos en el muelle, ¡y qué valiente fui! Y luego lloré hasta la tercera isla.
+- How is she now? || ¿Cómo está ella? => {smile} Better. The other day she asked me what I wanted for dinner. She'd never asked me that before. || Mejor. El otro día me preguntó qué quería cenar. Nunca me lo había preguntado.
+- You took care of her, after all that. || La cuidaste, después de todo eso. => {thinking} She's my mother. I can be hurt and still hold her hand. It took me a while to learn that both fit. || Es mi madre. Puede dolerme y aun así tomarla de la mano. Tardé en aprender que caben las dos cosas.
+{neutral} I always thought I'd become a trainer when I stopped being afraid. But I went first, and it's catching up slowly. || Siempre pensé que sería entrenadora cuando se me quitara el miedo. Pero salí primero, y lo otro va llegando poco a poco.
+{smile} You make it easier. When something happens I think, "I want to tell them that." So I try to have things happen. || Contigo es más fácil. Cuando pasa algo pienso: "Se lo quiero contar". Así que procuro que me pasen cosas.
+
+=== m_turn | I Said No || Dije que no
+{flustered} I did it! I said no to someone! My knees are still shaking! || ¡Lo hice! ¡Le dije que no a alguien! ¡Todavía me tiemblan las rodillas!
+- Tell me everything! || ¡Cuéntamelo todo! => {neutral} A lady came. She was very elegant. She said she'd take Snowy to a "special home for rare Pokémon". || Vino una señora muy elegante. Dijo que llevaría a Snowy a un "hogar especial para Pokémon raros".
+- Are you okay? || ¿Estás bien? => {smile} Yes! I think so! A very elegant lady wanted to take Snowy to a "special home for rare Pokémon". || ¡Sí! ¡Creo que sí! Una señora muy elegante quería llevar a Snowy a un "hogar especial para Pokémon raros".
+{serious} My mother used to talk like that. "I'll keep them safe forever." So I knew. And I closed the door! || Mi madre hablaba así. "Los tendré a salvo para siempre". Así que lo supe. ¡Y le cerré la puerta!
+{smile} I did open it again to say "have a nice day". But I closed it after that. Thank you for warning me. || Sí la volví a abrir para decirle "que tenga buen día". Pero luego la cerré. Gracias por avisarme.
+
+=== m_book | Page 212 || Página 212
+{happy} I've found something wonderful in a book! May I read it to you? || ¡Encontré algo precioso en un libro! ¿Te lo puedo leer?
+- Please do! || ¡Claro! => {smile} It says that Alomomola hug hurt Pokémon and carry them to the shore. Nobody asks them to. || Dice que los Alomomola abrazan a los Pokémon heridos y los llevan a la orilla. Nadie se los pide.
+- Is it long? || ¿Es muy largo? => {flustered} One paragraph! I practiced it! It's about Alomomola. They carry hurt Pokémon to the shore, and nobody asks them to. || ¡Un párrafo! ¡Lo practiqué! Los Alomomola llevan a los Pokémon heridos a la orilla, y nadie se los pide.
+{thinking} I read that page three times. I think the world's a bit nicer than we hear. || Leí esa página tres veces. Creo que el mundo es un poco más bueno de lo que nos cuentan.
+
+=== m_night | Can't Sleep || No puedo dormir
+when: night
+{neutral} You're awake too! I had a bad dream. It isn't important, only there was a lot of glass in it. || ¡Tú tampoco duermes! Tuve una pesadilla. No es importante, solo que había mucho vidrio.
+- Do you want to tell me about it? || ¿Me la quieres contar? => {thinking} I don't think so. Would you tell me about your day instead? Even the boring parts. || Creo que no. ¿Mejor me cuentas tu día? Hasta lo aburrido.
+- Is Snowy with you? || ¿Snowy está contigo? => {smile} On my feet. They're frozen. I wouldn't move for anything. || Encima de mis pies. Los tengo congelados. No me movería por nada.
+{smile} Clefairy's dancing on the windowsill. She does it when the moon's out. There. I feel better already. || Clefairy está bailando en la ventana. Lo hace cuando sale la luna. Ya está. Ya me siento mejor.
+
+=== m_map | I'm Not Lost || No estoy perdida
+{flustered} Hello! I'm not lost! I just wanted to say that first! || ¡Hola! ¡No estoy perdida! ¡Eso quería decirlo primero!
+- Where are you? || ¿Dónde estás? => {thinking} Beside a tree. There's... another tree. It was here before too. || Junto a un árbol. Hay... otro árbol. Antes también estaba aquí.
+- Lillie. || Lillie. => {flustered} All right! I'm lost! I went out to buy bread! || ¡Está bien! ¡Estoy perdida! ¡Salí a comprar pan!
+{neutral} The professor drew me a map once. It had a palm tree, a wave, and an arrow that said "that way, cousin". || Una vez el profesor me hizo un mapa. Tenía una palmera, una ola y una flecha que decía "por allá".
+{happy} ...Oh! Ribombee knows the way! She's pulling my sleeve! It's fine, I'm saved! The bread will be cold, though. || ...¡Ah! ¡Ribombee sabe el camino! ¡Me jala de la manga! ¡Estoy a salvo! Pero el pan se va a enfriar.
+
+=== daily
+Good morning! I battled today! I lost, and I didn't cover my eyes! / Only one of them. How are you? || ¡Buenos días! ¡Hoy tuve un combate! ¡Perdí y no me tapé los ojos! / Solo uno. ¿Cómo estás?
+Snowy made it snow in the kitchen, so we built a tiny Snowman on the table. / It's looking at me while I eat. How was your day? || Snowy hizo nevar en la cocina, así que hicimos un muñequito de nieve en la mesa. / Me mira mientras como. ¿Qué tal tu día?
+I asked for something at a restaurant and they brought me the wrong dish. / And I TOLD them! Politely. I'm still thinking about it. || Pedí algo en un restaurante y me trajeron otra cosa. / ¡Y se los DIJE! Con educación. Todavía estoy pensando en eso.
+Comfey made me a flower necklace and then ate half of it. / It's still my favorite. What have you been doing? || Comfey me hizo un collar de flores y luego se comió la mitad. / Sigue siendo mi favorito. ¿Qué has hecho?
+[rain] It's raining, so I'm reading by the window with Snowy. / The page keeps freezing when I turn it. Is it raining there? || Está lloviendo, así que estoy leyendo junto a la ventana con Snowy. / La hoja se congela cuando le doy vuelta. ¿Allá también llueve?
+[shop] I wrote about your shop in my diary. Um, I hope that's all right. / I put, "It smells like new paper and nobody hurries you." || Escribí sobre tu tienda en mi diario. Espero que no te moleste. / Puse: "Huele a papel nuevo y nadie te apura".
+
+=== checkin
+Hello! I picked up on the first ring. I wasn't waiting. Maybe a little. / How are you? || ¡Hola! Contesté al primer timbrazo. No estaba esperando. Bueno, un poquito. / ¿Cómo estás?
+Oh, it's you! I'm so glad. / Is there something I can help with? || ¡Ah, eres tú! Qué gusto. / ¿Puedo ayudarte en algo?
+
+=== quiz
+? What was the Pokémon in her bag called? || ¿Cómo se llamaba el Pokémon de su bolsa?
+= Nebby ; Snowy ; Fluffy ; Shiron
+? Which Pokémon is Snowy? || ¿Qué Pokémon es Snowy?
+= Vulpix ; Clefairy ; Cubchoo ; Eevee
+? What's her brother's name? || ¿Cómo se llama su hermano?
+= Gladion ; Hau ; Guzma ; Kukui
+? Who used to pick her clothes? || ¿Quién escogía su ropa?
+= Her mother || Su madre ; Her brother || Su hermano ; Burnet ; She did || Ella misma
+? Where did she take her mother? || ¿Adónde llevó a su madre?
+= To Kanto || A Kanto ; To Galar || A Galar ; To Unova || A Teselia ; To Paldea || A Paldea
+? What did she say was in the bag? || ¿Qué decía que llevaba en la bolsa?
+= A balloon || Un globo ; A pillow || Una almohada ; Books || Libros ; Bread || Pan
+
+=== favours
+@ catch_type fairy 3
+ask: Could you catch three Fairy types, please? I'd like to meet them slowly, one at a time. || ¿Atraparías tres de tipo Hada, por favor? Quiero conocerlos despacito, uno por uno.
+done: They all came at once and I'm fine! I'm on the floor, but I'm fine! || ¡Vinieron todos juntos y estoy bien! ¡Estoy en el piso, pero estoy bien!
+@ catch_type ice 2
+ask: Two Ice types? Snowy has never met anyone who's as cold as she is. || ¿Dos de tipo Hielo? Snowy no conoce a nadie que sea tan frío como ella.
+done: They're all asleep in the fridge. I had to take the milk out. || Están todos dormidos en el refri. Tuve que sacar la leche.
+@ open_packs 4
+ask: Would you open four packs? I like to look up each Pokémon in my books afterwards. || ¿Abrirías cuatro sobres? Me gusta buscar después cada Pokémon en mis libros.
+done: I found them all! One of them had a whole chapter! || ¡Los encontré todos! ¡Uno tenía un capítulo entero!
+@ battle_wins 5
+ask: Win five battles, please. I want to learn how you stay calm. || Gana cinco combates, por favor. Quiero aprender cómo le haces para estar en calma.
+done: You weren't calm at all? Oh! That makes me feel so much better. || ¿No estabas nada en calma? ¡Ay! Eso me hace sentir mucho mejor.
+@ duel_wins 5
+ask: Could you win five card duels? In those nobody gets hurt, so I can watch the whole thing. || ¿Ganarías cinco duelos de cartas? Ahí nadie se lastima, así que puedo verlos completos.
+done: Five! I'm learning too. I lost to a six-year-old, but it was close! || ¡Cinco! Yo también estoy aprendiendo. Perdí contra un niño de seis años, ¡pero por poco!
+
+=== banter
+start: Okay! I read about this! I think! || ¡Bueno! ¡Leí sobre esto! ¡Creo!
+start: Let's do our best, all right? || Vamos a hacer lo mejor que podamos, ¿sí?
+start: Oh, I'm nervous. You're not? || Ay, qué nervios. ¿Tú no?
+win: You did it! You really did it! || ¡Lo lograste! ¡De verdad lo lograste!
+win: That was amazing! I clapped! || ¡Qué increíble! ¡Aplaudí!
+win: Snowy's jumping! || ¡Snowy está brincando!
+lose: It's all right! I'd have gotten it wrong too. || ¡No pasa nada! Yo también me habría equivocado.
+lose: Oh... we were so close. || Ay... estuvimos tan cerca.
+lose: Let's try again tomorrow. Together. || Mañana lo intentamos otra vez.

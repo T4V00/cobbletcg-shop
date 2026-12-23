@@ -100,11 +100,17 @@ public class ShopScreen extends Screen {
                 if (r.tier > 0 && Ui.in(mouseX, mouseY, ix, iy, iw, ih)) Draw.holo(ctx, ix, iy, iw, ih, r.tier, r.color, t, mouseX);
                 if (!data.owner()) OwnedBadge.draw(ctx, st, ix, iy, iw); // 1.2: do you already own the card for sale?
             } else if (CardInfo.isPack(st)) {
-                Draw.pack(ctx, CardInfo.packTexture(CardInfo.id(st)), st, ix + (iw - ih * Draw.PACK_RATIO) / 2, iy, ih * Draw.PACK_RATIO, ih, 1f);
+                ShopRenderers.drawPackGui(ctx, st, ix + (iw - ih * Draw.PACK_RATIO) / 2, iy, ih * Draw.PACK_RATIO, ih); // art: official wrapper when on disk
             } else if (st.is(TcgBlocks.BOOSTER_BOX_ITEM)) {
                 String set = st.getOrDefault(TcgBlocks.BOX_SET, "mew151");
-                Draw.texture(ctx, ShopRenderers.packTextureForSet(set), ix - 6, iy + 14, iw + 12, ih - 28, 1f);
-                Ui.outline(ctx, ix - 6, iy + 14, iw + 12, ih - 28, 0xFFFFFFFF);
+                // art: the official booster box photo when the player opted in and it is on disk, else the pack art
+                if (!ShopRenderers.drawBoxPhotoGui(ctx, set, ix - 6, iy, iw + 12, ih)) {
+                    Draw.texture(ctx, ShopRenderers.packTextureForSet(set), ix - 6, iy + 14, iw + 12, ih - 28, 1f);
+                    Ui.outline(ctx, ix - 6, iy + 14, iw + 12, ih - 28, 0xFFFFFFFF);
+                }
+            } else if (dev.tcgshop.shop.sealed.SealedProducts.is(st) && dev.tcgshop.shop.sealed.client.SealedClient.drawPhotoGui(ctx,
+                    dev.tcgshop.shop.sealed.SealedProducts.set(st), sealedKey(st), x + 6, iy, cellW() - 12, ih)) {
+                // art: flat official product photo drawn
             } else {
                 var m = ctx.pose();
                 m.pushPose();
@@ -132,7 +138,10 @@ public class ShopScreen extends Screen {
                 areas.add(new Area(x + 8 + bw, by, bw, 14, () -> { priceFields.get(slot).setValue(String.valueOf(market)); setPrice(slot); }));
                 Ui.button(ctx, x + 10 + bw * 2, by, bw, 14, Component.translatable("tcgshop.shop.take"), mouseX, mouseY, true, 0xFF7A2020);
                 areas.add(new Area(x + 10 + bw * 2, by, bw, 14, () -> send(ShopActionPayload.TAKE, slot, 0)));
-                priceFields.get(i).render(ctx, mouseX, mouseY, delta);
+                EditBox pf = priceFields.get(i);
+                pf.render(ctx, mouseX, mouseY, delta);
+                // 2.3.0: controller cursor can reach the price field (added with addWidget, so not a renderable widget)
+                dev.tcgshop.client.gamepad.Hotspots.add(ctx, pf.getX(), pf.getY(), pf.getWidth(), pf.getHeight());
             } else {
                 long price = data.prices().get(i);
                 double diff = market == 0 ? 0 : (price - market) * 100.0 / market;
@@ -172,7 +181,13 @@ public class ShopScreen extends Screen {
         areas.add(new Area(x, y + 2, w, 14, () -> send(ShopActionPayload.MARKET_ALL, 0, 0)));
     }
 
-    private void setPrice(int slot) {
+    /** art: catalog product key of a sealed product stack, or null. */
+    private static String sealedKey(ItemStack st) {
+        dev.tcgshop.shop.sealed.SealedKind k = dev.tcgshop.shop.sealed.SealedProducts.kind(st);
+        return k == null ? null : k.key;
+    }
+
+        private void setPrice(int slot) {
         try {
             long v = Long.parseLong(priceFields.get(slot).getValue());
             send(ShopActionPayload.SET_PRICE, slot, v);

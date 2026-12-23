@@ -59,7 +59,8 @@ public final class CardSales {
             if (!player.getInventory().contains(st -> st.is(TcgItems.TCG_PHONE))) return;
             if (p.mode() != MarketPayloads.SELL_CARDS) return;
             rate = PHONE_RATE + dev.tcgshop.phone.PhoneUpgrades.sellBonus(player);
-        } else if (player.level().getEntity(p.source()) instanceof WholesalerEntity w && w.distanceToSqr(player) < 10 * 10) {
+        } else if (player.level().getEntity(p.source()) instanceof WholesalerEntity w && w.distanceToSqr(player) < 10 * 10
+                && !dev.tcgshop.entity.ClosingBell.isLeaving(w)) { // 2.1.1: a rung-out Wholesaler buys nothing more
             rate = WHOLESALER_RATE;
         } else return;
         if (!CobbleDollarsBridge.isAvailable()) {
@@ -92,7 +93,8 @@ public final class CardSales {
         CoreResale.unlinkStale(player.getServer(), player); // 1.2 (D5): stale shop links sell as plain cores
         double sum = 0;
         int cards = 0;
-        boolean fromBinder = false, hot = false, lockedCore = false;
+        boolean fromBinder = false, hot = false, lockedCore = false, signed = false; // 2.3.0: signed = a partner-signed card was kept
+        ItemStack gift = ItemStack.EMPTY; // 2.3.0: a partner's gift pack / box that was kept
         int cores = 0;
         java.util.UUID lockedZone = null, otherZone = null; // 1.2 (D5): the dormant shop whose key was refused (mine / someone else's)
 
@@ -104,8 +106,9 @@ public final class CardSales {
             if (dev.tcgshop.collection.BinderSlots.isBinder(slot)) { // Binder cards (other items are not emptied)
                 ItemStack view = binder.peek(slot);
                 if (!CardInfo.isCard(view)) continue;
+                if (dev.tcgshop.partners.PartnerSigned.isSigned(view)) { signed = true; continue; } // 2.3.0: never sold to NPCs
                 ItemStack got = binder.take(slot, view.getCount());
-                sum += offer(got, rate) * (double) got.getCount();
+                sum += offer(got, rate) * (double) got.getCount() * dev.tcgshop.cobblemon.CaughtBonus.mult(player, got); // 2.0.0: +5% caught species
                 cards += got.getCount();
                 fromBinder = true;
                 continue;
@@ -113,7 +116,10 @@ public final class CardSales {
             if (slot < 0 || slot >= 36) continue;
             ItemStack st = player.getInventory().getItem(slot);
             // 1.0 beta 3: a card stolen from a collector who is still hunting for it is not bought
-            if (CardInfo.isCard(st) && dev.tcgshop.entity.CollectorTheft.isHot(player.getServer(), st)) { hot = true; continue; }
+            // 2.1.1: any hot item (a stolen sealed product / pack / box too), not only cards
+            if (dev.tcgshop.entity.CollectorTheft.isHot(player.getServer(), st)) { hot = true; continue; }
+            if (dev.tcgshop.partners.PartnerSigned.isSigned(st)) { signed = true; continue; } // 2.3.0: a partner's signed card is kept
+            if (dev.tcgshop.partners.PartnerGiftPacks.isGift(st)) { if (gift.isEmpty()) gift = st.copy(); continue; } // 2.3.0: gifts are never sold
             if (CoreResale.isCore(st)) { // 1.1: old shop cores, phone and Wholesaler alike, at coreResaleRate of their price
                 java.util.UUID keyOf = CoreResale.dormantOwner(player.getServer(), st); // the key of a dormant shop: never sold
                 if (keyOf != null) {
@@ -125,7 +131,7 @@ public final class CardSales {
                 if (cp <= 0) continue;
                 sum += cp * (double) st.getCount();
                 cores += st.getCount();
-            } else if (CardInfo.isCard(st)) sum += offer(st, rate) * (double) st.getCount();
+            } else if (CardInfo.isCard(st)) sum += offer(st, rate) * (double) st.getCount() * dev.tcgshop.cobblemon.CaughtBonus.mult(player, st); // 2.0.0: +5% caught species
             else if (wholesaler && VanillaPrices.sellable(st)) sum += VanillaPrices.price(st) * st.getCount(); // the Wholesaler buys almost everything
             else continue;
             cards += st.getCount();
@@ -133,6 +139,8 @@ public final class CardSales {
         }
         if (fromBinder) dev.tcgshop.collection.BinderSlots.sync(player);
         if (hot) dev.tcgshop.entity.CollectorTheft.sayHot(player);
+        if (!gift.isEmpty()) dev.tcgshop.partners.PartnerGiftPacks.refuse(player, gift); // 2.3.0
+        if (signed) player.displayClientMessage(Component.translatable("tcgshop.signed.no_npc").withStyle(ChatFormatting.LIGHT_PURPLE), false); // 2.3.0
         if (lockedCore) sayLockedKey(player, lockedZone);
         if (otherZone != null) sayOthersKey(player, otherZone);
         return new Sale(cards, (long) Math.floor(sum), cores);

@@ -34,14 +34,14 @@ side = "BOTH"
 [[dependencies.tcgshop]]
 modId = "masterball"
 type = "required"
-versionRange = "[0.4.0,)"
+versionRange = "[1.2.0,)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.tcgshop]]
 modId = "cobblemon"
 type = "required"
-versionRange = "[0,)"
+versionRange = "[1.7.0,)"
 ordering = "NONE"
 side = "BOTH"
 

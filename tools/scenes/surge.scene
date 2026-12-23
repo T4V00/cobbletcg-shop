@@ -1,0 +1,132 @@
+# LT. SURGE. 2.6.1: every call stands alone; what he tells comes from the games and the anime.
+
+=== don | I Know That Name || Ese nombre lo conozco
+[if !known] {serious} Surge here. This is a private line, so talk fast. Who gave you this number? || Aquí Surge. Esta línea es privada, así que rápido. ¿Quién te dio este número?
+[if known] {happy} Hey, kid! You sound serious. Out with it. || ¡Oye! Suenas muy en serio. Suéltalo.
+- Don Cobbledome. He sent it to me by mistake, with a list of targets. || Don Cobbledome. Me lo mandó por error, con una lista de objetivos. => {serious} A list with my name on it? Ha! Okay. Now you've got my attention. || ¿Una lista con mi nombre? ¡Ja! Bueno. Ahora sí te escucho.
+- Someone's planning to take everything you have, Lieutenant. || Alguien planea quitarle todo lo que tiene, Teniente. => {serious} Plenty have tried. Give me a name. ...Cobbledome. Figures. || Muchos lo han intentado. Dame un nombre. ...Cobbledome. Me lo imaginaba.
+{neutral} I run the docks side of Vermilion. I see what comes off the boats. His boxes come off by the hundred and never reach a shop. || Yo vigilo el puerto de Ciudad Carmín. Veo lo que bajan de los barcos. Sus cajas bajan por cientos y nunca llegan a una tienda.
+{serious} He hides them until folks get desperate, then he sells. And he's taking Pokémon too? Kid, that I don't forgive. || Las esconde hasta que la gente se desespera, y entonces vende. ¿Y también se lleva Pokémon? Eso sí que no lo perdono.
+- What should we do? || ¿Qué hacemos? => {neutral} You keep your eyes open and your Pokémon close. I'll do the same here. || Tú mantén los ojos abiertos y a tus Pokémon cerca. Yo haré lo mismo acá.
+- I just wanted to warn you. || Solo quería avisarle. => {smile} And you did. That took guts. I'll remember it. || Y lo hiciste. Para eso hay que tener agallas. No se me va a olvidar.
+
+=== arc1 | They Saved My Life || Me salvaron la vida
+{neutral} People see the size of me and figure I like Electric types because they're loud. That's not it. || La gente me ve así de grande y cree que me gustan los Eléctricos porque hacen ruido. No es por eso.
+{serious} They got me through the war. When somebody came at us, my Pokémon shocked them, they froze up, and we got away. || Me sacaron vivo de la guerra. Cuando nos atacaban, mis Pokémon los paralizaban y nosotros salíamos de ahí.
+- So nobody got hurt? || ¿Entonces nadie salía herido? => {neutral} That's the part I like. A numb arm for an hour. Everybody goes home. || Esa es la parte que me gusta. Un brazo dormido una hora. Todos vuelven a su casa.
+- Do you think about it much? || ¿Piensa mucho en eso? => {thinking} Some nights. Raichu knows which ones. He sleeps by the door then. || Algunas noches. Raichu sabe cuáles. Esas noches duerme junto a la puerta.
+{neutral} So when a kid tells me Pikachu's just cute, I sit him down and tell him that. || Por eso, cuando un niño me dice que Pikachu solo es tierno, lo siento y le cuento esto.
+{smile} Then I beat him. Then I give him a soda. || Luego le gano. Y luego le invito un refresco.
+
+=== arc2 | Electric Airplane || Avión eléctrico
+{happy} Did I ever tell you how I used to fly? I was a pilot. Good one, too. || ¿Te conté que yo volaba? Fui piloto. Y de los buenos.
+{neutral} One time the engine power died over the sea. Nothing but water and me saying words I can't repeat. || Una vez se fue la energía del avión en pleno mar. Puro agua, y yo diciendo palabras que no puedo repetir.
+- How are you still here? || ¿Y cómo sigue aquí? => {happy} Electric Pokémon! They powered the plane all the way home. I just steered. || ¡Pokémon Eléctricos! Le dieron energía al avión hasta llegar a casa. Yo nada más manejé.
+- What did you do? || ¿Qué hizo? => {neutral} I had Electric types on board. They put their paws on the wires and we made it back. || Llevaba tipos Eléctricos a bordo. Pusieron las patas en los cables y llegamos.
+{thinking} I landed, I turned everything off, and I sat there on the runway with them for an hour. Didn't say a thing. || Aterricé, apagué todo y me quedé una hora con ellos en la pista. Sin decir nada.
+{smile} Then I bought them the biggest dinner in town. The Voltorb ate the tablecloth. || Luego les pagué la cena más grande del pueblo. El Voltorb se comió el mantel.
+
+=== arc3 | Trash Cans || Botes de basura
+{neutral} You know about the locks in my Gym? Two switches, hidden in trash cans. Fifteen cans. || ¿Sabes lo de las cerraduras de mi Gimnasio? Dos interruptores escondidos en botes de basura. Quince botes.
+{happy} Everybody hates it! I get letters! || ¡Todos lo odian! ¡Me mandan cartas!
+- Why trash cans? || ¿Por qué botes de basura? => {neutral} Because a man who won't get his hands dirty won't last against me. || Porque el que no quiere ensuciarse las manos no me dura nada en combate.
+- I'd write you a letter too. || Yo también le mandaría una carta. => {happy} Get in line! I read them to Raichu. He laughs. || ¡Haz fila! Se las leo a Raichu. Se ríe.
+{thinking} In the service they taught me to be careful. Lock the first door, lock the second, check the first again. || En el servicio me enseñaron a ser precavido. Cierra la primera puerta, cierra la segunda, revisa la primera.
+{flustered} Truth is, one time I forgot where I'd put the switch myself. I was in there four hours. You tell nobody. || La verdad es que una vez se me olvidó dónde estaba el interruptor. Estuve cuatro horas ahí adentro. No se lo cuentes a nadie.
+
+=== arc4 | The Pikachu That Said No || El Pikachu que dijo que no
+{neutral} Years back a boy walks in with a Pikachu. Tiny thing. I laughed. My Raichu flattened it. || Hace años entra un niño con un Pikachu. Chiquitito. Me reí. Mi Raichu lo aplastó.
+{serious} I told the kid to evolve it, the way I'd done with mine, right away. Power's all that counts. That's what I said. || Le dije que lo evolucionara, como hice yo con el mío, enseguida. Que solo cuenta la fuerza. Eso le dije.
+- Did he do it? || ¿Le hizo caso? => {neutral} He had the stone in his hand. The Pikachu slapped it away with its tail. || Tenía la piedra en la mano. El Pikachu se la tiró de un coletazo.
+- That was bad advice. || Fue un mal consejo. => {flustered} Yeah, well. I found that out the next day. || Sí, bueno. De eso me enteré al otro día.
+{happy} He came back, same Pikachu, and beat us. It was faster. Mine had evolved too soon and never learned the quick moves. || Volvió con el mismo Pikachu y nos ganó. Era más rápido. El mío evolucionó muy pronto y nunca aprendió los movimientos veloces.
+{thinking} I shook the kid's hand. Then I went and said sorry to Raichu. I'd hurried him. You shouldn't hurry anybody. || Le di la mano al niño. Luego fui a pedirle perdón a Raichu. Lo había apurado. No hay que apurar a nadie.
+
+=== arc5 | Off Duty || Fuera de servicio
+{neutral} I'm no good at this kind of talk, so let me get to the end before you say anything. || No soy bueno para hablar de estas cosas, así que déjame terminar antes de decir algo.
+{thinking} When you come home from a war, people thank you and then they don't know what else to say. So you get loud. || Cuando vuelves de una guerra la gente te da las gracias y ya no sabe qué más decirte. Entonces te vuelves escandaloso.
+{neutral} Loud works. Nobody asks a loud man if he slept. || Funciona. A un escandaloso nadie le pregunta si durmió.
+- Did you sleep? || ¿Durmió bien? => {smile} ...Ha. Yeah. Yeah, last night I did, actually. || ...Ja. Sí. Sí, anoche sí dormí.
+- I like you loud. || A mí me cae bien escandaloso. => {happy} Good, because there's no switch for it! Not even in the trash cans! || ¡Qué bueno, porque no hay interruptor! ¡Ni en los botes de basura!
+{neutral} You call, we talk about nothing for ten minutes, and I feel better. That's all. That was the whole speech. || Llamas, hablamos de nada diez minutos y me siento mejor. Eso es todo. Ese era el discurso completo.
+
+=== m_turn | Two Men at the Dock || Dos hombres en el muelle
+{serious} Report. Two guys at my dock last night, offering my crew triple pay to lose a few crates. || Reporte. Anoche había dos tipos en mi muelle, ofreciéndole a mi gente el triple por perder unas cajas.
+- Don's people. || Gente de Don. => {neutral} Had to be. Nobody else pays that much to be that stupid. || Tenían que ser. Nadie más paga tanto por ser tan tonto.
+- Did anyone take the money? || ¿Alguien aceptó? => {happy} One did! Took it, then came straight to me and bought dinner for everybody with it. || ¡Uno sí! Lo agarró, vino derechito conmigo y pagó la cena de todos.
+{happy} I walked over to say hello and Electrode rolled along behind me. You should've heard them run. || Me acerqué a saludar y Electrode venía rodando detrás. Los hubieras oído correr.
+{serious} They'll be back. But my people knew what to watch for, and that's because of you. Good work. || Van a volver. Pero mi gente sabía qué vigilar, y eso fue gracias a ti. Buen trabajo.
+
+=== m_storm | Good Weather || Buen clima
+when: thunder
+{happy} You hear that thunder? Best weather there is! || ¿Oyes esos truenos? ¡No hay mejor clima!
+- I'm hiding from it. || Yo me estoy escondiendo. => {smile} Smart. Stay off the hills and out from under trees. I'm serious. || Bien hecho. No subas a los cerros ni te pares debajo de un árbol. Es en serio.
+- You're outside, aren't you? || Está afuera, ¿verdad? => {happy} Course I am! Raichu's got his tail stuck in the ground. He's having the time of his life. || ¡Claro! Raichu tiene la cola clavada en el suelo. Se la está pasando en grande.
+{neutral} When a storm hits, he eats all the lightning he can, then he won't sleep for two days. Neither will I. || Cuando hay tormenta se come todos los rayos que puede, y luego no duerme en dos días. Yo tampoco.
+
+=== m_fear | What Scares Me || Lo que me da miedo
+{neutral} A kid at the Gym asked me what I'm scared of. Never had anybody ask me straight like that. || Un niño del Gimnasio me preguntó a qué le tengo miedo. Nunca me lo habían preguntado tan directo.
+- What did you say? || ¿Qué le contestó? => {neutral} I said nothing scares me. Then I felt bad about lying to a kid. || Que a nada. Luego me sentí mal por mentirle a un niño.
+- And what is it? || ¿Y qué es? => {flustered} Diglett. Can't shock 'em, can't see 'em coming. Don't laugh. || Diglett. No les hace la electricidad y no los ves venir. No te rías.
+{smile} So I went back and told him the truth. He told me his: the dentist. We shook on it. || Así que volví y le dije la verdad. Él me contó el suyo: el dentista. Nos dimos la mano.
+
+=== m_night | Night Watch || Guardia nocturna
+when: night
+{neutral} Up late, huh? I'm walking the docks. Old habit. || ¿Sin dormir? Yo ando caminando por el muelle. Vieja costumbre.
+- See anything? || ¿Algo raro? => {neutral} A Krabby with a sandwich. I let him keep it. || Un Krabby con un sándwich. Dejé que se lo quedara.
+- Don't you ever rest? || ¿Nunca descansa? => {smile} This is resting. Nobody's yelling, not even me. || Esto es descansar. Nadie grita, ni siquiera yo.
+{thinking} The big ships used to come in around now, all lit up. Kids would run down in their pajamas to see them. || Antes, a esta hora llegaban los barcos grandes, todos encendidos. Los niños bajaban corriendo en pijama a verlos.
+
+=== daily
+Morning! Did a hundred push-ups with a Voltorb on my back. / Got to ninety-nine before he exploded. How're you doing? || ¡Buenas! Hice cien lagartijas con un Voltorb en la espalda. / Iba en noventa y nueve cuando explotó. ¿Tú qué tal?
+Lights went out in half of Vermilion, so I sent Magneton over. / An hour later they had power and he'd eaten a street lamp. Fair trade. || Se fue la luz en medio Ciudad Carmín, así que mandé a Magneton. / Una hora después ya había luz y se había comido un farol. Trato justo.
+Lost a match today. Straight up lost. The kid was good. / You ever lose and just feel happy about it? Weird, right? || Hoy perdí un combate. Perdí y ya. El niño era bueno. / ¿Alguna vez has perdido y te dio gusto? Raro, ¿no?
+Raichu's on a diet. He's not speaking to me. / I found him with his head in the cookie jar. What's new with you? || Raichu está a dieta. No me habla. / Lo encontré con la cabeza en el frasco de galletas. ¿Qué cuentas?
+[rain] Raining hard over here. Dock's empty, coffee's hot. / Good day to call somebody. So, talk! || Aquí llueve fuerte. El muelle vacío y el café caliente. / Buen día para llamar a alguien. ¡Cuéntame!
+[shop] Two of my sailors came back from your shop with cards and fought about it all night. Friendly. / They said you treated them right. Good. || Dos de mis marineros volvieron de tu tienda con cartas y discutieron toda la noche. En buen plan. / Dicen que los trataste bien. Bien hecho.
+
+=== checkin
+Surge here! Oh, it's you. At ease, at ease. / What do you need? || ¡Aquí Surge! Ah, eres tú. Descansa, descansa. / ¿Qué necesitas?
+Good, a call that isn't about the electric bill. / How are things on your side? || Vaya, una llamada que no es por el recibo de la luz. / ¿Cómo van las cosas por allá?
+
+=== quiz
+? What did Surge do before he ran a Gym? || ¿Qué hacía Surge antes de tener un Gimnasio?
+= He was a soldier and pilot || Era soldado y piloto ; He was a sailor || Era marinero ; He was a boxer || Era boxeador ; He was an electrician || Era electricista
+? What powered his plane when the engine died? || ¿Qué le dio energía a su avión cuando se apagó?
+= Electric Pokémon || Pokémon Eléctricos ; A spare battery || Una batería extra ; A storm || Una tormenta ; The wind || El viento
+? Where are the switches in his Gym? || ¿Dónde están los interruptores de su Gimnasio?
+= In trash cans || En botes de basura ; Under the rug || Bajo la alfombra ; On the ceiling || En el techo ; Behind a painting || Detrás de un cuadro
+? What did a Voltorb eat at the big dinner? || ¿Qué se comió un Voltorb en la gran cena?
+= The tablecloth || El mantel ; The cake || El pastel ; A spoon || Una cuchara ; A lamp || Una lámpara
+? What did the boy's Pikachu do with the stone? || ¿Qué hizo el Pikachu del niño con la piedra?
+= It knocked it away || La tiró de un coletazo ; It ate it || Se la comió ; It evolved || Evolucionó ; It hid it || La escondió
+? In which city is his Gym? || ¿En qué ciudad está su Gimnasio?
+= Vermilion City || Ciudad Carmín ; Saffron City || Ciudad Azafrán ; Fuchsia City || Ciudad Fucsia ; Cerulean City || Ciudad Celeste
+
+=== favours
+@ catch_type electric 3
+ask: Bring in three Electric types. I've got new recruits who've never met one they didn't choose. || Tráeme tres de tipo Eléctrico. Tengo reclutas que solo conocen a los que ellos escogieron.
+done: Everybody's hair is standing up. That's how you know it went well. || Todos traen los pelos de punta. Así se sabe que salió bien.
+@ battle_wins 8
+ask: Eight wins, soldier. In a row or not, I don't care. Just get back up every time. || Ocho victorias. Seguidas o no, me da igual. Nada más levántate cada vez.
+done: Eight! That's what I'm talking about! || ¡Ocho! ¡De eso estoy hablando!
+@ duel_wins 6
+ask: Win six card duels. The guys on the dock play every night and they think I don't know any winners. || Gana seis duelos de cartas. Los del muelle juegan todas las noches y creen que no conozco a nadie que gane.
+done: Told 'em about it. Now they want to meet you. Bring your good deck. || Ya les conté. Ahora te quieren conocer. Trae tu mejor mazo.
+@ catch_type ground 3
+ask: Catch three Ground types. I need to practice against them and I'm not going to enjoy it. || Atrapa tres de tipo Tierra. Necesito entrenar contra ellos y no me va a gustar nada.
+done: Raichu lost. I lost. The floor lost. We go again tomorrow. || Perdió Raichu. Perdí yo. Perdió el piso. Mañana otra vez.
+@ open_packs 5
+ask: Open five packs for me. If there's a Raichu I want to hear about it immediately. || Ábreme cinco sobres. Si sale un Raichu, quiero saberlo de inmediato.
+done: Five packs! I read the list to Raichu. He asked for a snack instead. || ¡Cinco sobres! Le leí la lista a Raichu. Mejor me pidió un bocadillo.
+
+=== banter
+start: All right, let's move! || ¡Bueno, en marcha!
+start: Two heads, one mission. Go! || Dos cabezas, una misión. ¡Vamos!
+start: I'm terrible at these. You lead. || Yo soy malísimo para esto. Tú mandas.
+win: HA! That's how it's done! || ¡JA! ¡Así se hace!
+win: Bullseye! Raichu's clapping! || ¡En el blanco! ¡Raichu está aplaudiendo!
+win: Good work. Take five. || Buen trabajo. Tómate un descanso.
+lose: Shake it off. We go again tomorrow. || Sacúdetelo. Mañana otra vez.
+lose: Tough one. No shame in it. || Estaba duro. No hay vergüenza en eso.
+lose: That one got away from both of us. || Ese se nos escapó a los dos.

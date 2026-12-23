@@ -1,0 +1,78 @@
+{
+  "_comment": "2.0.0 (Phase 6): Pikachu fan meetup: Pikachu-line cards are in demand; sometimes a Pikachu tags along.",
+  "category": "positive",
+  "tier": "common",
+  "template": "pikachu_fans",
+  "duration": {
+    "ticks": [
+      6000,
+      9000
+    ]
+  },
+  "conditions": {
+    "time": [
+      1000,
+      12000
+    ]
+  },
+  "effects": [
+    {
+      "type": "modifier",
+      "spawnMult": 1.15,
+      "moodStart": 1,
+      "buy": [
+        {
+          "filter": "species:pikachu",
+          "mult": 1.5
+        },
+        {
+          "filter": "species:raichu",
+          "mult": 1.3
+        },
+        {
+          "filter": "species:pichu",
+          "mult": 1.3
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "key": "meetup",
+      "weight": 3
+    },
+    {
+      "key": "mascot",
+      "weight": 1,
+      "effects": [
+        {
+          "type": "actor",
+          "species": "pikachu",
+          "level": [
+            5,
+            15
+          ],
+          "behaviour": "wander",
+          "pet": true,
+          "feed": true,
+          "particles": "happy",
+          "reward": {
+            "onFeed": {
+              "charity": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "review": {
+    "tag": "pkmn_cute",
+    "chance": 0.35,
+    "mood": 1
+  },
+  "notify": {
+    "lines": "v_fanmeet",
+    "count": 6,
+    "chance": 0.35
+  }
+}

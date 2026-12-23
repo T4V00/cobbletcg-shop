@@ -73,6 +73,18 @@ public final class BoosterBox {
         return set == null || dev.masterball.api.migrate.RemovedItems.isRemovedSet(set) || sealedFor(set) == null;
     }
 
+    /**
+     * 1.6.0: is a NEW booster box of this set offered anywhere (Wholesaler, phone, customer deals, cases)? Only sets that
+     * really had English 36-pack booster boxes (catalog "products"): special sets, promos, kits and Pocket never did.
+     * Boxes of other sets already in a world stay valid (not dead), they are just no longer sold.
+     */
+    public static boolean sold(@Nullable String set) {
+        if (isDeadSet(set)) return false;
+        var info = dev.masterball.api.card.CardCatalog.set(set);
+        // 1.7.0: strict: a set whose catalog lists no products (promos, misc) never sells boxes
+        return info != null && !info.pocket() && info.products().contains("booster_box");
+    }
+
     /** Booster box of a removed set or one without packs: ShopServer doesn't accept it as a product or price it. */
     public static boolean isRemovedBox(ItemStack st) {
         return st.is(TcgBlocks.BOOSTER_BOX_ITEM) && isDeadSet(st.getOrDefault(TcgBlocks.BOX_SET, "mew151"));
@@ -147,6 +159,7 @@ public final class BoosterBox {
         public void setPlacedBy(Level world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
             if (world.getBlockEntity(pos) instanceof BoxEntity be) {
                 be.set = stack.getOrDefault(TcgBlocks.BOX_SET, "mew151");
+                be.gift = dev.tcgshop.partners.PartnerGiftPacks.partner(stack); // 2.3.0: a partner's gift box stays a gift while placed
                 be.setChanged();
                 world.sendBlockUpdated(pos, state, state, 3);
             }
@@ -156,14 +169,14 @@ public final class BoosterBox {
         public BlockState playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
             if (!world.isClientSide && !player.isCreative() && world.getBlockEntity(pos) instanceof BoxEntity be && be.openStart < 0
                     && !dev.masterball.api.migrate.RemovedItems.isRemovedSet(be.set)) {
-                popResource(world, pos, of(be.set));
+                popResource(world, pos, be.item()); // 2.3.0: with its gift mark
             }
             return super.playerWillDestroy(world, pos, state, player);
         }
 
         @Override
         public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader world, BlockPos pos, BlockState state) {
-            return world.getBlockEntity(pos) instanceof BoxEntity be ? of(be.set) : super.getCloneItemStack(world, pos, state);
+            return world.getBlockEntity(pos) instanceof BoxEntity be ? be.item() : super.getCloneItemStack(world, pos, state);
         }
     }
 
@@ -171,6 +184,14 @@ public final class BoosterBox {
         public String set = "mew151";
         public long openStart = -1;
         public java.util.UUID opener;
+        /** 2.3.0: partner id of a gift box (PartnerGiftPacks), else null. */
+        @Nullable public String gift;
+
+        /** 2.3.0: the box as an item (set + gift mark). */
+        ItemStack item() {
+            ItemStack st = of(set);
+            return gift == null ? st : dev.tcgshop.partners.PartnerGiftPacks.mark(st, gift);
+        }
 
         void serverTick(net.minecraft.server.level.ServerLevel world) {
             if (dev.masterball.api.migrate.RemovedItems.isRemovedSet(set)) {
@@ -189,10 +210,12 @@ public final class BoosterBox {
             if (sealed != null) {
                 for (int i = 0; i < PACKS; i += 16) {
                     ItemStack st = new ItemStack(sealed, Math.min(16, PACKS - i));
+                    if (gift != null) dev.tcgshop.partners.PartnerGiftPacks.mark(st, gift); // 2.3.0: a gift box holds gift packs
                     if (p != null && p.distanceToSqr(worldPosition.getCenter()) < 24 * 24) p.getInventory().placeItemBackInInventory(st);
                     else Block.popResource(world, worldPosition, st);
                 }
                 if (p != null) p.displayClientMessage(Component.translatable("tcgshop.box.opened", PACKS, sealed.getDescription()).withStyle(ChatFormatting.GOLD), true);
+                if (p != null && p.distanceToSqr(worldPosition.getCenter()) < 24 * 24) dev.tcgshop.coins.TcgCoins.boxDrop(p, set); // 2.2.1: rare collector coin
             }
             if (sealed == null) {
                 // set without packs: the box isn't consumed, it stays closed
@@ -216,6 +239,7 @@ public final class BoosterBox {
             nbt.putString("Set", set);
             nbt.putLong("Open", openStart);
             if (opener != null) nbt.putUUID("Opener", opener);
+            if (gift != null) nbt.putString("Gift", gift); // 2.3.0
         }
 
         @Override
@@ -224,6 +248,7 @@ public final class BoosterBox {
             set = nbt.getString("Set");
             openStart = nbt.contains("Open") ? nbt.getLong("Open") : -1;
             opener = nbt.hasUUID("Opener") ? nbt.getUUID("Opener") : null;
+            gift = nbt.contains("Gift") ? nbt.getString("Gift") : null; // 2.3.0
         }
 
         @Override
@@ -243,6 +268,14 @@ public final class BoosterBox {
 
         public BoxItem(Block block, Properties settings) { super(block, settings); }
 
+        /** 2.1.1: a hot (stolen) box is not placed either (the placed box would drop clean). */
+        @Override
+        public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext ctx) {
+            if (ctx.getPlayer() instanceof net.minecraft.server.level.ServerPlayer hp && dev.tcgshop.entity.CollectorTheft.refuseHot(hp, ctx.getItemInHand()))
+                return net.minecraft.world.InteractionResult.FAIL;
+            return super.useOn(ctx);
+        }
+
         @Override
         public Component getName(ItemStack stack) {
             String set = stack.getOrDefault(TcgBlocks.BOX_SET, "mew151");
@@ -253,6 +286,9 @@ public final class BoosterBox {
         public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
             ItemStack stack = user.getItemInHand(hand);
             if (!world.isClientSide) {
+                // 2.1.1: a hot (stolen) box can't be opened into clean packs
+                if (user instanceof net.minecraft.server.level.ServerPlayer hp && dev.tcgshop.entity.CollectorTheft.refuseHot(hp, stack))
+                    return InteractionResultHolder.fail(stack);
                 // 1.1: with the Box-Opening Gloves on, ask first ("Open the whole box?"); the answer opens it (pack.BoxGloves)
                 if (user instanceof net.minecraft.server.level.ServerPlayer sp && dev.tcgshop.pack.BoxGloves.ask(sp, hand, stack))
                     return InteractionResultHolder.success(stack);
@@ -264,13 +300,21 @@ public final class BoosterBox {
         /** Opens one box of the stack into its 36 sealed packs (with the box animation on the client). false if the set has no packs. */
         public static boolean openToPacks(Player user, ItemStack stack) {
             Level world = user.level();
+            // 2.1.1: also when the Box-Opening Gloves' answer opens it
+            if (user instanceof net.minecraft.server.level.ServerPlayer hp && dev.tcgshop.entity.CollectorTheft.refuseHot(hp, stack)) return false;
             String boxSet = stack.getOrDefault(TcgBlocks.BOX_SET, "mew151");
             Item sealed = sealedFor(boxSet);
             if (sealed == null) return false;
-            for (int i = 0; i < PACKS; i += 16) user.getInventory().placeItemBackInInventory(new ItemStack(sealed, Math.min(16, PACKS - i)));
+            String gift = dev.tcgshop.partners.PartnerGiftPacks.partner(stack); // 2.3.0: a gift box holds gift packs
+            for (int i = 0; i < PACKS; i += 16) {
+                ItemStack packs = new ItemStack(sealed, Math.min(16, PACKS - i));
+                if (gift != null) dev.tcgshop.partners.PartnerGiftPacks.mark(packs, gift);
+                user.getInventory().placeItemBackInInventory(packs);
+            }
             stack.consume(1, user);
             world.playSound(null, user.blockPosition(), TcgSounds.PACK_OPEN, SoundSource.PLAYERS, 1f, 0.8f);
             user.displayClientMessage(Component.translatable("tcgshop.box.opened", PACKS, sealed.getDescription()).withStyle(ChatFormatting.GOLD), true);
+            dev.tcgshop.coins.TcgCoins.boxDrop(user, boxSet); // 2.2.1: rare collector coin
             if (user instanceof net.minecraft.server.level.ServerPlayer sp
                     && Net.INSTANCE.canSend(sp, dev.tcgshop.network.BoxOpenPayload.ID))
                 Net.INSTANCE.send(sp,

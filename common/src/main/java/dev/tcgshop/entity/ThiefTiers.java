@@ -194,6 +194,7 @@ public final class ThiefTiers {
         world.playSound(null, c.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2f, 0.6f);
         if (tier == HEIST) {
             world.playSound(null, c.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 4f, 1f);
+            dev.tcgshop.visitors.Officers.onHeist(world, z); // 2.0.0 (Phase 6): the alarm brings officers
             Component bc = Component.translatable("tcgshop.heist.broadcast", z.ownerName, items, PriceService.format(value)).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD);
             for (ServerPlayer p : world.getServer().getPlayerList().getPlayers()) p.displayClientMessage(bc, false);
             if (owner != null) title(owner, Component.translatable("tcgshop.heist.strike_title").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),

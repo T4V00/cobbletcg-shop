@@ -1,0 +1,25 @@
+{
+ "id": "pk_pikachu_electrode",
+ "name": "Pikachu ex / Electrode",
+ "format": "pocket",
+ "tier": 2,
+ "weight": 1.2,
+ "script": "generic",
+ "source": "play.limitlesstcg.com/decks/pikachu-ex-electrode-a1 (POCKET, A1 era tournament list)",
+ "zone": [
+  "lightning"
+ ],
+ "cards": [
+  "A1 99 x2",
+  "A1 100 x2",
+  "A1 96 x2",
+  "A1 104 x2",
+  "A1 101 x1",
+  "P-A 7 x2",
+  "A1 225 x2",
+  "A1 223 x1",
+  "P-A 5 x2",
+  "P-A 2 x2",
+  "P-A 1 x2"
+ ]
+}

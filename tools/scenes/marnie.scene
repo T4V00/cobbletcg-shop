@@ -1,0 +1,134 @@
+# MARNIE. 2.6.1: every call stands alone; what she tells comes from the games.
+
+=== don | Not a Fan, Then || Entonces no eres fan
+[if !known] {neutral} Marnie. If you're from Team Yell, I told you lot to go home an' sleep. || Marnie. Si eres del Team Yell, ya les dije que se fueran a dormir.
+[if known] {neutral} Oh. Hiya. Morpeko, shush, I'm on the phone. Go on. || Ah. Hola. Morpeko, shh, estoy en el teléfono. Dime.
+- I'm not. Don Cobbledome wants to ruin you. || No. Don Cobbledome te quiere arruinar. => {serious} Him. Course he does. || Ese. Claro que sí.
+- Somebody's planning to hurt you, Marnie. || Alguien planea hacerte daño, Marnie. => {serious} ...Who? Say the name. || ...¿Quién? Dime el nombre.
+{neutral} He came to Spikemuth. Said that the town was dyin' an' he'd buy it cheap. The entire street. || Vino a Crampón. Dijo que el pueblo se estaba muriendo y que lo compraba barato. La calle entera.
+{serious} My brother told him to get lost. In a song. It went on for six minutes. || Mi hermano le dijo que se largara. En una canción. Duró seis minutos.
+- He steals Pokémon now. || Ahora roba Pokémon. => {serious} There's little ones here who've got nothin' BUT their Pokémon. If he comes back, he'll meet all of us. || Aquí hay niños que no tienen nada MÁS que a su Pokémon. Si vuelve, nos va a encontrar a todos.
+- Your brother sounds great. || Tu hermano suena genial. => {flustered} He's a right pain. ...He's great, yeah. || Es un pesado. ...Sí, es genial.
+{neutral} Thanks for ringin'. I'm not good at sayin' it, so I'm sayin' it now, quick. Thanks. || Gracias por llamar. No me sale bien decirlo, así que lo digo ya, rápido. Gracias.
+
+=== arc1 | I Can't Smile || No sé sonreír
+{neutral} Somebody took my photo today and said, "Now a big smile!" || Hoy alguien me tomó una foto y me dijo: "¡Ahora una gran sonrisa!".
+- And did you? || ¿Y sonreíste? => {flustered} I tried. He asked if my tooth hurt. || Lo intenté. Me preguntó si me dolía una muela.
+- You don't have to smile. || No tienes que sonreír. => {thinking} That's what I said. But I'd like to know how. || Eso dije. Pero sí me gustaría saber cómo.
+{neutral} It's not that I'm sad. I'm havin' a great time, an' my face just doesn't get told about it. || No es que esté triste. Me la estoy pasando genial, solo que nadie le avisa a mi cara.
+{thinking} I practice with my fingers. Like this, pushin' the corners up. Morpeko finds it dead funny. || Practico con los dedos. Así, empujando las esquinas. A Morpeko le da muchísima risa.
+{smile} ...I think I'm doin' it now. You can't tell over the phone. That's sort of perfect, really. || ...Creo que ahora mismo me está saliendo. Por teléfono no se nota. La verdad, es perfecto.
+
+=== arc2 | Piers || Piers
+{neutral} My brother wrote me a song. He sang it to me at breakfast. I was tryin' to eat toast. || Mi hermano me escribió una canción. Me la cantó en el desayuno. Yo quería comerme mi pan.
+- Was it good? || ¿Estaba buena? => {neutral} It had eleven verses, an' nine were about how proud he is. || Tenía once estrofas, y nueve eran de lo orgulloso que está.
+- That's sweet of him. || Qué lindo de su parte. => {flustered} It's embarrassin'. The window was open. || Qué pena me dio. La ventana estaba abierta.
+{thinking} He was the Gym Leader in Spikemuth. He could've gone somewhere with a proper stadium. He wouldn't leave the town. || Era el líder del Gimnasio de Crampón. Pudo irse a un lugar con un buen estadio. No quiso dejar al pueblo.
+{serious} He never uses Dynamax. He says he wants to win with what's his. People call him stubborn for it. || Nunca usa el Dinamax. Dice que quiere ganar con lo suyo. La gente lo llama terco.
+{smile} When he stopped, he gave me the Gym. He cried all over it. I had to wipe the badge. || Cuando lo dejó, me pasó el Gimnasio a mí. Lloró encima de todo. Tuve que secar la medalla.
+
+=== arc3 | Team Yell || El Team Yell
+{flustered} They've done it again. I got on a train an' there were forty of 'em with a banner. || Lo volvieron a hacer. Me subí a un tren y ahí estaban cuarenta de ellos con una pancarta.
+- Your fans? || ¿Tus fans? => {neutral} Team Yell. They're from my town. They've known me since I was in a pram. || El Team Yell. Son de mi pueblo. Me conocen desde que iba en carriola.
+- What did the banner say? || ¿Qué decía la pancarta? => {flustered} "MARNIE ATE ALL HER VEGETABLES." I'm not even jokin'. || "MARNIE SE COMIÓ TODAS SUS VERDURAS". No es broma.
+{serious} When I did the Gym Challenge, they'd block the road so nobody else could catch up with me. I was so ashamed. || Cuando hice el desafío de los Gimnasios, bloqueaban el camino para que nadie me alcanzara. Me dio muchísima vergüenza.
+{neutral} I told them off. I wanted to win it meself, or not win it. They all started cryin'. Grown men, with face paint. || Los regañé. Yo quería ganar por mi cuenta, o no ganar. Se pusieron a llorar. Señores grandes, con la cara pintada.
+{smile} Then they came to the final an' they cheered for BOTH of us. I had to pretend that I'd got somethin' in my eye. || Luego fueron a la final y nos echaron porras a LOS DOS. Tuve que fingir que se me había metido algo al ojo.
+
+=== arc4 | Spikemuth || Crampón
+{neutral} I'm sittin' under the shutter at home. The big one at the entrance. It gets stuck halfway. || Estoy sentada debajo de la cortina de metal del pueblo. La grande, la de la entrada. Se atora a la mitad.
+- Can't they fix it? || ¿No la pueden arreglar? => {neutral} They could. We like it. You've got to bow a bit to come in. || Podrían. Nos gusta. Hay que agacharse un poco para entrar.
+- What's Spikemuth like? || ¿Cómo es Crampón? => {thinking} Dark. Loud. There's one street, an' everybody's in it. || Oscuro. Ruidoso. Hay una sola calle, y todos están en ella.
+{serious} The other towns got Dynamax, an' stadiums, an' trains full of people. We've got no Power Spot. So nobody comes. || Los otros pueblos tuvieron Dinamax, estadios y trenes llenos. Nosotros no tenemos Punto de Poder. Así que nadie viene.
+{thinking} I wanted to be Champion so they'd have to put us on the map. I had it all planned. I lost, though. || Quería ser Campeona para que tuvieran que ponernos en el mapa. Lo tenía todo planeado. Pero perdí.
+{smile} An' people came anyway. To see where I was from. There were six of 'em the first day. We gave 'em a parade. || Y la gente vino de todos modos. A ver de dónde era yo. El primer día llegaron seis. Les hicimos un desfile.
+
+=== arc5 | It Happened || Pasó
+{flustered} Somethin' happened. I need to tell someone who won't make a banner about it. || Pasó algo. Necesito contárselo a alguien que no haga una pancarta.
+- I've got no paint. || No tengo pintura. => {neutral} Good. Keep it that way. || Bien. Que siga así.
+- What happened? || ¿Qué pasó? => {neutral} I'm gettin' to it. Give me a sec. || Ya voy. Dame un segundo.
+{neutral} There was a little girl at the Gym. She'd lost. She said she's not good at smilin', so nobody thinks that she's havin' fun. || Había una niña en el Gimnasio. Perdió. Me dijo que no sabe sonreír y que por eso nadie cree que se divierte.
+{thinking} I didn't know what to say. So I sat down next to her. An' we watched Morpeko chase his own crumbs. || No supe qué decirle. Así que me senté junto a ella. Y vimos a Morpeko perseguir sus propias migajas.
+{happy} An' she laughed, an' then I did. Out loud! With my entire face! No fingers! || Y ella se rió, y luego yo. ¡En voz alta! ¡Con toda la cara! ¡Sin dedos!
+{smile} You were the first person I wanted to tell. Not Piers. He'd write a musical. || Tú fuiste la primera persona a quien se lo quise contar. A Piers no. Haría un musical.
+
+=== m_turn | The Shutter || La cortina
+{serious} They came. Four of 'em, with a lorry. Said that they were buyin' "unwanted Pokémon". || Vinieron. Cuatro, con un camión. Decían que compraban "Pokémon que nadie quiere".
+- In Spikemuth?! || ¡¿En Crampón?! => {serious} Yeah. 'Cause we're poor, so they thought we'd sell. || Sí. Como somos pobres, creyeron que íbamos a vender.
+- What happened? || ¿Qué pasó? => {smile} We closed the shutter. With them inside. || Bajamos la cortina. Con ellos adentro.
+{neutral} Team Yell sang to 'em for three hours. Nobody touched 'em. They just sang. Piers did the encore. || El Team Yell les cantó tres horas. Nadie los tocó. Nada más cantaron. Piers hizo el bis.
+{smile} They begged us to let 'em go. You'd told me they might come, so everyone had time to learn the words. || Nos rogaron que los dejáramos ir. Tú me avisaste que podían venir, así que a todos les dio tiempo de aprenderse la letra.
+
+=== m_morpeko | Hungry Again || Otra vez con hambre
+{neutral} Hold on. Morpeko's turned purple. I've got about ten seconds. || Espera. Morpeko se puso morado. Tengo como diez segundos.
+- What happens after ten? || ¿Qué pasa después? => {serious} The sofa happened last time. || La otra vez pasó lo del sillón.
+- Give him something! || ¡Dale algo! => {neutral} I'm lookin'! There's only a berry an' a sock! || ¡Estoy buscando! ¡Solo hay una baya y un calcetín!
+{smile} ...He's taken the berry. He's gone yellow. He's lookin' at me like nothin' ever happened. || ...Se comió la baya. Ya está amarillo. Me mira como si nunca hubiera pasado nada.
+{thinking} I wish I had that. You'd go purple, everyone'd know that you need a snack, an' nobody'd take it personal. || Ojalá yo tuviera eso. Te pones morado, todos saben que te hace falta comer y nadie se lo toma a pecho.
+
+=== m_night | Neon || Luces de neón
+when: night
+{neutral} The signs are buzzin'. In Spikemuth you always hear 'em at night. The pink one's half broken. || Los letreros están zumbando. En Crampón siempre se oyen de noche. El rosa está medio roto.
+- What does it say? || ¿Qué dice? => {neutral} It's meant to say "SPIKEMUTH". It says "PI M". Everyone calls it Pim. || Debería decir "CRAMPÓN". Dice "RAMÓN". Todos le decimos Ramón.
+- Can't you sleep? || ¿No puedes dormir? => {neutral} I don't try till Piers has finished singin'. Pointless. || Ni lo intento hasta que Piers termina de cantar. No tiene caso.
+{smile} It's the last song now. The slow one. I pretend that I don't like it. Listen. ...That's my brother. || Ya va en la última. La lenta. Finjo que no me gusta. Oye. ...Ese es mi hermano.
+
+=== m_nails | Toxicroak's Nails || Las uñas de Toxicroak
+{neutral} I'm paintin' Toxicroak's nails. He asked. Well, he put his hand on the table an' looked at me. || Le estoy pintando las uñas a Toxicroak. Me lo pidió. Bueno, puso la mano en la mesa y me miró.
+- What color? || ¿De qué color? => {neutral} Black. He looked at the pink one for ages, though. || Negro. Aunque se quedó mirando mucho el rosa.
+- Isn't he poisonous? || ¿No es venenoso? => {neutral} Only the one finger. I do that one with a really long brush. || Solo un dedo. Ese lo pinto con un pincel larguísimo.
+{smile} ...I did one pink. The little one. He's put his hand behind his back so that the others won't see. || ...Le pinté una de rosa. La del meñique. Escondió la mano para que no la vean los demás.
+
+=== daily
+Got stopped by a lad on the bus who said I looked "really cross". / I was thinkin' about cake. How are you? || Un chico en el autobús me dijo que me veía "muy enojada". / Estaba pensando en pastel. ¿Cómo estás?
+Morpeko ate my homework. An' the folder. / The teacher asked for a new one. He ate that too. How's your day? || Morpeko se comió mi tarea. Y la carpeta. / La maestra me pidió otra. También se la comió. ¿Cómo va tu día?
+Piers has dyed the bath black. It was meant to be his hair. / He says that it's "a mood". What've you done today? || Piers tiñó la tina de negro. Se suponía que era su cabello. / Dice que "transmite algo". ¿Qué hiciste hoy?
+Somebody left flowers at the Gym with no name on. / Scrafty's been guardin' 'em like treasure. It might've been him. || Alguien dejó flores en el Gimnasio, sin nombre. / Scrafty las cuida como un tesoro. A lo mejor fue él.
+[night] Can't sleep. Piers is singin' in the kitchen. / Tell me about today, so I've got somethin' else to listen to. || No puedo dormir. Piers está cantando en la cocina. / Cuéntame de hoy, para oír otra cosa.
+[shop] Team Yell found out I like your shop, an' they've made a chant. / I'm so sorry. It's catchy. I'm really, really sorry. || El Team Yell se enteró de que me gusta tu tienda y le hicieron una porra. / Perdón. Es pegajosa. De verdad, perdón.
+
+=== checkin
+Hiya. Two secs, I'm takin' a sock off Morpeko. / Right. What's up? || Hola. Dos segundos, le estoy quitando un calcetín a Morpeko. / Ya. ¿Qué pasa?
+Oh, it's you. Good. / I'm not smilin', but I am. You know what I mean. Go on. || Ah, eres tú. Qué bueno. / No estoy sonriendo, pero sí. Tú me entiendes. Dime.
+
+=== quiz
+? What can't Marnie do for photos? || ¿Qué no le sale a Marnie en las fotos?
+= Smile || Sonreír ; Stand still || Quedarse quieta ; Blink || Parpadear ; Wave || Saludar
+? Who's her brother? || ¿Quién es su hermano?
+= Piers ; Raihan ; Hop ; Milo
+? What does Morpeko do when he's hungry? || ¿Qué le pasa a Morpeko con hambre?
+= Turns purple || Se pone morado ; Sings || Canta ; Hides || Se esconde ; Sleeps || Se duerme
+? Which town is she from? || ¿De qué pueblo es?
+= Spikemuth || Crampón ; Hulbury || Pueblo Amura ; Wyndon || Ciudad Puntera ; Postwick || Pueblo Yarda
+? Who follows her everywhere? || ¿Quiénes la siguen a todos lados?
+= Team Yell ; Team Star ; Team Rocket ; Reporters || Los reporteros
+? What does Piers refuse to use? || ¿Qué se niega a usar Piers?
+= Dynamax || El Dinamax ; Poké Balls ; A microphone || Micrófono ; Shampoo || Champú
+
+=== favours
+@ catch_type dark 3
+ask: Three Dark types. People think they're bad. They're just shy, mostly. || Tres de tipo Siniestro. La gente cree que son malos. Casi todos son tímidos.
+done: See? They all sat at the back an' said nothin'. My kind of party. || ¿Ves? Se sentaron todos hasta atrás y no dijeron nada. Mi tipo de fiesta.
+@ battle_wins 7
+ask: Win seven battles. Just you an' your team. Nobody blockin' any roads. || Gana siete combates. Solo tú y tu equipo. Sin que nadie bloquee ningún camino.
+done: Seven, fair an' square. That's how it ought to be. || Siete, a la buena. Así debe ser.
+@ catch_type poison 2
+ask: Two Poison types. Toxicroak wants friends who won't be scared of shakin' his hand. || Dos de tipo Veneno. Toxicroak quiere amigos a los que no les dé miedo darle la mano.
+done: They're all holdin' hands. I'm not cryin'. Shut up. || Están todos de la mano. No estoy llorando. Cállate.
+@ open_packs 4
+ask: Open four packs. If you get a Morpeko, tell me which face he's makin'. || Abre cuatro sobres. Si te sale un Morpeko, dime qué cara tiene.
+done: I showed mine. He tried to eat the phone. || Se lo conté al mío. Se quiso comer el teléfono.
+@ duel_wins 6
+ask: Win six card duels. They say I've got a great poker face. It's just my face. || Gana seis duelos de cartas. Dicen que tengo gran cara de póker. Es mi cara y ya.
+done: Nice one. I won four today. Nobody knew if I was happy. I was. || Muy bien. Hoy gané cuatro. Nadie supo si estaba contenta. Sí estaba.
+
+=== banter
+start: Right. Focus. || Va. A concentrarse.
+start: No banners. I promise. || Sin pancartas. Lo prometo.
+start: Morpeko, no. That's not food. || Morpeko, no. Eso no se come.
+win: Yeah! ...I mean. Good. || ¡Sí! ...Digo. Bien.
+win: That was well good. || Estuvo buenísimo.
+win: I'm smilin'. Trust me. || Estoy sonriendo. Créeme.
+lose: S'all right. I lost the big one an' I'm fine. || No pasa nada. Yo perdí la grande y aquí estoy.
+lose: Aw. Next time. || Ay. A la próxima.
+lose: Morpeko's gone purple about it. || Morpeko se puso morado del coraje.

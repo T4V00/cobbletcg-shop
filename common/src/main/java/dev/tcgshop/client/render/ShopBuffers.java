@@ -39,8 +39,8 @@ public final class ShopBuffers {
     public static List<RenderType> types() {
         if (types == null) {
             List<RenderType> l = new ArrayList<>(ShopRenderers.batchedTypes());
-            l.add(RenderType.entityCutout(CardTextures.CARD_BACK));
-            l.add(RenderType.entityCutout(CardTextures.PACK_BACK));
+            l.add(dev.masterball.api.client.RenderTypeCache.entityCutout(CardTextures.CARD_BACK));
+            l.add(dev.masterball.api.client.RenderTypeCache.entityCutout(CardTextures.PACK_BACK));
             l.addAll(ShopRenderers.batchedTranslucentTypes());
             types = List.copyOf(l);
         }

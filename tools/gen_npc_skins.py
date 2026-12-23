@@ -1661,11 +1661,523 @@ def park_mascot(n, female):
     return s
 
 
+# ------------------------------------------------------------------ 2.7.0: attackers and neighbours
+
+def _start(role, n, female, age=None):
+    rng = random.Random(f"{role}-{n}-{female}")
+    s = Skin(female, rng)
+    look = base_look(rng, female, n * 7 + len(role), age=age)
+    paint_head(s, look)
+    return rng, s, look
+
+
+def _straw_hat(s, band):
+    c = hexc("DDBB62")
+    s.fill("head", "over", "top", c, 6)
+    for f in SIDES:
+        s.fill("head", "over", f, c, 6, y0=0, y1=0)
+        s.fill("head", "over", f, band, 1, y0=1, y1=1)
+        s.fill("head", "over", f, shade(c, -22), 6, y0=2, y1=2)
+
+
+def _overalls(s, c):
+    s.fill("body", "base", "front", c, 2, x0=1, x1=6, y0=4, y1=11)
+    s.fill("body", "base", "back", c, 2, y0=6, y1=11)
+    for x in (1, 6):
+        s.fill("body", "base", "front", c, 2, x0=x, x1=x, y0=0, y1=3)
+        s.fill("body", "base", "back", c, 2, x0=x, x1=x, y0=0, y1=5)
+        s.put("body", "base", "front", x, 4, GOLD)
+
+
+def _plate(s, c, trim):
+    """Breastplate, shoulder guards and greaves on the outer layer."""
+    s.rows("body", "over", 0, 8, c, 4)
+    s.fill("body", "over", "top", shade(c, 10), 3)
+    s.fill("body", "over", "front", shade(c, 24), 1, x0=3, x1=4, y0=1, y1=7)
+    s.rows("body", "over", 8, 8, trim, 1)
+    for a in ARMS:
+        s.rows(a, "over", 0, 3, c, 4)
+        s.fill(a, "over", "top", shade(c, 12), 3)
+        s.rows(a, "over", 3, 3, trim, 1)
+    for l in LEGS:
+        s.rows(l, "over", 5, 10, c, 4)
+        s.rows(l, "over", 5, 5, trim, 1)
+
+
+def _sash(s, c):
+    for i in range(8):
+        for d in (0, 1):
+            s.put("body", "over", "front", i, i + d, c, 2)
+            s.put("body", "over", "back", 7 - i, i + d, c, 2)
+
+
+RED = hexc("C8202C")
+NIGHT = hexc("22222A")
+
+
+def _rocket(role, n, female, pants="cargo", shoe=hexc("E6E6EA")):
+    """Black uniform with a red chest band, light gloves and boots."""
+    rng, s, look = _start(role, n, female, age=rng_age(n))
+    look["belt"], look["buckle"] = RED, SILVER
+    top_base(s, look, "long", NIGHT)
+    bottom(s, look, pants, hexc("2A2A33"), shoe, "boots")
+    gloves(s, shoe)
+    return rng, s, look
+
+
+def rng_age(n):
+    return ("young", "adult", "adult")[n % 3]
+
+
+def rocket_grunt(n, female):
+    rng, s, look = _rocket("rocket_grunt", n, female)
+    s.rows("body", "base", 4, 5, RED, 2)
+    s.fill("body", "base", "front", shade(RED, 40), 0, x0=3, x1=4, y0=4, y1=5)
+    cap(s, NIGHT, logo=RED)
+    return s
+
+
+def rocket_poacher(n, female):
+    rng, s, look = _rocket("rocket_poacher", n, female, shoe=hexc("4A3420"))
+    outer(s, look, "vest", hexc("4A4A32"))
+    _sash(s, hexc("5A3A20"))
+    s.put("body", "over", "front", 5, 6, RED)
+    bucket_hat(s, hexc("3A3A2A"))
+    if n % 2:
+        mask_lower(s, RED)
+    return s
+
+
+def rocket_scientist(n, female):
+    rng, s, look = _rocket("rocket_scientist", n, female, pants="chinos", shoe=BLACK)
+    tie(s, RED)
+    outer(s, look, "labcoat", hexc("E8E8EE"))
+    s.fill("body", "over", "front", RED, 1, x0=6, x1=7, y0=3, y1=4)
+    gloves(s, hexc("7A4AB0"))
+    work_goggles(s, hexc("3A3A44"), hexc("A0F060") if n % 2 else hexc("D070F0"))
+    return s
+
+
+def rocket_elite(n, female):
+    rng, s, look = _rocket("rocket_elite", n, female, shoe=BLACK)
+    outer(s, look, "coat", hexc("F0F0F4"), RED)
+    s.rows("body", "over", 0, 0, RED, 1)
+    for a in ARMS:
+        s.rows(a, "over", 8, 9, RED, 1)
+    chain(s, GOLD)
+    if n % 2:
+        sunglasses(s, hexc("7A1018"))
+    return s
+
+
+def don_enforcer(n, female):
+    rng, s, look = _start("don_enforcer", n, female, age="adult")
+    top_base(s, look, "tank" if n % 2 else "tee", hexc("2A2A30"))
+    bottom(s, look, "jeans", hexc("26324A"), BLACK, "boots")
+    outer(s, look, "vest", hexc("4A2A1E"))
+    gloves(s, hexc("3A2A20"))
+    chain(s, GOLD)
+    for a in ARMS:  # tattoos
+        for y in (5, 7):
+            s.put(a, "base", "front", 1, y, hexc("2A4A6A"))
+            s.put(a, "base", "front", 2, y + 1, hexc("2A4A6A"))
+    (sunglasses if n % 2 else lambda q: headband(q, RED))(s)
+    return s
+
+
+def don_collector(n, female):
+    rng, s, look = _start("don_collector", n, female, age="adult")
+    suit = (hexc("2E2A3E"), hexc("3A2228"), hexc("22303A"))[n % 3]
+    top_base(s, look, "long", hexc("EDE6D6"))
+    tie(s, (GOLD, RED, hexc("3A8A5A"))[n % 3])
+    bottom(s, look, "chinos", suit, BLACK, "dress")
+    outer(s, look, "blazer", suit)
+    watch(s)
+    s.put("body", "over", "front", 6, 2, GOLD)
+    top_hat(s, shade(suit, -8), GOLD) if n % 2 else flat_cap(s, suit)
+    return s
+
+
+def scalper_thug(n, female):
+    rng, s, look = _start("scalper_thug", n, female, age="young")
+    c = (hexc("3A4A2A"), hexc("5A2A6A"), hexc("B8641E"), hexc("2A3A5A"))[n % 4]
+    top_base(s, look, "tee", BLACK)
+    bottom(s, look, "joggers", hexc("2A2A30"), hexc("F2F2F2"))
+    outer(s, look, "hoodie_up" if n % 2 else "zip", c)
+    if n % 2 == 0:
+        cap(s, shade(c, -20), logo=GOLD, backwards=n % 4 == 0)
+    mask_lower(s, hexc("1E1E24"))
+    return s
+
+
+def scalper_thrower(n, female):
+    rng, s, look = _start("scalper_thrower", n, female, age="young")
+    c = (hexc("8A8A92"), hexc("9A3A2A"), hexc("3A6A5A"))[n % 3]
+    top_base(s, look, "striped", c, shade(c, -40))
+    bottom(s, look, "cargo", hexc("4A4032"), hexc("3A3A3A"))
+    backpack_straps(s, hexc("C8A040"))
+    beanie(s, c, pom=False)
+    mask_lower(s, hexc("E0D8C8"))
+    return s
+
+
+def scalper_boss(n, female):
+    rng, s, look = _start("scalper_boss", n, female, age="adult")
+    top_base(s, look, "long", hexc("5A1230"))
+    bottom(s, look, "chinos", hexc("1E1A24"), hexc("8A6A20"), "dress")
+    outer(s, look, "coat", hexc("6A2A8A"), GOLD)
+    s.rows("body", "over", 0, 1, hexc("F0E8D8"), 6)  # fur collar
+    for a in ARMS:
+        s.rows(a, "over", 8, 9, hexc("F0E8D8"), 6)
+    chain(s, GOLD)
+    sunglasses(s, BLACK, GOLD)
+    top_hat(s, hexc("4A1A66"), GOLD)
+    return s
+
+
+def farmer(n, female):
+    rng, s, look = _start("farmer", n, female)
+    top_base(s, look, "plaid", rng.choice((hexc("B83A2E"), hexc("3A6A9A"), hexc("4A8A4A"))), hexc("EDE0C8"))
+    bottom(s, look, "jeans", DENIM[n % 4], hexc("5A3A20"), "boots")
+    _overalls(s, DENIM[n % 4])
+    _straw_hat(s, rng.choice((hexc("9A3A2A"), hexc("3A5A8A"), hexc("4A6A3A"))))
+    return s
+
+
+def fisher(n, female):
+    rng, s, look = _start("fisher", n, female)
+    top_base(s, look, "striped", hexc("E8E8E0"), hexc("4A6A8A"))
+    bottom(s, look, "cargo", hexc("5A6A4A"), hexc("3A4A3A"), "boots")
+    outer(s, look, "vest", hexc("A8925A"))
+    s.put("body", "over", "front", 6, 4, RED)
+    s.put("body", "over", "front", 1, 5, hexc("50B0D0"))
+    bucket_hat(s, hexc("7A8A5A") if n % 2 else hexc("C8B488"))
+    return s
+
+
+def miner(n, female):
+    rng, s, look = _start("miner", n, female, age="adult")
+    top_base(s, look, "long", rng.choice((hexc("6A5A4A"), hexc("4A5A6A"), hexc("7A4A3A"))))
+    bottom(s, look, "cargo", hexc("3A3A44"), hexc("3A2A20"), "boots")
+    _overalls(s, hexc("4A4A58"))
+    gloves(s, hexc("5A4028"))
+    hard_hat(s, hexc("E0A020"))
+    s.fill("head", "over", "front", hexc("FFF6C0"), 0, x0=3, x1=4, y0=0, y1=1)
+    for x, y in ((1, 3), (6, 6), (5, 6)):
+        s.put("head", "base", "front", x, y, hexc("4A4038"))
+    return s
+
+
+def lumberjack(n, female):
+    rng, s, look = _start("lumberjack", n, female, age="adult")
+    if not female:
+        look["facial"] = "beard"
+        paint_head(s, look)
+    top_base(s, look, "plaid", (hexc("B02A24"), hexc("2E6A3A"), hexc("3A4A8A"))[n % 3], BLACK)
+    bottom(s, look, "jeans", hexc("35457A"), hexc("6B3E20"), "boots")
+    for x in (1, 6):
+        s.fill("body", "over", "front", hexc("4A2A18"), 1, x0=x, x1=x, y0=0, y1=10)
+        s.fill("body", "over", "back", hexc("4A2A18"), 1, x0=x, x1=x, y0=0, y1=10)
+    beanie(s, (hexc("3A3A44"), hexc("A03028"), hexc("C89A3A"))[n % 3], pom=False)
+    return s
+
+
+def hunter(n, female):
+    rng, s, look = _start("hunter", n, female)
+    top_base(s, look, "long", hexc("6A6A48"))
+    bottom(s, look, "cargo", hexc("4A3A28"), hexc("3A2A1C"), "boots")
+    hood(s, hexc("3E5A34"))
+    outer(s, look, "vest", hexc("5A4028"))
+    _sash(s, hexc("8A5A30"))
+    return s
+
+
+def watchman(n, female):
+    rng, s, look = _start("watchman", n, female, age="adult")
+    top_base(s, look, "long", hexc("3A5A8A"))
+    bottom(s, look, "chinos", hexc("2A3448"), hexc("3A2A20"), "boots")
+    _plate(s, hexc("8A8E98"), hexc("C8A040"))
+    s.fill("head", "over", "top", hexc("8A8E98"), 4)
+    for f in SIDES:
+        s.fill("head", "over", f, hexc("8A8E98"), 4, y0=0, y1=1)
+        s.fill("head", "over", f, hexc("5A5E68"), 2, y0=2, y1=2)
+    return s
+
+
+def mercenary(n, female):
+    rng, s, look = _start("mercenary", n, female, age="adult")
+    top_base(s, look, "long", hexc("3A3438"))
+    bottom(s, look, "cargo", hexc("4A4038"), hexc("2A2220"), "boots")
+    outer(s, look, "leather", hexc("5A3626"))
+    scarf(s, (RED, hexc("3A6A8A"), hexc("8A7A3A"))[n % 3])
+    gloves(s, hexc("2A2220"))
+    for y in (3, 4, 5):  # scar
+        s.put("head", "base", "front", 6, y, shade(look["skin"], -45))
+    return s
+
+
+def knight(n, female):
+    rng, s, look = _start("knight", n, female, age="adult")
+    trim = (GOLD, RED, hexc("4A7AD0"))[n % 3]
+    top_base(s, look, "long", hexc("5A5E68"))
+    bottom(s, look, "chinos", hexc("5A5E68"), hexc("8A8E98"), "boots")
+    _plate(s, hexc("C4C9D4"), trim)
+    for a in ARMS:
+        s.rows(a, "over", 4, 10, hexc("AEB4C0"), 4)
+    s.fill("head", "over", "top", hexc("C4C9D4"), 4)
+    for f in ("right", "left", "back"):
+        s.fill("head", "over", f, hexc("B8BECA"), 4)
+    s.fill("head", "over", "front", hexc("C4C9D4"), 4, y0=0, y1=2)
+    for x in (0, 7):
+        s.fill("head", "over", "front", hexc("AEB4C0"), 3, x0=x, x1=x)
+    s.fill("head", "over", "top", trim, 2, x0=3, x1=4)
+    return s
+
+
+def sailor(n, female):
+    rng, s, look = _start("sailor", n, female)
+    top_base(s, look, "striped", hexc("F2F2F2"), hexc("2A4A8A"))
+    bottom(s, look, "chinos", hexc("2A3A62"), BLACK, "boots")
+    scarf(s, RED)
+    beanie(s, hexc("2A3A62"), pom=False) if n % 2 else cap(s, hexc("F2F2F2"), logo=hexc("2A4A8A"))
+    return s
+
+
+def cook(n, female):
+    rng, s, look = _start("cook", n, female)
+    top_base(s, look, "long", hexc("F2EFE8"))
+    for y in (2, 4, 6, 8):
+        s.put("body", "base", "front", 2, y, hexc("8A8A8A"))
+        s.put("body", "base", "front", 5, y, hexc("8A8A8A"))
+    bottom(s, look, "chinos", hexc("3A3A44"), BLACK)
+    apron(s, (hexc("B83A2E"), hexc("3A7A5A"), hexc("3A3A44"))[n % 3], tag=False)
+    s.fill("head", "over", "top", WHITE, 3)
+    for f in SIDES:
+        s.fill("head", "over", f, WHITE, 4, y0=0, y1=1)
+        s.fill("head", "over", f, hexc("D8D8D8"), 1, y0=2, y1=2)
+    return s
+
+
+def medic(n, female):
+    rng, s, look = _start("medic", n, female)
+    c = (hexc("F0A8B8"), hexc("A8D8D0"), hexc("A8C0E8"))[n % 3]
+    top_base(s, look, "blouse", c)
+    bottom(s, look, "skirt_knee" if female and n % 2 else "chinos", shade(c, -20), WHITE)
+    outer(s, look, "labcoat", hexc("F6F6F8"))
+    for x, y in ((6, 2), (5, 3), (6, 3), (7, 3), (6, 4)):
+        s.put("body", "over", "front", x, y, hexc("E05070"))
+    return s
+
+
+def elder(n, female):
+    rng, s, look = _start("elder", n, female, age="old")
+    if not female:
+        look["facial"] = "beard"
+        paint_head(s, look)
+    c = (hexc("6A4A3A"), hexc("4A5A4A"), hexc("5A4A6A"))[n % 3]
+    top_base(s, look, "long", hexc("D8CCB0"))
+    bottom(s, look, "skirt_long" if female else "chinos", shade(c, -12), hexc("4A3420"), "dress")
+    outer(s, look, "cardigan", c)
+    if n % 2:
+        scarf(s, hexc("A88A4A"))
+    glasses(s, hexc("8A7040"))
+    return s
+
+
+def kid(n, female):
+    rng, s, look = _start("kid", n, female, age="young")
+    look["facial"] = None
+    c = CLOTH[(n * 3) % 6]
+    top_base(s, look, "striped" if n % 2 else "tee", c, WHITE)
+    bottom(s, look, "shorts", DENIM[n % 4], CLOTH[(n * 5 + 1) % 6])
+    backpack_straps(s, CLOTH[(n * 2 + 3) % 8])
+    if n % 3 == 0:
+        cap(s, c, logo=WHITE, backwards=True)
+    return s
+
+
+def traveller(n, female):
+    rng, s, look = _start("traveller", n, female)
+    top_base(s, look, "long", hexc("C8B890"))
+    bottom(s, look, "cargo", hexc("6A5A40"), hexc("4A3420"), "boots")
+    outer(s, look, "trench", (hexc("4A6A5A"), hexc("7A4A34"), hexc("4A5070"))[n % 3])
+    scarf(s, (hexc("C87A3A"), hexc("D8C070"), hexc("9A4A5A"))[n % 3])
+    if n % 2:
+        bucket_hat(s, hexc("5A4630"))
+    return s
+
+
+def bard(n, female):
+    rng, s, look = _start("bard", n, female, age="young" if n % 2 else "adult")
+    a, b = ((hexc("7A3A9A"), GOLD), (hexc("2A7A6A"), hexc("F08A4A")), (hexc("B03A5A"), hexc("5AB0D8")))[n % 3]
+    top_base(s, look, "long", a, b)
+    for f in ("front", "back"):
+        s.fill("body", "base", f, b, 2, x0=4, x1=7)
+    s.rows("larm", "base", 0, 8, b, 2)
+    bottom(s, look, "leggings", shade(a, -20), hexc("5A3A20"), "boots")
+    s.rows("lleg", "base", 0, 7, shade(b, -20), 2)
+    _sash(s, hexc("5A3A20"))
+    flat_cap(s, a)
+    s.fill("head", "over", "left", hexc("F2F2E8"), 2, x0=3, x1=4, y0=0, y1=2)
+    return s
+
+
+def herbalist(n, female):
+    rng, s, look = _start("herbalist", n, female)
+    top_base(s, look, "blouse", hexc("E0D8B8"))
+    bottom(s, look, "skirt_long" if female else "chinos", hexc("5A6A3A"), hexc("5A4028"), "boots")
+    apron(s, hexc("7A9A4A"), pocket=hexc("5A7A3A"), tag=False)
+    for x, c in ((2, "E070A0"), (3, "F2E060"), (5, "9AD0F0")):
+        s.put("body", "over", "front", x, 7, hexc(c))
+    headband(s, hexc("6AA040"))
+    for i, x in enumerate((1, 3, 5, 7)):
+        s.put("head", "over", "front", x, 1, hexc(("F0A0C0", "F6F0A0", "FFFFFF", "C0A0F0")[i]))
+    return s
+
+
+def postman(n, female):
+    rng, s, look = _start("postman", n, female)
+    c = hexc("3A5AA0") if n % 2 else hexc("A8402A")
+    top_base(s, look, "long", c)
+    s.rows("body", "base", 1, 1, GOLD, 1)
+    bottom(s, look, "chinos", shade(c, -30), BLACK)
+    _sash(s, hexc("8A5A30"))
+    s.fill("body", "over", "left", hexc("8A5A30"), 2, y0=7, y1=11)
+    s.fill("body", "over", "front", hexc("8A5A30"), 2, x0=6, x1=7, y0=8, y1=11)
+    cap(s, c, logo=GOLD)
+    return s
+
+
+def blacksmith(n, female):
+    rng, s, look = _start("blacksmith", n, female, age="adult")
+    top_base(s, look, "tank" if n % 2 else "tee", hexc("8A8078"))
+    bottom(s, look, "cargo", hexc("3A3430"), hexc("2A2220"), "boots")
+    apron(s, hexc("5A3A24"), pocket=hexc("3E2818"), tag=False)
+    gloves(s, hexc("3E2818"))
+    headband(s, hexc("8A3A24"))
+    for x, y in ((2, 5), (5, 6)):
+        s.put("head", "base", "front", x, y, shade(look["skin"], -50))
+    return s
+
+
+def monk(n, female):
+    rng, s, look = _start("monk", n, female)
+    c = (hexc("C8782A"), hexc("7A2E2A"), hexc("5A5A6A"))[n % 3]
+    top_base(s, look, "long", c)
+    bottom(s, look, "skirt_long", c, hexc("6A4A28"), "dress")
+    outer(s, look, "sweater", c, c)
+    s.rows("body", "over", 0, 11, c, 4)
+    _sash(s, shade(c, 40))
+    s.rows("body", "over", 10, 10, hexc("E8D8A0"), 1)
+    for x, y in ((1, 0), (2, 1), (3, 2), (4, 2), (5, 1), (6, 0)):
+        s.put("body", "over", "front", x, y, hexc("4A2A18"))
+    if n % 2:
+        hood(s, c)
+    return s
+
+
+def photographer(n, female):
+    rng, s, look = _start("photographer", n, female)
+    top_base(s, look, "tee", (hexc("3A3A44"), hexc("D8D0C0"), hexc("8A3A3A"))[n % 3])
+    bottom(s, look, "jeans", DENIM[n % 6], hexc("E8E8E8"))
+    outer(s, look, "vest", hexc("8A8460"))
+    for x, y in ((1, 0), (2, 1), (2, 2), (5, 2), (5, 1), (6, 0)):
+        s.put("body", "over", "front", x, y, BLACK)
+    s.fill("body", "over", "front", hexc("2A2A30"), 1, x0=2, x1=5, y0=3, y1=5)
+    s.fill("body", "over", "front", hexc("80B0D0"), 0, x0=3, x1=4, y0=4, y1=4)
+    if n % 2:
+        cap(s, hexc("5A5A48"), backwards=True)
+    return s
+
+
+def beekeeper(n, female):
+    rng, s, look = _start("beekeeper", n, female)
+    top_base(s, look, "long", hexc("F0EAD0"))
+    bottom(s, look, "chinos", hexc("E8E0C4"), hexc("C8982A"), "boots")
+    outer(s, look, "zip", hexc("F4EED8"))
+    gloves(s, hexc("E0A828"))
+    s.rows("body", "over", 10, 11, hexc("E0A828"), 2)
+    _straw_hat(s, hexc("3A3024"))
+    for f in SIDES:  # see-through veil
+        s.fill("head", "over", f, (40, 40, 40, 255), 0, y0=7, y1=7)
+        fw, _ = s.size("head", f)
+        for y in range(3, 7):
+            for x in range(fw):
+                if f != "front" and (x + y) % 2:
+                    s.put("head", "over", f, x, y, (40, 40, 40, 255))
+    return s
+
+
+def archaeologist(n, female):
+    rng, s, look = _start("archaeologist", n, female)
+    top_base(s, look, "long", hexc("D8C49A"))
+    bottom(s, look, "shorts" if n % 2 else "cargo", hexc("9A8258"), hexc("5A3E24"), "boots")
+    outer(s, look, "vest", hexc("7A6440"))
+    scarf(s, hexc("B8553A"))
+    bucket_hat(s, hexc("A88A54"))
+    if n % 3 == 0:
+        glasses(s, hexc("5A4428"))
+    return s
+
+
+def explorer(n, female):
+    rng, s, look = _start("explorer", n, female)
+    top_base(s, look, "long", hexc("E8E0CC"))
+    bottom(s, look, "cargo", hexc("4A5A44"), hexc("4A3018"), "boots")
+    outer(s, look, "leather", (hexc("7A4E2A"), hexc("5A3A2A"), hexc("8A6A3A"))[n % 3])
+    backpack_straps(s, hexc("3A2A1C"))
+    gloves(s, hexc("4A3018"))
+    bucket_hat(s, hexc("5A3A20"))
+    return s
+
+
+def florist(n, female):
+    rng, s, look = _start("florist", n, female)
+    c = (hexc("F0B8C8"), hexc("C8E0B0"), hexc("F6E0A0"))[n % 3]
+    top_base(s, look, "blouse", c)
+    bottom(s, look, "skirt_knee" if female else "chinos", hexc("5A7A5A"), hexc("7A5A3A"))
+    apron(s, hexc("3E7A4E"), tag=False)
+    for x, col in ((2, "F05A7A"), (3, "FFD24A"), (4, "F0F0F0"), (5, "B070E0")):
+        s.put("body", "over", "front", x, 6, hexc(col))
+    hairclip(s, hexc("F05A7A"))
+    return s
+
+
+def storekeeper(n, female):
+    rng, s, look = _start("storekeeper", n, female)
+    top_base(s, look, "long", hexc("F0EDE4"))
+    tie(s, hexc("8A2A3A"))
+    bottom(s, look, "chinos", hexc("3A3A4A"), hexc("3A2418"), "dress")
+    apron(s, hexc("2E6A8A") if n % 2 else hexc("8A5A2A"))
+    if n % 3 == 0:
+        glasses(s, hexc("3A3A3A"))
+    return s
+
+
+def rancher(n, female):
+    rng, s, look = _start("rancher", n, female)
+    top_base(s, look, "plaid", hexc("D8A050") if n % 2 else hexc("7AA0C0"), hexc("F2E8D0"))
+    bottom(s, look, "jeans", hexc("2B4A7A"), hexc("6B3E20"), "boots")
+    outer(s, look, "vest", hexc("6A4426"))
+    s.put("body", "base", "front", 3, 11, GOLD)
+    scarf(s, RED if n % 2 else hexc("3A6A9A"))
+    bucket_hat(s, hexc("6A4426") if n % 2 else hexc("D0B888"))
+    return s
+
+
+NEW_ROLES = {f.__name__: f for f in (
+    rocket_grunt, rocket_poacher, rocket_scientist, rocket_elite, don_enforcer, don_collector, scalper_thug, scalper_thrower,
+    scalper_boss, farmer, fisher, miner, lumberjack, hunter, watchman, mercenary, knight, sailor, cook, medic, elder, kid,
+    traveller, bard, herbalist, postman, blacksmith, monk, photographer, beekeeper, archaeologist, explorer, florist,
+    storekeeper, rancher)}
+COUNTS.update({k: 4 for k in NEW_ROLES})
+
+
 ROLE_PAINTERS = {
     "customer": customer, "cashier": cashier, "guard": guard, "wholesaler": wholesaler, "beggar": beggar,
     "black_market": black_market, "furniture_seller": furniture_seller, "trader": trader, "scalper": scalper,
     "mayor": mayor, "engineer": engineer, "janitor": janitor, "manager": manager, "card_expert": card_expert,
-    "tourist": tourist, "park_operator": park_operator, "park_mechanic": park_mechanic, "park_mascot": park_mascot,
+    "tourist": tourist, "park_operator": park_operator, "park_mechanic": park_mechanic, "park_mascot": park_mascot, **NEW_ROLES,
 }
 
 
@@ -2056,6 +2568,19 @@ def preview(skins, path, cols=16, scale=3):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    if "--new" in sys.argv:  # 2.7.0: the attackers and neighbours only
+        sheet = []
+        for role, paint in NEW_ROLES.items():
+            for sex in ("f", "m"):
+                for n in range(COUNTS[role]):
+                    s = paint(n, sex == "f")
+                    s.save(OUT / f"{role}_{sex}_{n}.png")
+                    if n < 2:
+                        sheet.append(s)
+        print(f"{len(NEW_ROLES)} roles -> {OUT}")
+        if "--preview" in sys.argv:
+            preview(sheet, sys.argv[sys.argv.index("--preview") + 1])
+        return
     if "--only" in sys.argv:  # 1.2: (re)generate one role only, leaving every other file untouched
         role = sys.argv[sys.argv.index("--only") + 1]
         for sex in ("f", "m"):

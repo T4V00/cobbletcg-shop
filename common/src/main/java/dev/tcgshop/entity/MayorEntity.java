@@ -184,6 +184,7 @@ public class MayorEntity extends PathfinderMob implements TcgNpc, dev.tcgshop.co
             setCustomNameVisible(true);
             entityData.set(SKIN, NpcIdentity.randomSkin(random));
         }
+        if (NpcAttention.talking(this)) return; // 2.4.0: someone has its window open: he does not leave or get called away
         if (leaveTicks >= 0) {
             if (--leaveTicks <= 0) poof();
             return;

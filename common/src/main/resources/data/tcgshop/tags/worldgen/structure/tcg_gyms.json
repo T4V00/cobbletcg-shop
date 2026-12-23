@@ -1,0 +1,20 @@
+{
+ "replace": false,
+ "values": [
+  "tcgshop:tcg_gym_dark",
+  "tcgshop:tcg_gym_ice",
+  "tcgshop:tcg_gym_dragon",
+  "tcgshop:tcg_gym_psychic",
+  "tcgshop:tcg_gym_water",
+  "tcgshop:tcg_gym_ghost",
+  "tcgshop:tcg_gym_normal",
+  "tcgshop:tcg_gym_steel",
+  "tcgshop:tcg_gym_fairy",
+  "tcgshop:tcg_gym_bug",
+  "tcgshop:tcg_gym_flying",
+  "tcgshop:tcg_gym_fire",
+  "tcgshop:tcg_gym_poison",
+  "tcgshop:tcg_gym_electric",
+  "tcgshop:tcg_gym_fighting"
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "pk_charizard_moltres",
+ "name": "Charizard ex / Moltres ex",
+ "format": "pocket",
+ "tier": 1,
+ "weight": 1.4,
+ "script": "generic",
+ "source": "play.limitlesstcg.com/decks/charizard-ex-moltres-ex-a1 (POCKET, A1a era tournament list)",
+ "zone": [
+  "fire"
+ ],
+ "cards": [
+  "A1 33 x2",
+  "A1 34 x2",
+  "A1 36 x2",
+  "A1 47 x2",
+  "A1 39 x1",
+  "A1 41 x1",
+  "A1a 32 x1",
+  "P-A 7 x2",
+  "A1a 68 x1",
+  "A1 223 x1",
+  "P-A 5 x2",
+  "P-A 2 x2",
+  "P-A 1 x1"
+ ]
+}

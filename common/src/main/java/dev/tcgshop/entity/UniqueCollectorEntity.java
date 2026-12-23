@@ -104,6 +104,7 @@ public class UniqueCollectorEntity extends PathfinderMob implements TcgNpc {
             discard();
             return;
         }
+        if (NpcAttention.talking(this)) return; // 2.4.0: someone has its window open: patience and goodbye wait
         if (leaveTicks >= 0) {
             if (--leaveTicks <= 0) {
                 ((ServerLevel) level()).sendParticles(ParticleTypes.POOF, getX(), getY() + 1, getZ(), 10, 0.3, 0.5, 0.3, 0.02);

@@ -1,0 +1,33 @@
+{
+ "id": "retro_terapagos_2025",
+ "name": "Terapagos ex (2025)",
+ "format": "retro",
+ "tier": 2,
+ "weight": 1,
+ "script": "generic",
+ "source": "MasterBall Traders 1.7 meta deck (2025 G-I)",
+ "cards": [
+  "ASC 179 x3",
+  "PRE 77 x4",
+  "PRE 78 x3",
+  "PAF 196 x2",
+  "PAF 221 x2",
+  "ASC 171 x2",
+  "ASC 142 x1",
+  "PAF 235 x4",
+  "PAF 80 x3",
+  "PRE 100 x1",
+  "MEG 114 x2",
+  "MEG 167 x4",
+  "MEG 131 x4",
+  "MEG 125 x3",
+  "PAF 84 x2",
+  "PAL 188 x1",
+  "MEG 173 x2",
+  "PRE 94 x3",
+  "PRE 117 x1",
+  "PAL 190 x2",
+  "PAL 192 x4",
+  "MEE 10 x7"
+ ]
+}

@@ -15,7 +15,8 @@ public enum IncidentKind implements StringRepresentable {
     SCORCH(false, 1, 1),
     SPARKS(false, 3, 1),
     MESS(false, 3, 2),
-    PACKAGE(true, 9, 1);
+    PACKAGE(true, 9, 1),
+    GRAFFITI(false, 1, 2); // 2.0.0 (Phase 6): paint on the floor (smeargle_graffiti), mopped off
 
     /** Is it fixed with an empty hand if the definition says nothing else? */
     public final boolean handByDefault;
@@ -39,7 +40,7 @@ public enum IncidentKind implements StringRepresentable {
         try {
             return valueOf(s.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("unknown incident.kind '" + s + "' (puddle|debris|dirt|droppings|scorch|sparks|mess|package)");
+            throw new IllegalArgumentException("unknown incident.kind '" + s + "' (puddle|debris|dirt|droppings|scorch|sparks|mess|package|graffiti)");
         }
     }
 }

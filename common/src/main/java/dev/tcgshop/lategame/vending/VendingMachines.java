@@ -87,17 +87,30 @@ public final class VendingMachines implements EmpireSystem {
 
     // ---------------------------------------------------------------- stock keys
 
-    /** Stock key of a stack that can be sold ("p:<pack id>", "b:<set>"), or null. */
+    /** Stock key of a stack that can be sold ("p:<pack id>", "b:<set>", 1.7.0: "s:<kind>:<set>"), or null. */
     @Nullable
     static String keyOf(ItemStack st) {
         if (st.isEmpty()) return null;
         if (st.is(TcgBlocks.BOOSTER_BOX_ITEM)) return BoosterBox.isRemovedBox(st) ? null : "b:" + st.getOrDefault(TcgBlocks.BOX_SET, "mew151");
         if (CardInfo.isPack(st) && st.getComponentsPatch().isEmpty()) return "p:" + BuiltInRegistries.ITEM.getKey(st.getItem());
+        if (ShopServer.isSealedProduct(st)) { // 1.7.0: "s:<kind>:<set>"
+            var kind = dev.tcgshop.shop.sealed.SealedProducts.kind(st);
+            String set = dev.tcgshop.shop.sealed.SealedProducts.set(st);
+            return kind == null || set == null ? null : "s:" + kind.key + ":" + set;
+        }
         return null;
     }
 
     static ItemStack stackOf(String key) {
         if (key.startsWith("b:")) return BoosterBox.of(key.substring(2));
+        if (key.startsWith("s:")) { // 1.7.0: sealed product; EMPTY if the kind is unknown or the set lost its packs
+            int sep = key.indexOf(':', 2);
+            if (sep < 0) return ItemStack.EMPTY;
+            var kind = dev.tcgshop.shop.sealed.SealedKind.byKey(key.substring(2, sep));
+            String set = key.substring(sep + 1);
+            if (kind == null || set.isEmpty() || BoosterBox.isDeadSet(set)) return ItemStack.EMPTY;
+            return dev.tcgshop.shop.sealed.SealedProducts.of(kind, set);
+        }
         ResourceLocation rl = ResourceLocation.tryParse(key.substring(2));
         if (rl == null || !BuiltInRegistries.ITEM.containsKey(rl)) return ItemStack.EMPTY;
         Item it = BuiltInRegistries.ITEM.get(rl);
@@ -230,6 +243,12 @@ public final class VendingMachines implements EmpireSystem {
     }
 
     private static double weight(String key) {
+        if (key.startsWith("s:")) { // 1.7.0: a sealed product sells between a pack and a box, by its pack count
+            int sep = key.indexOf(':', 2);
+            var kind = sep < 0 ? null : dev.tcgshop.shop.sealed.SealedKind.byKey(key.substring(2, sep));
+            double share = kind == null ? 0.25 : Math.min(1, Math.max(1, kind.packs) / (double) BoosterBox.PACKS);
+            return 1 / (1 + (c().vendingBoxRarity - 1) * share);
+        }
         return key.startsWith("b:") ? 1 / c().vendingBoxRarity : 1;
     }
 
@@ -260,6 +279,9 @@ public final class VendingMachines implements EmpireSystem {
     static boolean load(ServerPlayer p, VendingRegistry.Machine m, ItemStack hand) {
         String key = keyOf(hand);
         if (key == null) return false;
+        // 2.1.1: stolen (hot) products can't be laundered into clean machine stock (the key drops the theft mark)
+        if (dev.tcgshop.entity.CollectorTheft.refuseHot(p, hand)) return true;
+        if (dev.tcgshop.partners.PartnerGiftPacks.refuse(p, hand)) return true; // 2.3.0: a partner's gift is never sold
         int room = capacity(m) - m.units();
         if (room <= 0) {
             p.displayClientMessage(Component.translatable("tcgshop.vending.full", capacity(m)).withStyle(ChatFormatting.RED), true);

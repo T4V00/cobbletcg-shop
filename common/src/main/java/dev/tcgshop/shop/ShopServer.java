@@ -85,6 +85,8 @@ public final class ShopServer {
             if (!BuiltInRegistries.ITEM.containsKey(id)) PENDING_FIXED.put(id, price);
             else FIXED.put(BuiltInRegistries.ITEM.get(id), price);
         }
+        dev.tcgshop.world.plan.BuildingPlans.applyPrices(FIXED); // 2.7.0
+        dev.tcgshop.world.prefab.PrefabShops.applyPrices(FIXED, c); // 1.9.0: Shop Kit prices (EconomyConfig.prefabShop*Price, difficulty-scaled)
     }
 
     /** Fixed prices whose item was not registered yet when the economy file was read (another mod's item). */
@@ -122,6 +124,7 @@ public final class ShopServer {
         FIXED.put(TcgBlocks.CARD_LEDGE_ITEM, 4_000L);
         FIXED.put(TcgBlocks.BOX_SHELF_ITEM, 12_000L);
         FIXED.put(TcgBlocks.CARD_FRAME_ITEM, 2_500L);
+        FIXED.put(TcgBlocks.BASIC_CARD_STAND_ITEM, 900L); // 2.1.1: cheapest display (also craftable)
         FIXED.put(TcgBlocks.HOME_FRAME_ITEM, 2_000L);
         FIXED.put(TcgBlocks.HOME_LEDGE_ITEM, 3_000L);
         FIXED.put(TcgBlocks.HOME_SHOWCASE_ITEM, 12_000L);
@@ -139,6 +142,8 @@ public final class ShopServer {
         FIXED.put(TcgItems.MOP, 600L);
         FIXED.put(TcgItems.REPAIR_KIT, 1_500L);
         FIXED.put(TcgItems.GRADE_PLIERS, 25_000L); // 1.2: Grade-Breaking Pliers (8 cracks)
+        FIXED.put(TcgItems.CLOSING_BELL, 900L); // 2.1.1: Closing Bell (also craftable)
+        FIXED.put(TcgItems.GROUND_LEVELER, 30_000L); // 2.4.0: Ground Leveler (2 uses, Furniture Seller)
         FIXED.putAll(CleanBlocks.PRICES); // 1.1 cleanliness update: wall freshener, wide door, decor objects
         FIXED.putAll(BlackShelves.PRICES); // 1.2: the Noir shelves (14,000 - 140,000)
         FIXED.putAll(LightingBlocks.PRICES); // 1.4.0 (F7): the Lighting collection (800 - 65,000)
@@ -149,6 +154,8 @@ public final class ShopServer {
         for (ShopTier t : ShopTier.values()) FIXED.put(TcgBlocks.CORE_ITEMS.get(t), t.price);
         FIXED.putAll(RgbDisplays.PRICES); // 1.0 RGB displays (25,000 - 500,000; itemPrices in tcgshop-economy.json override them)
         FIXED.putAll(dev.tcgshop.casino.CasinoBlocks.PRICES); // 1.0 beta 3 casino machines (60,000 - 500,000) and scratch tickets
+        FIXED.putAll(dev.tcgshop.world.tower.TowerBlocks.PRICES); // 1.9.0: Tower Map
+        FIXED.putAll(dev.tcgshop.world.gym.GymItems.PRICES); // 1.9.0: TCG Gym Map
     }
 
     // ------------------------------------------------------------------ products and prices
@@ -161,12 +168,58 @@ public final class ShopServer {
     /** Can it be put up for sale on a display? */
     public static boolean isProduct(ItemStack st) {
         if (BoosterBox.isRemovedBox(st)) return false; // 0.9: TCG Pocket set boxes
+        if (isSealedProduct(st)) return true; // 1.7.0: ETBs, tins, blisters... (shop.sealed)
+        if (isVault(st)) return true; // 1.7.0: Collector's / Pack Vault
         return CardInfo.isCard(st) || CardInfo.isPack(st) || st.is(TcgBlocks.BOOSTER_BOX_ITEM) || st.is(TcgBlocks.MYSTERY_BOX) || isPokedoll(st);
+    }
+
+    /** 1.7.0: a sealed product (shop.sealed.SealedProducts) with a known kind and a set that still has packs. */
+    public static boolean isSealedProduct(ItemStack st) {
+        if (st.isEmpty() || !dev.tcgshop.shop.sealed.SealedProducts.is(st)) return false;
+        return dev.tcgshop.shop.sealed.SealedProducts.kind(st) != null && !BoosterBox.isDeadSet(dev.tcgshop.shop.sealed.SealedProducts.set(st));
+    }
+
+    public static final ResourceLocation COLLECTORS_VAULT_ID = ResourceLocation.fromNamespaceAndPath(dev.tcgshop.TcgShop.MOD_ID, "collectors_vault");
+    public static final ResourceLocation PACK_VAULT_ID = ResourceLocation.fromNamespaceAndPath(dev.tcgshop.TcgShop.MOD_ID, "pack_vault");
+
+    /** 1.7.0: the vault item (collectors = Collector's Vault, else Pack Vault), or null while it is not registered. */
+    @Nullable
+    public static Item vaultItem(boolean collectors) {
+        Item cached = collectors ? collectorsVault : packVault;
+        if (cached != null) return cached;
+        ResourceLocation id = collectors ? COLLECTORS_VAULT_ID : PACK_VAULT_ID;
+        if (!BuiltInRegistries.ITEM.containsKey(id)) return null;
+        Item it = BuiltInRegistries.ITEM.get(id);
+        if (collectors) collectorsVault = it;
+        else packVault = it;
+        return it;
+    }
+
+    /** 1.7.0: the vault items once found (the item registry is frozen after startup). */
+    private static volatile Item collectorsVault, packVault;
+
+    /** 1.7.0: is it a full (never opened) Collector's Vault or Pack Vault? An opened one is not a product. */
+    public static boolean isVault(ItemStack st) {
+        return isVaultItem(st) && !st.has(net.minecraft.core.component.DataComponents.CONTAINER); // 1.7.0: same test as Vaults.isOpened
+    }
+
+    /** 1.7.0: a vault item, full or opened (partly emptied: it holds the rest of its contents). */
+    public static boolean isVaultItem(ItemStack st) {
+        if (st.isEmpty()) return false;
+        Item c = vaultItem(true), p = vaultItem(false);
+        return (c != null && st.is(c)) || (p != null && st.is(p));
+    }
+
+    /** 1.7.0: the vault stack for a catalog, or EMPTY while the item is not registered. */
+    public static ItemStack vaultStack(boolean collectors) {
+        Item it = vaultItem(collectors);
+        return it == null ? ItemStack.EMPTY : new ItemStack(it);
     }
 
     /** Packs, boxes and mystery boxes are only sold with a hired cashier. */
     public static boolean needsCashier(ItemStack st) {
-        return CardInfo.isPack(st) || st.is(TcgBlocks.BOOSTER_BOX_ITEM) || st.is(TcgBlocks.MYSTERY_BOX);
+        return CardInfo.isPack(st) || st.is(TcgBlocks.BOOSTER_BOX_ITEM) || st.is(TcgBlocks.MYSTERY_BOX)
+                || isSealedProduct(st) || isVault(st); // 1.7.0
     }
 
     /**
@@ -175,7 +228,12 @@ public final class ShopServer {
      */
     public static long storePrice(ItemStack st, double factor) {
         long base = priceOf(st, factor);
-        return st.is(TcgBlocks.BOOSTER_BOX_ITEM) ? base : Discounts.apply(st.getItem(), base);
+        // 1.7.0: nor do sealed products (one item for every kind and set) or vaults (a sale would be an arbitrage)
+        if (isVault(st)) return base;
+        // 2.3.0 (story): the Fair Market (after the Title Match) relaxes card, pack, box and sealed prices
+        if (isSealedProduct(st)) return dev.tcgshop.story.FairMarket.buyPrice(base);
+        long p = st.is(TcgBlocks.BOOSTER_BOX_ITEM) ? base : Discounts.apply(st.getItem(), base);
+        return st.is(TcgBlocks.BOOSTER_BOX_ITEM) || CardInfo.isPack(st) || CardInfo.isCard(st) ? dev.tcgshop.story.FairMarket.buyPrice(p) : p;
     }
 
     /** Price. factor: WHOLESALE_FACTOR, PHONE_FACTOR or 1.0 (market). Furniture and tools: fixed price. */
@@ -185,43 +243,75 @@ public final class ShopServer {
             return Math.max(minBox, Math.round(PriceService.sealedCd(set, PriceService.Sealed.BOX) * factor));
         }
         if (CardInfo.isPack(st)) return Math.max(minPack, Math.round(PriceService.sealedCd(CardInfo.setId(CardInfo.id(st)), PriceService.Sealed.PACK) * factor));
+        if (isSealedProduct(st)) { // 1.7.0
+            var kind = dev.tcgshop.shop.sealed.SealedProducts.kind(st);
+            String set = dev.tcgshop.shop.sealed.SealedProducts.set(st);
+            return Math.max(minPack, Math.round(PriceService.sealedCd(set, kind) * factor));
+        }
+        if (isVaultItem(st) && !isVault(st)) return 0; // 1.7.0: an opened vault is worth nothing as a vault
+        if (isVault(st)) { // 1.7.0: end-game sink: no wholesale or phone factor, always the contents x 0.95
+            Item c = vaultItem(true);
+            return PriceService.vaultCd(c != null && st.is(c));
+        }
         if (CardInfo.isCard(st)) return Math.max(minCard, Math.round(PriceService.priceCd(st) * factor));
         if (isPokedoll(st)) {
             boolean giant = BuiltInRegistries.ITEM.getKey(st.getItem()).getPath().contains("gigantic");
             return Math.round((giant ? giantPokedollPrice : pokedollPrice) * Math.max(0.8, factor));
         }
+        if (dev.tcgshop.compat.Cobblemon18Items.is(st)) { // 2.0.0: Cobblemon 1.8 goods (blank TM, Type Gems, Tera Shards)
+            String path = BuiltInRegistries.ITEM.getKey(st.getItem()).getPath();
+            return path.contains("tera_shard") ? 1500 : path.contains("gem") ? 3000 : 8000;
+        }
+        if (dev.tcgshop.coins.TcgCoins.isCoin(st)) return dev.tcgshop.coins.TcgCoins.price(st, factor); // 2.2.1: collector coins (one item, many designs)
         Long fixed = FIXED.get(st.getItem());
         return fixed == null ? defaultItemPrice : fixed;
     }
 
-    /** What the Wholesaler sells (and also the phone, which additionally has single packs and the roulette). */
+    /**
+     * What the Wholesaler sells (and also the phone, which additionally has single packs and the vaults). 2.4.0: sealed
+     * product, shop cores / kits and tools only; displays, machines, decor and plushies are the Furniture Seller's
+     * ({@link FurnitureShop#movedGoods()}).
+     */
     public static List<ItemStack> wholesaleGoods(List<String> boxSets, @Nullable net.minecraft.util.RandomSource r) {
+        return wholesaleGoods(boxSets, boxSets, r);
+    }
+
+    /** 1.7.0: same, plus every sold sealed product (ETB, tins, blisters...) of the productSets. */
+    public static List<ItemStack> wholesaleGoods(List<String> boxSets, List<String> productSets, @Nullable net.minecraft.util.RandomSource r) {
         List<ItemStack> g = new ArrayList<>();
-        for (String s : boxSets) g.add(BoosterBox.of(s));
+        for (String s : boxSets) if (BoosterBox.sold(s)) g.add(BoosterBox.of(s)); // 1.6.0: real boxes only
+        g.addAll(sealedGoods(productSets));
         g.add(new ItemStack(TcgBlocks.MYSTERY_BOX));
         for (ShopTier t : ShopTier.values()) g.add(new ItemStack(TcgBlocks.CORE_ITEMS.get(t)));
-        for (Item it : TcgBlocks.NEW_SHOP_DISPLAYS) g.add(new ItemStack(it));
-        for (Item it : TcgBlocks.HOME_DISPLAYS) g.add(new ItemStack(it));
-        for (Item it : RgbDisplays.ITEMS) g.add(new ItemStack(it)); // 1.0 RGB displays
-        for (Item it : dev.tcgshop.casino.CasinoBlocks.ITEMS) g.add(new ItemStack(it)); // 1.0 beta 3 casino
-        for (Item it : new Item[]{TcgBlocks.CARD_STAND_ITEM, TcgBlocks.DISPLAY_CASE_ITEM, TcgBlocks.PACK_SHELF_ITEM, TcgBlocks.GONDOLA_ITEM,
-                TcgBlocks.BOX_PALLET_ITEM, TcgBlocks.PEDESTAL_ITEM, TcgBlocks.CARD_WALL_ITEM, TcgBlocks.CASH_REGISTER_ITEM, TcgBlocks.POSTER_ITEM, TcgBlocks.PLAY_TABLE_ITEM,
-                TcgBlocks.THEFT_DETECTOR_ITEM, TcgItems.MANAGER_GOGGLES, TcgItems.TCG_PHONE, TcgItems.DEODORANT_SPRAY, TcgItems.NERD_GLOVES, TcgItems.BOX_GLOVES, TcgItems.GENERAL_BINDER, TcgItems.PERSONAL_BINDER, TcgItems.MOP, TcgItems.REPAIR_KIT,
-                CleanBlocks.WALL_FRESHENER_ITEM, TcgItems.GRADE_PLIERS})
+        for (Item it : new Item[]{TcgItems.MANAGER_GOGGLES, TcgItems.TCG_PHONE, TcgItems.DEODORANT_SPRAY, TcgItems.NERD_GLOVES, TcgItems.BOX_GLOVES, TcgItems.GENERAL_BINDER, TcgItems.PERSONAL_BINDER, TcgItems.MOP, TcgItems.REPAIR_KIT,
+                TcgItems.GRADE_PLIERS})
             g.add(new ItemStack(it));
-        List<Item> dolls = new ArrayList<>();
-        for (ResourceLocation id : BuiltInRegistries.ITEM.keySet())
-            if (id.getNamespace().equals("pokeblocks") && id.getPath().contains("pokedoll")) dolls.add(BuiltInRegistries.ITEM.get(id));
-        if (!dolls.isEmpty()) {
-            if (r == null) for (Item d : dolls) g.add(new ItemStack(d));
-            else for (int i = 0; i < 6; i++) g.add(new ItemStack(dolls.get(r.nextInt(dolls.size()))));
-        }
+        g.add(new ItemStack(dev.tcgshop.world.tower.TowerBlocks.TOWER_MAP)); // 1.9.0: Tower Map
+        for (Item it : dev.tcgshop.world.prefab.PrefabShops.items()) g.add(new ItemStack(it)); // 1.9.0: Shop Kits
+        for (Item it : dev.tcgshop.world.plan.BuildingPlans.goods()) g.add(new ItemStack(it)); // 2.7.0: building plans
+        g.add(new ItemStack(dev.tcgshop.world.gym.GymItems.GYM_MAP)); // 1.9.0: TCG Gym Map
+        g.addAll(dev.tcgshop.coins.TcgCoins.wholesaleStacks()); // 2.2.1: basic collector coins (energy series + Poke Ball)
+        g.addAll(dev.tcgshop.compat.Cobblemon18Items.wholesalerGoods()); // 2.0.0: Cobblemon 1.8 TMs, Type Gems, Tera Shards (empty below 1.8)
         return g;
+    }
+
+    /** 1.7.0: one stack of every sold (kind, set) of those sets, set by set in kind order; sets repeated once. */
+    public static List<ItemStack> sealedGoods(List<String> sets) {
+        List<ItemStack> out = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String s : sets) {
+            if (s == null || !seen.add(s)) continue;
+            for (dev.tcgshop.shop.sealed.SealedKind k : dev.tcgshop.shop.sealed.SealedProducts.kindsFor(s))
+                // 1.7.0: Pokemon Center ETBs are exclusive to the village card shops (Phase 5), never in the general catalog
+                if (k != dev.tcgshop.shop.sealed.SealedKind.PC_ETB && dev.tcgshop.shop.sealed.SealedProducts.sold(k, s))
+                    out.add(dev.tcgshop.shop.sealed.SealedProducts.of(k, s));
+        }
+        return out;
     }
 
     private static List<ItemStack> phoneCache;
 
-    /** Phone catalog: EVERYTHING from the Wholesaler (all boxes), single packs, plushies and the Poké Roulette. */
+    /** Phone catalog: everything from the Wholesaler (all boxes), single packs and the vaults (2.4.0: no plushies, no roulette). */
     public static List<ItemStack> phoneCatalog() {
         if (phoneCache != null) return phoneCache;
         List<String> sets = new ArrayList<>();
@@ -233,7 +323,10 @@ public final class ShopServer {
             }
         List<ItemStack> out = wholesaleGoods(sets, null);
         out.addAll(packs);
-        out.add(new ItemStack(TcgBlocks.ROULETTE_ITEM)); // only sold through the phone
+        for (boolean collectors : new boolean[]{false, true}) { // 1.7.0: vaults, top phone tier only (PhoneUpgrades.requiredTier)
+            ItemStack v = vaultStack(collectors);
+            if (!v.isEmpty()) out.add(v);
+        }
         phoneCache = out;
         return out;
     }
@@ -360,6 +453,7 @@ public final class ShopServer {
         if (effects && earned >= 10_000) world.playSound(null, at, dev.tcgshop.TcgSounds.SALE_BIG, SoundSource.BLOCKS, 0.9f, 1f); // 1.1: big sale
         ServerPlayer ownerP = world.getServer().getPlayerList().getPlayer(z.owner);
         if (ownerP != null) saleAdvancements(ownerP, z);
+        dev.tcgshop.partners.PartnerReactions.onSale(world.getServer(), z.owner, earned); // 2.3.0 (phase 5): a record sale gets a partner text
         return earned + bonus;
     }
 
@@ -958,14 +1052,26 @@ public final class ShopServer {
             player.displayClientMessage(Component.translatable("tcgshop.shop.no_money", PriceService.format(total)).withStyle(ChatFormatting.RED), true);
             return;
         }
+        // 2.4.0: what is bought on the phone is an order brought by a courier; face to face it is handed over at once
+        boolean courier = p.source() == -1 && dev.tcgshop.delivery.Deliveries.on();
+        if (courier) try {
+            dev.tcgshop.delivery.Deliveries.send(player, dev.tcgshop.delivery.DeliveryOrder.split(item, qty), total);
+        } catch (RuntimeException e) {
+            dev.tcgshop.TcgShop.LOGGER.error("[delivery] could not create the order of {}, refunded", player.getGameProfile().getName(), e);
+            CobbleDollarsBridge.add(player, total);
+            player.displayClientMessage(Component.translatable("tcgshop.courier.failed").withStyle(ChatFormatting.RED), false);
+            return;
+        }
+        else for (int i = 0; i < qty; i++) player.getInventory().placeItemBackInInventory(item.copyWithCount(1));
         if (evf < 1) dev.tcgshop.events.EventManager.purchaseFactor(player, p.source(), true); // uses up the event discount
-        for (int i = 0; i < qty; i++) player.getInventory().placeItemBackInInventory(item.copyWithCount(1));
         ShopZones.get(player.serverLevel()).addCost(player.getUUID(), total);
         ShopZones.Zone here = ShopZones.get(player.serverLevel()).at(player.blockPosition()); // 1.3.5 (F4): stock bought standing in your shop
         if (here != null && here.canManage(player.getUUID()))
             SalesHistory.log(player.getServer(), here, SalesHistory.BUY, item.copyWithCount(qty), total, "", SalesHistory.managerKind(here, player),
                     player.getGameProfile().getName(), "supplier");
-        player.displayClientMessage(Component.translatable("tcgshop.store.bought", qty, item.getHoverName(),
+        if (courier) player.displayClientMessage(Component.translatable("tcgshop.courier.ordered", qty, item.getHoverName(),
+                Component.literal(PriceService.format(total)).withStyle(ChatFormatting.GOLD), dev.tcgshop.delivery.Deliveries.delaySeconds()), false);
+        else player.displayClientMessage(Component.translatable("tcgshop.store.bought", qty, item.getHoverName(),
                 Component.literal(PriceService.format(total)).withStyle(ChatFormatting.GOLD)), false);
         player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6f, 1.2f);
         if (item.is(TcgBlocks.BOOSTER_BOX_ITEM)) CardAdvancements.grant(player, "buy_box");

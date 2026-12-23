@@ -37,12 +37,12 @@ import java.util.Set;
  *   <li>Prices in CobbleDollars: base by furniture type (a fridge costs more than a stool, a floor block
  *       very little, a statue a lot), surcharge for Poké Ball themed ones, × global multiplier; plushes use
  *       the economy's plush price (tcgshop-economy.json). A fixed price in itemPrices overrides everything.</li>
- *   <li>Where: Furniture Vendor (somewhat cheaper and better buyback), Wholesaler (Furniture tab) and phone
- *       (shipping surcharge).</li>
+ *   <li>Where: 2.4.0: ONLY the Furniture Vendor. He also sells every display, machine, poster, play table, casino game...
+ *       that the phone Market and the Wholesaler had ({@link #movedGoods()}: same price as there, no buyback).</li>
  *   <li>Buyback at a reduced % and only for furniture bought in the shop and still unused (they carry the
  *       {@link #STOCK_MARK} mark in CUSTOM_DATA; placing and breaking them loses it). This way you can't craft furniture from
  *       cheap materials in the Furnicrafter and sell it to the shop. Plushes aren't craftable: they are always bought back.</li>
- *   <li>Exclusives (v0.9): the luxury statues from dev.tcgshop.luxury, only at the Furniture Vendor and the phone,
+ *   <li>Exclusives (v0.9): the luxury statues from dev.tcgshop.luxury, only at the Furniture Vendor (2.4.0: not on the phone),
  *       at a fixed price (config/tcgshop-luxury.json) and with no buyback.</li>
  *   <li>Everything is validated on the server (distance to the NPC, phone in the inventory, item
  *       in the catalog, balance and units you actually have).</li>
@@ -52,7 +52,7 @@ import java.util.Set;
  */
 public final class FurnitureShop {
     /** Categories in UI order. */
-    public static final String[] CATEGORIES = {"all", "luxury", "shop", "seating", "tables", "kitchen", "storage", "lighting", "textiles",
+    public static final String[] CATEGORIES = {"all", "luxury", "shop", "displays", "casino", "seating", "tables", "kitchen", "storage", "lighting", "textiles",
             "building", "plants", "bathroom", "decor", "plush", "other"};
 
     public static final int KIND_NONE = -1, KIND_SELLER = 0, KIND_WHOLESALER = 1, KIND_PHONE = 2;
@@ -113,10 +113,71 @@ public final class FurnitureShop {
                 || LightingBlocks.isCatalog(id); // 1.4.0 (F7): the Lighting collection
     }
 
+    private static Set<Item> moved;
+
+    /**
+     * 2.4.0: what the phone Market and the Wholesaler used to sell and is now only the Furniture Seller's: shop and home
+     * displays, RGB displays, casino games and scratch tickets, the Poké Roulette, cash register, posters, play table,
+     * theft detector and Closing Bell; plus the new Ground Leveler. Sold at their old price (ShopServer.priceOf, with the
+     * store sale event), unmarked (they stack with crafted ones) and never bought back. The wall freshener and the
+     * plushies were already in his catalog.
+     */
+    public static Set<Item> movedGoods() {
+        if (moved != null) return moved;
+        Set<Item> s = new java.util.LinkedHashSet<>(List.of(TcgBlocks.CASH_REGISTER_ITEM, TcgBlocks.THEFT_DETECTOR_ITEM, TcgItems.CLOSING_BELL,
+                TcgItems.GROUND_LEVELER, TcgBlocks.POSTER_ITEM, TcgBlocks.PLAY_TABLE_ITEM, TcgBlocks.CARD_STAND_ITEM, TcgBlocks.DISPLAY_CASE_ITEM,
+                TcgBlocks.PACK_SHELF_ITEM, TcgBlocks.GONDOLA_ITEM, TcgBlocks.BOX_PALLET_ITEM, TcgBlocks.PEDESTAL_ITEM, TcgBlocks.CARD_WALL_ITEM));
+        s.addAll(Arrays.asList(TcgBlocks.NEW_SHOP_DISPLAYS));
+        s.addAll(Arrays.asList(TcgBlocks.HOME_DISPLAYS));
+        s.addAll(RgbDisplays.ITEMS);
+        s.addAll(dev.tcgshop.casino.CasinoBlocks.ITEMS);
+        s.add(TcgBlocks.ROULETTE_ITEM);
+        return moved = java.util.Collections.unmodifiableSet(s);
+    }
+
+    public static boolean isMoved(ResourceLocation id) {
+        return id != null && ownItem(id) && movedGoods().contains(BuiltInRegistries.ITEM.get(id));
+    }
+
+    private static boolean ownItem(ResourceLocation id) {
+        return dev.tcgshop.TcgShop.MOD_ID.equals(id.getNamespace()) && BuiltInRegistries.ITEM.containsKey(id);
+    }
+
+    /**
+     * Is it sold only by the Furniture Seller (his own catalog, CobbleFurnies / Cozyhome furniture, luxury statues, and since
+     * 2.4.0 plushies and {@link #movedGoods()})? The phone Market and the Wholesaler refuse all of it (PhoneStore.buy).
+     */
+    public static boolean isFurnitureGood(ItemStack st) {
+        if (st == null || st.isEmpty()) return false;
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(st.getItem());
+        return ownCatalog(id) || CobbleFurniesCompat.isFurniture(id) || CobbleFurniesCompat.isFurnitureBlock(id)
+                || dev.tcgshop.luxury.LuxuryShop.isExclusive(id) || CobbleFurniesCompat.isPlush(id) || isMoved(id);
+    }
+
+    /** 2.4.0: every plain (non-luxury) item id of his catalog, in catalog order. The selftest "goods_split" reads it too. */
+    public static List<ResourceLocation> catalogIds() {
+        Set<ResourceLocation> ids = new java.util.LinkedHashSet<>();
+        for (Item it : movedGoods()) ids.add(BuiltInRegistries.ITEM.getKey(it));
+        for (Item it : CleanBlocks.CATALOG) ids.add(BuiltInRegistries.ITEM.getKey(it)); // 1.1: our own decor is always on sale
+        for (Item it : BlackShelves.ITEMS) ids.add(BuiltInRegistries.ITEM.getKey(it)); // 1.2: the Noir shelves
+        for (Item it : LightingBlocks.ITEMS) ids.add(BuiltInRegistries.ITEM.getKey(it)); // 1.4.0 (F7): the Lighting collection
+        ids.add(BuiltInRegistries.ITEM.getKey(CleaningRobot.ITEM)); // 1.3.5
+        ids.add(BuiltInRegistries.ITEM.getKey(PokemonRepeller.ITEM)); // 1.3.5 (F5)
+        if (CobbleFurniesCompat.available()) ids.addAll(CobbleFurniesCompat.all());
+        return new ArrayList<>(ids);
+    }
+
     /** Category of a furniture/plush item from the words in its id. */
     public static String category(ResourceLocation id) {
         if (dev.tcgshop.luxury.LuxuryShop.isExclusive(id)) return "luxury"; // luxury statues and the mansion key (Exclusives)
         if (LightingBlocks.isCatalog(id)) return "lighting"; // 1.4.0 (F7): our own lamps have their own category
+        if (isMoved(id)) { // 2.4.0
+            Item it = BuiltInRegistries.ITEM.get(id);
+            if (it == TcgBlocks.POSTER_ITEM) return "decor";
+            if (it == TcgBlocks.ROULETTE_ITEM || dev.tcgshop.casino.CasinoBlocks.ITEMS.contains(it)) return "casino";
+            return it == TcgBlocks.CASH_REGISTER_ITEM || it == TcgBlocks.THEFT_DETECTOR_ITEM || it == TcgBlocks.PLAY_TABLE_ITEM
+                    || it == TcgItems.CLOSING_BELL || it == TcgItems.GROUND_LEVELER ? "shop" : "displays";
+        }
         if (ownCatalog(id)) return "shop"; // 1.1: our own decor, the wall freshener and the wide door; 1.2: the Noir shelves
         if (CobbleFurniesCompat.isPlush(id)) return "plush";
         Set<String> t = tokens(id);
@@ -137,6 +198,7 @@ public final class FurnitureShop {
 
     /** Base price (before the where-you-buy factor) in CobbleDollars. */
     public static long basePrice(ResourceLocation id) {
+        if (isMoved(id)) return Math.max(1, ShopServer.storePrice(new ItemStack(BuiltInRegistries.ITEM.get(id)), 1.0)); // 2.4.0: the old store price
         Long fixed = dev.tcgshop.EconomyConfig.INSTANCE.itemPrices == null ? null : dev.tcgshop.EconomyConfig.INSTANCE.itemPrices.get(id.toString());
         if (fixed != null) return Math.max(1, fixed);
         if (CleaningRobot.isCatalog(id)) return Math.max(1, CleaningRobot.price()); // 1.3.5: CleanConfig.robotPrice
@@ -197,6 +259,7 @@ public final class FurnitureShop {
 
     /** What you pay for one unit. */
     public static long buyPrice(ResourceLocation id, int kind) {
+        if (isMoved(id)) return basePrice(id); // 2.4.0: exactly what the store charged
         if (CleaningRobot.isCatalog(id)) return basePrice(id); // 1.3.5: the robot costs the same at the seller and on the phone
         if (PokemonRepeller.isCatalog(id)) return basePrice(id); // 1.3.5 (F5): so does the Pokemon repeller
         return Math.max(1, Math.round(basePrice(id) * buyFactor(kind)));
@@ -207,6 +270,7 @@ public final class FurnitureShop {
      * arbitrage with the Furnicrafter is blocked by the purchase mark, see isShopStock).
      */
     public static long sellPrice(ResourceLocation id, int kind) {
+        if (isMoved(id)) return 0; // 2.4.0: never bought back (craftable, stealable from a sale, and it never was)
         double rate = kind == KIND_SELLER ? SELLER_BUYBACK : OTHER_BUYBACK;
         double minFactor = Math.min(SELLER_FACTOR, Math.min(WHOLESALER_FACTOR, PHONE_FACTOR));
         rate = Math.max(0, Math.min(rate, minFactor * 0.9));
@@ -224,6 +288,7 @@ public final class FurnitureShop {
             return player.getInventory().contains(st -> st.is(TcgItems.TCG_PHONE)) ? KIND_PHONE : KIND_NONE;
         Entity e = player.level().getEntity(source);
         if (e == null || !e.isAlive() || e.distanceToSqr(player) > MAX_DISTANCE * MAX_DISTANCE) return KIND_NONE;
+        if (dev.tcgshop.entity.ClosingBell.isLeaving(e)) return KIND_NONE; // 2.1.1: rung out: no more business by payload either
         if (e instanceof FurnitureSellerEntity) return KIND_SELLER;
         if (e instanceof WholesalerEntity) return KIND_WHOLESALER;
         return KIND_NONE;
@@ -231,8 +296,11 @@ public final class FurnitureShop {
 
     /** Reason (translation key) why that source is unavailable. */
     private static String deniedReason(int source) {
-        return source == -1 ? "tcgshop.furn.err_phone" : "tcgshop.furn.err_far";
+        return source == -1 ? SELLER_ONLY : "tcgshop.furn.err_far";
     }
+
+    /** 2.4.0: furniture is not sold by phone or by the Wholesaler. */
+    public static final String SELLER_ONLY = "tcgshop.furn.seller_only";
 
     private static void send(ServerPlayer player, FurniturePayloads.Open p) {
         if (Net.INSTANCE.canSend(player, FurniturePayloads.Open.ID)) Net.INSTANCE.send(player, p);
@@ -246,20 +314,13 @@ public final class FurnitureShop {
             send(player, FurniturePayloads.Open.denied(source, balance(player), deniedReason(source)));
             return;
         }
-        // luxury statues (Exclusives): only the Furniture Vendor and the phone, at a fixed price and with no buyback
-        List<ResourceLocation> statues = (kind == KIND_SELLER || kind == KIND_PHONE) ? dev.tcgshop.luxury.LuxuryShop.catalog() : List.of();
-        // 1.1: our own decor (CleanBlocks.CATALOG) is always on sale, so the shop is never empty any more
-        List<Item> own = new ArrayList<>(CleanBlocks.CATALOG);
-        own.addAll(BlackShelves.ITEMS); // 1.2: the Noir shelves
-        own.addAll(LightingBlocks.ITEMS); // 1.4.0 (F7): the Lighting collection
-        if (kind == KIND_SELLER || kind == KIND_PHONE) own.add(CleaningRobot.ITEM); // 1.3.5: the cleaning robot (not the Wholesaler)
-        if (kind == KIND_SELLER || kind == KIND_PHONE) own.add(PokemonRepeller.ITEM); // 1.3.5 (F5): the Pokemon repeller (not the Wholesaler)
-        if (!CobbleFurniesCompat.available() && statues.isEmpty() && own.isEmpty()) {
-            player.displayClientMessage(Component.translatable("tcgshop.furn.unavailable").withStyle(ChatFormatting.GRAY), true);
-            send(player, FurniturePayloads.Open.denied(source, balance(player), "tcgshop.furn.unavailable"));
+        if (kind != KIND_SELLER) { // 2.4.0: only the Furniture Seller, whatever the phone tier
+            send(player, FurniturePayloads.Open.denied(source, balance(player), SELLER_ONLY));
             return;
         }
-        List<ResourceLocation> all = CobbleFurniesCompat.available() ? CobbleFurniesCompat.all() : List.of();
+        // luxury statues (Exclusives): at a fixed price and with no buyback
+        List<ResourceLocation> statues = dev.tcgshop.luxury.LuxuryShop.catalog();
+        List<ResourceLocation> all = catalogIds();
         List<String> ids = new ArrayList<>(all.size() + statues.size());
         List<Long> buy = new ArrayList<>(all.size() + statues.size()), sell = new ArrayList<>(all.size() + statues.size());
         for (ResourceLocation id : statues) {
@@ -268,12 +329,6 @@ public final class FurnitureShop {
             ids.add(id.toString());
             buy.add(pr);
             sell.add(0L); // not resellable
-        }
-        for (Item it : own) {
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(it);
-            ids.add(id.toString());
-            buy.add(buyPrice(id, kind));
-            sell.add(sellPrice(id, kind));
         }
         for (ResourceLocation id : all) {
             if (ids.size() >= FurniturePayloads.MAX_ENTRIES) break;
@@ -288,7 +343,7 @@ public final class FurnitureShop {
         return CobbleDollarsBridge.isAvailable() ? CobbleDollarsBridge.getBalance(player) : -1;
     }
 
-    /** Client -> server: requests the catalog (Wholesaler tab or phone app). */
+    /** Client -> server: requests the catalog (2.4.0: refused unless the source is the Furniture Seller). */
     public static void handleRequest(ServerPlayer player, FurniturePayloads.Request p) {
         open(player, p.source(), false);
     }
@@ -302,7 +357,7 @@ public final class FurnitureShop {
             return;
         }
         if (TraderGoods.MEGA_TRADE_ID.equals(p.item())) { // 1.0: any trader buys Mega Stones (not the phone: it isn't a trader)
-            if (p.sell() && kind != KIND_PHONE && TraderGoods.sellMegaStones(player) > 0
+            if (p.sell() && TraderGoods.sellMegaStones(player) > 0
                     && player.level().getEntity(p.source()) instanceof FurnitureSellerEntity s) {
                 NpcLines.say(s, player, "furn_sell");
                 s.flashEmote(TcgNpc.EMOTE_DEAL);
@@ -310,11 +365,13 @@ public final class FurnitureShop {
             send(player, new FurniturePayloads.Open(p.source(), false, false, balance(player), List.of(), List.of(), List.of(), ""));
             return;
         }
+        if (kind != KIND_SELLER) { // 2.4.0: no furniture trade with the Wholesaler any more
+            player.displayClientMessage(Component.translatable(SELLER_ONLY).withStyle(ChatFormatting.RED), true);
+            return;
+        }
         ResourceLocation id = ResourceLocation.tryParse(p.item());
         boolean statue = dev.tcgshop.luxury.LuxuryShop.isExclusive(id); // statues and the mansion key
-        if (id == null || (!statue && !ownCatalog(id) && !CobbleFurniesCompat.tradeable(id))) return;
-        if (CleaningRobot.isCatalog(id) && kind == KIND_WHOLESALER) return; // 1.3.5: the robot is sold by the Furniture Seller and the phone only
-        if (PokemonRepeller.isCatalog(id) && kind == KIND_WHOLESALER) return; // 1.3.5 (F5): so is the Pokemon repeller
+        if (id == null || (!statue && !ownCatalog(id) && !isMoved(id) && !CobbleFurniesCompat.tradeable(id))) return;
         if (!CobbleDollarsBridge.isAvailable()) {
             player.displayClientMessage(Component.translatable("tcgshop.sell.no_bank").withStyle(ChatFormatting.RED), true);
             return;
@@ -330,15 +387,14 @@ public final class FurnitureShop {
             }
         }
         if (statue) {
-            // luxury statues: exclusive to the Furniture Vendor and the phone, never resold
+            // luxury statues: exclusive to the Furniture Vendor, never resold
             if (p.sell()) dev.tcgshop.luxury.LuxuryShop.refuseSale(player, id);
-            else if (kind == KIND_SELLER || kind == KIND_PHONE)
-                dev.tcgshop.luxury.LuxuryShop.buy(player, id, p.source() == -1 ? null : player.level().getEntity(p.source()));
+            else dev.tcgshop.luxury.LuxuryShop.buy(player, id, player.level().getEntity(p.source()));
             send(player, new FurniturePayloads.Open(p.source(), false, false, balance(player), List.of(), List.of(), List.of(), ""));
             return;
         }
         Item item = BuiltInRegistries.ITEM.get(id);
-        Entity npc = p.source() == -1 ? null : player.level().getEntity(p.source());
+        Entity npc = player.level().getEntity(p.source());
         if (p.sell()) sell(player, kind, id, item, p.qty(), npc);
         else buy(player, kind, id, item, p.qty(), npc);
         // updated balance (without resending the catalog)
@@ -347,6 +403,8 @@ public final class FurnitureShop {
 
     private static void buy(ServerPlayer player, int kind, ResourceLocation id, Item item, int qtyIn, Entity npc) {
         int qty = Math.max(1, Math.min(64, qtyIn));
+        // no gambling while a loan is active (the rule the Wholesaler applied to scratch tickets)
+        if (item instanceof dev.tcgshop.casino.ScratchCardItem && dev.tcgshop.phone.Loans.blocksPurchase(player, "tcgshop.casino.loan_blocked")) return;
         long total = buyPrice(id, kind) * qty;
         if (!CobbleDollarsBridge.tryCharge(player, total)) {
             player.displayClientMessage(Component.translatable("tcgshop.shop.no_money", PriceService.format(total)).withStyle(ChatFormatting.RED), true);
@@ -357,10 +415,16 @@ public final class FurnitureShop {
         int left = qty;
         while (left > 0) {
             int n = Math.min(max, left);
-            player.getInventory().placeItemBackInInventory(stockStack(item, n)); // with the purchase mark (can be bought back)
+            player.getInventory().placeItemBackInInventory(isMoved(id) ? new ItemStack(item, n) : stockStack(item, n)); // with the purchase mark (can be bought back)
             left -= n;
         }
         ShopZones.get(player.serverLevel()).addCost(player.getUUID(), total);
+        if (isMoved(id)) { // 2.4.0: shop gear keeps the sales history entry it had when the Wholesaler sold it
+            ShopZones.Zone here = ShopZones.get(player.serverLevel()).at(player.blockPosition());
+            if (here != null && here.canManage(player.getUUID()))
+                SalesHistory.log(player.getServer(), here, SalesHistory.BUY, new ItemStack(item, qty), total, "", SalesHistory.managerKind(here, player),
+                        player.getGameProfile().getName(), "supplier");
+        }
         dev.tcgshop.lategame.life.LifeHub.cashback(player, total); // 1.3 (C6): VIP membership cashback
         ItemStack shown = new ItemStack(item);
         player.displayClientMessage(Component.translatable("tcgshop.furn.bought", qty, shown.getHoverName(),
@@ -374,6 +438,10 @@ public final class FurnitureShop {
     }
 
     private static void sell(ServerPlayer player, int kind, ResourceLocation id, Item item, int qtyIn, Entity npc) {
+        if (sellPrice(id, kind) <= 0) { // 2.4.0: moved shop gear is never bought back
+            player.displayClientMessage(Component.translatable("tcgshop.furn.none_to_sell").withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
         var inv = player.getInventory();
         int want = Math.max(1, Math.min(64 * 36, qtyIn));
         int removed = 0;

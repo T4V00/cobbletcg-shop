@@ -1,0 +1,225 @@
+{
+  "name": {
+    "literal": "Raffaello"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 2
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 2
+    }
+  ],
+  "team": [
+    {
+      "species": "beedrill",
+      "gender": "MALE",
+      "level": 30,
+      "nature": "jolly",
+      "ability": "swarm",
+      "moveset": [
+        "poisonjab",
+        "xscissor",
+        "drillrun",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:beedrillite"
+      ]
+    },
+    {
+      "species": "volbeat",
+      "gender": "MALE",
+      "level": 30,
+      "nature": "bold",
+      "ability": "prankster",
+      "moveset": [
+        "tailwind",
+        "encore",
+        "thunderwave",
+        "uturn"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 252,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "mental_herb"
+      ]
+    },
+    {
+      "species": "butterfree",
+      "gender": "MALE",
+      "level": 30,
+      "nature": "timid",
+      "ability": "compoundeyes",
+      "moveset": [
+        "ragepowder",
+        "sleeppowder",
+        "bugbuzz",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    },
+    {
+      "species": "scyther",
+      "gender": "FEMALE",
+      "level": 30,
+      "nature": "jolly",
+      "ability": "technician",
+      "moveset": [
+        "bugbite",
+        "aerialace",
+        "feint",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "eviolite"
+      ]
+    },
+    {
+      "species": "heracross",
+      "gender": "MALE",
+      "level": 30,
+      "nature": "adamant",
+      "ability": "guts",
+      "moveset": [
+        "megahorn",
+        "closecombat",
+        "rockslide",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "flame_orb"
+      ]
+    },
+    {
+      "species": "galvantula",
+      "gender": "FEMALE",
+      "level": 30,
+      "nature": "timid",
+      "ability": "compoundeyes",
+      "moveset": [
+        "electroweb",
+        "bugbuzz",
+        "thunder",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "life_orb"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

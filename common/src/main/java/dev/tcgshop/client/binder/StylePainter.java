@@ -1,6 +1,7 @@
 package dev.tcgshop.client.binder;
 
 import dev.tcgshop.binder.BinderStyles;
+import dev.tcgshop.client.screen.Draw;
 import net.minecraft.client.gui.GuiGraphics;
 
 import static dev.tcgshop.client.screen.Draw.withAlpha;
@@ -21,19 +22,23 @@ public final class StylePainter {
     }
 
     public static void circle(GuiGraphics ctx, int cx, int cy, int r, int color) {
-        for (int dy = -r; dy <= r; dy++) {
-            int dx = (int) Math.sqrt(r * r - dy * dy);
-            ctx.fill(cx - dx, cy + dy, cx + dx + 1, cy + dy + 1, color);
-        }
+        Draw.managed(ctx, () -> { // 1.5.0: the 2r+1 row fills in one draw call
+            for (int dy = -r; dy <= r; dy++) {
+                int dx = (int) Math.sqrt(r * r - dy * dy);
+                ctx.fill(cx - dx, cy + dy, cx + dx + 1, cy + dy + 1, color);
+            }
+        });
     }
 
     private static void ring(GuiGraphics ctx, int cx, int cy, int r, int color) {
-        for (int dy = -r; dy <= r; dy++) {
-            int dx = (int) Math.sqrt(r * r - dy * dy);
-            ctx.fill(cx - dx, cy + dy, cx - dx + 1, cy + dy + 1, color);
-            ctx.fill(cx + dx, cy + dy, cx + dx + 1, cy + dy + 1, color);
-        }
-        ctx.fill(cx - r, cy, cx + r + 1, cy + 1, color);
+        Draw.managed(ctx, () -> { // 1.5.0: one draw call
+            for (int dy = -r; dy <= r; dy++) {
+                int dx = (int) Math.sqrt(r * r - dy * dy);
+                ctx.fill(cx - dx, cy + dy, cx - dx + 1, cy + dy + 1, color);
+                ctx.fill(cx + dx, cy + dy, cx + dx + 1, cy + dy + 1, color);
+            }
+            ctx.fill(cx - r, cy, cx + r + 1, cy + 1, color);
+        });
     }
 
     /** circle / ring through a RectMerger (same fills, same order). */

@@ -68,6 +68,15 @@ public final class StyleBake {
         return draw(ctx, slot, "bg|" + id, x, y, w, h, g -> StylePainter.backgroundLive(g, id, x, y, w, h, 0));
     }
 
+    /**
+     * 1.5.0: the static layer of a phone wallpaper ({@code style} names the design and its colour), drawn by
+     * {@code painter} at the same GUI coordinates; it must start with an opaque fill of the whole rectangle, like the
+     * binder styles. One slot: a new size or position replaces the old target. False: draw it live.
+     */
+    public static boolean wallpaper(GuiGraphics ctx, String style, int x, int y, int w, int h, Consumer<GuiGraphics> painter) {
+        return draw(ctx, "wallpaper", "wp|" + style, x, y, w, h, painter);
+    }
+
     /** Frees every baked texture (screen closed, resized or GUI scale changed). */
     public static void clear() {
         for (TextureTarget t : TARGETS.values()) {

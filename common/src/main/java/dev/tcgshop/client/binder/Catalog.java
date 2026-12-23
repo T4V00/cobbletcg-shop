@@ -1,5 +1,6 @@
 package dev.tcgshop.client.binder;
 
+import dev.masterball.api.card.CardCatalog;
 import dev.masterball.api.card.CardInfo;
 import dev.masterball.api.card.Rarity;
 import java.util.ArrayList;
@@ -18,7 +19,10 @@ import net.minecraft.world.item.ItemStack;
 
 /** Catalog of all cobbletcg cards grouped by set, in number order (client). */
 public final class Catalog {
-    /** Chronological order of the sets (from 1999 to 2026). */
+    /**
+     * Chronological order of the original sets. 1.6.0: only a tie-breaker now: sets are ordered by series and release date
+     * (CardCatalog.SetInfo, catalog 2.0), see SetGroups.ORDER.
+     */
     private static final String[] SET_ORDER = {
             "baseset", "trocket", "gchallange", "rskies", "hfates", "teamup", "ubounds", "uminds", "vvoltage", "bstyles",
             "creign", "eskies", "celebr25", "fstrike", "bstars", "aradiance", "lorigin", "silvertempest", "czenith",
@@ -31,9 +35,16 @@ public final class Catalog {
         public Component name() { return stack.getHoverName(); }
     }
 
-    public record CardSet(String id, Component name, List<Card> cards, ResourceLocation packTexture, ItemStack packStack) {}
+    /**
+     * 1.6.0: series = normalized series key (SetGroups: "pocket" for Pocket sets, "other" when missing), release = ISO
+     * date or "", code = the set code ("PAL") or "".
+     */
+    public record CardSet(String id, Component name, List<Card> cards, ResourceLocation packTexture, ItemStack packStack,
+                          String series, String release, String code) {}
 
     private static List<CardSet> sets;
+    /** 1.6.0: sets by id (the binder looked a set up by walking the whole list). */
+    private static Map<String, CardSet> byId;
     private static Map<String, Card> byKey;
     /** 1.4.0 (O, A1-06): bumped on every rebuild (caches that hold Card instances or depend on the card list key on it). */
     private static int version;
@@ -55,6 +66,7 @@ public final class Catalog {
     public static void invalidate() {
         sets = null;
         byKey = null;
+        byId = null;
         LOWER.clear();
     }
 
@@ -81,19 +93,30 @@ public final class Catalog {
             }
         }
         Map<String, CardSet> ordered = new LinkedHashMap<>();
-        List<String> order = new ArrayList<>(List.of(SET_ORDER));
-        for (String s : grouped.keySet()) if (!order.contains(s)) order.add(s);
-        for (String s : order) {
+        // 1.6.0: series, then release date, then the old chronological list (SetGroups.ORDER), for ~250 sets
+        List<String> legacy = List.of(SET_ORDER);
+        List<SetGroups.Key> order = new ArrayList<>();
+        for (String s : grouped.keySet()) {
+            CardCatalog.SetInfo info = CardCatalog.set(s);
+            int li = legacy.indexOf(s);
+            order.add(new SetGroups.Key(s, SetGroups.normalize(info == null ? "" : info.series(), info != null && info.pocket()),
+                    info == null || info.release() == null ? "" : info.release(), li < 0 ? Integer.MAX_VALUE : li));
+        }
+        order.sort(SetGroups.ORDER);
+        for (SetGroups.Key key : order) {
+            String s = key.id();
             List<Card> cs = grouped.get(s);
-            if (cs == null) continue;
+            CardCatalog.SetInfo info = CardCatalog.set(s);
             cs.sort(Comparator.comparingInt(Card::number).thenComparing(Card::key));
             ResourceLocation sealed = sealedOf.get(s);
             Item sealedItem = sealed == null ? null : BuiltInRegistries.ITEM.get(sealed);
             ordered.put(s, new CardSet(s, Component.translatable("masterball.set." + s), cs,
                     sealed == null ? ResourceLocation.fromNamespaceAndPath("minecraft", "missingno") : CardInfo.packTexture(sealed),
-                    sealedItem == null ? ItemStack.EMPTY : new ItemStack(sealedItem)));
+                    sealedItem == null ? ItemStack.EMPTY : new ItemStack(sealedItem),
+                    key.series(), key.release(), info == null || info.code() == null ? "" : info.code()));
         }
         sets = new ArrayList<>(ordered.values());
+        byId = ordered;
         byKey = keys;
         version++;
         LOWER.clear();
@@ -134,14 +157,28 @@ public final class Catalog {
         return sets;
     }
 
+    /** 1.6.0: the set with that id, or null. */
+    public static CardSet set(String id) {
+        if (byId == null) rebuild();
+        return id == null ? null : byId.get(id);
+    }
+
     public static Card card(String key) {
         if (byKey == null) rebuild();
         return byKey.get(key);
     }
 
+    /** 1.6.0: counted once per rebuild (the binder header asks every frame; ~250 sets with catalog 2.0). */
+    private static int total = -1, totalFor = Integer.MIN_VALUE;
+
     public static int totalCards() {
-        int n = 0;
-        for (CardSet s : sets()) n += s.cards.size();
-        return n;
+        List<CardSet> all = sets();
+        if (totalFor != version || total < 0) {
+            int n = 0;
+            for (CardSet s : all) n += s.cards.size();
+            total = n;
+            totalFor = version;
+        }
+        return total;
     }
 }

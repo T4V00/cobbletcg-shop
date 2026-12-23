@@ -9,6 +9,7 @@ import dev.tcgshop.client.screen.Draw;
 import dev.tcgshop.pricing.PriceService;
 import dev.tcgshop.shop.BoosterBox;
 import dev.tcgshop.shop.DecorBlocks;
+import dev.tcgshop.shop.DisplayLod;
 import dev.tcgshop.shop.DisplayKind;
 import dev.tcgshop.shop.Roulette;
 import dev.tcgshop.shop.ShopDisplayBlock;
@@ -55,6 +56,8 @@ public final class ShopRenderers {
     private static final ResourceLocation CARDBOARD_EDGE = ResourceLocation.fromNamespaceAndPath("tcgshop", "textures/block/cardboard_edge.png");
     private static final ResourceLocation PRINT = ResourceLocation.fromNamespaceAndPath("tcgshop", "textures/block/box_print.png");
     private static final ResourceLocation WRAP = ResourceLocation.fromNamespaceAndPath("tcgshop", "textures/block/shrink_wrap.png");
+    /** 2.2.0: booster box foil band (rows 0-15), perforations (16-23), barcode + age rating (24-31). tools/gen_models_22.py */
+    private static final ResourceLocation FOIL = ResourceLocation.fromNamespaceAndPath("tcgshop", "textures/block/box_foil_22.png");
     private static final Map<String, ResourceLocation> PACK_TEX = new HashMap<>();
     private static final int FULL = 0xF000F0;
     /** Height of a card in FIXED mode space (the API's card_template model: 0.85 x scale 2.2). */
@@ -64,16 +67,18 @@ public final class ShopRenderers {
 
     /** 1.4.0 (O): the constant render types (memoized by vanilla anyway; built on first use, client only). */
     private static final class T {
-        static final RenderType CUT_WHITE = RenderType.entityCutout(WHITE), CUT_NC_WHITE = RenderType.entityCutoutNoCull(WHITE),
-                GLOW = RenderType.entityTranslucentEmissive(WHITE), CUT_CARDBOARD = RenderType.entityCutout(CARDBOARD),
-                CUT_NC_CARDBOARD = RenderType.entityCutoutNoCull(CARDBOARD), CUT_PRINT = RenderType.entityCutout(PRINT),
-                CUT_EDGE = RenderType.entityCutout(CARDBOARD_EDGE), CUT_MYSTERY = RenderType.entityCutout(MYSTERY),
-                WRAP_T = RenderType.entityTranslucent(WRAP);
+        static final RenderType CUT_WHITE = dev.masterball.api.client.RenderTypeCache.entityCutout(WHITE), CUT_NC_WHITE = dev.masterball.api.client.RenderTypeCache.entityCutoutNoCull(WHITE),
+                GLOW = dev.masterball.api.client.RenderTypeCache.entityTranslucentEmissive(WHITE), CUT_CARDBOARD = dev.masterball.api.client.RenderTypeCache.entityCutout(CARDBOARD),
+                CUT_NC_CARDBOARD = dev.masterball.api.client.RenderTypeCache.entityCutoutNoCull(CARDBOARD), CUT_PRINT = dev.masterball.api.client.RenderTypeCache.entityCutout(PRINT),
+                CUT_EDGE = dev.masterball.api.client.RenderTypeCache.entityCutout(CARDBOARD_EDGE), CUT_MYSTERY = dev.masterball.api.client.RenderTypeCache.entityCutout(MYSTERY),
+                WRAP_T = dev.masterball.api.client.RenderTypeCache.entityTranslucent(WRAP),
+                CUT_FOIL = dev.masterball.api.client.RenderTypeCache.entityCutout(FOIL); // 2.2.0: box foil band / perforations / barcode atlas
     }
 
     /** 1.4.0 (O, A2-01): the opaque render types ShopBuffers gives fixed buffers (RgbLights, the casino and the Wall of Fame use the same white). */
     static java.util.List<RenderType> batchedTypes() {
-        return java.util.List.of(T.CUT_WHITE, T.CUT_NC_WHITE, T.CUT_CARDBOARD, T.CUT_NC_CARDBOARD, T.CUT_PRINT, T.CUT_EDGE, T.CUT_MYSTERY);
+        return java.util.List.of(T.CUT_WHITE, T.CUT_NC_WHITE, T.CUT_CARDBOARD, T.CUT_NC_CARDBOARD, T.CUT_PRINT, T.CUT_EDGE, T.CUT_MYSTERY,
+                T.CUT_FOIL); // 2.2.0: + the box foil atlas
     }
 
     /**
@@ -88,15 +93,61 @@ public final class ShopRenderers {
     public static void clearClientCaches() {
         DecorRenderer.clearCaches();
         BOX_NAMES.clear();
+        BOX_LABELS.clear(); // 2.2.0
         DisplayRenderer.SLAB_LABELS.clear();
     }
 
+    /**
+     * The set's sealed pack image. art (2.0): when no image is on disk (old bundle or the official art cache) the generic
+     * pack back is returned instead of a missing texture, and the official wrapper is requested (only if the player opted
+     * in; throttled, downloaded off-thread). Once it is on disk the API invalidates CardTextures and this returns it.
+     */
     public static ResourceLocation packTextureForSet(String set) {
-        return PACK_TEX.computeIfAbsent(set, s -> {
+        ResourceLocation tex = PACK_TEX.computeIfAbsent(set, s -> {
             for (ResourceLocation id : BuiltInRegistries.ITEM.keySet())
                 if (CardInfo.NS.equals(id.getNamespace()) && id.getPath().startsWith(s + "/sealed_")) return CardInfo.packTexture(id);
             return ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
         });
+        if (!CardInfo.NS.equals(tex.getNamespace()) || dev.masterball.api.client.images.CardTextures.exists(tex)) return tex;
+        dev.masterball.api.client.images.PackArt.requestPack(set);
+        return dev.masterball.api.client.images.CardTextures.PACK_BACK;
+    }
+
+    /**
+     * art: draws a pack item flat in a GUI box. Its image when on disk (checked through CardTextures, whose cache the API
+     * invalidates when the official wrapper arrives, unlike Draw's), otherwise Draw.pack's placeholder; a missing official
+     * wrapper is requested (opt-in, throttled).
+     */
+    public static void drawPackGui(net.minecraft.client.gui.GuiGraphics ctx, ItemStack st, float x, float y, float w, float h) {
+        ResourceLocation id = CardInfo.id(st), tex = CardInfo.packTexture(id);
+        if (dev.masterball.api.client.images.CardTextures.exists(tex)) {
+            ctx.fill(Math.round(x) + 4, Math.round(y) + 6, Math.round(x + w) + 4, Math.round(y + h) + 6, 0x66000000);
+            Draw.texture(ctx, tex, x, y, w, h, 1f);
+            return;
+        }
+        dev.masterball.api.client.images.PackArt.requestPack(CardInfo.setId(id));
+        Draw.pack(ctx, tex, st, x, y, w, h, 1f);
+    }
+
+    /**
+     * art: the official booster box photo of a set (opt-in, on disk now, not a logo), or null (then the generated box art
+     * is used; the photo is queued for download).
+     */
+    @org.jetbrains.annotations.Nullable
+    public static ResourceLocation boxPhoto(String set) {
+        if (set == null) return null;
+        ResourceLocation tex = dev.masterball.api.client.images.ProductArt.ifPresent(set, "booster_box");
+        return tex == null || dev.masterball.api.client.images.ProductArt.isLogo(set, "booster_box") ? null : tex;
+    }
+
+    /** art: draws the booster box photo flat in a GUI box (contain fit, centered). false if there is none (caller draws its art). */
+    public static boolean drawBoxPhotoGui(net.minecraft.client.gui.GuiGraphics ctx, String set, float x, float y, float w, float h) {
+        ResourceLocation tex = boxPhoto(set);
+        if (tex == null) return false;
+        float a = dev.masterball.api.client.images.ProductArt.aspect(set, "booster_box"), qw = w, qh = w / a;
+        if (qh > h) { qh = h; qw = h * a; }
+        Draw.texture(ctx, tex, x + (w - qw) / 2, y + (h - qh) / 2, qw, qh, 1f);
+        return true;
     }
 
     public static int setColor(String set) {
@@ -144,7 +195,7 @@ public final class ShopRenderers {
     private static void cuboid(PoseStack m, MultiBufferSource vcp, ResourceLocation tex, float tile, float x0, float y0, float z0,
                                float x1, float y1, float z1, int argb, int light, int overlay) {
         // one consumer for the six faces: nothing else asks for a buffer in between
-        VertexConsumer vc = vcp.getBuffer(tex == null ? T.CUT_WHITE : RenderType.entityCutout(tex));
+        VertexConsumer vc = vcp.getBuffer(tex == null ? T.CUT_WHITE : dev.masterball.api.client.RenderTypeCache.entityCutout(tex));
         PoseStack.Pose e = m.last();
         float w = tex == null ? 1 : (x1 - x0) / tile, h = tex == null ? 1 : (y1 - y0) / tile, d = tex == null ? 1 : (z1 - z0) / tile;
         quad(vc, e, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z0, 0, 0, -1, argb, light, overlay, 0, 0, w, h);
@@ -165,7 +216,7 @@ public final class ShopRenderers {
     }
 
     private static void image(PoseStack m, MultiBufferSource vcp, ResourceLocation tex, float w, float h, int light, int overlay) {
-        front(vcp.getBuffer(RenderType.entityCutoutNoCull(tex)), m.last(), -w / 2, -h / 2, w / 2, h / 2, 0, 0xFFFFFFFF, light, overlay);
+        front(vcp.getBuffer(dev.masterball.api.client.RenderTypeCache.entityCutoutNoCull(tex)), m.last(), -w / 2, -h / 2, w / 2, h / 2, 0, 0xFFFFFFFF, light, overlay);
     }
 
     /** Card drawn exactly as in an item frame (FIXED mode), centered and `h` blocks tall. */
@@ -215,11 +266,12 @@ public final class ShopRenderers {
 
     // ------------------------------------------------------------------ 1.4.0 (O, A2-03): cached box texts
 
-    /** Bold set name of a booster box and its width; plus the band label ("36 PACKS"). */
-    private record BoxText(Component text, int width, int gen) {}
+    /** Bold set name of a booster box and its width; plus the other box labels. */
+    record BoxText(Component text, int width, int gen) {}
 
     private static final Map<String, BoxText> BOX_NAMES = new HashMap<>();
-    private static BoxText boxBand;
+    /** 2.2.0: the other cached box labels (ribbon, tear strip, seal, series names, Pocket pill), keyed by kind + argument. */
+    private static final Map<String, BoxText> BOX_LABELS = new HashMap<>();
 
     private static BoxText boxName(String set, Font tr) {
         int gen = RenderCaches.gen();
@@ -233,17 +285,38 @@ public final class ShopRenderers {
         return t;
     }
 
-    private static BoxText boxBand(Font tr) {
+    /** 2.2.0: a cached label; `make` builds the component on a miss (or after a language / resource reload). */
+    static BoxText boxLabel(String key, java.util.function.Supplier<Component> make) {
         int gen = RenderCaches.gen();
-        BoxText t = boxBand;
+        BoxText t = BOX_LABELS.get(key);
         if (t == null || t.gen != gen) {
-            Component band = Component.translatable("tcgshop.box.label", BoosterBox.PACKS).withStyle(ChatFormatting.BOLD);
-            boxBand = t = new BoxText(band, tr.width(band), gen);
+            if (BOX_LABELS.size() > 1024) BOX_LABELS.clear();
+            Component c = make.get();
+            t = new BoxText(c, Minecraft.getInstance().font.width(c), gen);
+            BOX_LABELS.put(key, t);
         }
         return t;
     }
 
-    // ------------------------------------------------------------------ booster box
+    /** 2.2.0: the series name of a set ("Scarlet & Violet"), or null when the catalog has none. */
+    @org.jetbrains.annotations.Nullable
+    private static BoxText boxSeries(String set) {
+        // 2.2.0: the label key per set is memoized ("" = no series): no catalog lookup / string building per frame
+        String key = SERIES_KEYS.get(set);
+        if (key == null) {
+            dev.masterball.api.card.CardCatalog.SetInfo info = dev.masterball.api.card.CardCatalog.set(set);
+            key = info == null || info.series() == null || info.series().isEmpty() ? "" : "series|" + info.series();
+            if (SERIES_KEYS.size() > 2048) SERIES_KEYS.clear();
+            SERIES_KEYS.put(set, key);
+        }
+        if (key.isEmpty()) return null;
+        String series = key.substring("series|".length());
+        return boxLabel(key, () -> Component.translatable("masterball.series." + series).withStyle(ChatFormatting.BOLD));
+    }
+
+    private static final Map<String, String> SERIES_KEYS = new java.util.HashMap<>();
+
+    // ------------------------------------------------------------------ booster box (2.2.0: BoxArt22 geometry)
 
     /** Animation state of a box: lid (0 closed .. 1 open), packs coming out (0..1), plastic wrap (1 = intact). */
     public record BoxAnim(float lid, float packs, float wrap, float shake, float time) {
@@ -251,20 +324,50 @@ public final class ShopRenderers {
     }
 
     public static void drawBox(PoseStack m, MultiBufferSource vcp, int light, int overlay, String set, float w, float h, float d) {
+        drawBox(m, vcp, light, overlay, set, w, h, d, TEXT_ALL);
+    }
+
+    /** 2.2.0: how many printed texts a box draws: none (GUI slots, far shelves), only the front name (mid shelves), all. */
+    public static final int TEXT_NONE = 0, TEXT_FRONT = 1, TEXT_ALL = 2;
+
+    /** 2.2.0: a sealed box with that text detail (see {@link #TEXT_ALL}). */
+    public static void drawBox(PoseStack m, MultiBufferSource vcp, int light, int overlay, String set, float w, float h, float d, int texts) {
         float time = Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getGameTime();
-        drawBox(m, vcp, light, overlay, set, w, h, d, new BoxAnim(0, 0, 1, 0, time));
+        drawBox(m, vcp, light, overlay, set, w, h, d, new BoxAnim(0, 0, 1, 0, time), texts);
+    }
+
+    /** 2.2.0: text detail of a shelf box by display LOD (NEAR all, MID the front name, FAR and beyond none). */
+    static int boxTexts(int lod) {
+        return lod <= DisplayLod.NEAR ? TEXT_ALL : lod == DisplayLod.MID ? TEXT_FRONT : TEXT_NONE;
+    }
+
+    /** 2.2.0: TCG Pocket sets get the "digital crate" instead of a cardboard box. */
+    static boolean pocketSet(String set) {
+        return dev.masterball.api.client.PocketLook.isPocketSet(set);
     }
 
     /**
-     * Cardboard booster box (36 packs) centered at (0.5, 0, 0.5), front facing -Z. Tray printed in the set's
-     * color, overhanging lid with its folds, corrugated cardboard edge, notched flap, framed pack art
-     * on the front and top, set name, gold "36 SOBRES" band, shrink wrap with an animated shine and,
-     * when opening, the lid swings on the back hinge and the packs inside become visible (and fly out).
+     * Booster box (36 packs) centred at (0.5, 0, 0.5), front facing -Z. 2.2.0: the geometry comes from BoxArt22 (built
+     * once per set and size, then only emitted): a clean two-tone print with a foil band, a framed fan of packs (or the
+     * official photo), name / series plates, the "36 BOOSTER PACKS" ribbon, barcode, a bevelled lid with a perforated
+     * tear strip and a seal, a corrugated rim, shrink wrap with corner pinches and a moving specular sweep. TCG Pocket
+     * sets are a glass "digital crate" with a floating hologram of the pack. When opening, the lid swings on the back
+     * hinge (the crate's glass top lifts and fades), the tray's inside and its dust flaps show and the packs fly out.
      */
     public static void drawBox(PoseStack m, MultiBufferSource vcp, int light, int overlay, String set, float w, float h, float d, BoxAnim a) {
-        float x0 = 0.5f - w / 2, x1 = 0.5f + w / 2, z0 = 0.5f - d / 2, z1 = 0.5f + d / 2;
-        int col = setColor(set), dark = shade(col, 0.62f), light2 = shade(col, 1.25f);
-        float lidY = h * 0.72f, ov = Math.max(0.006f, w * 0.012f), tile = 0.5f;
+        drawBox(m, vcp, light, overlay, set, w, h, d, a, TEXT_ALL);
+    }
+
+    /** 2.2.0: texts = {@link #TEXT_NONE} / {@link #TEXT_FRONT} / {@link #TEXT_ALL} (unreadable texts are skipped). */
+    public static void drawBox(PoseStack m, MultiBufferSource vcp, int light, int overlay, String set, float w, float h, float d, BoxAnim a, int texts) {
+        boolean pocket = pocketSet(set);
+        ResourceLocation photo = pocket ? null : boxPhoto(set); // art: official booster box photo (opt-in)
+        float aspect = photo == null ? 1f : dev.masterball.api.client.images.ProductArt.aspect(set, "booster_box");
+        BoxArt22.Geo g = BoxArt22.boxCached(set, setColor(set), w, h, d, photo != null, aspect, pocket,
+                dev.masterball.api.client.PocketLook.POCKET_ACCENT, dev.masterball.api.client.PocketLook.POCKET_ACCENT_2, RenderCaches.gen());
+        BoxArt22.Layout L = g.layout;
+        ResourceLocation art = packTextureForSet(set);
+        float x0 = 0.5f - w / 2, x1 = 0.5f + w / 2, z0 = 0.5f - d / 2, z1 = 0.5f + d / 2, lidY = L.lidY, ov = L.ov;
         m.pushPose();
         if (a.shake > 0) {
             float s = a.shake * (float) Math.sin(a.time * 2.3f) * 3f;
@@ -273,58 +376,14 @@ public final class ShopRenderers {
             m.mulPose(Axis.XP.rotationDegrees(s * 0.6f));
             m.translate(-0.5, 0, -0.5);
         }
-        PoseStack.Pose e = m.last();
+        emitBoxQuads(m.last(), vcp, g.body, art, photo, light, overlay, 1f, 0f);
 
-        // --- tray (body): cardboard inside and underneath, printed outside
-        cuboid(m, vcp, CARDBOARD, tile, x0, 0, z0, x1, 0.004f, z1, 0xFFFFFFFF, light, overlay); // base
-        // 1.4.0 (O): each consumer is fetched where it is used and never kept across a getBuffer of another type
-        VertexConsumer print = vcp.getBuffer(T.CUT_PRINT);
-        float bw = (x1 - x0) / tile, bh = lidY / tile, bd = (z1 - z0) / tile;
-        quad(print, e, x1, 0, z0, x1, lidY, z0, x0, lidY, z0, x0, 0, z0, 0, 0, -1, col, light, overlay, 0, 0, bw, bh);
-        quad(print, e, x0, 0, z1, x0, lidY, z1, x1, lidY, z1, x1, 0, z1, 0, 0, 1, dark, light, overlay, 0, 0, bw, bh);
-        quad(print, e, x0, 0, z0, x0, lidY, z0, x0, lidY, z1, x0, 0, z1, -1, 0, 0, shade(col, 0.85f), light, overlay, 0, 0, bd, bh);
-        quad(print, e, x1, 0, z1, x1, lidY, z1, x1, lidY, z0, x1, 0, z0, 1, 0, 0, shade(col, 0.85f), light, overlay, 0, 0, bd, bh);
-        // vertical corner folds (folded cardboard)
-        VertexConsumer solid = vcp.getBuffer(T.CUT_WHITE);
-        float fold = w * 0.035f;
-        int crease = shade(col, 0.72f);
-        front(solid, e, x0, 0.01f, x0 + fold * 0.18f, lidY - 0.01f, z0 - 0.0008f, crease, light, overlay);
-        front(solid, e, x1 - fold * 0.18f, 0.01f, x1, lidY - 0.01f, z0 - 0.0008f, crease, light, overlay);
-        // lower gold band with "36 SOBRES"
-        float bandY0 = h * 0.06f, bandY1 = h * 0.17f;
-        front(solid, e, x0 + 0.002f, bandY0, x1 - 0.002f, bandY1, z0 - 0.001f, 0xFFE8B730, light, overlay);
-        front(solid, e, x0 + 0.002f, bandY1, x1 - 0.002f, bandY1 + h * 0.012f, z0 - 0.001f, 0xFFFFF0B0, light, overlay);
-        // framed pack art on the front of the tray (white frame + shadow)
-        float artH = lidY - bandY1 - h * 0.08f, artW = Math.min(artH * 0.78f, w * 0.5f);
-        float ax0 = 0.5f - artW / 2, ay0 = bandY1 + h * 0.035f;
-        front(solid, e, ax0 - 0.012f, ay0 - 0.012f, ax0 + artW + 0.012f, ay0 + artH + 0.012f, z0 - 0.0015f, 0xFFF8F8F8, light, overlay);
-        front(solid, e, ax0 - 0.006f + 0.008f, ay0 - 0.02f, ax0 + artW + 0.02f, ay0 + artH - 0.004f, z0 - 0.0012f, shade(col, 0.45f), light, overlay);
-        RenderType artType = RenderType.entityCutout(packTextureForSet(set));
-        front(vcp.getBuffer(artType), e, ax0, ay0, ax0 + artW, ay0 + artH, z0 - 0.002f, 0xFFFFFFFF, light, overlay, 0, 0.06f, 1, 0.94f);
-        // color stripes beside the art
-        solid = vcp.getBuffer(T.CUT_WHITE);
-        front(solid, e, x0 + w * 0.06f, ay0, x0 + w * 0.09f, ay0 + artH, z0 - 0.0015f, light2, light, overlay);
-        front(solid, e, x1 - w * 0.09f, ay0, x1 - w * 0.06f, ay0 + artH, z0 - 0.0015f, light2, light, overlay);
-        // sides: small art
-        float sa = Math.min(d * 0.55f, lidY * 0.6f);
-        VertexConsumer art = vcp.getBuffer(artType);
-        quad(art, e, x1 + 0.0015f, lidY * 0.25f, 0.5f + sa * 0.39f, x1 + 0.0015f, lidY * 0.25f + sa, 0.5f + sa * 0.39f,
-                x1 + 0.0015f, lidY * 0.25f + sa, 0.5f - sa * 0.39f, x1 + 0.0015f, lidY * 0.25f, 0.5f - sa * 0.39f, 1, 0, 0, 0xFFEEEEEE, light, overlay, 0, 0, 1, 1);
-        quad(art, e, x0 - 0.0015f, lidY * 0.25f, 0.5f - sa * 0.39f, x0 - 0.0015f, lidY * 0.25f + sa, 0.5f - sa * 0.39f,
-                x0 - 0.0015f, lidY * 0.25f + sa, 0.5f + sa * 0.39f, x0 - 0.0015f, lidY * 0.25f, 0.5f + sa * 0.39f, -1, 0, 0, 0xFFEEEEEE, light, overlay, 0, 0, 1, 1);
-
-        // --- interior (visible when open)
-        if (a.lid > 0.02f) {
+        // --- interior (visible when open): lining, rim, dust flaps, then three rows of standing packs
+        if (a.lid > 0.02f && !pocket) {
+            emitBoxQuads(m.last(), vcp, g.inner, art, photo, light, overlay, 1f, 0f);
             float in = 0.012f;
-            VertexConsumer cb = vcp.getBuffer(T.CUT_NC_CARDBOARD);
-            int inner = 0xFFB08A60;
-            quad(cb, e, x0 + in, 0.01f, z0 + in, x0 + in, lidY, z0 + in, x1 - in, lidY, z0 + in, x1 - in, 0.01f, z0 + in, 0, 0, 1, inner, light, overlay, 0, 0, bw, bh);
-            quad(cb, e, x1 - in, 0.01f, z1 - in, x1 - in, lidY, z1 - in, x0 + in, lidY, z1 - in, x0 + in, 0.01f, z1 - in, 0, 0, -1, shade(inner, 0.8f), light, overlay, 0, 0, bw, bh);
-            quad(cb, e, x0 + in, 0.01f, z1 - in, x0 + in, lidY, z1 - in, x0 + in, lidY, z0 + in, x0 + in, 0.01f, z0 + in, 1, 0, 0, shade(inner, 0.9f), light, overlay, 0, 0, bd, bh);
-            quad(cb, e, x1 - in, 0.01f, z0 + in, x1 - in, lidY, z0 + in, x1 - in, lidY, z1 - in, x1 - in, 0.01f, z1 - in, -1, 0, 0, shade(inner, 0.9f), light, overlay, 0, 0, bd, bh);
-            // three rows of standing packs (the sealed edges show)
-            ResourceLocation ptex = packTextureForSet(set);
-            VertexConsumer pv = vcp.getBuffer(RenderType.entityCutoutNoCull(ptex)); // one buffer for the 36 packs
+            VertexConsumer pv = vcp.getBuffer(dev.masterball.api.client.RenderTypeCache.entityCutoutNoCull(art)); // one buffer for the 36 packs
+            PoseStack.Pose e = m.last();
             int perRow = 12;
             float pw = (w - in * 2) / perRow, ph = lidY * 0.92f;
             for (int row = 0; row < 3; row++) {
@@ -340,63 +399,81 @@ public final class ShopRenderers {
             }
         }
 
-        // --- lid (swings on the back hinge)
+        // --- lid: swings on the back hinge (the Pocket crate's glass top lifts and fades instead)
+        Font tr = Minecraft.getInstance().font;
         m.pushPose();
+        float lidAlpha = 1f;
         if (a.lid > 0) {
-            float ang = (float) Draw.easeOutCubic(a.lid) * 112f;
-            m.translate(0, h, z1 + ov);
-            m.mulPose(Axis.XP.rotationDegrees(ang)); // the front (z0) rises and swings back on the back hinge
-            m.translate(0, -h, -(z1 + ov));
+            float ease = (float) Draw.easeOutCubic(a.lid);
+            if (pocket) {
+                m.translate(0, ease * h * 0.45f, 0);
+                lidAlpha = 1 - ease;
+            } else {
+                m.translate(0, h, z1 + ov);
+                m.mulPose(Axis.XP.rotationDegrees(ease * 112f)); // the front (z0) rises and swings back on the back hinge
+                m.translate(0, -h, -(z1 + ov));
+            }
         }
-        drawLid(m, vcp, light, overlay, set, x0 - ov, lidY - h * 0.02f, z0 - ov, x1 + ov, h, z1 + ov, col, dark, tile);
+        if (lidAlpha > 0.02f) emitBoxQuads(m.last(), vcp, g.lid, art, photo, light, overlay, lidAlpha, 0f);
+        if (a.lid < 0.05f && !pocket && texts >= TEXT_ALL) {
+            BoxText name = boxName(set, tr);
+            slotText(m, vcp, L.topName, name, 0xFFFFFFFF, light, 0, 90, false, 0.0055f * h / 0.6f);
+            slotText(m, vcp, L.lidLeft, name, 0xFFFFFFFF, light, 90, 0, false, 0.0055f * h / 0.6f);
+            slotText(m, vcp, L.lidRight, name, 0xFFFFFFFF, light, -90, 0, false, 0.0055f * h / 0.6f);
+            BoxText series = boxSeries(set);
+            if (series != null) slotText(m, vcp, L.topSeries, series, darkText(set), light, 0, 90, false, 0.004f * h / 0.6f);
+            BoxText seal = boxLabel("seal", () -> Component.literal(String.valueOf(dev.tcgshop.shop.BoosterBox.PACKS)).withStyle(ChatFormatting.BOLD));
+            slotText(m, vcp, L.seal, seal, 0xFF5A3A00, light, 0, 90, false, 0.006f * h / 0.6f);
+            BoxText pull = boxLabel("pull", () -> Component.translatable("tcgshop.models22.pull").withStyle(ChatFormatting.BOLD));
+            slotText(m, vcp, L.pull, pull, 0xFF2A2A33, light, 0, 0, false, 0.0032f * h / 0.6f);
+        }
         m.popPose();
 
         // --- shrink wrap with a shine sweeping across the box
-        if (a.wrap > 0.01f && a.lid < 0.05f) {
-            VertexConsumer wv = vcp.getBuffer(T.WRAP_T); // one buffer for the five faces
-            int wa = (int) (255 * a.wrap) << 24 | 0xFFFFFF;
-            float g = ov + 0.004f, sweep = (a.time * 0.012f) % 2f;
-            float wx0 = x0 - g, wx1 = x1 + g, wz0 = z0 - g, wz1 = z1 + g, wy = h + 0.004f;
-            PoseStack.Pose we = m.last();
-            quad(wv, we, wx1, -0.001f, wz0, wx1, wy, wz0, wx0, wy, wz0, wx0, -0.001f, wz0, 0, 0, -1, wa, light, overlay, sweep, 0, sweep + 1.4f, 1);
-            quad(wv, we, wx0, -0.001f, wz1, wx0, wy, wz1, wx1, wy, wz1, wx1, -0.001f, wz1, 0, 0, 1, wa, light, overlay, sweep, 0, sweep + 1.4f, 1);
-            quad(wv, we, wx0, -0.001f, wz0, wx0, wy, wz0, wx0, wy, wz1, wx0, -0.001f, wz1, -1, 0, 0, wa, light, overlay, sweep, 0, sweep + 0.8f, 1);
-            quad(wv, we, wx1, -0.001f, wz1, wx1, wy, wz1, wx1, wy, wz0, wx1, -0.001f, wz0, 1, 0, 0, wa, light, overlay, sweep, 0, sweep + 0.8f, 1);
-            quad(wv, we, wx0, wy, wz0, wx0, wy, wz1, wx1, wy, wz1, wx1, wy, wz0, 0, 1, 0, wa, light, overlay, sweep, 0, sweep + 1.4f, 0.8f);
+        if (a.wrap > 0.01f && a.lid < 0.05f && !pocket) {
+            float sweep = (a.time * 0.012f) % 2f;
+            emitBoxQuads(m.last(), vcp, g.wrap, art, photo, light, overlay, a.wrap, sweep);
+            List<BoxArt22.Quad> sheen = texts >= TEXT_ALL ? BoxArt22.wrapSheen(L, a.time, (int) (70 * a.wrap)) : List.of(); // 2.2.0: not in slots / far
+            if (!sheen.isEmpty()) emitBoxQuads(m.last(), vcp, sheen, art, photo, light, overlay, 1f, 0f);
         }
 
-        // --- texts: "36 SOBRES" on the band and the set name on the sides of the lid
-        Font tr = Minecraft.getInstance().font;
-        if (a.lid < 0.05f) {
-            BoxText bt = boxName(set, tr); // 1.4.0 (O): cached text and width
-            Component name = bt.text;
-            int nw = bt.width;
-            float s = Math.min(0.0055f * h / 0.6f, (d * 0.92f) / Math.max(1, nw));
-            m.pushPose();
-            m.translate(x1 + ov + 0.002f, lidY + (h - lidY) * 0.32f, 0.5f);
-            m.mulPose(Axis.YP.rotationDegrees(-90));
-            text(m, vcp, name, nw, s, 0xFFFFFFFF, 0, light);
-            m.popPose();
-            m.pushPose();
-            m.translate(x0 - ov - 0.002f, lidY + (h - lidY) * 0.32f, 0.5f);
-            m.mulPose(Axis.YP.rotationDegrees(90));
-            text(m, vcp, name, nw, s, 0xFFFFFFFF, 0, light);
-            m.popPose();
-            float fs = Math.min(0.0055f * h / 0.6f, (w * 0.88f) / Math.max(1, nw));
-            m.pushPose();
-            m.translate(0.5f, lidY + (h - lidY) * 0.3f, z0 - ov - 0.002f);
-            text(m, vcp, name, nw, fs, 0xFFFFFFFF, 0, light);
-            m.popPose();
+        // --- texts printed on the tray
+        if (!pocket && texts > TEXT_NONE) {
+            BoxText name = boxName(set, tr);
+            int dark = darkText(set);
+            slotText(m, vcp, L.frontName, name, 0xFFFFFFFF, light, 0, 0, false, 0.0055f * h / 0.6f);
+            if (texts >= TEXT_ALL) {
+                slotText(m, vcp, L.sideLeft, name, 0xFFFFFFFF, light, 90, 0, true, 0.0048f * h / 0.6f);
+                slotText(m, vcp, L.sideRight, name, 0xFFFFFFFF, light, -90, 0, true, 0.0048f * h / 0.6f);
+                BoxText series = boxSeries(set);
+                if (series != null) slotText(m, vcp, L.frontSeries, series, dark, light, 0, 0, false, 0.0036f * h / 0.6f);
+                BoxText ribbon = boxLabel("ribbon", () -> Component.translatable("tcgshop.models22.ribbon", dev.tcgshop.shop.BoosterBox.PACKS).withStyle(ChatFormatting.BOLD));
+                slotText(m, vcp, L.ribbon, ribbon, 0xFF3A2A00, light, 0, 0, false, 0.0042f * h / 0.6f);
+            }
+        } else if (pocket) {
+            BoxText pill = boxLabel("pocket", () -> Component.translatable("tcgshop.models22.pocket").withStyle(ChatFormatting.BOLD));
+            if (texts > TEXT_NONE) { // 2.2.0: no unreadable texts in slots / far shelves
+                slotText(m, vcp, L.pocketPill, pill, 0xFF0B2233, light, 0, 0, false, 0.004f * h / 0.6f);
+                slotText(m, vcp, L.pocketName, boxName(set, tr), 0xFFFFFFFF, light, 0, 0, false, 0.0045f * h / 0.6f);
+            }
+            // the floating hologram of the pack: slowly turning, bobbing, flickering a little; it grows while opening
+            float hb = h * 0.13f, open = (float) Draw.easeOutCubic(a.lid);
+            float sz = (h - hb) * (0.58f + open * 0.2f), cy = hb + (h - hb) * 0.47f + (float) Math.sin(a.time * 0.08f) * h * 0.015f;
+            int alpha = (int) (Mth.clamp(0.72f + 0.08f * (float) Math.sin(a.time * 0.9f), 0, 1) * 255 * (1 - Mth.clamp(a.packs * 1.5f, 0, 1)));
+            if (alpha > 4) {
+                m.pushPose();
+                m.translate(0.5, cy, 0.5);
+                m.mulPose(Axis.YP.rotationDegrees(a.time * 1.6f));
+                VertexConsumer hv = vcp.getBuffer(dev.masterball.api.client.RenderTypeCache.entityTranslucentEmissive(art));
+                int tint = (alpha << 24) | 0xD8F4FF;
+                float hw = sz * Draw.PACK_RATIO / 2, hh = sz / 2;
+                front(hv, m.last(), -hw, -hh, hw, hh, 0, tint, FULL, overlay);
+                m.popPose();
+            }
         }
-        m.pushPose();
-        m.translate(0.5f, bandY0 + (bandY1 - bandY0) * 0.18f, z0 - 0.003f);
-        BoxText band = boxBand(tr);
-        text(m, vcp, band.text, band.width, Math.min(0.0042f, (bandY1 - bandY0) / 10f), 0xFF3A2A00, 0, light);
-        m.popPose();
 
         // --- packs flying out
         if (a.packs > 0) {
-            ResourceLocation ptex = packTextureForSet(set);
             for (int i = 0; i < 8; i++) {
                 float p = Mth.clamp(a.packs * 1.4f - i * 0.05f, 0, 1);
                 if (p <= 0 || p >= 1) continue;
@@ -408,58 +485,83 @@ public final class ShopRenderers {
                 m.mulPose(Axis.ZP.rotationDegrees((float) Math.sin(a.time * 0.3f + i) * 25));
                 float sz = 0.28f * h / 0.6f * (1 - p * 0.3f);
                 m.mulPose(Axis.YP.rotationDegrees(180));
-                image(m, vcp, ptex, sz * Draw.PACK_RATIO, sz, FULL, overlay);
+                image(m, vcp, art, sz * Draw.PACK_RATIO, sz, FULL, overlay);
                 m.popPose();
             }
         }
         m.popPose();
     }
 
-    private static void drawLid(PoseStack m, MultiBufferSource vcp, int light, int overlay, String set,
-                                float x0, float y0, float z0, float x1, float y1, float z1, int col, int dark, float tile) {
-        PoseStack.Pose e = m.last();
-        VertexConsumer print = vcp.getBuffer(T.CUT_PRINT);
-        float w = (x1 - x0) / tile, hgt = (y1 - y0) / tile, d = (z1 - z0) / tile;
-        int side = shade(col, 0.78f);
-        quad(print, e, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z0, 0, 0, -1, side, light, overlay, 0, 0, w, hgt);
-        quad(print, e, x0, y0, z1, x0, y1, z1, x1, y1, z1, x1, y0, z1, 0, 0, 1, shade(side, 0.8f), light, overlay, 0, 0, w, hgt);
-        quad(print, e, x0, y0, z0, x0, y1, z0, x0, y1, z1, x0, y0, z1, -1, 0, 0, shade(side, 0.88f), light, overlay, 0, 0, d, hgt);
-        quad(print, e, x1, y0, z1, x1, y1, z1, x1, y1, z0, x1, y0, z0, 1, 0, 0, shade(side, 0.88f), light, overlay, 0, 0, d, hgt);
-        quad(print, e, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0, 0, 1, 0, col, light, overlay, 0, 0, w, d);
-        // inside: cardboard (visible when open)
-        float yi = y1 - 0.004f;
-        quad(vcp.getBuffer(T.CUT_CARDBOARD), e, x0, yi, z1, x0, yi, z0, x1, yi, z0, x1, yi, z1, 0, -1, 0, 0xFFB89268, light, overlay, 0, 0, w, d);
-        // corrugated cardboard edge on the lower rim of the lid
-        VertexConsumer edge = vcp.getBuffer(T.CUT_EDGE);
-        float eh = (y1 - y0) * 0.14f;
-        front(edge, e, x0, y0, x1, y0 + eh, z0 - 0.0008f, 0xFFFFFFFF, light, overlay, 0, 0, (x1 - x0) / 0.08f, 1);
-        quad(edge, e, x0 - 0.0008f, y0, z0, x0 - 0.0008f, y0 + eh, z0, x0 - 0.0008f, y0 + eh, z1, x0 - 0.0008f, y0, z1, -1, 0, 0, 0xFFE0E0E0, light, overlay, 0, 0, (z1 - z0) / 0.08f, 1);
-        quad(edge, e, x1 + 0.0008f, y0, z1, x1 + 0.0008f, y0 + eh, z1, x1 + 0.0008f, y0 + eh, z0, x1 + 0.0008f, y0, z0, 1, 0, 0, 0xFFE0E0E0, light, overlay, 0, 0, (z1 - z0) / 0.08f, 1);
-        // lid folds: crease lines along the top edges
-        VertexConsumer solid = vcp.getBuffer(T.CUT_WHITE);
-        float yt = y1 + 0.0009f, inset = (x1 - x0) * 0.035f, lw = 0.0035f;
-        int crease = shade(col, 0.7f);
-        quad(solid, e, x0 + inset, yt, z0 + inset, x0 + inset, yt, z0 + inset + lw, x1 - inset, yt, z0 + inset + lw, x1 - inset, yt, z0 + inset, 0, 1, 0, crease, light, overlay, 0, 0, 1, 1);
-        quad(solid, e, x0 + inset, yt, z1 - inset - lw, x0 + inset, yt, z1 - inset, x1 - inset, yt, z1 - inset, x1 - inset, yt, z1 - inset - lw, 0, 1, 0, crease, light, overlay, 0, 0, 1, 1);
-        quad(solid, e, x0 + inset, yt, z0 + inset, x0 + inset, yt, z1 - inset, x0 + inset + lw, yt, z1 - inset, x0 + inset + lw, yt, z0 + inset, 0, 1, 0, crease, light, overlay, 0, 0, 1, 1);
-        quad(solid, e, x1 - inset - lw, yt, z0 + inset, x1 - inset - lw, yt, z1 - inset, x1 - inset, yt, z1 - inset, x1 - inset, yt, z0 + inset, 0, 1, 0, crease, light, overlay, 0, 0, 1, 1);
-        // finger notch on the front flap
-        float nw = (x1 - x0) * 0.12f;
-        front(solid, e, 0.5f - nw / 2, y0, 0.5f + nw / 2, y0 + (y1 - y0) * 0.38f, z0 - 0.0012f, shade(col, 0.4f), light, overlay);
-        front(solid, e, 0.5f - nw / 2 + 0.006f, y0 + (y1 - y0) * 0.38f, 0.5f + nw / 2 - 0.006f, y0 + (y1 - y0) * 0.46f, z0 - 0.0012f, shade(col, 0.4f), light, overlay);
-        // pack art on the lid (with white frame) and color bands
-        RenderType artType = RenderType.entityCutout(packTextureForSet(set));
-        float ty = y1 + 0.0018f, ad = (z1 - z0) * 0.62f, aw = Math.min((x1 - x0) * 0.42f, ad * 1.3f);
-        float acx = 0.5f, acz = (z0 + z1) / 2;
-        quad(solid, e, acx - aw / 2 - 0.012f, ty - 0.0004f, acz - ad / 2 - 0.012f, acx - aw / 2 - 0.012f, ty - 0.0004f, acz + ad / 2 + 0.012f,
-                acx + aw / 2 + 0.012f, ty - 0.0004f, acz + ad / 2 + 0.012f, acx + aw / 2 + 0.012f, ty - 0.0004f, acz - ad / 2 - 0.012f, 0, 1, 0, 0xFFF8F8F8, light, overlay, 0, 0, 1, 1);
-        quad(vcp.getBuffer(artType), e, acx - aw / 2, ty, acz - ad / 2, acx - aw / 2, ty, acz + ad / 2, acx + aw / 2, ty, acz + ad / 2, acx + aw / 2, ty, acz - ad / 2,
-                0, 1, 0, 0xFFFFFFFF, light, overlay, 0, 0.22f, 1, 0.78f);
-        solid = vcp.getBuffer(T.CUT_WHITE);
-        quad(solid, e, x0 + inset * 2, ty - 0.0004f, acz - 0.01f, x0 + inset * 2, ty - 0.0004f, acz + 0.01f, acx - aw / 2 - 0.03f, ty - 0.0004f, acz + 0.01f,
-                acx - aw / 2 - 0.03f, ty - 0.0004f, acz - 0.01f, 0, 1, 0, 0xFFE8B730, light, overlay, 0, 0, 1, 1);
-        quad(solid, e, acx + aw / 2 + 0.03f, ty - 0.0004f, acz - 0.01f, acx + aw / 2 + 0.03f, ty - 0.0004f, acz + 0.01f, x1 - inset * 2, ty - 0.0004f, acz + 0.01f,
-                x1 - inset * 2, ty - 0.0004f, acz - 0.01f, 0, 1, 0, 0xFFE8B730, light, overlay, 0, 0, 1, 1);
+    /** 2.2.0: dark text colour that reads on the light series plates (the set colour, very dark). */
+    private static int darkText(String set) {
+        return BoxArt22.shade(setColor(set), 0.3f);
+    }
+
+    /**
+     * 2.2.0: emits BoxArt22 quads (sorted by layer, so each render type is asked for once per run of quads).
+     * art = the pack texture (ART), photo = the official box photo (PHOTO, may be null), alphaMul scales the alpha of
+     * the translucent layers, du shifts the U of the shrink wrap (the sweeping shine). GLOW is drawn full-bright.
+     */
+    static void emitBoxQuads(PoseStack.Pose e, MultiBufferSource vcp, List<BoxArt22.Quad> quads, ResourceLocation art,
+                             @org.jetbrains.annotations.Nullable ResourceLocation photo, int light, int overlay, float alphaMul, float du) {
+        Matrix4f mat = e.pose();
+        BoxArt22.Layer cur = null;
+        VertexConsumer vc = null;
+        for (int i = 0, n = quads.size(); i < n; i++) {
+            BoxArt22.Quad q = quads.get(i);
+            if (q.layer != cur) {
+                cur = q.layer;
+                RenderType rt = boxRenderType(cur, art, photo);
+                vc = rt == null ? null : vcp.getBuffer(rt);
+            }
+            if (vc == null) continue;
+            boolean tr = cur.translucent();
+            int lt = cur == BoxArt22.Layer.GLOW ? FULL : light;
+            float shift = cur == BoxArt22.Layer.WRAP ? du : 0;
+            for (int k = 0; k < 4; k++) {
+                int c = q.c[k], al = (c >>> 24) & 0xFF;
+                if (tr && alphaMul < 1f) al = (int) (al * alphaMul);
+                vc.addVertex(mat, q.p[k * 3], q.p[k * 3 + 1], q.p[k * 3 + 2]).setColor((c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF, al)
+                        .setUv(q.uv[k * 2] + shift, q.uv[k * 2 + 1]).setOverlay(overlay).setLight(lt).setNormal(e, q.nx, q.ny, q.nz);
+            }
+        }
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static RenderType boxRenderType(BoxArt22.Layer layer, ResourceLocation art, @org.jetbrains.annotations.Nullable ResourceLocation photo) {
+        return switch (layer) {
+            case PRINT -> T.CUT_PRINT;
+            case WHITE -> T.CUT_WHITE;
+            case FOIL -> T.CUT_FOIL;
+            case CARDBOARD -> T.CUT_CARDBOARD;
+            case CARDBOARD_NC -> T.CUT_NC_CARDBOARD;
+            case EDGE -> T.CUT_EDGE;
+            case ART -> dev.masterball.api.client.RenderTypeCache.entityCutout(art);
+            case PHOTO -> photo == null ? null : dev.masterball.api.client.RenderTypeCache.entityCutout(photo);
+            case CARD_BACK -> dev.masterball.api.client.RenderTypeCache.entityCutout(dev.masterball.api.client.art.CardArt.back());
+            case WRAP -> T.WRAP_T;
+            case GLOW -> T.GLOW;
+        };
+    }
+
+    /**
+     * 2.2.0: draws a cached label centred on a BoxArt22 text slot {x, y, z, maxW, maxH}. yaw / pitch turn the text from
+     * the front orientation (facing -Z) to the face (yaw 90 = the x0 side, -90 = the x1 side, 180 = +Z; pitch 90 = lying
+     * on the top, reading from the front). vertical = runs bottom to top along the slot's long side.
+     */
+    static void slotText(PoseStack m, MultiBufferSource vcp, @org.jetbrains.annotations.Nullable float[] slot, BoxText t, int color, int light,
+                         float yaw, float pitch, boolean vertical, float maxScale) {
+        if (slot == null || t.width <= 0) return;
+        float s = Math.min(maxScale, Math.min(slot[3] / t.width, slot[4] / 8f));
+        if (s <= 0) return;
+        m.pushPose();
+        m.translate(slot[0], slot[1], slot[2]);
+        if (yaw != 0) m.mulPose(Axis.YP.rotationDegrees(yaw));
+        if (pitch != 0) m.mulPose(Axis.XP.rotationDegrees(pitch));
+        if (vertical) m.mulPose(Axis.ZP.rotationDegrees(-90));
+        m.translate(0, 3.5f * s, 0);
+        text(m, vcp, t.text, t.width, s, color, 0, light);
+        m.popPose();
     }
 
     private static void mysteryBox(PoseStack m, MultiBufferSource vcp, int light, int overlay, float size) {
@@ -477,6 +579,7 @@ public final class ShopRenderers {
             frameCard(st, m, vcp, light, overlay, size);
             return;
         } else if (CardInfo.isPack(st)) {
+            if (KitBoxDrawer.drawProduct(st, m, vcp, light, overlay, size)) return; // 2.2.0: trainer kits / promos are 3D on displays too
             ResourceLocation tex = CardInfo.packTexture(CardInfo.id(st));
             if (Draw.textureExists(tex)) { image(m, vcp, tex, size * Draw.PACK_RATIO, size, light, overlay); return; }
         } else if (st.is(TcgBlocks.BOOSTER_BOX_ITEM)) {
@@ -491,8 +594,10 @@ public final class ShopRenderers {
             mysteryBox(m, vcp, light, overlay, size * 0.75f);
             return;
         }
+        // 1.7.0: a sealed product is drawn as its own item (family model), sized by family
+        float k = ShopServer.isSealedProduct(st) ? DisplayKind.sealedScale(dev.tcgshop.shop.sealed.SealedProducts.kind(st)) : 1f;
         m.pushPose();
-        m.scale(size * 1.2f, size * 1.2f, size * 1.2f);
+        m.scale(size * 1.2f * k, size * 1.2f * k, size * 1.2f * k);
         Minecraft.getInstance().getItemRenderer().renderStatic(st, ItemDisplayContext.FIXED, light, overlay, m, vcp, Minecraft.getInstance().level, 0);
         m.popPose();
     }
@@ -527,6 +632,8 @@ public final class ShopRenderers {
             SlotAnim anim = SlotAnim.of(be, time); // before the frustum test: a product placed off screen must not pop in later
             // 1.4.0 (O, A2-02): always-rendered (shouldRenderOffScreen) fixture: skip it when it is off screen
             if (!ClientCull.visible(be, DisplayRenderer::cullBox)) return;
+            int lod = lod(mc, master, kind);
+            int farLight = -1; // 1.5.0: LOD FAR and beyond: one light lookup for the whole fixture
             int hovered = -1;
             if (mc.hitResult instanceof BlockHitResult bhr && mc.level != null) {
                 BlockState hs = mc.level.getBlockState(bhr.getBlockPos());
@@ -546,10 +653,12 @@ public final class ShopRenderers {
                 DisplayKind.Slot s = kind.slots[i];
                 boolean hover = i == hovered;
                 if (st.isEmpty()) {
-                    if (canPlace) placeHint(m, vcp, kind, s, held, hover, time, be, i);
+                    if (canPlace && lod == DisplayLod.NEAR) placeHint(m, vcp, kind, s, held, hover, time, be, i); // 1.5.0: out of reach anyway
                     continue;
                 }
-                int sl = slotLight(be, kind, facing, i, light);
+                if (lod == DisplayLod.SEALED && CardInfo.isCard(st)) continue; // 1.5.0: beyond 48 blocks only sealed product
+                int sl = lod >= DisplayLod.FAR ? (farLight >= 0 ? farLight : (farLight = slotLight(be, kind, facing, i, light)))
+                        : slotLight(be, kind, facing, i, light);
                 float pa = anim.progress(i, time);
                 float pop = (float) Draw.easeOutBack(pa), ease = (float) Draw.easeOutCubic(pa);
                 float bump = anim.bump(i, time);
@@ -568,24 +677,30 @@ public final class ShopRenderers {
                     m.scale(bw, bw, bw);
                     if (st.is(TcgBlocks.BOOSTER_BOX_ITEM)) {
                         String set = st.getOrDefault(TcgBlocks.BOX_SET, "mew151");
-                        // more than one box: stacked behind, slightly offset
-                        for (int k = Math.min(st.getCount(), 3) - 1; k >= 1; k--) {
+                        // more than one box: stacked behind, slightly offset (1.5.0: not beyond LOD FAR)
+                        for (int k = lod >= DisplayLod.FAR ? 0 : Math.min(st.getCount(), 3) - 1; k >= 1; k--) {
                             m.pushPose();
                             m.translate(0.04f * k, 0, 0.16f * k);
-                            drawBox(m, vcp, sl, overlay, set, 1f, bh / bw, bd / bw, new BoxAnim(0, 0, 1, 0, time + i * 37 + k * 11));
+                            drawBox(m, vcp, sl, overlay, set, 1f, bh / bw, bd / bw, new BoxAnim(0, 0, 1, 0, time + i * 37 + k * 11), TEXT_NONE); // 2.2.0: hidden behind
                             m.popPose();
                         }
-                        drawBox(m, vcp, sl, overlay, set, 1f, bh / bw, bd / bw, new BoxAnim(0, 0, 1, 0, time + i * 37));
+                        drawBox(m, vcp, sl, overlay, set, 1f, bh / bw, bd / bw, new BoxAnim(0, 0, 1, 0, time + i * 37), boxTexts(lod)); // 2.2.0: texts by LOD
+                    } else if (ShopServer.isSealedProduct(st)) {
+                        // 1.7.0: a sealed product resting on the shelf, its height by family (product() scales it)
+                        float k = DisplayKind.sealedScale(dev.tcgshop.shop.sealed.SealedProducts.kind(st));
+                        m.translate(0.5, 0.33 * k, 0.45);
+                        product(st, m, vcp, sl, overlay, 0.55f);
                     } else { m.translate(0.5, 0.3, 0.5); product(st, m, vcp, sl, overlay, 0.55f); }
                     m.popPose();
-                    if (hover) {
+                    if (hover && lod == DisplayLod.NEAR) { // 1.5.0: no glows, sparkles or paper tags beyond LOD NEAR
                         m.pushPose();
                         m.translate(s.x(), s.y() + bh * 0.5, s.z() - bd / 2 - 0.02);
                         glow(m, vcp, bw + 0.04f, bh + 0.04f, restock ? 0x6BFF8A : 0xFFD34D, 0.3f + 0.15f * (float) Math.sin(time * 0.3));
                         m.popPose();
                     }
-                    if (pa < 1) sparkle(m, vcp, s.x(), s.y() + bh * 0.5, s.z() - bd / 2 - 0.03, bw, pa, time);
-                    priceTag(m, vcp, be, i, st, s.x(), s.y() + 0.015, s.z() - bd / 2 - 0.012, 0, hover, s.y() + bh + 0.32, s.x(), s.z() - bd / 2 - 0.15, sl, restock ? held : null);
+                    if (pa < 1 && lod == DisplayLod.NEAR) sparkle(m, vcp, s.x(), s.y() + bh * 0.5, s.z() - bd / 2 - 0.03, bw, pa, time);
+                    if (hover || lod == DisplayLod.NEAR)
+                        priceTag(m, vcp, be, i, st, s.x(), s.y() + 0.015, s.z() - bd / 2 - 0.012, 0, hover, s.y() + bh + 0.32, s.x(), s.z() - bd / 2 - 0.15, sl, restock ? held : null);
                     continue;
                 }
                 m.translate(s.x(), s.y() + drop, s.z());
@@ -609,17 +724,19 @@ public final class ShopRenderers {
                 if (CardInfo.isCard(st) && grade == 0) {
                     // ungraded: clear case (graded ones bring their slab from ItemRendererMixin)
                     slab(m, vcp, st, size, sl, overlay, 0);
-                    if (!kind.wallHung() && !s.spin()) standFoot(m, vcp, size, sl, overlay);
-                } else if (CardInfo.isCard(st) && !kind.wallHung() && !s.spin()) standFoot(m, vcp, size * 1.05f, sl, overlay);
+                    if (!kind.wallHung() && !s.spin() && lod < DisplayLod.FAR) standFoot(m, vcp, size, sl, overlay);
+                } else if (CardInfo.isCard(st) && !kind.wallHung() && !s.spin() && lod < DisplayLod.FAR) standFoot(m, vcp, size * 1.05f, sl, overlay);
                 if (hover) {
-                    m.pushPose();
-                    m.translate(0, 0, -0.01);
-                    int col = restock ? 0xFF6BFF8A : CardInfo.isCard(st) ? Rarity.of(st).color : 0xFFFFD34D;
-                    glow(m, vcp, productWidth(st, size), size, col, 0.35f + 0.2f * (float) Math.sin(time * 0.3));
-                    m.popPose();
+                    if (lod == DisplayLod.NEAR) { // 1.5.0: no glows beyond LOD NEAR (the product still steps forward)
+                        m.pushPose();
+                        m.translate(0, 0, -0.01);
+                        int col = restock ? 0xFF6BFF8A : CardInfo.isCard(st) ? Rarity.of(st).color : 0xFFFFD34D;
+                        glow(m, vcp, productWidth(st, size), size, col, 0.35f + 0.2f * (float) Math.sin(time * 0.3));
+                        m.popPose();
+                    }
                     m.translate(0, 0, -0.03);
                 }
-                if (!hover && CardInfo.isCard(st)) { // premium showcase: rare cards glow softly
+                if (!hover && lod == DisplayLod.NEAR && CardInfo.isCard(st)) { // premium showcase: rare cards glow softly
                     Rarity rr = Rarity.of(st);
                     if (rr.tier >= 2) {
                         m.pushPose();
@@ -628,17 +745,20 @@ public final class ShopRenderers {
                         m.popPose();
                     }
                 }
-                stackBehind(st, m, vcp, sl, overlay, size, kind.layout == DisplayKind.Layout.LYING);
-                product(st, m, vcp, sl, overlay, size);
-                if (pa < 1) {
+                if (lod < DisplayLod.FAR) stackBehind(st, m, vcp, sl, overlay, size, kind.layout == DisplayKind.Layout.LYING);
+                // 1.5.0: beyond LOD FAR an ungraded card is its face as one quad (graded ones keep the slab from ItemRendererMixin)
+                if (lod >= DisplayLod.FAR && grade == 0 && CardInfo.isCard(st)) flatCard(st, m, vcp, sl, size);
+                else product(st, m, vcp, sl, overlay, size);
+                if (pa < 1 && lod == DisplayLod.NEAR) {
                     m.pushPose();
                     m.translate(0, 0, -0.02);
                     flash(m, vcp, productWidth(st, size), size, pa);
                     m.popPose();
                 }
                 m.popPose();
-                if (pa < 1) sparkle(m, vcp, s.x(), s.y(), s.face() < 0 ? s.z() + 0.06 : s.z() - 0.06, (float) s.size(), pa, time);
-                // price tag
+                if (pa < 1 && lod == DisplayLod.NEAR) sparkle(m, vcp, s.x(), s.y(), s.face() < 0 ? s.z() + 0.06 : s.z() - 0.06, (float) s.size(), pa, time);
+                // price tag (1.5.0: the paper tag only within LOD NEAR; the hover texts always)
+                if (!hover && lod != DisplayLod.NEAR) continue;
                 ItemStack rs = restock ? held : null;
                 if (kind.layout == DisplayKind.Layout.SPIN) {
                     if (hover) priceTag(m, vcp, be, i, st, 0, 0, 0, 0, true, s.y() + s.size() / 2 + 0.25, s.x(), s.z() - 0.6, sl, rs);
@@ -654,7 +774,9 @@ public final class ShopRenderers {
             }
             // pedestal light beam
             // (1.2: the Noir pedestal too, a shorter beam inside its lower dome)
-            if ((kind == DisplayKind.PEDESTAL || kind == DisplayKind.NOIR_PEDESTAL) && !be.getItem(0).isEmpty()) {
+            // (1.5.0: not over a card hidden by LOD SEALED)
+            if ((kind == DisplayKind.PEDESTAL || kind == DisplayKind.NOIR_PEDESTAL) && !be.getItem(0).isEmpty()
+                    && !(lod == DisplayLod.SEALED && CardInfo.isCard(be.getItem(0)))) {
                 boolean noirBeam = kind == DisplayKind.NOIR_PEDESTAL;
                 float by0 = noirBeam ? 0.62f : 1.02f, by1 = noirBeam ? 2.0f : 2.7f, bw0 = noirBeam ? 0.32f : 0.4f, bw1 = noirBeam ? 0.06f : 0.08f;
                 VertexConsumer beam = vcp.getBuffer(T.GLOW); // nothing else asks for a buffer while the beam is drawn
@@ -686,6 +808,33 @@ public final class ShopRenderers {
             LIGHT_POS.set(Mth.floor(mp.getX() + rel[slot * 3]), Mth.floor(mp.getY() + rel[slot * 3 + 1]), Mth.floor(mp.getZ() + rel[slot * 3 + 2]));
             int lc = LevelRenderer.getLightColor(be.getLevel(), LIGHT_POS);
             return Math.max(fallback & 0xFFFF, lc & 0xFFFF) | Math.max(fallback >>> 16, lc >>> 16) << 16;
+        }
+
+        /**
+         * 1.5.0: {@link DisplayLod} level of this fixture, measured once per frame from the camera to the master block's
+         * centre minus the fixture's diagonal, so no part of a big fixture is ever treated as farther than it is.
+         */
+        private static int lod(Minecraft mc, BlockPos master, DisplayKind kind) {
+            if (mc.gameRenderer == null) return DisplayLod.NEAR;
+            Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+            double dx = cam.x - (master.getX() + 0.5), dy = cam.y - (master.getY() + 0.5), dz = cam.z - (master.getZ() + 0.5);
+            // full diagonal + 1: safe wherever the master block sits inside the fixture
+            double d = Math.sqrt(dx * dx + dy * dy + dz * dz) - Math.sqrt(kind.w * kind.w + kind.h * kind.h + kind.d * kind.d) - 1;
+            return d <= 0 ? DisplayLod.NEAR : DisplayLod.level(d * d);
+        }
+
+        /** 1.5.0: far LOD of an ungraded card: its face (same art as CardItemRenderer) as one quad where frameCard puts it. */
+        private static void flatCard(ItemStack st, PoseStack m, MultiBufferSource vcp, int light, float size) {
+            ResourceLocation back = dev.masterball.api.client.art.CardArt.back();
+            // same upload throttle as CardItemRenderer, so walking into this band does not load every face in one frame
+            ResourceLocation face = dev.masterball.api.client.images.CardTextures.throttled(
+                    dev.masterball.api.client.art.CardArt.faceOrBack(CardInfo.id(st)), back);
+            float w = size * Draw.CARD_RATIO;
+            PoseStack.Pose e = m.last();
+            front(vcp.getBuffer(dev.masterball.api.client.RenderTypeCache.entityCutout(face)), e, -w / 2, -size / 2, w / 2, size / 2, 0, 0xFFFFFFFF, light, OverlayTexture.NO_OVERLAY);
+            // the card back, seen from +Z: spinning pedestals and turned cards must not vanish for half a turn
+            quad(vcp.getBuffer(dev.masterball.api.client.RenderTypeCache.entityCutout(back)), e, -w / 2, -size / 2, 0.002f, -w / 2, size / 2, 0.002f,
+                    w / 2, size / 2, 0.002f, w / 2, -size / 2, 0.002f, 0, 0, 1, 0xFFFFFFFF, light, OverlayTexture.NO_OVERLAY, 1, 0, 0, 1); // u flipped: not mirrored from behind
         }
 
         /**
@@ -931,7 +1080,7 @@ public final class ShopRenderers {
                 else m.translate(0.022f * k, 0.004f * k, 0.012f * k);
                 m.mulPose(Axis.ZP.rotationDegrees((CardInfo.isPack(st) ? 1.5f : -2.5f) * k));
                 int shadeC = shade(0xFFFFFFFF, 0.86f - k * 0.05f);
-                VertexConsumer vc = vcp.getBuffer(RenderType.entityCutoutNoCull(tex));
+                VertexConsumer vc = vcp.getBuffer(dev.masterball.api.client.RenderTypeCache.entityCutoutNoCull(tex));
                 front(vc, m.last(), -w / 2, -size / 2, w / 2, size / 2, 0, shadeC, light, overlay);
                 m.popPose();
             }
@@ -1005,7 +1154,7 @@ public final class ShopRenderers {
                 ResourceLocation tex = CardInfo.isPack(held) ? CardInfo.packTexture(CardInfo.id(held)) : CardInfo.isCard(held) ? CardInfo.texture(CardInfo.id(held)) : null;
                 if (tex != null && Draw.textureExists(tex)) {
                     float bob = 0.012f * (float) Math.sin(time * 0.2f);
-                    VertexConsumer gv = vcp.getBuffer(RenderType.entityTranslucent(tex));
+                    VertexConsumer gv = vcp.getBuffer(dev.masterball.api.client.RenderTypeCache.entityTranslucent(tex));
                     float k = 0.94f;
                     front(gv, e, -w / 2 * k, -h / 2 * k + bob, w / 2 * k, h / 2 * k + bob, -0.004f, ((int) ((0.5f + 0.15f * pulse) * 255) << 24) | 0xFFFFFF, FULL, OverlayTexture.NO_OVERLAY);
                 }

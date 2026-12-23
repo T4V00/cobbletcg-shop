@@ -9,6 +9,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * 1.3 (C3b item 10) Empire app panel of the Sealed cases (server: lategame.cases.SealedCases): how a case and its
@@ -51,8 +54,38 @@ public final class CasesPanel implements EmpirePanel {
         PanelKit.wrap(ctx, stats, x + 2, yy, w - 4, PanelKit.MUTED, Integer.MAX_VALUE);
         yy += PanelKit.wrapHeight(stats, w - 4) + 4;
         long wallet = d.getLong("wallet");
-        ListTag sets = d.getList("sets", Tag.TAG_COMPOUND);
         int bw = Math.min(84, (w - 12) / 3);
+        // 1.7.0: the two vaults (SealedCases "vaults" sync list), bought with op "buy_vault" {collectors, seen}
+        ListTag vaults = d.getList("vaults", Tag.TAG_COMPOUND);
+        if (!vaults.isEmpty()) {
+            ctx.drawString(PanelKit.font(), Component.translatable("tcgshop.cases.vaults"), x + 2, yy, PanelKit.GOLD, false);
+            yy += 12;
+            for (int i = 0; i < vaults.size(); i++, yy += 34) {
+                if (yy + 32 < top || yy > bottom) continue;
+                CompoundTag v = vaults.getCompound(i);
+                boolean collectors = v.getBoolean("collectors");
+                long price = v.getLong("price");
+                ItemStack icon = vaultIcon(v.getString("item"));
+                PanelKit.card(ctx, x, yy, w, 30, 0x66B388FF);
+                int tx = x + 5;
+                if (!icon.isEmpty()) {
+                    ctx.renderItem(icon, x + 4, yy + 7);
+                    tx += 20;
+                }
+                int textW = x + w - bw - 8 - tx;
+                Component name = icon.isEmpty() ? Component.translatable(collectors ? "item.tcgshop.collectors_vault" : "item.tcgshop.pack_vault") : icon.getHoverName();
+                ctx.drawString(PanelKit.font(), Ui.ellipsis(name.getString(), textW), tx, yy + 5, 0xFFFFFFFF, false);
+                PanelKit.small(ctx, Component.translatable(collectors ? "tcgshop.vault.collectors.tip" : "tcgshop.vault.pack.tip"), tx, yy + 18, textW, PanelKit.SOFT);
+                PanelKit.payButton(ctx, sink, arm, "vault" + collectors, x + w - bw - 4, yy + 7, bw, 16,
+                        Component.translatable("tcgshop.cases.buy_vault", PanelKit.money(price)), price,
+                        mx, my, wallet >= price, PanelKit.ACCENT, top, bottom, () -> PanelKit.act(SYS, "buy_vault", t -> {
+                            t.putBoolean("collectors", collectors);
+                            t.putLong("seen", price);
+                        }));
+            }
+            yy += 2;
+        }
+        ListTag sets = d.getList("sets", Tag.TAG_COMPOUND);
         for (int i = 0; i < sets.size(); i++, yy += 34) {
             if (yy + 32 < top || yy > bottom) continue;
             CompoundTag s = sets.getCompound(i);
@@ -73,5 +106,12 @@ public final class CasesPanel implements EmpirePanel {
         }
         ctx.disableScissor();
         scroll = PanelKit.clampScroll(scroll, yy + (int) scroll - top, bottom - top);
+    }
+
+    /** 1.7.0: the vault item for its sync id, or EMPTY if unknown. */
+    private static ItemStack vaultIcon(String id) {
+        ResourceLocation rl = ResourceLocation.tryParse(id);
+        if (rl == null || !BuiltInRegistries.ITEM.containsKey(rl)) return ItemStack.EMPTY;
+        return new ItemStack(BuiltInRegistries.ITEM.get(rl));
     }
 }

@@ -1,0 +1,131 @@
+# ELM. 2.6.1: every call stands alone; what he tells comes from the games and the anime.
+
+=== don | Is This About the Egg? || ¿Es por el huevo?
+[if !known] {flustered} Hello? Professor Elm here! Is this about the egg? Please don't say it's about the egg. || ¿Bueno? ¡Habla el profesor Elm! ¿Es por el huevo? Por favor, que no sea por el huevo.
+[if known] {smile} Oh, hi! Hold on, I've got a pencil in my mouth. There. What is it? || ¡Ah, hola! Espera, traigo un lápiz en la boca. Ya. ¿Qué pasa?
+- It's about Don Cobbledome. Your name is on a list of his. || Es por Don Cobbledome. Su nombre está en una lista. => {flustered} A list? What kind of list? Not a good kind, by the sound of you. || ¿Una lista? ¿De qué tipo? De las malas, por cómo suenas.
+- Somebody wants to ruin you, Professor. I'm sorry. || Alguien quiere arruinarlo, profesor. Lo siento. => {flustered} Me? I still owe the bakery! What is there to ruin? || ¿A mí? ¡Si todavía le debo a la panadería! ¿Qué me van a arruinar?
+{thinking} Cobbledome... he wrote to me a while ago. He wanted to buy every egg I was studying. He asked for the price per dozen. || Cobbledome... me escribió hace tiempo. Quería comprar todos los huevos que yo estudiaba. Me pidió precio por docena.
+{serious} I said no. If he can't tell a Pokémon from groceries, then stealing them wouldn't bother him at all, would it? || Le dije que no. Si no distingue un Pokémon de las compras del súper, robarlos no le quita el sueño, ¿verdad?
+- Lock the laboratory tonight. || Cierre bien el laboratorio hoy. => {flustered} I will! I mean, I'll have to find the key first. But I will. || ¡Sí! Bueno, primero tengo que encontrar la llave. Pero sí.
+- You're not alone in this. || Usted no está solo en esto. => {smile} No. No, I suppose I'm not. That's a relief, honestly. || No. No, parece que no. La verdad, qué alivio.
+
+=== arc1 | The Mystery Egg || El huevo misterioso
+{happy} I'm going to tell you about the best phone call of my life. A friend had found an egg. || Te voy a contar de la mejor llamada de mi vida. Un amigo había encontrado un huevo.
+{neutral} He's always finding things. Usually it's just another egg. That time it really was something new. || Siempre encuentra cosas. Casi siempre es otro huevo. Esa vez sí era algo nuevo.
+- What was in it? || ¿Qué tenía adentro? => {happy} A Togepi! The first one anyone in Johto had studied. I cried on my notes. || ¡Un Togepi! El primero que se estudiaba en Johto. Lloré encima de mis apuntes.
+- And you went to get it? || ¿Y fue por él? => {flustered} I was busy, so I sent a child from next door. With a Pokémon, of course! I'm not a monster. || Estaba ocupado, así que mandé a un niño de al lado. ¡Con un Pokémon, claro! No soy un monstruo.
+{neutral} Before that egg, no one could prove how Pokémon came into the world. They laughed at me at conferences. || Antes de eso nadie podía demostrar cómo nacían los Pokémon. En los congresos se reían de mí.
+{smile} Now it's in every schoolbook. In the photo I'm holding the egg upside down. || Ahora viene en todos los libros de la escuela. En la foto tengo el huevo al revés.
+
+=== arc2 | The Red-Haired Boy || El niño pelirrojo
+{serious} The same day the egg was found, somebody broke into my laboratory. || El mismo día del huevo, alguien se metió a mi laboratorio.
+{neutral} A boy with red hair. My assistant had seen him looking in at the window and thought he was shy. || Un niño pelirrojo. Mi ayudante lo había visto asomarse por la ventana y pensó que era tímido.
+- What did he take? || ¿Qué se llevó? => {serious} A Pokémon. One of the three I kept for new trainers. I'd fed it that morning. || Un Pokémon. Uno de los tres que guardaba para los nuevos entrenadores. Yo le había dado de comer esa mañana.
+- Did they catch him? || ¿Lo atraparon? => {neutral} No. The policeman asked for his name, and we got it from a trainer who had fought him. || No. El policía pidió su nombre y nos lo dio alguien que había peleado con él.
+{thinking} Long afterwards he came back to return it. The Pokémon hid behind his leg. It didn't want to stay with me. || Mucho tiempo después volvió a devolverlo. El Pokémon se escondió detrás de su pierna. No quería quedarse conmigo.
+{smile} So I told him to keep it. I'd been angry for ages, and it went away in about four seconds. || Así que le dije que se lo quedara. Llevaba siglos enojado y se me quitó como en cuatro segundos.
+
+=== arc3 | I Forgot Lunch || Se me olvidó comer
+{flustered} My wife has just asked me what I had for lunch, and I said "yes". || Mi esposa me preguntó qué comí y le contesté "sí".
+- Have you eaten today? || ¿Ya comió hoy? => {thinking} There's half a sandwich here. It could be from today. It's a very firm sandwich. || Aquí hay medio sándwich. Podría ser de hoy. Está muy firme.
+- Does that happen often? || ¿Le pasa seguido? => {neutral} She puts notes in my books now. "Eat." "Sleep." "We have a son." || Ya me deja notas en los libros. "Come." "Duerme." "Tenemos un hijo."
+{neutral} I get an idea, and I follow it, and when I look up it's dark and somebody's put a blanket on me. || Me llega una idea, la sigo, y cuando levanto la cabeza ya es de noche y alguien me puso una cobija.
+{smile} My little boy wants to study Pokémon as well. The other day he forgot his lunch at school. He was so proud. || Mi hijo también quiere estudiar Pokémon. El otro día olvidó comer en la escuela. Estaba tan orgulloso.
+{serious} I had a sandwich with him after that, on the steps, and I left the notebook inside. I'm trying to do that more. || Después de eso me comí un sándwich con él en la entrada, y dejé el cuaderno adentro. Trato de hacerlo más.
+
+=== arc4 | Oak's Student || Alumno de Oak
+{neutral} I was a student of Professor Oak's, you know. His best one, he says. I think he says it to all of us. || Fui alumno del profesor Oak, ¿sabes? El mejor, dice él. Creo que se lo dice a todos.
+{flustered} In my first week I corrected him in front of the whole class. I was right! I wanted to disappear! || La primera semana lo corregí delante de toda la clase. ¡Yo tenía razón! ¡Quería desaparecer!
+- What did he do? || ¿Y él qué hizo? => {smile} He gave me the chalk and sat down in my seat. He said, "Good. Go on." || Me dio el gis y se sentó en mi lugar. Dijo: "Bien. Continúa."
+- I bet he'd forgotten your name. || Seguro no recordaba tu nombre. => {happy} He called me Elmer for three years! I answered every time! || ¡Me dijo Elmer tres años! ¡Y yo contestaba siempre!
+{thinking} I still think of that chalk. He could have made me feel very small, and he moved over instead. || Todavía me acuerdo de ese gis. Pudo hacerme sentir chiquito y mejor me hizo un lugar.
+{smile} I try to do the same for children who come by here. It's harder than it sounds. They're often right. || Trato de hacer lo mismo con los niños que vienen. Es más difícil de lo que parece. Muchas veces tienen razón.
+
+=== arc5 | Not the Brave One || No soy el valiente
+{thinking} People like you go through caves at night. I'm frightened of my own fax machine. || La gente como tú se mete a cuevas de noche. A mí me asusta mi propio fax.
+{neutral} I used to think that meant I wasn't much use. I'd send somebody else out and wait by the telephone. || Antes pensaba que eso me hacía poco útil. Mandaba a otra persona y me quedaba junto al teléfono.
+- Somebody has to answer it. || Alguien tiene que contestarlo. => {smile} That's just what my wife says. She says that you can hear in a voice whether someone was waiting. || Eso mismo dice mi esposa. Que en la voz se nota si alguien estaba esperando.
+- You found out where Pokémon come from! || ¡Usted descubrió de dónde vienen los Pokémon! => {flustered} Well, yes, but sitting down! || Bueno, sí, ¡pero sentado!
+{neutral} When you call from somewhere far away and you're all right, I write it in the corner of my notebook. Just a little tick. || Cuando llamas desde lejos y estás bien, lo anoto en la esquina de mi cuaderno. Una palomita nada más.
+{happy} There's a whole page of them now. It's the best data I've ever collected. || Ya llené una página entera. Son los mejores datos que he reunido.
+
+=== m_turn | The Man in the Wrong Coat || El de la bata equivocada
+{serious} Something happened. A man came in wearing a lab coat and said he'd been sent to collect my starter Pokémon. || Pasó algo. Vino un hombre con bata y dijo que lo mandaban por mis Pokémon iniciales.
+- Did you give them to him? || ¿Se los dio? => {neutral} No! I asked him what Cyndaquil eats and he said "milk". || ¡No! Le pregunté qué come Cyndaquil y me dijo "leche".
+- Are you all right? || ¿Está bien? => {flustered} My knees aren't! But the Pokémon are, all three of them. || ¡Mis rodillas no! Pero los Pokémon sí, los tres.
+{serious} It was all so official. Papers, stamps. Before your call, I'd have helped him carry them out to the van. || Era todo tan oficial. Papeles, sellos. Antes de tu llamada, yo mismo le habría ayudado a subirlos a la camioneta.
+{smile} I've been robbed once already. Not twice. Thank you. Really. || Ya me robaron una vez. Dos no. Gracias. De verdad.
+
+=== m_discovery | A Discovery! || ¡Un descubrimiento!
+{happy} It's me! I've made a discovery! An incredible one! Are you sitting down? || ¡Soy yo! ¡Hice un descubrimiento! ¡Increíble! ¿Tienes dónde sentarte?
+- Tell me, tell me! || ¡Cuénteme, cuénteme! => {happy} Totodile bites things because it likes you! It's affection! I've got nine bandages to prove it! || ¡Totodile muerde porque te quiere! ¡Es cariño! ¡Tengo nueve vendas que lo demuestran!
+- Is it the fridge again? || ¿Es otra vez lo del refri? => {flustered} No! That was a discovery too, though. No one had cleaned behind it since we moved in. || ¡No! Aunque eso también fue un descubrimiento. Nadie había limpiado ahí atrás desde la mudanza.
+{smile} I wanted to tell somebody at once, and yours was the first number that came to me. || Quería contárselo a alguien enseguida, y tu número fue el primero que me vino a la cabeza.
+
+=== m_night | Still Working || Todavía trabajando
+when: night
+{thinking} Is it late? It feels late. The lamp's making a noise. || ¿Es tarde? Se siente tarde. La lámpara está haciendo un ruido.
+- It's the middle of the night, Professor. || Es de noche, profesor. => {flustered} Oh no. I told them I'd be home for dinner. Which dinner was that? || Ay, no. Dije que llegaba a cenar. ¿A cuál cena sería?
+- What are you working on? || ¿En qué trabaja? => {neutral} Chikorita turns its leaf toward the sun. I'm checking if it does it for a lamp. It does. For six hours now. || Chikorita gira la hoja hacia el sol. Reviso si lo hace con una lámpara. Sí lo hace. Desde hace seis horas.
+{smile} All right. I'm turning it off. We're both going to bed, me and the Chikorita. You too, please. || Bueno. Ya la apago. Nos vamos a dormir, Chikorita y yo. Tú también, por favor.
+
+=== m_pichu | Pichu and the Kettle || Pichu y la tetera
+{flustered} Do you know anything about kettles? Pichu sneezed next to ours, and now it boils without being plugged in. || ¿Sabes algo de teteras? Pichu estornudó junto a la nuestra y ahora hierve sin enchufarla.
+- That sounds useful. || Suena útil. => {thinking} That's what my wife said. But it also whistles at night, by itself. || Eso dijo mi esposa. Pero también silba sola de noche.
+- Is Pichu all right? || ¿Pichu está bien? => {neutral} A bit stunned. They can't control their electricity when they're small. They shock themselves and look at you as if you'd done it. || Un poco aturdido. De chiquitos no controlan la electricidad. Se dan toques solos y te miran como si fueras tú.
+{smile} I gave him a biscuit. He shocked the biscuit. It was toasted, actually, very nice. || Le di una galleta. Le dio un toque a la galleta. Quedó tostadita, muy rica.
+
+=== daily
+I've worn my shoes on the wrong feet all morning and nobody told me. / My assistant thought it was an experiment. How are you? || Traje los zapatos al revés toda la mañana y nadie me dijo. / Mi ayudante creyó que era un experimento. ¿Cómo estás?
+Cyndaquil got the hiccups and set fire to my shopping list. / So I bought what I remembered, which was one onion. And you, how's your day? || A Cyndaquil le dio hipo y me quemó la lista del súper. / Compré lo que me acordaba, que fue una cebolla. ¿Y tú, qué tal tu día?
+My son asked why the sky is blue and I talked for forty minutes. / He'd gone at minute two. Togetic stayed, though. So polite. || Mi hijo me preguntó por qué el cielo es azul y hablé cuarenta minutos. / Se había ido al minuto dos. Togetic sí se quedó. Qué educación.
+I got a letter from Professor Oak. It's a poem, with a question about eggs in the middle. / I'm answering in verse. It's taking all day. || Me llegó una carta del profesor Oak. Es un poema, con una pregunta sobre huevos en medio. / Le voy a contestar en verso. Me está tomando todo el día.
+[night] I only called to check that someone else was awake. / That's it. That's the whole call. How did today go? || Solo llamé para ver si alguien más no podía dormir. / Eso es todo. Esa es la llamada completa. ¿Cómo te fue hoy?
+[shop] My son wants to spend his birthday at your shop. I said I'd ask if that's allowed. / He'll be quiet. That isn't true. He'll be very happy. || Mi hijo quiere pasar su cumpleaños en tu tienda. Le dije que iba a preguntar si se puede. / Se va a portar tranquilo. No es cierto. Se va a portar feliz.
+
+=== checkin
+Oh! Hello! I was going to call you, and then I forgot why. / But you're here now! What is it? || ¡Ah! ¡Hola! Iba a llamarte y se me olvidó para qué. / ¡Pero ya estás aquí! ¿Qué pasa?
+Elm speaking! Sorry, the phone was under the papers. / Is everything okay? || ¡Habla Elm! Perdón, el teléfono estaba debajo de los papeles. / ¿Todo bien?
+
+=== quiz
+? What hatched from the mystery egg? || ¿Qué nació del huevo misterioso?
+= Togepi ; Pichu ; Cyndaquil ; Riolu
+? What did the red-haired boy steal? || ¿Qué robó el niño pelirrojo?
+= A Pokémon || Un Pokémon ; The egg || El huevo ; A notebook || Un cuaderno ; A sandwich || Un sándwich
+? What does Elm always forget? || ¿Qué se le olvida siempre a Elm?
+= To eat || Comer ; His coat || Su bata ; His name || Su nombre ; To sleep standing up || Dormir de pie
+? Who was his teacher? || ¿Quién fue su maestro?
+= Professor Oak || El profesor Oak ; Professor Rowan || El profesor Rowan ; Professor Magnolia || La profesora Magnolia ; Agatha
+? What did Elm do in his first week of class? || ¿Qué hizo Elm en su primera semana de clases?
+= Corrected Oak || Corrigió a Oak ; Fell asleep || Se durmió ; Got lost || Se perdió ; Broke a window || Rompió una ventana
+? Why does Totodile bite, according to Elm? || ¿Por qué muerde Totodile, según Elm?
+= Out of affection || Por cariño ; Out of hunger || Por hambre ; Out of anger || Por enojo ; Out of boredom || Por aburrimiento
+
+=== favours
+@ catch_type fairy 2
+ask: Could you catch two Fairy types? I think they're all fond of the same song and I have to know. || ¿Atraparías dos de tipo Hada? Creo que a todos les gusta la misma canción y tengo que saberlo.
+done: They do like it! I sang for an hour. My assistant asked to work from home. || ¡Sí les gusta! Canté una hora. Mi ayudante pidió trabajar desde su casa.
+@ catch_type water 3
+ask: Three Water types, please! Totodile keeps biting me because there's nobody his size. || ¡Tres de tipo Agua, por favor! Totodile me muerde a mí porque no hay nadie de su tamaño.
+done: He's got friends now! I counted my fingers and they're all here. || ¡Ya tiene amigos! Me conté los dedos y están todos.
+@ open_packs 4
+ask: Open four packs? A card is a bit like an egg, you never know until it opens. || ¿Abres cuatro sobres? Una carta es como un huevo, no sabes hasta que se abre.
+done: Did you see which side opened first? No? Never mind. I'd just started a chart. || ¿Viste de qué lado abrió primero? ¿No? No importa. Apenas empezaba una gráfica.
+@ battle_wins 5
+ask: Would you win five battles and tell me how your Pokémon felt? I can never ask anyone that. || ¿Ganarías cinco combates y me cuentas cómo se sintieron tus Pokémon? Nunca puedo preguntárselo a nadie.
+done: Happy and hungry. That matches what I had. Thank you, truly. || Contentos y con hambre. Coincide con mis datos. Gracias, de verdad.
+@ duel_wins 5
+ask: Win five card duels? My son has started playing and I'd like to understand what he's saying. || ¿Ganas cinco duelos de cartas? Mi hijo empezó a jugar y quiero entender lo que me dice.
+done: I asked him about energy cards and he hugged me. So that worked. || Le pregunté por las cartas de energía y me abrazó. Así que funcionó.
+
+=== banter
+start: Oh, I love these! Wait, where's my pencil? || ¡Ay, me encantan! Espera, ¿y mi lápiz?
+start: Let's think about it calmly. You calmly. Me, well. || Pensemos con calma. Tú con calma. Yo, pues, no sé.
+start: I've got a theory already! It's probably wrong. || ¡Ya tengo una teoría! Seguro está mal.
+win: Yes! Oh, brilliant! || ¡Sí! ¡Ay, qué brillante!
+win: You did it! I'm writing it down! || ¡Lo lograste! ¡Lo estoy anotando!
+win: That's exactly what I was going to guess! Almost! || ¡Es justo lo que iba a decir! ¡Casi!
+lose: Oh no. Well. More data for next time. || Ay, no. Bueno. Más datos para la próxima.
+lose: That's all right. I'm wrong before breakfast most days. || No pasa nada. Yo casi siempre me equivoco antes del desayuno.
+lose: It was a tricky one! Tomorrow, then. || ¡Tenía truco! Mañana será.

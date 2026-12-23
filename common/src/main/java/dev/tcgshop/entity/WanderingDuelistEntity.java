@@ -47,7 +47,7 @@ import java.util.UUID;
  *   the stake: all the cash you carry up to {@code duelistMaxTake}, or one random inventory stack if you carry none)
  *   with Accept / Decline.</li>
  *   <li>Accept: the stake is held in escrow right away (WanderingDuelists.holdStake) and a real-TCG match against the
- *   AI at Hard level starts at his table, shown with his name (PtcgDuels.startNpcMatch with a hook). Walking away or
+ *   AI at his rolled level (1.8.0: normal..champion by distance and difficulty) starts at his table, shown with his name (PtcgDuels.startNpcMatch with a hook). Walking away or
  *   disconnecting counts as a loss. Going back to waiting or being removed without a result refunds the stake.</li>
  *   <li>One match per encounter: win or lose, he says a line, packs up (table and chairs are removed, with particles)
  *   and vanishes. WanderingDuelists applies the stakes and sends the phone message.</li>
@@ -69,8 +69,10 @@ public class WanderingDuelistEntity extends PathfinderMob implements TcgNpc {
     private static final int ABSENT_MAX = 2_400;
     /** Ticks between the farewell line and vanishing. */
     private static final int LEAVE_DELAY = 100;
-    /** AI level: hard. */
+    /** AI level before 1.8.0 (hard); saves without a rolled level use it. */
     public static final int LEVEL = 2;
+    /** 1.8.0: his AI level, rolled once when he sets up (by distance from spawn and the server difficulty), saved. */
+    private int aiLevel = LEVEL;
 
     @Nullable private BlockPos table, chairHis, chairTheirs;
     private String chairBlock = "";
@@ -120,8 +122,28 @@ public class WanderingDuelistEntity extends PathfinderMob implements TcgNpc {
         setCustomNameVisible(true);
         entityData.set(SKIN, NpcIdentity.randomSkin(random));
         entityData.set(TITLE, NpcIdentity.randomTitle(random, 0.6f));
+        // 1.8.0: the farther from spawn, the stronger; the difficulty mode shifts the odds
+        BlockPos spawn = level() instanceof ServerLevel sl ? sl.getSharedSpawnPos() : BlockPos.ZERO;
+        int dist = (int) Math.sqrt(table.distSqr(new BlockPos(spawn.getX(), table.getY(), spawn.getZ())));
+        aiLevel = rollLevel(new java.util.Random(random.nextLong()), dist, dev.tcgshop.lategame.difficulty.Difficulty.active());
         arriveIn = 20; // once players track him
     }
+
+    /**
+     * 1.8.0: a wandering duelist's AI level (1 normal, 2 hard, 3 champion). Near spawn (under 1000 blocks) mostly
+     * normal/hard, farther out hard, past 3000 blocks often champion; the Easy mode shifts one roll band down, Hard up.
+     */
+    public static int rollLevel(java.util.Random r, int distanceFromSpawn, dev.tcgshop.lategame.difficulty.Difficulty d) {
+        double x = r.nextDouble();
+        double champ = distanceFromSpawn < 1000 ? 0.05 : distanceFromSpawn < 3000 ? 0.20 : 0.40;
+        double normal = distanceFromSpawn < 1000 ? 0.40 : distanceFromSpawn < 3000 ? 0.20 : 0.05;
+        if (d == dev.tcgshop.lategame.difficulty.Difficulty.EASY) { normal += 0.15; champ = Math.max(0, champ - 0.10); }
+        else if (d == dev.tcgshop.lategame.difficulty.Difficulty.HARD) { normal = Math.max(0, normal - 0.15); champ += 0.10; }
+        return x < normal ? 1 : x < 1 - champ ? 2 : 3;
+    }
+
+    /** 1.8.0: the level he plays at (shown in the stakes window by callers that want it). */
+    public int aiLevel() { return aiLevel; }
 
     @Nullable public BlockPos table() { return table; }
     @Nullable public BlockPos chairHis() { return chairHis; }
@@ -148,6 +170,7 @@ public class WanderingDuelistEntity extends PathfinderMob implements TcgNpc {
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel w)) return;
+        if (ClosingBell.tick(this)) return; // 2.1.1: rung out (table already packed up): walking away
         if (table == null || chairHis == null || chairTheirs == null) { // spawned by hand (summon/egg): nothing to manage
             discard();
             return;
@@ -186,7 +209,7 @@ public class WanderingDuelistEntity extends PathfinderMob implements TcgNpc {
         switch (state) {
             case IDLE -> idle(w);
             case OFFER -> {
-                if (ch == null || ch.distanceToSqr(this) > 16 * 16 || w.getGameTime() - stateAt > 60 * 20) setState(IDLE);
+                if (ch == null || ch.distanceToSqr(this) > 16 * 16 || w.getGameTime() - stateAt > 60 * 20 && !NpcAttention.talking(this)) setState(IDLE); // 2.4.0: reading the stakes: the offer stands
             }
             case START -> starting(w, ch);
             case MATCH -> {
@@ -337,6 +360,7 @@ public class WanderingDuelistEntity extends PathfinderMob implements TcgNpc {
             sp.displayClientMessage(Component.translatable("tcgshop.ptcg.challenge.busy_self").withStyle(ChatFormatting.RED), true);
             return;
         }
+        NpcAttention.invite(this, sp); // 2.4.0: also when the table was clicked, not him
         boolean fresh = state != OFFER;
         setState(OFFER);
         challenger = sp.getUUID();
@@ -348,7 +372,7 @@ public class WanderingDuelistEntity extends PathfinderMob implements TcgNpc {
 
     /** Sends the stakes window (or, for a client without the add-on, the stakes in chat with clickable answers). */
     private void openStakes(ServerPlayer sp) {
-        long prize = WanderingDuelists.prize(), cap = WanderingDuelists.maxTake();
+        long prize = WanderingDuelists.prize(aiLevel), cap = WanderingDuelists.maxTake(); // 1.8.0: prize scaled by his level
         long cash = Math.max(0, CobbleDollarsBridge.getBalance(sp));
         CompoundTag d = new CompoundTag();
         d.putInt("id", getId());
@@ -414,7 +438,7 @@ public class WanderingDuelistEntity extends PathfinderMob implements TcgNpc {
     private void tryStart(ServerPlayer p) {
         lastStartTry = level().getGameTime();
         if (table == null) return;
-        boolean ok = PtcgDuels.startNpcMatch(p, table, getName().getString(), LEVEL, WanderingDuelists.prize(), WanderingDuelists.hook(this));
+        boolean ok = PtcgDuels.startNpcMatch(p, table, getName().getString(), aiLevel, WanderingDuelists.prize(aiLevel), WanderingDuelists.hook(this));
         if (ok && firstStartOk < 0) firstStartOk = level().getGameTime();
     }
 
@@ -456,6 +480,28 @@ public class WanderingDuelistEntity extends PathfinderMob implements TcgNpc {
         if (leaveTicks >= 0) return;
         line(cat);
         leaveTicks = LEAVE_DELAY;
+        entityData.set(WAITING, false);
+    }
+
+    /** 2.1.1 (Closing Bell): may he be rung out? Only while waiting at his table (no offer, match or result pending). */
+    public boolean bellEligible() {
+        return state == IDLE && !dueled && leaveTicks < 0 && (table == null || !PtcgDuels.tableMatchRunning(table));
+    }
+
+    /** 2.1.1 (Closing Bell): rung out: any stake comes back, his table and chairs are packed up, then he walks away. */
+    public void bellPackUp() {
+        if (level() instanceof ServerLevel w) {
+            releaseStakes();
+            cleanup(w);
+            // 2.1.1: the spots are no longer his: unprotected now, and forgotten (not saved), so a reload or his despawn
+            // can never "clean up" a table or chair a player puts there later
+            if (registered) WanderingDuelists.unprotect(w, this);
+            registered = false;
+            table = null;
+            chairHis = null;
+            chairTheirs = null;
+            w.sendParticles(ParticleTypes.POOF, getX(), getY() + 1, getZ(), 10, 0.4, 0.4, 0.4, 0.02);
+        }
         entityData.set(WAITING, false);
     }
 
@@ -521,6 +567,7 @@ public class WanderingDuelistEntity extends PathfinderMob implements TcgNpc {
         nbt.putInt("Leave", leaveTicks);
         nbt.putInt("NpcSkin", npcSkin());
         nbt.putString("NpcTitle", npcTitle());
+        nbt.putInt("AiLevel", aiLevel); // 1.8.0
     }
 
     @Override
@@ -535,6 +582,7 @@ public class WanderingDuelistEntity extends PathfinderMob implements TcgNpc {
         leaveTicks = nbt.contains("Leave") ? nbt.getInt("Leave") : -1;
         entityData.set(SKIN, nbt.getInt("NpcSkin"));
         entityData.set(TITLE, nbt.getString("NpcTitle"));
-        entityData.set(WAITING, !dueled && leaveTicks < 0);
+        aiLevel = nbt.contains("AiLevel") ? Math.max(1, Math.min(3, nbt.getInt("AiLevel"))) : LEVEL; // 1.8.0
+        entityData.set(WAITING, !dueled && leaveTicks < 0 && !ClosingBell.isLeaving(this)); // 2.1.1: rung out: not waiting
     }
 }

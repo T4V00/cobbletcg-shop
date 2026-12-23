@@ -1,0 +1,132 @@
+# BROCK. 2.6.1: every call stands alone; what he tells comes from the games and the anime.
+
+=== don | A Name I Know || Un nombre conocido
+[if !known] {neutral} Pewter City Gym, Brock speaking. Sorry about the noise, it's dinner time here. || Gimnasio de Ciudad Plateada, habla Brock. Perdona el ruido, es hora de la cena.
+[if known] {smile} Hey! Give me a second, I'm taking the pot off the stove. Okay. What's going on? || ¡Hola! Dame un segundo, quito la olla del fuego. Listo. ¿Qué pasa?
+- A man named Don has a list of people he wants to ruin. You're on it. || Un tal Don tiene una lista de gente que quiere arruinar. Estás en ella. => {serious} Don Cobbledome. Kids, turn the music down, please. This is important. || Don Cobbledome. Niños, bájenle a la música, por favor. Esto es importante.
+- I got your number by accident, from Don Cobbledome. || Me llegó tu número por accidente, de parte de Don Cobbledome. => {thinking} Then I'm glad it reached you and not the person he meant to call. || Entonces me alegra que te haya llegado a ti y no a quien él quería llamar.
+{neutral} He has more money than he could ever use, and he buys every card there is, so people pay him double. || Tiene más dinero del que podría usar, y compra todas las cartas que hay para que la gente le pague el doble.
+{serious} My little brother saved for two months to buy one pack. When he got there, Don's people had taken the whole box. || Mi hermanito ahorró dos meses para comprar un sobre. Cuando llegó, la gente de Don se había llevado la caja entera.
+{serious} I hadn't heard about the stolen Pokémon. That's much worse. I'll ask the Nurse Joys if anyone has reported one missing. || Lo de los Pokémon robados no lo sabía. Eso es mucho peor. Les preguntaré a las Enfermeras Joy si alguien ha reportado uno.
+- Will you be all right? || ¿Vas a estar bien? => {smile} I raised nine kids. It takes more than a man with money to scare me. || Crié a nueve niños. Hace falta más que un señor con dinero para asustarme.
+- Thank you for believing me. || Gracias por creerme. => {neutral} You called a stranger to warn him. People who lie don't do that. || Llamaste a un desconocido para avisarle. La gente que miente no hace eso.
+
+=== arc1 | Nine Kids || Nueve niños
+{neutral} People ask how I learned to cook. I had nine younger brothers and sisters. That's how. || La gente me pregunta cómo aprendí a cocinar. Tenía nueve hermanos menores. Así aprendí.
+{thinking} Our father left to become a trainer and was too embarrassed to come home. So I did the cooking, the washing and the Gym. || Nuestro papá se fue para ser entrenador y le dio vergüenza volver. Así que yo cocinaba, lavaba y llevaba el Gimnasio.
+- That's a lot for one kid. || Es demasiado para un solo niño. => {smile} It was. But I still know everyone's favorite dinner by heart. || Lo era. Pero todavía me sé de memoria la cena favorita de cada uno.
+- Were you angry with him? || ¿Estabas enojado con él? => {neutral} For a long time. Then he came back and asked me to teach him where the pots were. || Mucho tiempo. Luego volvió y me pidió que le enseñara dónde iban las ollas.
+{neutral} He told me to go and follow my own dream. I gave him a list of instructions this long and left the next day. || Me dijo que me fuera a cumplir mi sueño. Le dejé una lista larguísima de instrucciones y me fui al día siguiente.
+{happy} He called me that same night. He'd already ripped a shirt he was sewing. || Me llamó esa misma noche. Ya había roto una camisa que estaba cosiendo.
+
+=== arc2 | Croagunk || Croagunk
+{flustered} I have to confess something. I fall in love very fast. || Tengo que confesarte algo. Me enamoro muy rápido.
+{neutral} A Nurse Joy, an Officer Jenny, a lady selling fruit. I take her hand and I start a speech. || Una Enfermera Joy, una Agente Jenny, una señorita que vende fruta. Le tomo la mano y empiezo un discurso.
+- And how does it usually go? || ¿Y cómo te va? => {flustered} I don't know. I've never finished the speech. Croagunk poisons me first. || No sé. Nunca he terminado el discurso. Croagunk me envenena antes.
+- Has it ever worked? || ¿Ha funcionado alguna vez? => {thinking} No. But Croagunk has never missed. || No. Pero Croagunk jamás ha fallado.
+{neutral} One jab in the ribs, and he drags me away by the leg. Before him it was Misty, by the ear. || Un golpe en las costillas y me saca arrastrando de la pierna. Antes de él era Misty, de la oreja.
+{smile} The funny thing is that he does it before I embarrass myself completely. I think that's friendship. || Lo curioso es que lo hace antes de que haga el ridículo por completo. Yo creo que eso es amistad.
+
+=== arc3 | Pokémon Doctor || Doctor Pokémon
+{neutral} I wanted to be the best Breeder in the world. I was sure of it for years. || Yo quería ser el mejor criador del mundo. Estuve seguro durante años.
+{serious} Then one day a group of Pokémon got sick, very sick, and there was no doctor near. Only me. || Un día un grupo de Pokémon se enfermó, muy grave, y no había ningún doctor cerca. Solo yo.
+- What did you do? || ¿Qué hiciste? => {neutral} What I could. Medicine, water, waiting. I didn't sleep until every one of them ate something. || Lo que pude. Medicina, agua, esperar. No dormí hasta que todos comieron algo.
+- Were you scared? || ¿Tenías miedo? => {serious} Terrified. My hands only shook afterwards. || Muchísimo. Las manos me temblaron después.
+{thinking} When it was over I knew I'd been a little wrong about my dream. So I went home and started studying medicine. || Cuando terminó, supe que me había equivocado un poco de sueño. Volví a casa y me puse a estudiar medicina.
+{smile} If you ever feel it's late to change your mind, call me. I changed mine with ten years of cooking behind me. || Si algún día sientes que es tarde para cambiar de idea, llámame. Yo cambié con diez años de cocina encima.
+
+=== arc4 | Vulpix || Vulpix
+{neutral} Somebody once lent me a Vulpix. A breeder I admired a lot. She asked me to look after her for a while. || Una vez me prestaron una Vulpix. Una criadora que yo admiraba mucho me pidió que la cuidara un tiempo.
+{smile} She didn't let anyone touch her, only her owner. And then me. I brushed her every single night. || No se dejaba tocar por nadie, solo por su dueña. Y luego por mí. La cepillaba todas las noches.
+- And then you had to give her back. || Y después tuviste que devolverla. => {thinking} Yes. I'd known it from the first day. It didn't help at all. || Sí. Lo sabía desde el primer día. No sirvió de nada.
+- Did you keep her? || ¿Te la quedaste? => {neutral} No. She wasn't mine. Looking after someone isn't the same as keeping them. || No. No era mía. Cuidar a alguien no es lo mismo que quedárselo.
+{neutral} She was so happy to see her owner that I couldn't even be sad about it. Well. A little, on the way home. || Se puso tan feliz de ver a su dueña que ni siquiera pude ponerme triste. Bueno, un poco, camino a casa.
+{serious} I think about that when I hear what Don does. Someone is waiting for each of those Pokémon. || Pienso en eso cuando oigo lo que hace Don. A cada uno de esos Pokémon lo está esperando alguien.
+
+=== arc5 | What the Onix Knew || Lo que sabía Onix
+{neutral} Onix was my first Pokémon. Imagine a small boy and nine metres of rock. || Onix fue mi primer Pokémon. Imagina a un niño chiquito y nueve metros de roca.
+{smile} When my little brothers couldn't sleep, he'd curl around the house. They said it was like having a wall that liked them. || Cuando mis hermanitos no podían dormir, él se enroscaba alrededor de la casa. Decían que era como un muro que los quería.
+- That's a lovely picture. || Qué bonita imagen. => {happy} The neighbours didn't think so. He took out two fences. || A los vecinos no les parecía. Tiró dos cercas.
+- Do you still have him? || ¿Todavía lo tienes? => {smile} I left him with my brother Forrest when I went travelling. He came back to me as a Steelix. || Se lo dejé a mi hermano Forrest cuando me fui de viaje. Volvió convertido en Steelix.
+{thinking} I've spent my life being the one who looks after everybody. I'm good at it. I'm not so good at being looked after. || Toda mi vida he sido el que cuida a los demás. Se me da bien. Lo que no se me da es que me cuiden.
+{smile} You call and ask how I am. It took me a while to notice you wanted the real answer. Thank you for that. || Tú llamas y me preguntas cómo estoy. Tardé en darme cuenta de que querías la respuesta de verdad. Te lo agradezco.
+
+=== m_turn | The Free Cooks || Cocineros gratis
+{serious} Do you remember warning me? Somebody came to the Gym today. Very polite, very clean shoes. || ¿Recuerdas que me avisaste? Hoy vino alguien al Gimnasio. Mucha educación, zapatos muy limpios.
+{neutral} He offered to pay for all my brothers' and sisters' schools. All I had to do was sign over the Gym. || Me ofreció pagar la escuela de todos mis hermanos. Solo tenía que firmarle el Gimnasio.
+- That must have been hard to refuse. || Debió ser difícil decir que no. => {thinking} It was. That's what scared me. He knew exactly what to offer. || Sí. Eso fue lo que me asustó. Sabía exactamente qué ofrecer.
+- What did you tell him? || ¿Qué le dijiste? => {smile} That dinner was at seven and he wasn't invited. || Que la cena era a las siete y que no estaba en la lista.
+{neutral} I'd have listened to him if you hadn't called me first. My family owes you a dinner. A big one. || Le habría hecho caso si no me hubieras llamado antes. Mi familia te debe una cena. De las grandes.
+
+=== m_stew | The Secret of the Stew || El secreto del guiso
+{smile} I'm making stew, and I thought of you, because you strike me as someone who skips meals. || Estoy haciendo guiso y me acordé de ti, porque me suenas a alguien que se salta comidas.
+- That's true, I do. || Es cierto, me las salto. => {serious} Eat something today. Something warm. That's an order from a future doctor. || Come algo hoy. Algo caliente. Orden de un futuro doctor.
+- What's the secret of a good stew? || ¿Cuál es el secreto de un buen guiso? => {happy} Time. And tasting it. People who don't taste their own food worry me. || El tiempo. Y probarlo. Me preocupa la gente que no prueba lo que cocina.
+{neutral} On the road I carried the whole kitchen in my backpack. Pots, plates, a table. My friends never asked how. || De viaje llevaba la cocina entera en la mochila. Ollas, platos, una mesa. Mis amigos nunca preguntaron cómo.
+
+=== m_moon | Mt. Moon || Monte Luna
+when: night
+{neutral} It's a clear night. When it's like this I think of Mt. Moon. || Está despejado esta noche. Cuando está así me acuerdo del Monte Luna.
+{smile} I once saw a group of Clefairy there, dancing around a stone. No music. They all knew the steps. || Una vez vi ahí a un grupo de Clefairy bailando alrededor de una piedra. Sin música. Todos se sabían los pasos.
+- Did you dance too? || ¿Bailaste también? => {flustered} I was hiding behind a rock. ...A little, with my feet. || Estaba escondido detrás de una roca. ...Un poquito, con los pies.
+- Did anyone believe you? || ¿Alguien te creyó? => {neutral} My sisters did. That was enough. || Mis hermanas sí. Con eso me bastó.
+
+=== m_sudowoodo | Not a Tree || No es un árbol
+{neutral} Did you know that Sudowoodo is a Rock type? Everybody thinks it's a tree. || ¿Sabías que Sudowoodo es de tipo Roca? Todo el mundo cree que es un árbol.
+{happy} Mine goes and stands in a row of trees when he wants to be alone. He holds his arms up for hours. || El mío se va a parar en una fila de árboles cuando quiere estar solo. Se queda horas con los brazos arriba.
+- How do you find him? || ¿Y cómo lo encuentras? => {smile} I bring the watering can. He's the one that runs. || Llevo la regadera. Es el que sale corriendo.
+- I should try that sometimes. || A veces yo debería hacer lo mismo. => {neutral} We all should. Just tell someone which row you're in. || Todos deberíamos. Nada más avísale a alguien en qué fila estás.
+
+=== daily
+Hi, it's Brock. I made too much rice again. I still cook for ten without thinking. / Have you eaten today? || Hola, soy Brock. Otra vez hice demasiado arroz. Sigo cocinando para diez sin pensarlo. / ¿Ya comiste hoy?
+A kid came to the Gym with only a Charmander. He lost, sat down and cried. / I gave him soup and told him to come back with a friend. How are you? || Un niño vino al Gimnasio con puro Charmander. Perdió, se sentó y lloró. / Le di sopa y le dije que volviera con un amigo. ¿Tú cómo estás?
+I've been studying all morning. Do you know how many bones a Steelix has? / Neither do I. The exam is on Friday. || Llevo toda la mañana estudiando. ¿Sabes cuántos huesos tiene un Steelix? / Yo tampoco. El examen es el viernes.
+Geodude rolled down the hill again, just because he likes it. / I walked down to fetch him. That's my exercise for today. What's yours? || Geodude volvió a rodar cuesta abajo nada más porque le gusta. / Bajé a buscarlo. Ese fue mi ejercicio de hoy. ¿Y el tuyo?
+[night] Everyone's asleep, so I'm sewing. Four pairs of trousers with holes in the knees. / It's the quietest part of my day. How was yours? || Ya todos duermen, así que estoy cosiendo. Cuatro pantalones con las rodillas rotas. / Es la parte más tranquila de mi día. ¿Qué tal el tuyo?
+[shop] My brother bought a card at your shop and hasn't stopped talking about how kind you were. / That matters more to me than the card. || Mi hermano compró una carta en tu tienda y no deja de contar lo amable que fuiste. / Eso me importa más que la carta.
+
+=== checkin
+Hello! I've got one hand free, so go ahead. / Is everything all right? || ¡Hola! Tengo una mano libre, así que dime. / ¿Todo bien?
+Good to hear you. I was about to put some tea on. / What can I do for you? || Qué gusto oírte. Estaba por hacer té. / ¿En qué te ayudo?
+
+=== quiz
+? How many younger brothers and sisters does Brock have? || ¿Cuántos hermanos menores tiene Brock?
+= Nine || Nueve ; Four || Cuatro ; Six || Seis ; Twelve || Doce
+? Who stops Brock when he falls in love? || ¿Quién frena a Brock cuando se enamora?
+= Croagunk ; Onix ; Vulpix ; Crobat
+? What is Brock studying to become? || ¿Qué está estudiando Brock?
+= Pokémon Doctor || Doctor Pokémon ; Chef || Chef ; Police officer || Policía ; Teacher || Maestro
+? What was Brock's first Pokémon? || ¿Cuál fue el primer Pokémon de Brock?
+= Onix ; Geodude ; Zubat ; Sudowoodo
+? What did Brock see dancing at Mt. Moon? || ¿Qué vio bailar Brock en el Monte Luna?
+= Clefairy ; Jigglypuff ; Paras ; Zubat
+? What type is Sudowoodo? || ¿De qué tipo es Sudowoodo?
+= Rock || Roca ; Grass || Planta ; Ground || Tierra ; Normal
+
+=== favours
+@ catch_type rock 3
+ask: Could you catch three Rock types? I'm writing notes on what they eat in different places. || ¿Me atrapas tres de tipo Roca? Estoy anotando qué comen en cada lugar.
+done: Thank you. This one eats gravel but leaves the grey pieces. I'd never have known. || Gracias. Este come grava, pero deja los pedacitos grises. Jamás lo habría sabido.
+@ battle_wins 6
+ask: Win six battles, and after each one check your Pokémon before you celebrate. || Gana seis combates y, después de cada uno, revisa a tus Pokémon antes de celebrar.
+done: Six wins and everybody healthy. That second part is the one I'm proud of. || Seis victorias y todos sanos. La segunda parte es la que me da orgullo.
+@ open_packs 4
+ask: My youngest sister wants to know what's inside packs these days. Open four and tell me? || Mi hermana más chica quiere saber qué sale ahora en los sobres. ¿Abres cuatro y me cuentas?
+done: I read her the list at bedtime. She fell asleep on the third pack, smiling. || Le leí la lista antes de dormir. Se quedó dormida en el tercer sobre, con una sonrisa.
+@ catch_type ground 3
+ask: Three Ground types, please. The Gym floor needs work and they're better at it than I am. || Tres de tipo Tierra, por favor. El piso del Gimnasio necesita arreglo y ellos lo hacen mejor que yo.
+done: The floor is finally flat. Onix is disappointed, he liked the bumps. || Por fin quedó parejo el piso. Onix está decepcionado, le gustaban los bordos.
+@ duel_wins 6
+ask: Win six card duels, no hurry. I'm learning to play and I want to hear how you do it. || Gana seis duelos de cartas, sin prisa. Estoy aprendiendo a jugar y quiero que me cuentes cómo le haces.
+done: I tried what you told me and beat my father. He wants a rematch after dinner. || Hice lo que me contaste y le gané a mi papá. Quiere la revancha después de cenar.
+
+=== banter
+start: All right. Slowly, one thing at a time. || Muy bien. Despacio, una cosa a la vez.
+start: We can work this out. Start with what you know. || Lo podemos resolver. Empieza por lo que sabes.
+start: The stew needs twenty minutes, so we have time. || Al guiso le faltan veinte minutos, así que hay tiempo.
+win: Well done! That was good thinking. || ¡Bien hecho! Eso fue pensar bien.
+win: There it is. You didn't rush it. || Ahí está. No te apresuraste.
+win: I'm writing that one down for the kids. || Ese lo anoto para mis hermanos.
+lose: That's fine. We learned something. || No pasa nada. Algo aprendimos.
+lose: Eat something and try tomorrow. || Come algo y mañana lo intentas.
+lose: A hard one. No shame in it. || Estaba difícil. No es para apenarse.

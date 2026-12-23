@@ -1,0 +1,197 @@
+{
+ "parent": "tcgshop:item/gym_leader_card_base",
+ "overrides": [
+  {
+   "predicate": {
+    "custom_model_data": 1
+   },
+   "model": "tcgshop:item/leader_cards/kanto_brock"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2
+   },
+   "model": "tcgshop:item/leader_cards/kanto_misty"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 3
+   },
+   "model": "tcgshop:item/leader_cards/kanto_ltsurge"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 4
+   },
+   "model": "tcgshop:item/leader_cards/kanto_erika"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 5
+   },
+   "model": "tcgshop:item/leader_cards/kanto_koga"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 6
+   },
+   "model": "tcgshop:item/leader_cards/kanto_sabrina"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7
+   },
+   "model": "tcgshop:item/leader_cards/kanto_blaine"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 8
+   },
+   "model": "tcgshop:item/leader_cards/kanto_giovanni"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9
+   },
+   "model": "tcgshop:item/leader_cards/johto_valerio"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 10
+   },
+   "model": "tcgshop:item/leader_cards/johto_raffaello"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 11
+   },
+   "model": "tcgshop:item/leader_cards/johto_chiara"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 12
+   },
+   "model": "tcgshop:item/leader_cards/johto_angelo"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 13
+   },
+   "model": "tcgshop:item/leader_cards/johto_furio"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 14
+   },
+   "model": "tcgshop:item/leader_cards/johto_jasmine"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 15
+   },
+   "model": "tcgshop:item/leader_cards/johto_alfredo"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 16
+   },
+   "model": "tcgshop:item/leader_cards/johto_sandra"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 17
+   },
+   "model": "tcgshop:item/leader_cards/hoenn_petra"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 18
+   },
+   "model": "tcgshop:item/leader_cards/hoenn_rudi"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 19
+   },
+   "model": "tcgshop:item/leader_cards/hoenn_walter"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 20
+   },
+   "model": "tcgshop:item/leader_cards/hoenn_fiammetta"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 21
+   },
+   "model": "tcgshop:item/leader_cards/hoenn_norman"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 22
+   },
+   "model": "tcgshop:item/leader_cards/hoenn_alice"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 23
+   },
+   "model": "tcgshop:item/leader_cards/hoenn_tell"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 24
+   },
+   "model": "tcgshop:item/leader_cards/hoenn_adriano"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 25
+   },
+   "model": "tcgshop:item/leader_cards/sinnoh_pedro"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 26
+   },
+   "model": "tcgshop:item/leader_cards/sinnoh_gardenia"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 27
+   },
+   "model": "tcgshop:item/leader_cards/sinnoh_marzia"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 28
+   },
+   "model": "tcgshop:item/leader_cards/sinnoh_omar"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 29
+   },
+   "model": "tcgshop:item/leader_cards/sinnoh_fannie"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 30
+   },
+   "model": "tcgshop:item/leader_cards/sinnoh_ferruccio"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 31
+   },
+   "model": "tcgshop:item/leader_cards/sinnoh_bianca"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 32
+   },
+   "model": "tcgshop:item/leader_cards/sinnoh_corrado"
+  }
+ ]
+}

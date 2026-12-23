@@ -1,0 +1,23 @@
+{
+ "display": {
+  "icon": {
+   "id": "minecraft:ladder"
+  },
+  "title": {
+   "translate": "advancement.tcgshop.tower_floor_1.title"
+  },
+  "description": {
+   "translate": "advancement.tcgshop.tower_floor_1.desc"
+  },
+  "frame": "task",
+  "show_toast": true,
+  "announce_to_chat": true,
+  "hidden": false
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "tcgshop:root"
+}

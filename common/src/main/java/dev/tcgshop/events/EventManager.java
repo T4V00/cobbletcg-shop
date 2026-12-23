@@ -800,6 +800,7 @@ public final class EventManager {
     public static long onNpcSale(ServerLevel w, ShopZones.Zone z, ItemStack bought, long price, long earned) {
         long day = w.getDayTime() / 24000;
         z.events.addRevenue(day, earned);
+        dev.tcgshop.partners.games.PartnerGames.sold(w.getServer(), z.owner, bought); // 2.4.0: partner favours
         if (z.events.active.isEmpty() && !hasPerk(w.getServer(), z.owner, "tip")) return 0;
         long market = ShopServer.priceOf(bought.copyWithCount(1), 1.0);
         long now = w.getGameTime();

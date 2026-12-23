@@ -1,0 +1,55 @@
+{
+  "type": "rocket",
+  "order": 1,
+  "format": "standard",
+  "best_of": 1,
+  "fee": 5000,
+  "color": "#D62828",
+  "icon": "minecraft:red_banner",
+  "stages": [
+    {
+      "name": "tcgshop.challenge.rocket_raid.grunt",
+      "level": 1,
+      "script": "generic",
+      "decks": [
+        [
+          "rockets_honchkrow",
+          "honchkrow"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.rocket_raid.admin",
+      "level": 2,
+      "script": "excadrill",
+      "decks": [
+        [
+          "excadrill",
+          "mega_excadrill"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.rocket_raid.boss",
+      "level": 3,
+      "script": "generic",
+      "decks": [
+        [
+          "rockets_mewtwo",
+          "rockets_honchkrow"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 25000,
+    "points": 15,
+    "cosmetics": [
+      "phone_frame:rocket",
+      "sleeve:rocket"
+    ],
+    "advancement": "challenge_rocket_raid",
+    "sealed": 0,
+    "repeat_money": 5000
+  }
+}

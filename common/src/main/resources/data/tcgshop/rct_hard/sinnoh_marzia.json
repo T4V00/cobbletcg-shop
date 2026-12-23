@@ -1,0 +1,226 @@
+{
+  "name": {
+    "literal": "Marzia"
+  },
+  "identity": "Gym Leader Marzia",
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 4
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 4
+    }
+  ],
+  "team": [
+    {
+      "species": "lucario",
+      "gender": "MALE",
+      "level": 43,
+      "nature": "timid",
+      "ability": "innerfocus",
+      "moveset": [
+        "aurasphere",
+        "flashcannon",
+        "vacuumwave",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:lucarionite"
+      ]
+    },
+    {
+      "species": "hitmontop",
+      "gender": "MALE",
+      "level": 43,
+      "nature": "careful",
+      "ability": "intimidate",
+      "moveset": [
+        "fakeout",
+        "closecombat",
+        "wideguard",
+        "helpinghand"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 4,
+        "def": 0,
+        "spa": 0,
+        "spd": 252,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "rocky_helmet"
+      ]
+    },
+    {
+      "species": "medicham",
+      "gender": "MALE",
+      "level": 43,
+      "nature": "jolly",
+      "ability": "purepower",
+      "moveset": [
+        "highjumpkick",
+        "zenheadbutt",
+        "bulletpunch",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    },
+    {
+      "species": "infernape",
+      "gender": "FEMALE",
+      "level": 43,
+      "nature": "jolly",
+      "ability": "ironfist",
+      "moveset": [
+        "fakeout",
+        "closecombat",
+        "machpunch",
+        "uturn"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "life_orb"
+      ]
+    },
+    {
+      "species": "annihilape",
+      "gender": "MALE",
+      "level": 43,
+      "nature": "adamant",
+      "ability": "defiant",
+      "moveset": [
+        "ragefist",
+        "drainpunch",
+        "bulkup",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "pangoro",
+      "gender": "FEMALE",
+      "level": 43,
+      "nature": "adamant",
+      "ability": "ironfist",
+      "moveset": [
+        "drainpunch",
+        "knockoff",
+        "partingshot",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "black_glasses"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

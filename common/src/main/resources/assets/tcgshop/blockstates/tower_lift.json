@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "floor=0": {
+   "model": "tcgshop:block/tower_lift"
+  },
+  "floor=1": {
+   "model": "tcgshop:block/tower_lift"
+  },
+  "floor=2": {
+   "model": "tcgshop:block/tower_lift"
+  },
+  "floor=3": {
+   "model": "tcgshop:block/tower_lift"
+  },
+  "floor=4": {
+   "model": "tcgshop:block/tower_lift"
+  },
+  "floor=5": {
+   "model": "tcgshop:block/tower_lift"
+  }
+ }
+}

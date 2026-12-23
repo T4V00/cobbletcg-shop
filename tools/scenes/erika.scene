@@ -1,0 +1,133 @@
+# ERIKA. 2.6.1: every call stands alone; what she tells comes from the games and the anime.
+
+=== don | A Very Rude Customer || Un cliente muy grosero
+[if !known] {neutral} Good afternoon. This is Erika, of the Celadon Gym. I don't believe we've met. || Buenas tardes. Habla Erika, del Gimnasio de Ciudad Azulona. Creo que no nos conocemos.
+[if known] {smile} Oh, hello. How nice. I was arranging some lilies. Is something the matter? || Ah, hola. Qué gusto. Estaba arreglando unos lirios. ¿Sucede algo?
+- Don Cobbledome wants to ruin you. I saw your name on his list. || Don Cobbledome te quiere arruinar. Vi tu nombre en su lista. => {serious} I see. Forgive me, I need to put the scissors down before we go on. || Ya veo. Discúlpame, voy a soltar las tijeras antes de seguir.
+- Someone gave me your number by mistake. It isn't good news. || Alguien me dio tu número por error. No son buenas noticias. => {neutral} Then please tell me plainly. I prefer it that way. || Entonces dímelo sin rodeos. Lo prefiero así.
+{neutral} He came to my perfume shop once. He asked for every bottle of one scent, so that no one else could wear it. || Una vez vino a mi perfumería. Quería todos los frascos de un aroma, para que nadie más pudiera usarlo.
+{serious} I refused. The next morning people were queuing at the door, and every one of them had been paid by him. || Me negué. A la mañana siguiente había fila en la puerta, y a todos les había pagado él.
+{serious} That is what he does with cards now, isn't it? And with Pokémon. That part makes me truly angry. || Es lo que hace ahora con las cartas, ¿no? Y con los Pokémon. Eso sí me enoja de verdad.
+- What happened to the scent? || ¿Qué pasó con el aroma? => {smile} I stopped making it. Some things you'd rather lose than hand over. || Dejé de hacerlo. Hay cosas que es mejor perder que entregar.
+- Please be careful, Erika. || Ten cuidado, Erika. => {smile} I will. People take me for someone who is half asleep. It's quite useful. || Lo tendré. La gente cree que vivo medio dormida. Resulta bastante útil.
+
+=== arc1 | The Smell That Saved Me || El olor que me salvó
+{neutral} May I tell you why I keep a Gloom, when I own a perfume shop? People always ask. || ¿Te cuento por qué tengo un Gloom, si tengo una perfumería? La gente siempre pregunta.
+{thinking} When I was a little girl I got lost, and a Grimer cornered me. I was so frightened I couldn't even call out. || De niña me perdí y un Grimer me acorraló. Tenía tanto miedo que ni siquiera podía gritar.
+- And Gloom appeared. || Y apareció Gloom. => {smile} Yes. A wild one. It let out that terrible smell and the Grimer ran away. || Sí. Uno salvaje. Soltó ese olor espantoso y el Grimer salió huyendo.
+- I'd have been frightened of Gloom too. || A mí también me habría asustado Gloom. => {smile} I was, for about a minute. Then it sat down next to me until somebody came. || A mí me asustó, como un minuto. Luego se sentó junto a mí hasta que vino alguien.
+{neutral} It turned out that Gloom only smells bad when it's afraid or defending someone. When it trusts you, it hardly smells at all. || Resulta que Gloom solo huele mal cuando tiene miedo o defiende a alguien. Si confía en ti, casi no huele.
+{smile} So I make perfume, and my best friend is a Gloom. I don't see any contradiction. || Así que hago perfumes y mi mejor amigo es un Gloom. Yo no le veo la contradicción.
+
+=== arc2 | Asleep in the Gym || Dormida en el Gimnasio
+{flustered} You'll hear this from someone sooner or later, so let it be me. I fall asleep at the Gym. || Tarde o temprano alguien te lo va a contar, así que mejor yo. Me quedo dormida en el Gimnasio.
+{neutral} It's warm, it's full of flowers, and some of those flowers give off Sleep Powder. I don't stand a chance. || Hace calor, está lleno de flores, y algunas sueltan Somnífero. No tengo escapatoria.
+- Has a challenger ever caught you? || ¿Te ha encontrado así algún retador? => {flustered} Several. One waited two hours, very politely. He lost, but I gave him tea. || Varios. Uno esperó dos horas con mucha educación. Perdió, pero le invité un té.
+- That sounds like a good job, actually. || Pues suena a buen trabajo. => {smile} It is! I'd recommend it to anyone who doesn't mind waking up with petals on their face. || ¡Lo es! Se lo recomiendo a quien no le importe despertar con pétalos encima.
+{thinking} There's an old man who looks in through the window every day. He says it's for the flowers. || Hay un señor que se asoma por la ventana todos los días. Dice que es por las flores.
+{smile} My students now close the curtain and leave him a cactus on the sill. || Mis alumnas ya cierran la cortina y le dejan un cactus en la repisa.
+
+=== arc3 | The Day the Gym Burned || El día que se incendió
+{serious} Our Gym caught fire once. Did I ever tell you? || Nuestro Gimnasio se incendió una vez. ¿Te lo había contado?
+{neutral} We all got out. I was counting heads in the street, and I counted one short. Gloom was still inside. || Salimos todos. Yo iba contando en la calle y me faltaba uno. Gloom seguía adentro.
+- Did you go back in? || ¿Volviste a entrar? => {thinking} I tried. They held me by the sleeves. I've never been so angry with people who were right. || Lo intenté. Me sujetaron de las mangas. Nunca me enojé tanto con gente que tenía razón.
+- Who got it out? || ¿Quién lo sacó? => {neutral} A boy I had thrown out of my shop that same morning, for saying perfume was a waste of money. || Un niño al que yo había echado de mi tienda esa mañana por decir que el perfume era tirar el dinero.
+{neutral} He ran through the smoke and carried Gloom out in his arms. He smelled dreadful for days and never complained. || Cruzó el humo y sacó a Gloom en brazos. Olió espantoso varios días y no se quejó nunca.
+{smile} I gave him the badge. My students said he hadn't won it. I said I'd seen quite enough. || Le di la medalla. Mis alumnas dijeron que no la había ganado. Yo dije que ya había visto suficiente.
+
+=== arc4 | Flowers Don't Hurry || Las flores no se apuran
+{neutral} I teach flower arranging. On the first day, everyone puts in too many. || Doy clases de arreglo floral. El primer día, todos ponen demasiadas.
+{thinking} They think a full vase is a beautiful vase. Then I ask them to take away half, and they look at me as if I'd robbed them. || Creen que un florero lleno es un florero bonito. Entonces les pido que quiten la mitad, y me ven como si les robara.
+- And after that? || ¿Y después? => {smile} After that they see the flower that was in the middle all along. || Después ven la flor que siempre estuvo en medio.
+- I'd be a terrible student. || Yo sería un desastre en esa clase. => {smile} Everyone is. My first arrangement fell over during the exam. On the teacher. || Todos lo son. Mi primer arreglo se cayó en pleno examen. Encima de la maestra.
+{neutral} I sometimes think Mr. Cobbledome never got past the first day. He only knows how to add. || A veces pienso que el señor Cobbledome se quedó en el primer día. Solo sabe agregar.
+{smile} Try it with whatever you have nearby. Three flowers and a cup. It's a good way to spend a bad afternoon. || Inténtalo con lo que tengas cerca. Tres flores y una taza. Es buena manera de pasar una mala tarde.
+
+=== arc5 | What I Say Out Loud || Lo que digo en voz alta
+{neutral} I was raised to be polite. You may have noticed. || Me criaron para ser muy educada. Quizá lo has notado.
+{thinking} It has a cost. I once went a whole year telling a supplier his roses were lovely. They were awful. || Tiene su precio. Una vez pasé un año entero diciéndole a un proveedor que sus rosas eran preciosas. Eran horribles.
+- Did you ever tell him? || ¿Se lo dijiste alguna vez? => {flustered} I moved the shop's delivery day so I wouldn't have to. I'm not proud of it. || Cambié el día de entrega para no tener que hacerlo. No me enorgullece.
+- I'd have done the same. || Yo habría hecho lo mismo. => {smile} That's kind of you. It isn't true, I think, but it's kind. || Qué amable. No creo que sea verdad, pero es amable.
+{neutral} In battle it's different. There I say exactly what I mean, and nobody is offended. || En combate es distinto. Ahí digo justo lo que pienso y nadie se ofende.
+{smile} With you I'm starting to talk the way I battle. I hope you don't mind. I'm enjoying it. || Contigo empiezo a hablar como combato. Espero que no te moleste. A mí me está gustando.
+
+=== m_turn | A Bouquet from Don || Un ramo de parte de Don
+{serious} A bouquet arrived today with no name on it. White roses, very expensive, badly tied. || Hoy llegó un ramo sin nombre. Rosas blancas, muy caras, mal amarradas.
+{neutral} Under it was a contract for my perfume shop. It was dated yesterday, as though I'd already agreed. || Abajo venía un contrato por mi perfumería. Tenía fecha de ayer, como si yo ya hubiera aceptado.
+- You didn't sign it, did you? || No lo firmaste, ¿verdad? => {smile} I used it to wrap the stems. It was good paper. || Lo usé para envolver los tallos. Era buen papel.
+- He's getting closer to all of you. || Se está acercando a todos ustedes. => {serious} Yes. So I've spoken to my students. No one opens the door alone now. || Sí. Ya hablé con mis alumnas. Nadie abre la puerta a solas.
+{smile} The roses weren't to blame, so I kept them. But I'm very glad you called me when you did. || Las rosas no tenían la culpa, así que me las quedé. Pero me alegra mucho que me llamaras a tiempo.
+
+=== m_nap | I Fell Asleep || Me quedé dormida
+{flustered} Oh! Hello. I'm sorry, did I ring you? I believe I fell asleep on the telephone. || ¡Ah! Hola. Perdona, ¿yo te llamé? Creo que me dormí sobre el teléfono.
+- You did. Go back to sleep. || Sí. Vuelve a dormir. => {smile} No, no. Now that I'm up, talk to me a while. || No, no. Ya que desperté, platícame un rato.
+- What were you dreaming? || ¿Qué soñabas? => {thinking} That Tangela was knitting something. When I woke up, it was tangled in my knitting. || Que Tangela tejía. Cuando desperté, estaba enredado en mi tejido.
+{smile} It'll take an hour to undo. I don't mind. It's a very patient Pokémon, and so am I. || Tardaré una hora en desenredarlo. No me importa. Tiene mucha paciencia, y yo también.
+
+=== m_rain | Good for the Garden || Bueno para el jardín
+when: rain
+{smile} It's raining. Everyone complains, and I've just put all my pots out on the step. || Está lloviendo. Todos se quejan, y yo acabo de sacar todas mis macetas al escalón.
+- Do they really prefer rain? || ¿De verdad prefieren la lluvia? => {neutral} Much more. Tap water is like eating the same soup every day. || Mucho más. El agua de la llave es como comer la misma sopa todos los días.
+- Aren't you getting wet? || ¿No te estás mojando? => {smile} Only my sleeves. They're long, they get wet when I make tea as well. || Solo las mangas. Son largas, también se mojan cuando hago té.
+{neutral} Bellossom dances in it. Not before the rain, as the books say. During. She hasn't read them. || Bellossom baila bajo la lluvia. No antes, como dicen los libros. Durante. No los ha leído.
+
+=== m_scent | A Scent for You || Un aroma para ti
+{neutral} I've been trying to mix a perfume that smells like being outdoors. It keeps smelling like soap. || Llevo días intentando un perfume que huela a estar al aire libre. Me sigue saliendo a jabón.
+{thinking} You travel a great deal. What does it smell like where you are? || Tú viajas mucho. ¿A qué huele donde estás?
+- Grass, and something burning far off. || A pasto y a algo quemándose lejos. => {smile} Smoke! That's what was missing. Just a drop. Thank you. || ¡Humo! Eso era lo que faltaba. Una gota nada más. Gracias.
+- Honestly? Like wet stone. || ¿La verdad? A piedra mojada. => {happy} Oh, that's lovely. I'd never have thought of that by staying in here. || Ay, qué lindo. Nunca se me habría ocurrido quedándome aquí.
+{neutral} The best ones always come from something somebody told me. I write the names on the back of the label. || Los mejores siempre salen de algo que alguien me contó. Anoto el nombre detrás de la etiqueta.
+
+=== daily
+Good afternoon. A student of mine finally beat me today. / I was so pleased that I gave her the afternoon off, and now I have to sweep. How are you? || Buenas tardes. Hoy por fin me ganó una alumna. / Me dio tanto gusto que le di la tarde libre, y ahora me toca barrer. ¿Tú cómo estás?
+I slept through my alarm, then through the second one. / Vileplume was sitting on the third. Did you rest well? || No oí la alarma, ni la segunda. / Vileplume estaba sentado sobre la tercera. ¿Descansaste bien?
+A customer asked for a perfume that would make his boss like him. / I sold him one and suggested he also arrive on time. How is your day? || Un cliente me pidió un perfume para caerle bien a su jefe. / Le vendí uno y le sugerí que además llegara temprano. ¿Cómo va tu día?
+The first tulips opened this morning, all on the same side. / I turned the pots around and now they look offended. Tell me something nice. || Hoy se abrieron los primeros tulipanes, todos hacia el mismo lado. / Volteé las macetas y ahora parecen ofendidos. Cuéntame algo bonito.
+[night] It's late, I know. Oddish walks about at night, so I leave a lamp on in the garden. / It's pleasant to have company while I wait. || Ya es tarde, lo sé. Oddish sale a caminar de noche, así que dejo una lámpara en el jardín. / Es agradable tener compañía mientras espero.
+[shop] I passed by your shop and there was a child explaining the cards to her grandfather. / You've made a kind place. I wanted you to know. || Pasé por tu tienda y había una niña explicándole las cartas a su abuelo. / Hiciste un lugar amable. Quería que lo supieras.
+
+=== checkin
+Hello. No, you're not interrupting. I was only watching the water boil. / What can I do for you? || Hola. No, no interrumpes. Solo miraba hervir el agua. / ¿En qué te puedo ayudar?
+How nice to hear from you. Forgive my voice, I've just woken up. / Is everything going well? || Qué gusto oírte. Perdona la voz, acabo de despertar. / ¿Va todo bien?
+
+=== quiz
+? Which Pokémon saved Erika as a child? || ¿Qué Pokémon salvó a Erika de niña?
+= Gloom ; Tangela ; Bulbasaur ; Victreebel
+? Which Pokémon had cornered her? || ¿Qué Pokémon la había acorralado?
+= Grimer ; Koffing ; Ekans ; Rattata
+? What does Erika sell in Celadon? || ¿Qué vende Erika en Ciudad Azulona?
+= Perfume || Perfumes ; Tea || Té ; Kimonos ; Umbrellas || Paraguas
+? What does Erika teach? || ¿De qué da clases Erika?
+= Flower arranging || Arreglo floral ; Dance || Baile ; Cooking || Cocina ; Painting || Pintura
+? What often happens to Erika at the Gym? || ¿Qué le pasa seguido a Erika en el Gimnasio?
+= She falls asleep || Se queda dormida ; She gets lost || Se pierde ; She loses her keys || Pierde las llaves ; She sneezes || Estornuda
+? When does Gloom smell worst? || ¿Cuándo huele peor Gloom?
+= When it's afraid || Cuando tiene miedo ; When it's happy || Cuando está feliz ; When it sleeps || Cuando duerme ; When it eats || Cuando come
+
+=== favours
+@ catch_type grass 3
+ask: Would you catch three Grass types? I'd like my students to see some that don't come from our garden. || ¿Atraparías tres de tipo Planta? Quiero que mis alumnas vean algunos que no sean de nuestro jardín.
+done: They're lovely. One has already fallen asleep in my lap, so I can't get up. || Son preciosos. Uno ya se durmió en mi regazo, así que no me puedo levantar.
+@ open_packs 4
+ask: Open four packs slowly, please, and enjoy the smell of new paper. Then tell me about it. || Abre cuatro sobres despacio, por favor, y disfruta el olor a papel nuevo. Luego me cuentas.
+done: New paper and a little ink. I'm going to try to put that in a bottle. || Papel nuevo y un poco de tinta. Voy a intentar meterlo en un frasco.
+@ battle_wins 6
+ask: Win six battles for me. My students are learning, and I tell them about your battles in class. || Gana seis combates por mí. Mis alumnas están aprendiendo y les cuento tus combates en clase.
+done: They applauded the fourth one. I may have added a detail or two. || Aplaudieron el cuarto. Puede que le haya agregado un detalle o dos.
+@ catch_type bug 3
+ask: Three Bug types, please. My flowers need visitors and the garden has gone quiet. || Tres de tipo Bicho, por favor. Mis flores necesitan visitas y el jardín está muy callado.
+done: The garden is humming again. Please don't mention this to Misty. || El jardín vuelve a zumbar. Por favor, no se lo comentes a Misty.
+@ duel_wins 6
+ask: I'd like you to win six card duels. I find it relaxing to hear how they went. || Me gustaría que ganaras seis duelos de cartas. Me relaja que me cuentes cómo fueron.
+done: Congratulations. I stayed awake for all six, which is rare for me. || Felicidades. Me mantuve despierta en los seis, cosa rara en mí.
+
+=== banter
+start: Let's take our time. There's no hurry at all. || Vamos con calma. No hay ninguna prisa.
+start: I've made tea. Shall we begin? || Ya hice té. ¿Empezamos?
+start: I may close my eyes. I'm still listening. || Puede que cierre los ojos. Sigo escuchando.
+win: Beautifully done. || Quedó precioso.
+win: Oh, very good! I was nowhere near it. || ¡Ay, muy bien! Yo ni me acercaba.
+win: You see? Patience. || ¿Ves? Paciencia.
+lose: Never mind. Some seeds take two tries. || No importa. Algunas semillas necesitan dos intentos.
+lose: What a pity. We were close, I think. || Qué lástima. Creo que estábamos cerca.
+lose: Let's leave it for tomorrow. || Dejémoslo para mañana.

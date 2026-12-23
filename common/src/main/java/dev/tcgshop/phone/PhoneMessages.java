@@ -231,6 +231,16 @@ public final class PhoneMessages extends SavedData {
         Net.INSTANCE.send(p, new PhonePayloads.Apps(d));
     }
 
+    /** 2.0.0: one message read / deleted (k = msg_delta), instead of resending the whole inbox. */
+    private static void delta(ServerPlayer p, String op, long id) {
+        if (!Net.INSTANCE.canSend(p, PhonePayloads.Apps.ID)) return;
+        CompoundTag d = new CompoundTag();
+        d.putString("k", "msg_delta");
+        d.putString("op", op);
+        d.putLong("id", id);
+        Net.INSTANCE.send(p, new PhonePayloads.Apps(d));
+    }
+
     // ------------------------------------------------------------------ client actions
 
     /** Client -> server actions of the Messages app (PhonePayloads.Act with a = msg_*). */
@@ -243,7 +253,7 @@ public final class PhoneMessages extends SavedData {
             case "msg_read" -> {
                 long id = d.getLong("id");
                 for (Msg m : list) if (m.id == id && !m.read) { m.read = true; st.setDirty(); }
-                sync(p, null);
+                delta(p, "read", id); // 2.0.0: not the whole inbox (shares / gifts carry item stacks)
             }
             case "msg_read_all" -> {
                 for (Msg m : list) if (!m.read) { m.read = true; st.setDirty(); }
@@ -252,7 +262,7 @@ public final class PhoneMessages extends SavedData {
             case "msg_delete" -> {
                 long id = d.getLong("id");
                 if (list.removeIf(m -> m.id == id)) st.setDirty();
-                sync(p, null);
+                delta(p, "delete", id); // 2.0.0: see msg_read
             }
             case "msg_clear" -> { // deletes every read message (pending, unexpired loan offers / raise requests are kept)
                 long today = day(p.getServer()); // an offer / request past its last day is no longer pinned

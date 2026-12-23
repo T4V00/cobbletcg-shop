@@ -1,0 +1,31 @@
+{
+ "id": "rockets_honchkrow",
+ "name": "Rocket's Honchkrow",
+ "format": "standard",
+ "tier": 3,
+ "weight": 1.5,
+ "script": "generic",
+ "source": "limitlesstcg.com/decks/list/27485",
+ "cards": [
+  "DRI 127 x4",
+  "ASC 127 x3",
+  "DRI 153 x2",
+  "DRI 154 x1",
+  "DRI 51 x2",
+  "DRI 170 x4",
+  "DRI 171 x4",
+  "DRI 176 x4",
+  "DRI 177 x4",
+  "DRI 174 x4",
+  "DRI 178 x4",
+  "PRE 127 x4",
+  "ASC 196 x3",
+  "POR 81 x3",
+  "MEG 131 x1",
+  "SSP 183 x1",
+  "WHT 80 x1",
+  "DRI 173 x3",
+  "DRI 182 x4",
+  "WHT 86 x4"
+ ]
+}

@@ -22,7 +22,7 @@ public class NpcConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = Platform.INSTANCE.configDir().resolve("tcgshop-npcs.json");
     /** 2: collector per-tier defaults raised so every phone upgrade improves collector deals. */
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
     /** Collector per-tier defaults: every step up improves at least one of them (the selftest checks it). Declared before INSTANCE. */
     static final int[] GIVE_DEF = {10, 11, 12, 14, 16, 18, 20}, TAKE_DEF = {1, 2, 2, 3, 3, 4, 5},
             TRADES_DEF = {4, 5, 5, 6, 6, 7, 8}, TALKS_DEF = {1, 1, 2, 2, 3, 3, 4};
@@ -114,6 +114,10 @@ public class NpcConfig {
             if (java.util.Arrays.equals(collectorTakePerTier, new int[]{1, 1, 2, 2, 3, 4, 5})) collectorTakePerTier = TAKE_DEF.clone();
             if (java.util.Arrays.equals(collectorTradesPerTier, new int[]{4, 4, 5, 5, 6, 7, 8})) collectorTradesPerTier = TRADES_DEF.clone();
             if (java.util.Arrays.equals(collectorTalksPerTier, new int[]{1, 1, 1, 2, 2, 3, 3})) collectorTalksPerTier = TALKS_DEF.clone();
+        }
+        if (version < 3) { // 2.7.0: the Engineer's new goods; prices an admin set (0 = not sold) stay
+            if (engineerBasic != null && !engineerBasic.isEmpty()) EngineerGoods.defaultBasic().forEach(engineerBasic::putIfAbsent);
+            if (engineerMachines != null && !engineerMachines.isEmpty()) EngineerGoods.defaultMachines().forEach(engineerMachines::putIfAbsent);
         }
     }
 

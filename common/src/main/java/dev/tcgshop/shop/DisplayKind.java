@@ -144,9 +144,38 @@ public enum DisplayKind {
             grid(new double[]{0.35, 1.0, 1.65}, new double[]{2.5, 1.85, 1.2, 0.55}, 0.5, 0.55, 1, 0)),
     /** Lacquer easel: 2 hero cards (2 x 2). */
     NOIR_EASEL(2, 2, 1, out2(new double[]{0, 0, 2, 16, 16, 14}, new double[]{0, 0, 3, 16, 13, 13}), Layout.UPRIGHT,
-            grid(new double[]{0.5, 1.5}, new double[]{1.15}, 0.45, 1.0, 1, 14));
+            grid(new double[]{0.5, 1.5}, new double[]{1.15}, 0.45, 1.0, 1, 14)),
+
+    // ---- 2.1.1 (appended last: ordinals of the kinds above never change)
+    /** Basic Card Stand: the cheapest, craftable display, two small cards leaning on a wooden plank (1 x 1, countertop). */
+    BASIC_STAND(1, 1, 1, out(1, 0, 3, 15, 12, 13), Layout.UPRIGHT,
+            grid(new double[]{0.29, 0.71}, new double[]{0.42}, 0.5, 0.46, 1, 12));
 
     public enum Layout { UPRIGHT, LYING, DOUBLE, BOXES, SPIN }
+
+    /**
+     * 1.7.0: drawn size of a sealed product (shop.sealed) relative to a generic product of the slot: an UPC dwarfs a
+     * mini tin. Every display accepts them (ShopServer.isProduct); box shelves, pallets, counters and showcases suit them.
+     */
+    public static float sealedScale(@Nullable dev.tcgshop.shop.sealed.SealedKind kind) {
+        if (kind == null) return 1f;
+        return switch (kind.family) {
+            case ETB -> 1.0f;
+            case BUNDLE -> 0.85f;
+            case TIN -> 0.75f;
+            case MINI_TIN -> 0.5f;
+            case BLISTER -> 0.7f;
+            case COLLECTION -> 1.05f;
+            case UPC -> 1.25f;
+            case DECK_BOX -> 0.6f;
+            default -> 1f;
+        };
+    }
+
+    /** 1.7.0: does this fixture show sealed products at their natural size (box shelves / pallets, counter, showcase...)? */
+    public boolean showsSealed() {
+        return layout == Layout.BOXES || layout == Layout.SPIN || this == COUNTER || this == SHOWCASE;
+    }
 
     public record Slot(double x, double y, double z, double size, int face, float tilt, boolean spin) {}
 

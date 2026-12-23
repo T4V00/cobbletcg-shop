@@ -23,6 +23,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -80,27 +81,32 @@ public final class CollectorHunt {
 
     // ------------------------------------------------------------------ the goal
 
-    /** Chases, hits, digs, builds and flies. Only while robbed, not leaving and with a target (CollectorTheft sets it). */
-    static final class HuntGoal extends Goal {
-        private final TraderEntity t;
+    /**
+     * Chases, hits, digs, builds and flies. Only while robbed, not leaving and with a target (CollectorTheft sets it).
+     * 1.9.0: works for any {@link Hunter} (robbed collectors and Local Card Shop guards).
+     */
+    public static final class HuntGoal extends Goal {
+        private final Hunter h;
+        private final PathfinderMob t;
         private int repath, cooldown, stuck, breakTicks, flyTicks, editCooldown;
         private boolean pathOk = true;
         @Nullable private BlockPos breaking;
         private Vec3 lastPos = Vec3.ZERO;
 
-        HuntGoal(TraderEntity t) {
-            this.t = t;
+        public HuntGoal(Hunter h) {
+            this.h = h;
+            this.t = h.hunterMob();
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
         }
 
         @Nullable
         private LivingEntity target() {
-            LivingEntity e = t.getTarget();
+            LivingEntity e = h.huntTarget();
             return e != null && e.isAlive() ? e : null;
         }
 
         @Override
-        public boolean canUse() { return t.robber() != null && t.leaveTicks < 0 && target() != null; }
+        public boolean canUse() { return h.isHunting() && target() != null; }
 
         @Override
         public boolean canContinueToUse() { return canUse(); }
@@ -112,7 +118,7 @@ public final class CollectorHunt {
         public void stop() {
             t.getNavigation().stop();
             cancelBreak();
-            if (t.isHuntFlying()) t.setHuntFlying(false);
+            if (h.isHuntFlying()) h.setHuntFlying(false);
         }
 
         @Override
@@ -122,8 +128,8 @@ public final class CollectorHunt {
             t.getLookControl().setLookAt(tgt, 30f, 30f);
             if (cooldown > 0) cooldown--;
             if (editCooldown > 0) editCooldown--;
-            if (t.stunTicks > 0) { // just arrived after following a teleport: a moment to react
-                t.stunTicks--;
+            if (h.stunTicks() > 0) { // just arrived after following a teleport: a moment to react
+                h.setStunTicks(h.stunTicks() - 1);
                 t.getNavigation().stop();
                 return;
             }
@@ -136,18 +142,19 @@ public final class CollectorHunt {
             boolean targetFlying = tgt instanceof Player p && p.isFallFlying();
             double dy = tgt.getY() - t.getY();
             double hd2 = horizontalDist2(t.position(), tgt.position());
-            if (t.isHuntFlying()) {
+            boolean elytra = c.collectorElytra && h.mayUseElytra(); // 1.9.0: per hunter too
+            if (h.isHuntFlying()) {
                 flyTicks++;
                 fly(tgt);
                 boolean landed = (t.onGround() || tgt.onGround() && Math.abs(dy) < 2.5 && hd2 < 6 * 6) && flyTicks > 20 && !targetFlying;
-                if (landed || !c.collectorElytra) t.setHuntFlying(false);
+                if (landed || !elytra) h.setHuntFlying(false);
                 if (breaking != null) continueBreak(); // a block in the way of the flight: keep at it (he is pressed against it)
                 else if (t.horizontalCollision && flyTicks % 10 == 0) clearAhead(tgt, true);
                 return;
             }
-            boolean wantFly = c.collectorElytra && (targetFlying || (dy > 8 && !pathOk && stuck > 20) || (dy > 4 && !tgt.onGround() && hd2 > 16 * 16));
+            boolean wantFly = elytra && (targetFlying || (dy > 8 && !pathOk && stuck > 20) || (dy > 4 && !tgt.onGround() && hd2 > 16 * 16));
             if (wantFly) {
-                t.setHuntFlying(true);
+                h.setHuntFlying(true);
                 flyTicks = 0;
                 cancelBreak();
                 return;
@@ -157,7 +164,7 @@ public final class CollectorHunt {
                 repath = 8 + t.getRandom().nextInt(5);
                 Path path = t.getNavigation().createPath(tgt, 0);
                 pathOk = path != null && path.canReach();
-                t.getNavigation().moveTo(path, CollectorTheft.CHASE_SPEED);
+                t.getNavigation().moveTo(path, h.huntSpeed());
             }
             if (t.tickCount % 20 == 0) {
                 boolean moved = t.position().distanceToSqr(lastPos) > 0.5;
@@ -206,7 +213,7 @@ public final class CollectorHunt {
             if (dy > 1.5 && hd2 < 2.5 * 2.5) {
                 BlockPos head2 = feet.above(2);
                 if (!w.getBlockState(head2).getCollisionShape(w, head2).isEmpty()) { startBreak(w, head2); return; }
-                if (t.onGround() && place(w, feet, t, true)) t.setPos(t.getX(), feet.getY() + 1.0, t.getZ());
+                if (t.onGround() && place(w, feet, h, true)) t.setPos(t.getX(), feet.getY() + 1.0, t.getZ());
                 return;
             }
             // 2) target below: dig down
@@ -219,19 +226,19 @@ public final class CollectorHunt {
             boolean headBlocked = !w.getBlockState(front.above()).getCollisionShape(w, front.above()).isEmpty();
             // 3) a step up toward a higher target: place a block in front to climb on (head room needed)
             if (dy > 1 && !feetBlocked && !headBlocked && w.getBlockState(front.above(2)).getCollisionShape(w, front.above(2)).isEmpty()) {
-                place(w, front, t, false);
+                place(w, front, h, false);
                 return;
             }
             // 4) walls: break what blocks feet or head level
             if (headBlocked && (feetBlocked || dy <= 0.5)) { startBreak(w, front.above()); return; }
             if (feetBlocked) { startBreak(w, front); return; }
             // 5) a gap in front: bridge it
-            if (w.getBlockState(front.below()).getCollisionShape(w, front.below()).isEmpty() && dy > -1.5) place(w, front.below(), t, false);
+            if (w.getBlockState(front.below()).getCollisionShape(w, front.below()).isEmpty() && dy > -1.5) place(w, front.below(), h, false);
         }
 
         private void startBreak(ServerLevel w, BlockPos pos) {
             BlockState st = w.getBlockState(pos);
-            if (st.isAir() || !canBreak(w, pos, st, t)) return;
+            if (st.isAir() || !canBreak(w, pos, st, h)) return;
             breaking = pos.immutable();
             breakTicks = 0;
             t.getNavigation().stop();
@@ -240,7 +247,7 @@ public final class CollectorHunt {
         private void continueBreak() {
             if (!(t.level() instanceof ServerLevel w) || breaking == null) return;
             BlockState st = w.getBlockState(breaking);
-            if (st.isAir() || !canBreak(w, breaking, st, t) || t.distanceToSqr(Vec3.atCenterOf(breaking)) > 5 * 5) { cancelBreak(); return; }
+            if (st.isAir() || !canBreak(w, breaking, st, h) || t.distanceToSqr(Vec3.atCenterOf(breaking)) > 5 * 5) { cancelBreak(); return; }
             t.getLookControl().setLookAt(Vec3.atCenterOf(breaking));
             int need = Math.max(10, Math.round(st.getDestroySpeed(w, breaking) * 20));
             breakTicks++;
@@ -248,7 +255,7 @@ public final class CollectorHunt {
             w.destroyBlockProgress(t.getId(), breaking, Math.min(9, breakTicks * 10 / need));
             if (breakTicks < need) return;
             w.destroyBlockProgress(t.getId(), breaking, -1);
-            breakBlock(w, breaking, t);
+            breakBlock(w, breaking, h);
             breaking = null;
             repath = 0;
         }
@@ -266,8 +273,8 @@ public final class CollectorHunt {
 
     // ------------------------------------------------------------------ block rules (public: the selftest checks them)
 
-    private static boolean editsLeft(TraderEntity t) {
-        return t.editsMade < NpcConfig.INSTANCE.collectorMaxBlockEdits;
+    private static boolean editsLeft(Hunter t) {
+        return t.huntEditsMade() < t.maxHuntEdits(); // 1.9.0: per hunter (collector: collectorMaxBlockEdits)
     }
 
     private static boolean griefing(ServerLevel w) {
@@ -275,7 +282,7 @@ public final class CollectorHunt {
     }
 
     /** May a hunting collector break this block? (see the class comment for the rules) */
-    public static boolean canBreak(ServerLevel w, BlockPos pos, BlockState st, @Nullable TraderEntity t) {
+    public static boolean canBreak(ServerLevel w, BlockPos pos, BlockState st, @Nullable Hunter t) {
         NpcConfig c = NpcConfig.INSTANCE;
         if (!c.collectorBreakBlocks || !griefing(w) || (t != null && !editsLeft(t))) return false;
         if (st.isAir() || !st.getFluidState().isEmpty() || st.hasBlockEntity()) return false;
@@ -311,7 +318,7 @@ public final class CollectorHunt {
     }
 
     /** May he put a block here? (air or replaceable, no fluid source, nothing standing in it, outside every shop) */
-    public static boolean canPlace(ServerLevel w, BlockPos pos, @Nullable TraderEntity t, @Nullable Entity ignore) {
+    public static boolean canPlace(ServerLevel w, BlockPos pos, @Nullable Hunter t, @Nullable Entity ignore) {
         NpcConfig c = NpcConfig.INSTANCE;
         if (!c.collectorPlaceBlocks || !griefing(w) || (t != null && !editsLeft(t))) return false;
         BlockState st = w.getBlockState(pos);
@@ -326,24 +333,25 @@ public final class CollectorHunt {
         if (ShopZones.get(w).at(pos) != null) return true;
         // just outside a wall still counts as the shop (no tunnels into it from the side)
         for (Direction d : Direction.values()) if (ShopZones.get(w).at(pos.relative(d)) != null) return true;
-        return false;
+        // 1.9.0: every protected box too (village card shops, the Tower, gyms, prefab sites), with the same 1-block margin
+        return dev.tcgshop.world.protect.ProtectedBoxes.intersects(w, new AABB(pos).inflate(1));
     }
 
     /** Breaks it without drops and remembers it (put back by restore). */
-    static void breakBlock(ServerLevel w, BlockPos pos, TraderEntity t) {
+    static void breakBlock(ServerLevel w, BlockPos pos, Hunter t) {
         BlockState st = w.getBlockState(pos);
         if (!canBreak(w, pos, st, t)) return;
-        t.huntEdits.add(new Edit(pos.immutable(), st, false));
-        t.editsMade++;
+        t.huntEdits().add(new Edit(pos.immutable(), st, false));
+        t.setHuntEditsMade(t.huntEditsMade() + 1);
         w.levelEvent(2001, pos, Block.getId(st)); // break particles + sound
         w.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
     }
 
     /** Places his building block (cobblestone) and remembers it. selfInside: he stands there (pillaring up, he is lifted next). */
-    static boolean place(ServerLevel w, BlockPos pos, TraderEntity t, boolean selfInside) {
-        if (!canPlace(w, pos, t, selfInside ? t : null)) return false;
-        t.huntEdits.add(new Edit(pos.immutable(), w.getBlockState(pos), true));
-        t.editsMade++;
+    static boolean place(ServerLevel w, BlockPos pos, Hunter t, boolean selfInside) {
+        if (!canPlace(w, pos, t, selfInside ? t.hunterMob() : null)) return false;
+        t.huntEdits().add(new Edit(pos.immutable(), w.getBlockState(pos), true));
+        t.setHuntEditsMade(t.huntEditsMade() + 1);
         w.setBlock(pos, PLACED_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
         w.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.HOSTILE, 1f, 1f);
         return true;
@@ -356,19 +364,32 @@ public final class CollectorHunt {
      * free). An edit in an unloaded chunk, or with someone standing in the spot (a block coming back would trap them)
      * or on it (removing his cobblestone would drop them), is handed to {@link PendingRestores} instead of being lost.
      */
-    public static void restore(TraderEntity t) {
-        if (t.huntEdits.isEmpty() || !(t.level() instanceof ServerLevel w)) return;
+    public static void restore(Hunter h) {
+        if (h.huntEdits().isEmpty() || !(h.hunterMob().level() instanceof ServerLevel w)) return;
+        restoreEdits(w, h.huntEdits(), h.hunterMob());
+    }
+
+    /** 1.9.0: puts a list of edits back (newest first) and empties it; what can't go back yet waits in PendingRestores. */
+    public static void restoreEdits(ServerLevel w, List<Edit> edits, @Nullable Entity ignore) {
+        if (edits.isEmpty()) return;
         if (!NpcConfig.INSTANCE.collectorRestoreBlocks) {
-            t.huntEdits.clear();
+            edits.clear();
             return;
         }
         List<Edit> later = new ArrayList<>();
-        for (int i = t.huntEdits.size() - 1; i >= 0; i--) {
-            Edit e = t.huntEdits.get(i);
-            if (tryRestore(w, e, t) == Restored.LATER) later.add(e);
+        for (int i = edits.size() - 1; i >= 0; i--) {
+            Edit e = edits.get(i);
+            if (tryRestore(w, e, ignore) == Restored.LATER) later.add(e);
         }
-        t.huntEdits.clear();
+        edits.clear();
         if (!later.isEmpty()) PendingRestores.get(w).addAll(later, w.getGameTime());
+    }
+
+    /** 1.9.0: edits that must survive a restart as they are (a noSave guard's edits on server stop): straight to PendingRestores. */
+    public static void deferEdits(ServerLevel w, List<Edit> edits) {
+        if (edits.isEmpty()) return;
+        if (NpcConfig.INSTANCE.collectorRestoreBlocks) PendingRestores.get(w).addAll(new ArrayList<>(edits), w.getGameTime());
+        edits.clear();
     }
 
     enum Restored { DONE, LATER, GONE }
@@ -473,7 +494,7 @@ public final class CollectorHunt {
     // ------------------------------------------------------------------ flight
 
     /** Puts on (or takes off) his elytra (unbreakable: vanilla wears it down while gliding); TraderEntity.travel steers him. */
-    static void equipElytra(TraderEntity t, boolean on) {
+    static void equipElytra(net.minecraft.world.entity.Mob t, boolean on) { // 1.9.0: any hunter mob
         if (on) {
             if (!t.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
                 ItemStack el = new ItemStack(Items.ELYTRA);
@@ -513,16 +534,17 @@ public final class CollectorHunt {
                     dev.tcgshop.TcgShop.LOGGER.warn("[collector] pending block restore failed in {}: {}", w.dimension().location(), e.toString());
                 }
             }
-        CollectorTheft st = CollectorTheft.get(server);
-        if (st.huntIds().isEmpty()) {
+        // 1.9.0: hunts live in theft.TheftCase (collector victims only here; shop guards follow in theft.LcsGuards)
+        java.util.Set<UUID> ids = CollectorTheft.huntIds(server);
+        if (ids.isEmpty()) {
             if (!LAST.isEmpty()) LAST.clear();
             if (!PENDING_FOLLOW.isEmpty()) PENDING_FOLLOW.clear();
             return;
         }
-        LAST.keySet().retainAll(st.huntIds());
-        PENDING_FOLLOW.keySet().retainAll(st.huntIds());
-        for (UUID cid : List.copyOf(st.huntIds())) {
-            UUID thief = st.thiefOf(cid);
+        LAST.keySet().retainAll(ids);
+        PENDING_FOLLOW.keySet().retainAll(ids);
+        for (UUID cid : List.copyOf(ids)) {
+            UUID thief = CollectorTheft.thiefOf(server, cid);
             ServerPlayer p = thief == null ? null : server.getPlayerList().getPlayer(thief);
             if (p == null || !p.isAlive() || p.isSpectator()) {
                 LAST.remove(cid);
@@ -557,30 +579,44 @@ public final class CollectorHunt {
         ServerLevel to = p.serverLevel();
         BlockPos spot = ringSpot(to, p.position(), c.collectorTeleportDistance);
         if (spot == null) return Follow.RETRY;
-        ServerLevel from = (ServerLevel) t.level();
-        from.sendParticles(ParticleTypes.PORTAL, t.getX(), t.getY() + 1, t.getZ(), 40, 0.4, 0.8, 0.4, 0.2);
         restore(t); // his blocks stay where they belong
-        t.setHuntFlying(false);
-        t.getNavigation().stop();
-        Entity moved = t;
-        if (from == to) t.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
-        else {
-            t.teleportTo(to, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, java.util.Set.of(), t.getYRot(), t.getXRot());
-            moved = to.getEntity(cid);
-        }
+        Entity moved = moveHunter(t, to, spot);
         if (!(moved instanceof TraderEntity nt)) return Follow.NO;
         nt.followsUsed++;
-        nt.stunTicks = ARRIVAL_STUN;
         nt.awayTicks = 0;
         nt.setTarget(p.isCreative() ? null : p);
-        CollectorTheft.get(server).seen(cid, server.overworld().getGameTime());
-        to.sendParticles(ParticleTypes.REVERSE_PORTAL, nt.getX(), nt.getY() + 1, nt.getZ(), 40, 0.4, 0.8, 0.4, 0.1);
-        to.playSound(null, nt.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1f, 0.8f);
+        CollectorTheft.seen(server, cid, server.overworld().getGameTime());
         int left = c.collectorTeleportFollows - nt.followsUsed;
         p.displayClientMessage(Component.translatable("tcgshop.collector_hunt.followed", nt.getDisplayName(), Math.round(Math.sqrt(nt.distanceToSqr(p))), left)
                 .withStyle(ChatFormatting.RED), false);
         CollectorTheft.speak(nt, "chase");
         return Follow.DONE;
+    }
+
+    /**
+     * 1.9.0 (shared with the shop guards): moves a hunter to that spot (portal particles at both ends, a sound), ends its
+     * flight and gives it {@link #ARRIVAL_STUN} ticks to stand still. Its block edits are left as they are (the caller
+     * restores them first if it wants). Returns the moved mob (a new instance after a dimension change), or null.
+     */
+    @Nullable
+    public static Entity moveHunter(Hunter h, ServerLevel to, BlockPos spot) {
+        PathfinderMob t = h.hunterMob();
+        ServerLevel from = (ServerLevel) t.level();
+        from.sendParticles(ParticleTypes.PORTAL, t.getX(), t.getY() + 1, t.getZ(), 40, 0.4, 0.8, 0.4, 0.2);
+        h.setHuntFlying(false);
+        t.getNavigation().stop();
+        UUID id = t.getUUID();
+        Entity moved = t;
+        if (from == to) t.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+        else {
+            t.teleportTo(to, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, java.util.Set.of(), t.getYRot(), t.getXRot());
+            moved = to.getEntity(id);
+        }
+        if (!(moved instanceof Hunter nh)) return null;
+        nh.setStunTicks(ARRIVAL_STUN);
+        to.sendParticles(ParticleTypes.REVERSE_PORTAL, moved.getX(), moved.getY() + 1, moved.getZ(), 40, 0.4, 0.8, 0.4, 0.1);
+        to.playSound(null, moved.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1f, 0.8f);
+        return moved;
     }
 
     /** A free spot about `dist` blocks from the center (ground near the center's height), or null. */
@@ -600,6 +636,7 @@ public final class CollectorHunt {
                 if (!w.getBlockState(pos).getCollisionShape(w, pos).isEmpty() || !w.getBlockState(pos.above()).getCollisionShape(w, pos.above()).isEmpty()) continue;
                 if (!w.getFluidState(pos).isEmpty()) continue;
                 if (ShopZones.get(w).at(pos) != null) continue;
+                if (dev.tcgshop.world.protect.ProtectedBoxes.protects(w, pos)) continue; // 1.9.0: never inside a village shop, Tower, gym
                 return pos;
             }
         }

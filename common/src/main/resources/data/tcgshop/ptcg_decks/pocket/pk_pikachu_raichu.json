@@ -1,0 +1,26 @@
+{
+ "id": "pk_pikachu_raichu",
+ "name": "Pikachu ex / Raichu",
+ "format": "pocket",
+ "tier": 1,
+ "weight": 1.4,
+ "script": "generic",
+ "source": "play.limitlesstcg.com/decks/pikachu-ex-raichu-a1 (POCKET, A1 era tournament list)",
+ "zone": [
+  "lightning"
+ ],
+ "cards": [
+  "A1 94 x2",
+  "A1 95 x2",
+  "A1 96 x2",
+  "A1 104 x2",
+  "A1 112 x1",
+  "P-A 7 x2",
+  "A1 223 x2",
+  "A1 225 x1",
+  "A1 226 x1",
+  "P-A 2 x2",
+  "P-A 5 x2",
+  "P-A 1 x1"
+ ]
+}

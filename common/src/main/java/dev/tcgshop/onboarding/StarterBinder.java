@@ -3,8 +3,8 @@ package dev.tcgshop.onboarding;
 import dev.masterball.api.platform.Platform;
 import dev.tcgshop.TcgShop;
 import dev.tcgshop.collection.BinderTag;
+import dev.tcgshop.collection.CollectionService;
 import dev.tcgshop.compat.AccessoriesCompat;
-import dev.tcgshop.item.PersonalBinderItem;
 import dev.tcgshop.item.TcgItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,9 +12,11 @@ import net.minecraft.world.item.ItemStack;
 import java.lang.reflect.Method;
 
 /**
- * 1.0 starter binder: {@link PersonalBinderItem#createStarter} put straight into an Accessories slot (the binder is
- * tagged for the belt/charm slots in data/accessories/tags), via reflection so there is no compile-time dependency.
- * Without Accessories, or if no slot takes it, it goes to the inventory.
+ * Starter binder put straight into an Accessories slot (both binders are tagged for the belt/charm slots in
+ * data/accessories/tags), via reflection so there is no compile-time dependency. Without Accessories, or if no slot
+ * takes it, it goes to the inventory.
+ * 2.1.0: new players start with a General Binder (unlimited, holds the whole collection) already bound to them,
+ * instead of the 25-pocket Personal Binder of 1.0.
  */
 public final class StarterBinder {
     private static Method get, equip;
@@ -41,10 +43,20 @@ public final class StarterBinder {
 
     /** Gives the player their starter binder. true if it ended up equipped in an Accessories slot. */
     public static boolean give(ServerPlayer player) {
-        ItemStack binder = PersonalBinderItem.createStarter(player);
+        ItemStack binder = createStarter(player);
         if (tryEquip(player, binder)) return true;
         player.getInventory().placeItemBackInInventory(binder);
         return false;
+    }
+
+    /**
+     * 2.1.0: a General Binder bound to the player right away (same as opening it the first time: BinderTag + an empty
+     * entry in the BinderRegistry), so pack cards are filed into it from the first pack and nobody else can use it.
+     */
+    public static ItemStack createStarter(ServerPlayer player) {
+        ItemStack st = new ItemStack(TcgItems.GENERAL_BINDER);
+        CollectionService.bind(player, st); // a brand-new stack has no tag: always binds to this player
+        return st;
     }
 
     /**
@@ -63,7 +75,7 @@ public final class StarterBinder {
         } catch (Throwable t) {
             TcgShop.LOGGER.warn("Could not equip the starter binder in an Accessories slot", t);
         }
-        for (ItemStack st : AccessoriesCompat.equipped(player, TcgItems.PERSONAL_BINDER)) {
+        for (ItemStack st : AccessoriesCompat.equipped(player, binder.getItem()) /* 2.1.0: the General Binder now */) {
             BinderTag t = st.get(TcgItems.BINDER_TAG);
             if (t != null && t.id().equals(tag.id())) return true;
         }

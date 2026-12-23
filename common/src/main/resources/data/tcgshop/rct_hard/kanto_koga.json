@@ -1,0 +1,231 @@
+{
+  "name": {
+    "literal": "Koga"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 4
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 4
+    }
+  ],
+  "team": [
+    {
+      "species": "crobat",
+      "gender": "MALE",
+      "level": 50,
+      "nature": "jolly",
+      "ability": "infiltrator",
+      "moveset": [
+        "tailwind",
+        "superfang",
+        "taunt",
+        "bravebird"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mental_herb"
+      ],
+      "gimmicks": {
+        "tera": "ghost"
+      }
+    },
+    {
+      "species": "gengar",
+      "gender": "FEMALE",
+      "level": 50,
+      "nature": "timid",
+      "ability": "cursedbody",
+      "moveset": [
+        "sludgebomb",
+        "shadowball",
+        "icywind",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:gengarite"
+      ]
+    },
+    {
+      "species": "weezing",
+      "gender": "MALE",
+      "level": 50,
+      "nature": "bold",
+      "ability": "levitate",
+      "moveset": [
+        "strangesteam",
+        "willowisp",
+        "clearsmog",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 252,
+        "spa": 4,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "black_sludge"
+      ],
+      "aspects": [
+        "galarian"
+      ]
+    },
+    {
+      "species": "toxicroak",
+      "gender": "FEMALE",
+      "level": 50,
+      "nature": "adamant",
+      "ability": "dryskin",
+      "moveset": [
+        "fakeout",
+        "poisonjab",
+        "drainpunch",
+        "suckerpunch"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    },
+    {
+      "species": "nidoking",
+      "gender": "MALE",
+      "level": 50,
+      "nature": "timid",
+      "ability": "sheerforce",
+      "moveset": [
+        "sludgewave",
+        "earthpower",
+        "icebeam",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "life_orb"
+      ]
+    },
+    {
+      "species": "drapion",
+      "gender": "FEMALE",
+      "level": 50,
+      "nature": "jolly",
+      "ability": "sniper",
+      "moveset": [
+        "nightslash",
+        "crosspoison",
+        "knockoff",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "scope_lens"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

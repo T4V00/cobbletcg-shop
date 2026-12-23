@@ -123,6 +123,8 @@ public final class TournamentApp {
             Component sc = Component.translatable("tcgshop.tour.state." + st.toLowerCase(java.util.Locale.ROOT));
             ctx.drawString(tr, sc, x + lw - 9 - tr.width(sc), ry + 15, stc, false);
             if (hov) sink.add(x + 4, ry, lw - 8, rowH - 2, () -> { creating = false; selected = id; cardScroll = 0; });
+            // 2.3.0: controller hotspot (the sink area only exists under the mouse, so the D-pad needs the row itself)
+            if (ry >= top && ry + rowH - 2 <= y + h - 2) dev.tcgshop.client.gamepad.Hotspots.add(ctx, x + 4, ry, lw - 8, rowH - 2);
             ry += rowH;
         }
         ctx.disableScissor();
@@ -406,6 +408,7 @@ public final class TournamentApp {
             String vs = fmt(v);
             ctx.drawString(tr, vs, cx + cw - 4 - tr.width(vs), cy + 5, v >= d.getLong("minCard") ? GOLD : 0xFF8A7A4A, false);
             if (hov) sink.add(cx + 1, Math.max(cy, y), cw - 2, Math.min(rowH - 2, y + h - Math.max(cy, y)), () -> cardKey = key);
+            if (cy >= y && cy + rowH - 2 <= y + h) dev.tcgshop.client.gamepad.Hotspots.add(ctx, cx + 1, cy, cw - 2, rowH - 2); // 2.3.0: controller
         }
         ctx.disableScissor();
         return value;

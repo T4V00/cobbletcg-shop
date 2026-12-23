@@ -1,0 +1,50 @@
+{
+  "_comment": "2.0.0 (Phase 6): a Smeargle paints the shop floor. Mop the paint off (or let the cleaning robot do it) and shoo the artist away.",
+  "category": "negative",
+  "tier": "uncommon",
+  "template": "smeargle",
+  "duration": {
+    "ticks": [
+      5000,
+      8000
+    ]
+  },
+  "effects": [
+    {
+      "type": "actor",
+      "species": "smeargle",
+      "level": [
+        10,
+        25
+      ],
+      "behaviour": "wander",
+      "resolve": [
+        "shoo",
+        "feed",
+        "battle"
+      ],
+      "shooHits": 2,
+      "particles": "happy"
+    },
+    {
+      "type": "incident",
+      "kind": "graffiti",
+      "count": [
+        3,
+        5
+      ],
+      "near": "floor"
+    }
+  ],
+  "review": {
+    "tag": "dirt",
+    "chance": 0.5,
+    "mood": -1,
+    "fixedChance": 0.25
+  },
+  "notify": {
+    "lines": "v_graffiti",
+    "count": 6,
+    "chance": 0.3
+  }
+}

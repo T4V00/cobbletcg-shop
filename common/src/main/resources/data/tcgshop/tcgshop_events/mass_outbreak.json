@@ -1,0 +1,37 @@
+{
+  "_comment": "2.0.0 (Phase 6): a mass outbreak of one species nearby (a wild Pokemon seen near the shop, else any species with cards): its cards sell better.",
+  "category": "positive",
+  "tier": "uncommon",
+  "template": "outbreak",
+  "duration": {
+    "ticks": [
+      8000,
+      12000
+    ]
+  },
+  "pickSpecies": {
+    "from": "nearby"
+  },
+  "effects": [
+    {
+      "type": "modifier",
+      "spawnMult": 1.1,
+      "buy": [
+        {
+          "filter": "species:@pick",
+          "mult": 1.4
+        }
+      ]
+    }
+  ],
+  "review": {
+    "tag": "fun_event",
+    "chance": 0.2,
+    "mood": 1
+  },
+  "notify": {
+    "lines": "v_outbreak",
+    "count": 6,
+    "chance": 0.3
+  }
+}

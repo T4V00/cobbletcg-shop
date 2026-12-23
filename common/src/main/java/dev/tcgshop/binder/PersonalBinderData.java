@@ -27,6 +27,8 @@ public record PersonalBinderData(List<String> slots, String background, String p
                                  Map<String, ItemStack> extra) {
     public static final int POCKETS_PER_PAGE = 9;
     public static final int MAX_PAGES = 200;
+    /** 2.0.0: most pockets a binder can hold, whatever its layout (MAX_PAGES pages of 9; divisible by 4, 9 and 12). */
+    public static final int MAX_SLOTS = MAX_PAGES * POCKETS_PER_PAGE;
     /** Starter binder: 5 starter packs x 5 cards. */
     public static final int STARTER_CAPACITY = 25;
 
@@ -108,6 +110,21 @@ public record PersonalBinderData(List<String> slots, String background, String p
 
     public int pages() {
         return Math.max(1, (slots.size() + POCKETS_PER_PAGE - 1) / POCKETS_PER_PAGE);
+    }
+
+    /** 2.0.0: pages with a 4 / 9 / 12-pocket layout (PersonalBinderMeta); the pockets stay one flat list. */
+    public int pages(int layout) {
+        int l = Math.max(1, layout);
+        return Math.max(1, (slots.size() + l - 1) / l);
+    }
+
+    /** 2.0.0: pads the pocket list with empty pockets up to n (never past MAX_SLOTS; never shrinks). */
+    public PersonalBinderData withMinSlots(int n) {
+        int target = Math.min(n, MAX_SLOTS);
+        if (slots.size() >= target) return this;
+        List<String> l = new ArrayList<>(slots);
+        while (l.size() < target) l.add("");
+        return new PersonalBinderData(l, background, pattern, palette, capacity, extra);
     }
 
     /** Fixed-size binder (starter)? */

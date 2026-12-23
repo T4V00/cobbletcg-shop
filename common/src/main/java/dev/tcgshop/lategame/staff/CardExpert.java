@@ -29,7 +29,7 @@ import net.minecraft.sounds.SoundSource;
  * them and throws them out ({@link #expose}): the deal is closed, the seller leaves without a review, and the owner is told
  * how much the fake would have cost.
  * <p>
- * Counterfeit sellers (StaffHub.onCustomerSpawn): in shops of owners who reached the late game (counterfeitLateGameOnly),
+ * Counterfeit sellers (StaffHub.onCustomerSpawn): in shops of owners who own a Netherite shop (2.2.0: counterfeitNetheriteOnly; before: late game, counterfeitLateGameOnly),
  * counterfeitChance of the customers selling one ungraded card worth at least counterfeitMinValue bring a fake, at
  * prices x counterfeitPriceMult (never under the sell floor). Nothing in the deal shows it. Bought, the card is marked
  * counterfeit (Counterfeits): worth 1 CobbleDollar and refused for grading.

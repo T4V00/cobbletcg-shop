@@ -1,0 +1,58 @@
+{
+  "type": "fossil",
+  "order": 1,
+  "format": "retro",
+  "best_of": 1,
+  "fee": 3000,
+  "color": "#A07840",
+  "icon": "minecraft:bone_block",
+  "rules": [
+    "event_week:4:0"
+  ],
+  "stages": [
+    {
+      "name": "tcgshop.challenge.fossil_week.digger",
+      "level": 1,
+      "script": "generic",
+      "decks": [
+        [
+          "retro_raindance",
+          "raindance"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.fossil_week.keeper",
+      "level": 2,
+      "script": "generic",
+      "decks": [
+        [
+          "retro_haymaker",
+          "haymaker"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.fossil_week.curator",
+      "level": 3,
+      "script": "generic",
+      "decks": [
+        [
+          "retro_archaludon_2025",
+          "retro_terapagos_2025"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 15000,
+    "points": 10,
+    "cosmetics": [
+      "binder_cover:fossil",
+      "playmat:fossil"
+    ],
+    "advancement": "challenge_fossil_week",
+    "sealed": 0,
+    "repeat_money": 4000
+  }
+}

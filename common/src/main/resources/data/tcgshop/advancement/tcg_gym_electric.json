@@ -1,0 +1,23 @@
+{
+ "display": {
+  "icon": {
+   "id": "tcgshop:tcg_badge_electric"
+  },
+  "title": {
+   "translate": "advancement.tcgshop.tcg_gym_electric.title"
+  },
+  "description": {
+   "translate": "advancement.tcgshop.tcg_gym_electric.desc"
+  },
+  "frame": "goal",
+  "show_toast": true,
+  "announce_to_chat": true,
+  "hidden": false
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "tcgshop:tcg_gym_first"
+}

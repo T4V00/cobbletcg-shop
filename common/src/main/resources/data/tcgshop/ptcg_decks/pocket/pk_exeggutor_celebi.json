@@ -1,0 +1,25 @@
+{
+ "id": "pk_exeggutor_celebi",
+ "name": "Exeggutor ex / Celebi ex",
+ "format": "pocket",
+ "tier": 1,
+ "weight": 1.5,
+ "script": "generic",
+ "source": "play.limitlesstcg.com/decks/exeggutor-ex-a1-celebi-ex-a1a (POCKET, A1a era tournament list)",
+ "zone": [
+  "grass"
+ ],
+ "cards": [
+  "A1 21 x2",
+  "A1 23 x2",
+  "A1a 3 x2",
+  "A1a 4 x1",
+  "A1a 5 x2",
+  "A1a 6 x2",
+  "P-A 7 x2",
+  "A1 219 x2",
+  "A1 225 x1",
+  "P-A 5 x2",
+  "P-A 2 x2"
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "tcgshop:block/tower_prize"
+  },
+  "facing=east": {
+   "model": "tcgshop:block/tower_prize",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "tcgshop:block/tower_prize",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "tcgshop:block/tower_prize",
+   "y": 270
+  }
+ }
+}

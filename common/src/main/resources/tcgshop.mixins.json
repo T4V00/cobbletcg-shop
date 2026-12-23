@@ -9,7 +9,16 @@
     "MobTargetOverrideMixin",
     "LivingEntityNpcMixin",
     "PlayerAdvancementTrackerMixin",
-    "ServerPlayerDeathMixin"
+    "ServerPlayerDeathMixin",
+    "ExplosionProtectMixin",
+    "PistonProtectMixin",
+    "MobGriefProtectMixin",
+    "BreakDoorProtectMixin",
+    "EndermanGriefMixin",
+    "EndermanLeaveGriefMixin",
+    "MobAttentionMixin",
+    "ClosingBellMixin",
+    "BandolierPickupMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -24,6 +33,23 @@
     "client.DrawContextMixin",
     "client.BufferSourceAccessor",
     "client.LevelRendererAccessor",
-    "client.LevelRendererMixin"
+    "client.LevelRendererMixin",
+    "client.BufferUploaderMixin",
+    "client.RenderSystemFrameMixin",
+    "client.GuiGraphicsNightMixin",
+    "client.ScreenNightMixin",
+    "client.GamepadKeyMappingAccessor",
+    "client.GamepadMouseInvoker",
+    "client.GamepadContainerScreenAccessor",
+    "client.GamepadSelectionListAccessor",
+    "client.GamepadMouseMixin",
+    "client.GamepadMoveMixin",
+    "client.GamepadScreenMixin",
+    "client.GamepadShiftKeyMixin",
+    "client.GamepadKeyboardMixin",
+    "client.GamepadScissorMixin",
+    "client.GamepadRenderablesAccessor",
+    "client.GamepadCreativeAccessor",
+    "client.GamepadCobblemonPageMixin"
   ]
 }

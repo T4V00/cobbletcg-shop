@@ -601,7 +601,7 @@ public final class Tournaments extends SavedData {
             p.displayClientMessage(Component.translatable("tcgshop.tour.match_ready", opp.name, SocialConfig.INSTANCE.tournamentMatchStartSeconds)
                     .withStyle(ChatFormatting.GOLD).append(Component.literal("  ")).append(play), false);
             p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 0.8f, 1.4f);
-            PhoneApps.notice(p, "info", "tcgshop.tour.title", "tcgshop.tour.match_ready_short", opp.name);
+            PhoneApps.noticeCat(p, "events", "info", "tcgshop.tour.title", "tcgshop.tour.match_ready_short", opp.name);
             sync(p, true);
         }
     }

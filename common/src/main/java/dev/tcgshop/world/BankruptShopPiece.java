@@ -10,7 +10,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.StructureTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
@@ -119,7 +118,8 @@ public class BankruptShopPiece extends StructurePiece {
                          BoundingBox box, ChunkPos chunkPos, BlockPos pivot) {
         // never cut through a village: the shop sits on the outskirts, but big villages can reach that far. The check
         // only reads fixed structure data, so every chunk of the piece gets the same answer (all or nothing).
-        if (overlapsVillage(structureAccessor)) return;
+        // 1.9.0: any other structure (Cobbleverse gyms and towers, Pokecenters, village card shops...), not only villages
+        if (VillageAdjacentPlacement.overlapsAnyStructure(world, structureAccessor, boundingBox, this::isMine)) return;
         RandomSource r = RandomSource.create(seed);
         BlockState air = s(Blocks.AIR);
 
@@ -268,12 +268,10 @@ public class BankruptShopPiece extends StructurePiece {
         writeSign(world, box, getWorldPos(3, 2, 0));
     }
 
-    /** Does a village piece (house, street...) cover any of a 3x3 grid of points of the footprint (floor and mid height)? */
-    private boolean overlapsVillage(StructureManager structureAccessor) {
-        for (int x : new int[]{0, W / 2, W - 1})
-            for (int z : new int[]{0, D / 2, D - 1})
-                for (int y : new int[]{0, 3})
-                    if (structureAccessor.getStructureWithPieceAt(getWorldPos(x, y, z).immutable(), StructureTags.VILLAGE).isValid()) return true;
+    /** 1.9.0: is this start the one holding this piece? (same seed and box) */
+    private boolean isMine(net.minecraft.world.level.levelgen.structure.StructureStart st) {
+        for (StructurePiece pc : st.getPieces())
+            if (pc == this || (pc instanceof BankruptShopPiece b && b.seed == seed && b.getBoundingBox().equals(boundingBox))) return true;
         return false;
     }
 

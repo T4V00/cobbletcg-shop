@@ -13,14 +13,17 @@ import net.minecraft.network.chat.Component;
 public final class PhoneClient {
     private PhoneClient() {}
 
+    /** 2.4.0: the server's phone state arrived (nothing is known about the locks before that). */
+    public static boolean synced;
     public static boolean enabled = true, legacy, calls = true, callUsed;
     public static int tier;
     /** 1.1: daily Furniture Seller call: minimum tier (server config) and whether it was used today. */
     public static int furnTier = PhoneTier.FURN_CALL_TIER;
     public static boolean furnUsed;
-    /** 1.1: a Furniture Seller call was sent and the server has not answered yet (its sync shows the result). */
-    private static boolean furnCallPending;
     public static long[] costs = PhoneTier.DEFAULT_COSTS.clone();
+    /** 2.1.1: the phone runs as a Basic Phone (Market + upgrade only, phone.BasicPhone) and the upgrade's price. */
+    public static boolean basic;
+    public static long basicCost;
     /** Locks of the last opened catalog: source and required level of each product. */
     private static int locksSource = Integer.MIN_VALUE;
     private static int[] locks = new int[0];
@@ -46,7 +49,9 @@ public final class PhoneClient {
         String fa = dev.tcgshop.pricing.PriceService.format(amount), fb = dev.tcgshop.pricing.PriceService.format(bal);
         switch (d.getString("k")) {
             case "bought" -> PhoneNotices.push(PhoneNotices.Kind.SUCCESS, Component.translatable("tcgshop.phone.notice.bought.title"),
-                    Component.translatable("tcgshop.phone.notice.bought", qty, name, fa, fb), icon);
+                    Component.translatable("tcgshop.phone.notice.bought", qty, name, fa, fb), icon, "shop"); // 2.0.0: Shop notification filter
+            case "ordered" -> PhoneNotices.push(PhoneNotices.Kind.SUCCESS, Component.translatable("tcgshop.phone.notice.ordered.title"), // 2.4.0
+                    Component.translatable("tcgshop.phone.notice.ordered", qty, name, fa, d.getInt("eta")), icon, "shop");
             case "no_money" -> {
                 String missing = dev.tcgshop.pricing.PriceService.format(Math.max(0, amount - bal));
                 Component body = icon.isEmpty() && lv > 0
@@ -59,7 +64,7 @@ public final class PhoneClient {
             case "no_bank" -> PhoneNotices.push(PhoneNotices.Kind.ERROR, Component.translatable("tcgshop.phone.notice.no_bank.title"),
                     Component.translatable("tcgshop.phone.notice.no_bank"), icon);
             case "upgraded" -> PhoneNotices.push(PhoneNotices.Kind.SUCCESS, Component.translatable("tcgshop.phone.notice.upgraded.title"),
-                    Component.translatable("tcgshop.phone.notice.upgraded", tierName(lv), fa), new net.minecraft.world.item.ItemStack(dev.tcgshop.item.TcgItems.TCG_PHONE));
+                    Component.translatable("tcgshop.phone.notice.upgraded", tierName(lv), fa), new net.minecraft.world.item.ItemStack(dev.tcgshop.item.TcgItems.TCG_PHONE), "shop");
             default -> {}
         }
     }
@@ -71,9 +76,11 @@ public final class PhoneClient {
         callUsed = false;
         furnTier = PhoneTier.FURN_CALL_TIER;
         furnUsed = false;
-        furnCallPending = false;
+        synced = false; // 2.4.0
         tier = 0;
         costs = PhoneTier.DEFAULT_COSTS.clone();
+        basic = false; // 2.1.1
+        basicCost = 0;
         locksSource = Integer.MIN_VALUE;
         locks = new int[0];
         PhoneNotices.clear();
@@ -81,6 +88,7 @@ public final class PhoneClient {
     }
 
     private static void apply(CompoundTag d) {
+        synced = true; // 2.4.0
         enabled = !d.contains("enabled") || d.getBoolean("enabled");
         tier = Math.max(0, Math.min(PhoneTier.MAX_LEVEL, d.getInt("tier")));
         legacy = d.getBoolean("legacy");
@@ -89,14 +97,9 @@ public final class PhoneClient {
         calls = !d.contains("calls") || d.getBoolean("calls");
         callUsed = d.getBoolean("callUsed");
         furnTier = d.contains("furnTier") ? d.getInt("furnTier") : PhoneTier.FURN_CALL_TIER;
-        boolean wasUsed = furnUsed;
+        basic = d.getBoolean("basic"); // 2.1.1: absent (older server) = full phone
+        basicCost = d.getLong("basicCost");
         furnUsed = d.getBoolean("furnUsed");
-        if (furnCallPending) { // the server answered the call: only a real success shows the green notice (refusals come as action-bar text)
-            furnCallPending = false;
-            if (furnUsed && !wasUsed)
-                PhoneNotices.push(PhoneNotices.Kind.SUCCESS, Component.translatable("tcgshop.phone.furncall.title"),
-                        Component.translatable("tcgshop.phone.furncall.calling"), new net.minecraft.world.item.ItemStack(dev.tcgshop.shop.CleanBlocks.POTTED_PALM));
-        }
         if (d.contains("src")) {
             locksSource = d.getInt("src");
             locks = d.getIntArray("locks");
@@ -115,14 +118,14 @@ public final class PhoneClient {
         return PhoneTier.appTier(app);
     }
 
-    /** 1.1: the Furniture Seller call is turned off on this server (min tier above the last one): its app is hidden. */
-    public static boolean furnCallDisabled() {
-        return furnTier > PhoneTier.MAX_LEVEL;
-    }
-
     public static boolean appUnlocked(String app) {
+        if (basic && !dev.tcgshop.phone.BasicPhone.allows(app)) return false; // 2.1.1: Basic Phone: Market + upgrade only
         if (app.equals("furncall")) return furnTier <= PhoneTier.MAX_LEVEL && (!enabled || tier >= furnTier); // 1.1: server-side tier
-        return !enabled || legacy || tier >= PhoneTier.appTier(app);
+        if (app.equals("furniture")) return false; // 2.4.0: retired, matches PhoneUpgrades.appUnlocked
+        int need = PhoneTier.appTier(app);
+        dev.tcgshop.client.phone.home.AppDef def = dev.tcgshop.client.phone.home.PhoneAppRegistry.get(app); // 2.0.0: an app's own minTier
+        if (def != null) need = Math.max(need, def.minTier());
+        return !enabled || legacy || tier >= need;
     }
 
     public static double sellBonus() {
@@ -152,18 +155,10 @@ public final class PhoneClient {
         send(d);
     }
 
-    /** 1.1: asks the server to send the Furniture Seller (once per Minecraft day). */
-    public static void callFurniture() {
+    /** 2.1.1: Basic Phone -> TCG Phone (the server checks the phone, the price and the loan). */
+    public static void upgradeBasic() {
         CompoundTag d = new CompoundTag();
-        d.putString("a", "call_furniture");
-        furnCallPending = true;
-        send(d);
-    }
-
-    public static void call(String kind) {
-        CompoundTag d = new CompoundTag();
-        d.putString("a", "call");
-        d.putString("kind", kind);
+        d.putString("a", "basic_upgrade");
         send(d);
     }
 }

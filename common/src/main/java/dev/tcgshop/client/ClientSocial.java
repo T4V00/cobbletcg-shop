@@ -11,6 +11,15 @@ public final class ClientSocial {
     public static CompoundTag friends = new CompoundTag();
     public static CompoundTag displays = new CompoundTag();
     public static String selectedFriend = "";
+    private static final dev.tcgshop.client.binder.RefGen DISPLAYS_GEN = new dev.tcgshop.client.binder.RefGen();
+
+    /**
+     * 1.5.0: moves whenever {@link #displays} is replaced (each server update is a new tag), so the phone's Displays app
+     * rebuilds its rows (item parsing, price texts) only then instead of every frame.
+     */
+    public static int displaysGen() {
+        return DISPLAYS_GEN.of(displays);
+    }
 
     public static void act(String kind, String action) {
         CompoundTag d = new CompoundTag();

@@ -1,0 +1,70 @@
+{
+ "structures": [
+  {
+   "structure": "tcgshop:tcg_gym_dark",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_ice",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_dragon",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_psychic",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_water",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_ghost",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_normal",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_steel",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_fairy",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_bug",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_flying",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_fire",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_poison",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_electric",
+   "weight": 1
+  },
+  {
+   "structure": "tcgshop:tcg_gym_fighting",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 40,
+  "separation": 16,
+  "salt": 963201457
+ }
+}

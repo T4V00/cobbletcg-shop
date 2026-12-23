@@ -1,0 +1,33 @@
+{
+ "id": "iron_hands",
+ "name": "Lightning Box (Iron Hands)",
+ "format": "standard",
+ "tier": 3,
+ "weight": 0.3,
+ "script": "generic",
+ "source": "MasterBall Traders 1.8.0 themed gym deck (built for the challenges)",
+ "cards": [
+  "TEF 61 x3",
+  "DLR 33 x2",
+  "30C 55 x2",
+  "SCR 55 x2",
+  "DLR 35 x2",
+  "JTG 51 x2",
+  "ASC 57 x2",
+  "PRE 32 x1",
+  "30C 128 x4",
+  "HS 96 x2",
+  "BLW 94 x2",
+  "ASC 183 x3",
+  "ASC 192 x4",
+  "PRE 105 x2",
+  "BKT 143 x2",
+  "30C 127 x3",
+  "ASC 196 x2",
+  "AOR 99 x2",
+  "30C 126 x3",
+  "DRI 244 x2",
+  "ASC 181 x1",
+  "MEE 12 x12"
+ ]
+}

@@ -1,0 +1,163 @@
+# 2.6.1: hand-written short lines for tools/clean_lines.py. partner | topic | EN || ES
+# photo = the photo hangout (the player takes a picture and sends it); shift = company by phone while the shop works;
+# shop = advice for somebody who has NO shop yet; money = money advice that does not need a shop.
+oak | photo | Take a picture of where you are, will you? My walls are full of other people's journeys. || ¿Me tomas una foto de donde estás? Mis paredes están llenas de viajes ajenos.
+oak | photo | Send me a photo of the first Pokémon you see. Blurry ones are welcome. || Mándame una foto del primer Pokémon que veas. Si sale borrosa, no importa.
+oak | shift | I'll stay on the line while you work. If a customer asks about a Pokémon, put me on. || Me quedo en la línea mientras trabajas. Si preguntan por un Pokémon, me pasas el teléfono.
+oak | shop | Have you ever thought of opening a little shop? You'd be good at it. || ¿Has pensado en abrir una tiendita? Se te daría bien.
+oak | money | Short of money? I funded my first expedition by selling sketches. || ¿Andas corto de dinero? Mi primera expedición la pagué vendiendo dibujos.
+elm | photo | Could you send me a photo? Of anything! I've been indoors for days. || ¿Me mandas una foto? ¡De lo que sea! Llevo días encerrado.
+elm | photo | Take a picture of the sky where you are. I want to compare it with mine. For science! || Toma una foto del cielo donde estás. Quiero compararlo con el mío. ¡Por la ciencia!
+elm | shift | I'll keep you company while you work! I'll be quiet. I'll try to be quiet. || ¡Te acompaño mientras trabajas! Me quedo callado. Bueno, lo intento.
+elm | shop | I've been wondering. Would you like a shop of your own? I'd visit! If I remember. || Estaba pensando: ¿no te gustaría tener una tienda? ¡Yo iría! Si me acuerdo.
+elm | money | Money trouble? Me too. The bakery and I aren't on speaking terms. || ¿Problemas de dinero? Yo también. La panadería ya no me habla.
+morty | photo | Send me a picture of the place you're in. I'd rather see it than guess it. || Mándame una foto del lugar donde estás. Prefiero verlo que adivinarlo.
+morty | photo | Take a photo. If there's someone in it you don't remember, tell me first. || Toma una foto. Si sale alguien que no recuerdas, avísame.
+morty | shift | I'll stay on the line while you work. I don't talk much. Gengar might. || Me quedo en la línea mientras trabajas. No hablo mucho. Gengar quizá sí.
+morty | shop | You could open a shop. I didn't foresee it, I just think you'd like it. || Podrías abrir una tienda. No lo vi en ningún sueño, solo creo que te gustaría.
+morty | money | Money comes and goes. Lately yours has been going. || El dinero va y viene. El tuyo últimamente se va.
+rowan | photo | Send me a photograph of your surroundings. In focus, if possible. || Mándame una fotografía de tus alrededores. Enfocada, si es posible.
+rowan | photo | Photograph a Pokémon without disturbing it. It's harder than catching one. || Fotografía a un Pokémon sin molestarlo. Es más difícil que atraparlo.
+rowan | shift | I'll stay on the line while you work. I have papers to mark. || Me quedo en la línea mientras trabajas. Tengo exámenes que calificar.
+rowan | shop | You haven't opened a shop. You ought to consider it. You're reliable. || No has abierto una tienda. Deberías considerarlo. Se puede confiar en ti.
+rowan | money | Your finances need attention. So did mine, before I counted the sweets. || Tus finanzas necesitan atención. Las mías también, hasta que conté los dulces.
+magnolia | photo | Send me a photo, dear. Sonia's shown me how to open them now. || Mándame una foto. Sonia ya me enseñó a abrirlas.
+magnolia | photo | Take a picture of the view, would you? I'll put it by the kettle. || ¿Me tomas una foto del paisaje? La voy a poner junto a la tetera.
+magnolia | shift | I'll keep you company while you work, dear. I've my knitting. || Te acompaño mientras trabajas. Aquí tengo mi tejido.
+magnolia | shop | Have you considered a little shop, dear? Somewhere for people to stop by. || ¿Has pensado en una tiendita? Un lugar donde la gente pase a saludar.
+magnolia | money | Pennies a bit thin? Never mind, dear. It happens to the best of us. || ¿Anda justo el dinero? No te apures. Nos pasa a todos.
+kukui | photo | Snap a photo of where you are! I want to see what you're up to! || ¡Toma una foto de donde estás! ¡Quiero saber en qué andas!
+kukui | photo | Send me an action shot! A jump, a splash, anything with some move to it! || ¡Mándame una foto con acción! ¡Un salto, un chapuzón, algo que se mueva!
+kukui | shift | I'll hang out on the line while you work! You sell, I hammer! || ¡Me quedo en la línea mientras trabajas! ¡Tú vendes, yo martillo!
+kukui | shop | Ever thought about opening a shop? I'd help you with the roof! ...Okay, not the roof. || ¿Has pensado en abrir una tienda? ¡Te ayudo con el techo! ...Bueno, con el techo no.
+kukui | money | Money's low? Happens to me every time I buy nails. || ¿Poco dinero? A mí me pasa cada vez que compro clavos.
+burnet | photo | Send me a photo! I want proof that there's a world outside this lab! || ¡Mándame una foto! ¡Quiero pruebas de que hay mundo fuera de este laboratorio!
+burnet | photo | Take a picture of something strange. If it's glowing, take two. || Toma una foto de algo raro. Si brilla, toma dos.
+burnet | shift | I'll stay on the line while you work! I've got reports, you've got customers. || ¡Me quedo en la línea mientras trabajas! Yo tengo informes y tú clientes.
+burnet | shop | Hey, what about opening a shop? In some dimension you already have one. || Oye, ¿y si abres una tienda? En alguna dimensión ya la tienes.
+burnet | money | Money's disappearing? I've checked, it isn't a wormhole. || ¿Se te va el dinero? Ya revisé, no es un umbral.
+sada | photo | Send me a picture of the surface. Anything with a horizon. || Mándame una foto de la superficie. Lo que sea que tenga horizonte.
+sada | photo | Photograph a Pokémon living its life. I've only studied them running at me. || Fotografía a un Pokémon en su vida normal. Yo solo los he estudiado corriendo hacia mí.
+sada | shift | I'll stay on the line while you work. I like hearing people come and go. || Me quedo en la línea mientras trabajas. Me gusta oír a la gente entrar y salir.
+sada | shop | You could open a shop. People need a place to go back to. I learned that late. || Podrías abrir una tienda. La gente necesita un lugar al cual volver. Yo lo aprendí tarde.
+sada | money | Low on funds? Every expedition starts that way. || ¿Pocos fondos? Así empieza toda expedición.
+turo | photo | Please send a photograph of your current location. I'll keep it. That isn't sentimental. It's an archive. || Manda una fotografía de donde estás. La voy a guardar. No es sentimentalismo. Es un archivo.
+turo | photo | Take a picture of something ordinary. I've seen very little of that. || Toma una foto de algo común y corriente. He visto muy poco de eso.
+turo | shift | I'll remain on the line while you work. I've set aside the time. || Me quedo en la línea mientras trabajas. Ya aparté el tiempo.
+turo | shop | You don't have a shop. I estimate that you'd enjoy it. The margin of error is small. || No tienes tienda. Calculo que te gustaría. El margen de error es pequeño.
+turo | money | Your funds are below what you need. It's only a number, and numbers move. || Tus fondos están por debajo de lo que necesitas. Es solo un número, y los números se mueven.
+iono | photo | Send me a pic! Not for my feed! Just for me! || ¡Mándame una foto! ¡No es para publicarla! ¡Es para mí!
+iono | photo | Photo time! No filter, no pose, whatever's in front of you! Go! || ¡Hora de la foto! ¡Sin filtro, sin pose, lo que tengas enfrente! ¡Ya!
+iono | shift | I'll stay on the line while you work! Put me on speaker, I'll do the jingle! || ¡Me quedo en la línea mientras trabajas! ¡Ponme en altavoz y canto el anuncio!
+iono | shop | You know what you need? A shop! I'd do your opening! For free! || ¿Sabes qué te hace falta? ¡Una tienda! ¡Yo te hago la inauguración! ¡Gratis!
+iono | money | Low on cash? I once ate noodles for a month. We'll fix it! || ¿Sin dinero? Yo una vez comí fideos un mes. ¡Lo arreglamos!
+elesa | photo | Send me a photo. Natural light, please. It's my only request. || Mándame una foto. Con luz natural, por favor. Es lo único que pido.
+elesa | photo | Take a picture of the brightest thing near you. A mirror doesn't count. ...All right, it does. || Toma una foto de lo más brillante que tengas cerca. Un espejo no cuenta. ...Bueno, sí cuenta.
+elesa | shift | I'll stay on the line while you work. I've brought jokes. You can't escape. || Me quedo en la línea mientras trabajas. Traje chistes. No tienes escapatoria.
+elesa | shop | Have you thought of opening a shop? I could help with the lighting. || ¿Has pensado en abrir una tienda? Yo te ayudo con la iluminación.
+elesa | money | Money running low? Let's find a way to recharge. || ¿Se acaba el dinero? Hay que recargar.
+nessa | photo | Send me a photo of where you are. I'm tired of photos of me. || Mándame una foto de donde estás. Ya me cansé de las fotos mías.
+nessa | photo | If there's water near you, take a picture of it. Any water. A puddle will do. || Si hay agua cerca, tómale una foto. La que sea. Hasta un charco.
+nessa | shift | I'll stay on while you work. I'm in the make-up chair for two hours anyway. || Me quedo en la línea mientras trabajas. Total, voy a estar dos horas en maquillaje.
+nessa | shop | Ever fancied opening a shop? You'd have a queue, I'm telling you. || ¿No se te antoja abrir una tienda? Tendrías fila, te lo digo yo.
+nessa | money | Bit skint? I've been there. My first pay was a sandwich. || ¿Sin dinero? He estado ahí. Mi primer pago fue un sándwich.
+raihan | photo | Send me a photo, yeah? One you took for yourself, not for show. || Mándame una foto, ¿va? Una que tomes para ti, no para presumir.
+raihan | photo | Photo challenge! Best weather you can find. Mine's a sandstorm. Beat that. || ¡Reto de foto! El mejor clima que encuentres. El mío es una tormenta de arena. Supera eso.
+raihan | shift | I'll hang on the line while you work. If anyone's rude, put me on. || Me quedo en la línea mientras trabajas. Si alguien se porta mal, me lo pasas.
+raihan | shop | Mate, open a shop. I'd post about it. Four million people, no pressure. || Abre una tienda. Yo la publico. Cuatro millones de personas, sin presión.
+raihan | money | Wallet's looking dry? Bad weather. It changes. || ¿La cartera vacía? Mal clima. Ya cambiará.
+grusha | photo | Send me a photo. Somewhere without snow. I want to check it exists. || Mándame una foto. De un lugar sin nieve. Quiero comprobar que existe.
+grusha | photo | Take a picture if you want. ...I'd like it if you did. || Toma una foto si quieres. ...Me gustaría que lo hicieras.
+grusha | shift | I'll stay on the line while you work. I won't say much. It's not that I'm bored. || Me quedo en la línea mientras trabajas. No voy a decir mucho. No es que me aburra.
+grusha | shop | You could open a shop. Somewhere warm. I'd go. ...When it's empty. || Podrías abrir una tienda. En un lugar calientito. Yo iría. ...Cuando esté vacía.
+grusha | money | Out of money? Okay. Don't rush. That's how you fall. || ¿Sin dinero? Bueno. No te apures. Así es como uno se cae.
+gardenia | photo | Send me a photo! With something green in it! Moss counts! || ¡Mándame una foto! ¡Que salga algo verde! ¡El musgo cuenta!
+gardenia | photo | Take a picture of a flower for me? I'll tell you its name! || ¿Le tomas una foto a una flor? ¡Yo te digo cómo se llama!
+gardenia | shift | I'll stay on the line while you work! I'm just repotting things! || ¡Me quedo en la línea mientras trabajas! ¡Solo estoy cambiando macetas!
+gardenia | shop | What if you opened a shop? Even a tiny one. Everything starts tiny! || ¿Y si abres una tienda? Aunque sea chiquita. ¡Todo empieza chiquito!
+gardenia | money | Low on money? It's a dry spell, that's all. We'll water it. || ¿Poco dinero? Es una mala racha, nada más. Hay que regarla.
+skyla | photo | Send me a photo from the ground! I always see everything from above! || ¡Mándame una foto desde el suelo! ¡Yo siempre veo todo desde arriba!
+skyla | photo | Climb somewhere high and take a picture! ...Not THAT high! || ¡Súbete a un lugar alto y toma una foto! ...¡No TAN alto!
+skyla | shift | I'll stay on the line while you work! I'm only changing the oil! || ¡Me quedo en la línea mientras trabajas! ¡Solo estoy cambiando el aceite!
+skyla | shop | You should open a shop! I'd deliver to you first! || ¡Deberías abrir una tienda! ¡Tú serías mi primera entrega!
+skyla | money | Running on empty? Every pilot's been there. Let's find you some fuel. || ¿Con el tanque vacío? A todo piloto le pasa. Hay que cargar combustible.
+cynthia | photo | Would you send me a photo of where you are? I'd like to imagine the road. || ¿Me mandas una foto de donde estás? Me gusta imaginar el camino.
+cynthia | photo | Take a picture of something old. A wall, a tree. Old things tell good stories. || Toma una foto de algo viejo. Un muro, un árbol. Lo viejo cuenta buenas historias.
+cynthia | shift | I'll keep you company while you work. I've got a book, so don't mind me. || Te acompaño mientras trabajas. Tengo un libro, así que no te preocupes por mí.
+cynthia | shop | Have you ever thought of opening a shop? It's a nice way of meeting people. || ¿Has pensado en abrir una tienda? Es una bonita manera de conocer gente.
+cynthia | money | Money's a little short? It was for me too, when Garchomp was growing. || ¿Falta un poco de dinero? A mí también me faltaba cuando Garchomp crecía.
+geeta | photo | Send me a photo of your day. I only see mine through a window. || Mándame una foto de tu día. Yo el mío solo lo veo por la ventana.
+geeta | photo | Photograph something you like. That isn't a test. I'm practicing. || Toma una foto de algo que te guste. No es una prueba. Estoy practicando.
+geeta | shift | I'll stay on the line while you work. I find it more pleasant than my meetings. || Me quedo en la línea mientras trabajas. Es más agradable que mis juntas.
+geeta | shop | You'd run a shop well. I don't say that to be kind. I've read a great many applications. || Llevarías bien una tienda. No lo digo por amable. He leído muchísimas solicitudes.
+geeta | money | Your balance is low. That's a situation, not a verdict. || Tu saldo está bajo. Es una situación, no un veredicto.
+leon | photo | Send me a photo of where you are! Maybe I'll recognize it! I might be there! || ¡Mándame una foto de donde estás! ¡A lo mejor lo reconozco! ¡A lo mejor estoy ahí!
+leon | photo | Do the pose and take a picture! Hop's collecting them! || ¡Haz la pose y toma una foto! ¡Hop las colecciona!
+leon | shift | I'll keep you company while you work! I'd come in person, but you know how that ends! || ¡Te acompaño mientras trabajas! Iría en persona, ¡pero ya sabes cómo acaba eso!
+leon | shop | You should open a shop! Put up a big sign! Really big! For me! || ¡Deberías abrir una tienda! ¡Con un letrero grande! ¡Muy grande! ¡Por mí!
+leon | money | A bit short of money? Even champions have had an empty wallet. I lost mine. || ¿Te falta dinero? Hasta los campeones han tenido la cartera vacía. Yo perdí la mía.
+iris | photo | Send me a photo! From up a tree, if there's one! || ¡Mándame una foto! ¡Desde un árbol, si hay!
+iris | photo | Take a picture of something with teeth! From far away, though! || ¡Toma una foto de algo con dientes! ¡Pero de lejos!
+iris | shift | I'll stay on the line while you work! Axew wants to say hi to people! || ¡Me quedo en la línea mientras trabajas! ¡Axew quiere saludar a la gente!
+iris | shop | Open a shop! You could sell fruit too! No? Just cards? Okay! || ¡Abre una tienda! ¡También podrías vender fruta! ¿No? ¿Solo cartas? ¡Bueno!
+iris | money | No money? In the village we traded berries! Try that! || ¿Sin dinero? ¡En la aldea cambiábamos bayas! ¡Prueba con eso!
+penny | photo | Send me a picture of outside. So I don't have to go. || Mándame una foto de afuera. Así no tengo que salir.
+penny | photo | Take a photo. I won't post it. I'm like the only person who means that. || Toma una foto. No la voy a publicar. Creo que solo yo lo digo en serio.
+penny | shift | I'll stay on the line while you work. We don't have to talk. That's the best part. || Me quedo en la línea mientras trabajas. No tenemos que hablar. Es lo mejor.
+penny | shop | You could open a shop. You talk to people and don't die. That's most of the job. || Podrías abrir una tienda. Hablas con la gente y no te mueres. Eso es casi todo el trabajo.
+penny | money | Low balance. I could change the number. I'm NOT going to. I'm just saying I could. || Saldo bajo. Podría cambiarte el número. NO lo voy a hacer. Solo digo que podría.
+arven | photo | Send me a picture of what you're eating. If it's nothing, we've got a problem. || Mándame una foto de lo que estás comiendo. Si no es nada, tenemos un problema.
+arven | photo | Take a photo of the best picnic spot you can find. We'll use it one day. || Toma una foto del mejor lugar para un picnic. Un día lo usamos.
+arven | shift | I'll stay on the line while you work. I'm just chopping stuff. Did you eat? || Me quedo en la línea mientras trabajas. Solo estoy picando verdura. ¿Ya comiste?
+arven | shop | Hey, you ever think about opening a shop? I'd do the snacks. || Oye, ¿has pensado en abrir una tienda? Yo me encargo de los bocadillos.
+arven | money | Broke? Been there. You can do a lot with bread and one tomato. || ¿Sin dinero? Conozco eso. Con pan y un tomate se hace mucho.
+nemona | photo | Send me a photo! Of a battle! Or of you about to battle! || ¡Mándame una foto! ¡De un combate! ¡O de antes de un combate!
+nemona | photo | Take a picture of a good spot for a battle! I'm making a list! || ¡Toma una foto de un buen lugar para combatir! ¡Estoy haciendo una lista!
+nemona | shift | I'll stay on the line while you work! Ask people if they battle! || ¡Me quedo en la línea mientras trabajas! ¡Pregúntales si combaten!
+nemona | shop | You should open a shop! With tables! For playing! I'd never leave! || ¡Deberías abrir una tienda! ¡Con mesas! ¡Para jugar! ¡Yo no saldría de ahí!
+nemona | money | Not much money? You get some when you win battles! See? It's always battles! || ¿Poco dinero? ¡Ganando combates te dan! ¿Ves? ¡Siempre son los combates!
+lillie | photo | Could you send me a photo? I'm making an album of places I'd like to go. || ¿Me mandas una foto? Estoy haciendo un álbum de lugares a los que quiero ir.
+lillie | photo | Would you take a picture of a Pokémon that looks happy? Snowy likes them. || ¿Le tomas una foto a un Pokémon que se vea contento? A Snowy le gustan.
+lillie | shift | May I stay on the line while you work? I'll be reading. I'll be very quiet. || ¿Puedo quedarme en la línea mientras trabajas? Voy a estar leyendo. Muy calladita.
+lillie | shop | Have you ever wanted a shop of your own? I think that you'd be lovely at it. || ¿Alguna vez has querido tener una tienda? Creo que se te daría muy bien.
+lillie | money | Are you short of money? Please don't be embarrassed. I learned to budget very late. || ¿Te falta dinero? Que no te dé pena. Yo aprendí muy tarde a hacer cuentas.
+marnie | photo | Send us a photo. I'll not show Team Yell. They'd frame it. || Mándame una foto. No se la enseño al Team Yell. La enmarcarían.
+marnie | photo | Take a picture. You don't have to smile. I'd be a right hypocrite. || Toma una foto. No tienes que sonreír. Sería muy hipócrita de mi parte.
+marnie | shift | I'll stay on while you work. Morpeko says to keep the snacks away from the phone. || Me quedo en la línea mientras trabajas. Morpeko dice que alejes la comida del teléfono.
+marnie | shop | You ever think of openin' a shop? People'd come. Look at Spikemuth, an' that's got half a door. || ¿Has pensado en abrir una tienda? La gente iría. Mira Crampón, y eso que tiene media puerta.
+marnie | money | Skint? It's nothin' to be ashamed of. We've been skint in Spikemuth for years. || ¿Sin dinero? No es ninguna vergüenza. En Crampón llevamos años así.
+acerola | photo | Send a photo! We'll look for ghosts in it! There's always one! || ¡Manda una foto! ¡Vamos a buscarle fantasmas! ¡Siempre hay uno!
+acerola | photo | Take a picture of a spooky place! The kids will vote on it! || ¡Toma una foto de un lugar tenebroso! ¡Los niños van a votar!
+acerola | shift | I'll stay on the line while you work! If I go "boo", it's just me! || ¡Me quedo en la línea mientras trabajas! ¡Si oyes "buu", soy yo!
+acerola | shop | You should open a shop! With a haunted corner! Just one! || ¡Deberías abrir una tienda! ¡Con un rinconcito embrujado! ¡Solo uno!
+acerola | money | No coins? We've got a jar here with three. You can have one! || ¿Sin monedas? Aquí tenemos un frasco con tres. ¡Te doy una!
+n | photo | Send me a photograph. I'll describe it to Zorua. He'll say it's inaccurate. || Mándame una fotografía. Se la voy a enseñar a Zorua. Va a decir que le falta algo.
+n | photo | Ask a Pokémon if you may take its picture. If it says yes, send it to me. || Pregúntale a un Pokémon si puedes tomarle una foto. Si dice que sí, mándamela.
+n | shift | I'll stay on the line while you work. I like the sound of a door that keeps opening. || Me quedo en la línea mientras trabajas. Me gusta el sonido de una puerta que se abre muchas veces.
+n | shop | You might open a shop. A room where anyone can come in. I find that a beautiful idea. || Podrías abrir una tienda. Un cuarto donde cualquiera puede entrar. Me parece una idea hermosa.
+n | money | You have little money. I've never understood it well. The Pokémon say you worry about it. || Tienes poco dinero. Nunca lo he entendido bien. Los Pokémon dicen que te preocupa.
+misty | photo | Send me a photo. And if it's of a bug, I'm hanging up. || Mándame una foto. Y si es de un bicho, te cuelgo.
+misty | photo | Take a picture of the nearest water. Psyduck wants to see it. Fine, I do. || Toma una foto del agua más cercana. Psyduck la quiere ver. Bueno, yo.
+misty | shift | I'll stay on the line while you work. Someone's got to make sure you do. || Me quedo en la línea mientras trabajas. Alguien tiene que ver que sí lo hagas.
+misty | shop | Why don't you open a shop? You've got the stubbornness for it. That's a compliment. || ¿Por qué no abres una tienda? Carácter no te falta. Es un cumplido.
+misty | money | Broke? Been there. I sold tickets for my sisters' show in the rain. || ¿Sin dinero? He estado ahí. Vendí boletos para el show de mis hermanas bajo la lluvia.
+brock | photo | Send me a photo of where you are. My brothers and sisters love guessing. || Mándame una foto de donde estás. A mis hermanos les encanta adivinar.
+brock | photo | Take a picture of a good rock for me. Don't laugh. You'll know it when you see it. || Tómale una foto a una buena roca. No te rías. Cuando la veas, vas a saber cuál es.
+brock | shift | I'll stay on the line while you work. I'm cooking for eleven, so we're both busy. || Me quedo en la línea mientras trabajas. Cocino para once, así que andamos igual.
+brock | shop | Have you thought about opening a shop? Start small. That's how I learned to cook. || ¿Has pensado en abrir una tienda? Empieza chico. Así aprendí a cocinar.
+brock | money | Money's tight? I raised ten kids on a gym salary. There's always a way. || ¿Anda justo el dinero? Yo crie a diez niños con sueldo de Gimnasio. Siempre hay manera.
+erika | photo | Would you send me a photograph? Something quiet, if you find it. || ¿Me mandarías una fotografía? De algo tranquilo, si lo encuentras.
+erika | photo | Take a picture of the light where you are. It's different everywhere. || Toma una foto de la luz donde estás. En cada lugar es distinta.
+erika | shift | I'll keep you company while you work. If I go quiet, I may have fallen asleep. || Te acompaño mientras trabajas. Si me quedo callada, quizá me dormí.
+erika | shop | Have you thought of opening a small shop? One tends it, like a garden. || ¿Has pensado en abrir una tiendita? Se cuida, igual que un jardín.
+erika | money | A lean time? The garden has those as well. They pass. || ¿Una temporada de poco dinero? El jardín también las tiene. Pasan.
+surge | photo | Send me a photo, kid! I want eyes on your position! || ¡Mándame una foto! ¡Quiero saber cómo está tu posición!
+surge | photo | Take a picture of the toughest-looking Pokémon out there! Raichu's getting cocky! || ¡Toma una foto del Pokémon más rudo que veas! ¡Raichu anda muy presumido!
+surge | shift | I'll stay on the line while you work! Guard duty! I love guard duty! || ¡Me quedo en la línea mientras trabajas! ¡Turno de guardia! ¡Me encanta!
+surge | shop | You need a base, kid! A shop! Four walls and a flag! || ¡Te hace falta una base! ¡Una tienda! ¡Cuatro paredes y una bandera!
+surge | money | Short on supplies? We've all been there! We improvise! || ¿Faltan provisiones? ¡A todos nos ha pasado! ¡Se improvisa!
+giovanni | photo | Send me a photograph of your surroundings. I like to know where people are. || Mándeme una fotografía de sus alrededores. Me gusta saber dónde está la gente.
+giovanni | photo | Photograph something worth owning. Let's see if we agree. || Fotografíe algo que valga la pena tener. Veamos si coincidimos.
+giovanni | shift | I'll remain on the line while you work. One learns a great deal by listening to a business. || Me quedo en la línea mientras trabaja. Se aprende mucho escuchando un negocio.
+giovanni | shop | You have no shop. A pity. You have the patience for one, and that can't be bought. || Usted no tiene tienda. Una lástima. Tiene la paciencia, y esa no se compra.
+giovanni | money | You're short of money. Don't look for luck. Look for what others overlook. || Le falta dinero. No busque suerte. Busque lo que otros no ven.

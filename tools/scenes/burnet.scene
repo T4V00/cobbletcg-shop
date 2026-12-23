@@ -1,0 +1,132 @@
+# BURNET. 2.6.1: every call stands alone; what she tells comes from the games and the anime.
+
+=== don | Wrong Dimension || Dimensión equivocada
+[if !known] {smile} Dimensional Research Lab, Burnet speaking! If you're calling from another dimension, please hold! || ¡Laboratorio de Investigación Dimensional, habla Burnet! ¡Si llamas de otra dimensión, espera en la línea!
+[if known] {happy} Hey, you! Perfect timing, I was about to argue with a machine. What's up? || ¡Hola! Llegas justo, estaba por pelearme con una máquina. ¿Qué pasa?
+- Don Cobbledome wants to ruin you. I've got his list. || Don Cobbledome te quiere arruinar. Tengo su lista. => {serious} Okay. That's... not a joke, is it? No. Go on, I'm listening. || Bueno. Eso... no es broma, ¿verdad? No. Sigue, te escucho.
+- I'm in this dimension, but I have bad news. || Llamo de esta dimensión, pero traigo malas noticias. => {smile} Good sense of humor. That usually comes right before something awful. Tell me. || Buen humor. Eso siempre viene justo antes de algo horrible. Dime.
+{neutral} I know who he is. He wanted to buy our machine. He asked if there were other worlds with cards that nobody had bought yet. || Sé quién es. Quiso comprar nuestra máquina. Preguntó si había otros mundos con cartas que nadie hubiera comprado.
+{flustered} I laughed. Then I saw that he was serious, and I stopped laughing. One world isn't enough for him! || Me reí. Luego vi que iba en serio y se me quitó la risa. ¡Un mundo no le alcanza!
+- He's stealing Pokémon, too. || También está robando Pokémon. => {serious} Then he goes on MY list. It's short and I'm very organized. || Entonces él entra en MI lista. Es corta y soy muy ordenada.
+- Be careful with that machine. || Cuida esa máquina. => {neutral} I'm taking a piece out of it tonight. Nobody can use it without me. || Hoy mismo le quito una pieza. Nadie la puede usar sin mí.
+{smile} Thanks for calling. And hey, call when it's good news too, okay? I like those. || Gracias por llamar. Y oye, llama también con buenas noticias, ¿sí? Esas me gustan.
+
+=== arc1 | Dreams and Holes || Sueños y agujeros
+{neutral} People ask me what a dimensional researcher does. The short answer is that I look for doors nobody can see. || Me preguntan qué hace una investigadora dimensional. En corto: busco puertas que nadie puede ver.
+- And the long answer? || ¿Y en largo? => {happy} It's four hundred pages and it's got a lot of arrows! || ¡Son cuatrocientas páginas y tiene muchas flechas!
+- Have you found one? || ¿Has encontrado una? => {smile} A few. In Alola they open up in the sky. We call them Ultra Wormholes. || Unas cuantas. En Alola se abren en el cielo. Les decimos Ultraumbrales.
+{neutral} I started with dreams. A friend in Unova studies them, and we wondered where Pokémon go when they're dreaming. || Empecé con los sueños. Una amiga de Teselia los estudia, y nos preguntábamos adónde van los Pokémon cuando sueñan.
+{thinking} It turned out to be a place. A real one! That's how I ended up here, chasing it with a very big antenna. || Resultó ser un lugar. ¡De verdad! Así terminé aquí, persiguiéndolo con una antena enorme.
+{smile} My mother tells people that I work "with computers". It's easier for everybody. || Mi mamá dice que trabajo "con computadoras". Es más fácil para todos.
+
+=== arc2 | How I Met My Husband || Cómo conocí a mi esposo
+{happy} Has Kukui ever told you how we met? No? Good. He tells it wrong. || ¿Kukui te contó cómo nos conocimos? ¿No? Qué bueno. Lo cuenta mal.
+{neutral} I was at the beach taking measurements. A man with no shirt flew past me, backwards, and landed in the water. || Yo estaba en la playa tomando medidas. Un hombre sin camisa pasó volando junto a mí, de espaldas, y cayó al agua.
+- What had hit him? || ¿Qué lo había golpeado? => {happy} A Tackle! He came up with his thumb in the air, shouting "Textbook!" || ¡Un Placaje! Salió con el pulgar arriba gritando: "¡De manual!".
+- Was it love at first sight? || ¿Amor a primera vista? => {flustered} It was concern at first sight! Love came after the bandages. || ¡Preocupación a primera vista! El amor llegó después de las vendas.
+{smile} He was so excited about it. He didn't care one bit how he looked. I'd never met anyone like that. || Estaba emocionadísimo. No le importaba nada cómo se veía. Nunca había conocido a alguien así.
+{neutral} When we got married, his Pokémon were guests. Mine held the rings, and then he ate one. We got it back. Eventually. || En la boda sus Pokémon fueron invitados. El mío llevaba los anillos y se comió uno. Lo recuperamos. Tiempo después.
+
+=== arc3 | A Secret in the House || Un secreto en la casa
+{neutral} Can you keep a secret? It isn't mine. My husband thinks that I don't know something. || ¿Sabes guardar un secreto? No es mío. Mi esposo cree que hay algo que yo no sé.
+- The mask? || ¿Lo de la máscara? => {happy} THE MASK! You know too! Everybody knows! He keeps it in the flour! || ¡LA MÁSCARA! ¡Tú también sabes! ¡Todos saben! ¡La guarda en la harina!
+- What does he hide? || ¿Qué te oculta? => {happy} He's a famous masked wrestler, and he thinks I believe that he goes out jogging. || Es un luchador enmascarado famoso y cree que le creo que sale a trotar.
+{smile} I go to the arena sometimes. I sit at the back in sunglasses and shout myself hoarse. || A veces voy a la arena. Me siento hasta atrás con lentes oscuros y grito hasta quedarme ronca.
+{neutral} He gets home, he says "nice run," and there's glitter on his ears. I pass him the salt. || Llega a casa, dice "qué buen trote" y trae brillantina en las orejas. Le paso la sal.
+{thinking} One day I'll tell him. But he's so happy with his secret. It'd be like popping a balloon. || Un día se lo voy a decir. Pero está tan feliz con su secreto. Sería como reventarle un globo.
+
+=== arc4 | The Girl on the Beach || La niña de la playa
+{thinking} I was walking on the beach one night when I found a girl lying on the sand. She was maybe eleven. || Una noche iba caminando por la playa y encontré a una niña tirada en la arena. Tendría once años.
+{neutral} She was hugging a bag, and something in it was moving. She said, "Please don't look." So I didn't. || Abrazaba una bolsa y algo se movía adentro. Me dijo: "Por favor, no mires". Así que no miré.
+- You weren't curious? || ¿No te dio curiosidad? => {happy} I'm a scientist! I was dying of it! I bit my tongue all the way home! || ¡Soy científica! ¡Me moría! ¡Me mordí la lengua todo el camino!
+- What was it? || ¿Qué era? => {smile} I found out months later. By then she wanted to show me. || Me enteré meses después. Para entonces ella ya quería enseñármelo.
+{neutral} It was the very thing I'd studied for years. A Cosmog. It was asleep upstairs in my own house the whole time. || Era justo lo que yo había estudiado durante años. Un Cosmog. Todo ese tiempo estuvo dormido arriba, en mi propia casa.
+{thinking} If I'd asked too soon, she'd have run. I got a daughter for a while, instead of an article. I got the better deal. || Si preguntaba antes de tiempo, se iba. Tuve una hija por un tiempo, en vez de un artículo. Salí ganando.
+
+=== arc5 | The Other Me || La otra yo
+{neutral} Do you know what I think about when the machine's warming up? That somewhere there's another Burnet. || ¿Sabes en qué pienso mientras se calienta la máquina? En que en algún lado hay otra Burnet.
+- What's she like? || ¿Cómo es? => {smile} On good days, just like me, with better coffee. || En los días buenos, igualita a mí, con mejor café.
+- Do you envy her? || ¿Le tienes envidia? => {thinking} I used to. I thought she'd got everything right. || Antes sí. Creía que ella lo había hecho todo bien.
+{thinking} I nearly didn't come to Alola. I had the ticket and I sat in the station until they called the train twice. || Casi no vengo a Alola. Tenía el boleto y me quedé sentada en la estación hasta que llamaron dos veces al tren.
+{neutral} So there's a me who went home. I hope that she's all right. I hope somebody rings her in the middle of the day. || Así que hay una yo que se regresó a su casa. Espero que esté bien. Que alguien le hable a media tarde.
+{smile} Because I've got that, and I wouldn't have wanted to miss it. || Porque yo tengo eso, y no me habría gustado perdérmelo.
+
+=== m_turn | The Inspectors || Los inspectores
+{serious} Two "inspectors" came to the lab. They had to take our machine away for safety reasons. || Vinieron dos "inspectores" al laboratorio. Que tenían que llevarse la máquina por seguridad.
+- Were they real? || ¿Eran de verdad? => {neutral} One had his badge on upside down. So, no. || Uno traía el gafete al revés. Así que no.
+- Did you still have that piece? || ¿Todavía tenías la pieza? => {happy} In my purse! I carry it with my lipstick! || ¡En mi bolsa! ¡La traigo con el labial!
+{neutral} I told them it was dangerous and that they should sign a form first. Eighty questions. They were gone by question six. || Les dije que era peligrosa y que primero llenaran un formulario. Ochenta preguntas. Se fueron en la seis.
+{serious} He wanted a door to other worlds just to empty them. You stopped that with one phone call. Think about it! || Quería una puerta a otros mundos solo para vaciarlos. Tú lo evitaste con una llamada. ¡Piénsalo!
+
+=== m_munchlax | Where's Munchlax? || ¿Dónde está Munchlax?
+{flustered} Have you seen Munchlax? No, of course you haven't. Sorry. I've asked everybody else. || ¿Has visto a Munchlax? No, claro que no. Perdón. Ya les pregunté a todos los demás.
+- Check the kitchen. || Busca en la cocina. => {happy} I did! There's no Munchlax, and there's no kitchen either! It's all been eaten! || ¡Ya! ¡No hay Munchlax, y tampoco hay cocina! ¡Se lo comió todo!
+- When did you last see him? || ¿Cuándo lo viste por última vez? => {neutral} With a sandwich. I followed the crumbs and they go in a circle. || Con un sándwich. Seguí las migajas y van en círculo.
+{smile} ...Found him! He's asleep in the laundry basket, wearing Kukui's hat. Never mind. False alarm. || ...¡Ya lo encontré! Está dormido en el cesto de la ropa, con la gorra de Kukui. Olvídalo. Falsa alarma.
+
+=== m_night | Something in the Sky || Algo en el cielo
+when: night
+{thinking} There's a light over the sea. I've been watching it for an hour. || Hay una luz sobre el mar. Llevo una hora viéndola.
+- An Ultra Wormhole? || ¿Un Ultraumbral? => {neutral} Could be! Or a boat. I'm a scientist, so I have to allow for the boat. || ¡Puede ser! O un barco. Soy científica, tengo que considerar el barco.
+- Is it dangerous? || ¿Es peligroso? => {neutral} Probably not. Most things that come through are just lost. || No creo. Casi todo lo que llega por ahí solo anda perdido.
+{smile} ...It was a boat. But for an hour it could have been anything. That's the best part of my job. || ...Era un barco. Pero durante una hora pudo ser cualquier cosa. Es lo mejor de mi trabajo.
+
+=== m_whiteboard | Do Not Erase || No borrar
+{serious} Somebody erased my whiteboard. Three months of equations. It said DO NOT ERASE. In red. || Alguien borró mi pizarrón. Tres meses de ecuaciones. Decía NO BORRAR. En rojo.
+- Who was it? || ¿Quién fue? => {neutral} There's a very clean Dusknoir in the corner who won't answer me. || Hay un Dusknoir muy limpio en la esquina que no me contesta.
+- Did you take a photo? || ¿Le tomaste foto? => {happy} YES! ...Of the board from last year. No. || ¡SÍ! ...Del pizarrón del año pasado. No.
+{smile} You know what, though? I wrote it out again from memory, and I found the mistake. I'm not telling him that. || Pero ¿sabes qué? Lo volví a escribir de memoria y encontré el error. Eso no se lo voy a decir.
+
+=== daily
+Hi! I've been talking to a machine all day, and it only beeps. / Say something with words, please. How are you? || ¡Hola! Hoy solo he hablado con una máquina, y nada más hace bip. / Dime algo con palabras, por favor. ¿Cómo estás?
+Kukui cooked tonight. The fire's out now. / We're having cereal. What did you have? || Hoy cocinó Kukui. Ya se apagó el fuego. / Vamos a cenar cereal. ¿Tú qué comiste?
+I explained dimensions to a class of six-year-olds with a doughnut. / They understood it perfectly and ate the universe. How was your day? || Le expliqué las dimensiones a un grupo de niños de seis años con una dona. / Lo entendieron perfecto y se comieron el universo. ¿Qué tal tu día?
+I wore two different shoes to work, and a colleague said it was "bold". / So now it's a style. What's new with you? || Fui al trabajo con dos zapatos distintos y una colega dijo que era "atrevido". / Así que ya es un estilo. ¿Qué hay de nuevo?
+[night] I'm still at the lab, because the antenna only works well at night. / So do I, apparently. Everything okay there? || Sigo en el laboratorio, porque la antena solo funciona bien de noche. / Yo también, por lo visto. ¿Todo bien por allá?
+[shop] I bought a pack at your shop on my way through, and there was a Cosmog in it! / I screamed. You may have heard about it. Sorry. || Pasé por tu tienda, compré un sobre ¡y me salió un Cosmog! / Grité. Quizá ya te contaron. Perdón.
+
+=== checkin
+Hey! Give me two seconds to save this. Saved! / What's going on? || ¡Hola! Dame dos segundos para guardar esto. ¡Guardado! / ¿Qué pasa?
+Oh, good, a break! I needed one. / How are things in your corner of the universe? || ¡Ah, qué bueno, un descanso! Me hacía falta. / ¿Cómo va todo en tu rincón del universo?
+
+=== quiz
+? What does Burnet study? || ¿Qué estudia Burnet?
+= Other dimensions || Otras dimensiones ; Moves || Movimientos ; Fossils || Fósiles ; Weather || El clima
+? Who is Burnet married to? || ¿Con quién está casada Burnet?
+= Kukui ; Hau ; Oak ; Colress
+? What does Kukui think she doesn't know? || ¿Qué cree Kukui que ella no sabe?
+= He's a masked wrestler || Que es luchador ; He can't cook || Que no sabe cocinar ; He snores || Que ronca ; He's lost his job || Que perdió el trabajo
+? Who did she find on the beach? || ¿A quién encontró en la playa?
+= A girl with a bag || A una niña con una bolsa ; Munchlax ; A sailor || A un marinero ; A Lapras || A un Lapras
+? What was in the bag? || ¿Qué había en la bolsa?
+= Cosmog ; Clefairy ; An egg || Un huevo ; Malasadas
+? Who ate a wedding ring? || ¿Quién se comió un anillo de la boda?
+= Her Pokémon || Su Pokémon ; Kukui ; A guest || Un invitado ; The cook || El cocinero
+
+=== favours
+@ catch_type psychic 3
+ask: Could you catch three Psychic types? My antenna picks them up and I'd like to know why. || ¿Atraparías tres de tipo Psíquico? Mi antena los detecta y quiero saber por qué.
+done: They hum! All three on the same note! I've been smiling since this morning. || ¡Zumban! ¡Los tres en la misma nota! Llevo sonriendo desde la mañana.
+@ open_packs 5
+ask: Open five packs? Every one's a door, and you don't know what's behind it. || ¿Abres cinco sobres? Cada uno es una puerta y no sabes qué hay detrás.
+done: Five doors in one day! I average one every two years. || ¡Cinco puertas en un día! Mi promedio es una cada dos años.
+@ catch_type ghost 2
+ask: Two Ghost types, please! Dusknoir has been grumpy since the whiteboard thing. || ¡Dos de tipo Fantasma, por favor! Dusknoir anda de malas desde lo del pizarrón.
+done: He's playing! He erased my list of groceries, but he's playing! || ¡Está jugando! Me borró la lista del súper, ¡pero está jugando!
+@ battle_wins 6
+ask: Win six battles! I shout at the radio when Kukui isn't home, and I need new material. || ¡Gana seis combates! Le grito al radio cuando no está Kukui y necesito material nuevo.
+done: I lost my voice at the fifth. Worth it! || Me quedé sin voz en el quinto. ¡Valió la pena!
+@ duel_wins 5
+ask: Win five card duels, and don't tell Kukui I asked. It's for his birthday. || Gana cinco duelos de cartas y no le digas a Kukui que te lo pedí. Es para su cumpleaños.
+done: Perfect. He's going to cry. He cries at everything, but he'll cry more. || Perfecto. Va a llorar. Llora con todo, pero va a llorar más.
+
+=== banter
+start: Okay! Hypothesis first, panic later! || ¡Bueno! ¡Primero la hipótesis, luego el pánico!
+start: Ooh, I love this part! || ¡Ay, me encanta esta parte!
+start: In some dimension we've already solved it! || ¡En alguna dimensión ya lo resolvimos!
+win: YES! Write that down! || ¡SÍ! ¡Anótalo!
+win: You're brilliant! In every dimension! || ¡Qué mente! ¡En todas las dimensiones!
+win: Confirmed! || ¡Confirmado!
+lose: Well, that's one more thing it isn't! || Bueno, ¡ya sabemos una cosa más que no es!
+lose: Science is mostly this, honestly. || La ciencia es casi siempre esto, la verdad.
+lose: Tomorrow! With coffee! || ¡Mañana! ¡Con café!

@@ -1,0 +1,229 @@
+{
+  "name": {
+    "literal": "Gardenia"
+  },
+  "identity": "Gym Leader Gardenia",
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 3
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 3
+    }
+  ],
+  "team": [
+    {
+      "species": "rillaboom",
+      "gender": "MALE",
+      "level": 36,
+      "nature": "adamant",
+      "ability": "grassysurge",
+      "moveset": [
+        "fakeout",
+        "grassyglide",
+        "woodhammer",
+        "uturn"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "miracle_seed"
+      ]
+    },
+    {
+      "species": "whimsicott",
+      "gender": "FEMALE",
+      "level": 36,
+      "nature": "timid",
+      "ability": "prankster",
+      "moveset": [
+        "tailwind",
+        "encore",
+        "moonblast",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mental_herb"
+      ]
+    },
+    {
+      "species": "amoonguss",
+      "gender": "MALE",
+      "level": 36,
+      "nature": "relaxed",
+      "ability": "regenerator",
+      "moveset": [
+        "ragepowder",
+        "spore",
+        "pollenpuff",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 172,
+        "spa": 0,
+        "spd": 84,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "rocky_helmet"
+      ]
+    },
+    {
+      "species": "breloom",
+      "gender": "FEMALE",
+      "level": 36,
+      "nature": "jolly",
+      "ability": "technician",
+      "moveset": [
+        "spore",
+        "machpunch",
+        "bulletseed",
+        "rocktomb"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    },
+    {
+      "species": "torterra",
+      "gender": "MALE",
+      "level": 36,
+      "nature": "adamant",
+      "ability": "shellarmor",
+      "moveset": [
+        "woodhammer",
+        "earthquake",
+        "rockslide",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ],
+      "gimmicks": {
+        "tera": "fire"
+      }
+    },
+    {
+      "species": "roserade",
+      "gender": "FEMALE",
+      "level": 36,
+      "nature": "timid",
+      "ability": "technician",
+      "moveset": [
+        "energyball",
+        "sludgebomb",
+        "sleeppowder",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "life_orb"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

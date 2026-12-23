@@ -494,3 +494,47 @@ A measurable goal. Fixes the event when reached.
 - `start` ignores frequency, conditions and the deck, so it works even with frequency 0. It prints why the event
   would not have been eligible.
 - `/tcgshop debug eventtest` runs the self-test.
+
+## 10. 2.0.0 (Phase 6) additions: NPCs, species, hidden / shiny / trainer actors, schema
+
+### Event level: `"pickSpecies": {"from": "nearby|catalog"}`
+
+Picks one species when the event starts and stores it in the instance data (`pick_species`). `nearby` = a wild
+Cobblemon Pokémon within 48 blocks of the shop whose species has cards (falls back to `catalog` without Cobblemon or
+when none is near), `catalog` = any species with cards. The owner gets `tcgshop.event.<path>.pick` (%1$s = the
+species name) on the first tick; `.start` / `.desc` stay argument-free. Implemented as a hidden first effect
+(`EventDef.PickSpecies`, also kept by `replace` variants).
+
+### Modifier buy filters
+
+- `species:<id>`: cards of that species (`collection.Titles.speciesOf`, lowercase, e.g. `species:pikachu`).
+- `species:@pick`: the species picked by `pickSpecies` (no effect until one is picked).
+
+### `npc` (visitors.Visitors)
+
+```
+{"type":"npc","npc":"retired_pro|card_artist|binder_kid|officer","count":1,"delay":[100,600],"stay":6000}
+```
+After `delay` ticks, `count` NPCs come to the shop for `stay` ticks (600..24000). Retired Pro / Card Artist / Kid are
+event visits (respawned while the event runs, gone when it ends; their usual daily caps apply); officers patrol the
+shop and chase its thieves. Provides no fix.
+
+### `actor` additions
+
+| key | meaning |
+|---|---|
+| `"hidden": true` | spawns invisible; shows itself when a player comes within `revealRadius` (default 5, 1..16) |
+| `"shiny": true` | shiny look (Cobblemon `Pokemon.setShiny`, by reflection; fails soft) |
+| `"trainer": {"name": "<lang key>", "team": ["kecleon level=+2", ...], "skill": 0..5, "advancement": "<path>"}` | needs `"battle"` in `resolve`: sneak + use starts a real trainer battle (`compat.TrainerBattle`) instead of the wild battle. Levels: `level=+N` / `level=-N` = the player's best party level plus / minus N, `level=N` absolute, none = best level; clamped 1..100, `uncatchable=yes` added. WIN: resolves the actor like a won battle (theft returned) and grants the advancement; LOSS: retry after 30 s. |
+
+### `incident` kind `graffiti`
+
+Paint on the floor (2 hits, default fix `#tcgshop:fix/graffiti` = mop). Counts as floor mess (cleanliness, cleaning
+robot).
+
+### Schema check (`EventSchema`)
+
+On every reload each definition is checked: unknown keys (top level, conditions, variants, review, notify, chain,
+effects per type) are logged as warnings; bad category / tier, unknown effect types, bad `pickSpecies.from` /
+`npc.npc` and malformed shapes are errors. The eventtest and the `npcs_events` selftest also check the lang keys
+(`.name/.desc/.start`, `.pick` with pickSpecies; a missing `.fix` of a negative is a warning) and fail on errors.

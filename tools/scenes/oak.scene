@@ -1,0 +1,133 @@
+# OAK. 2.6.1: every call stands alone; what he tells comes from the games and the anime.
+
+=== don | Two Beds || Dos camas
+[if !known] {smile} Hello? Oak here! If it's about the lost Tauros, I've already found it. || ¿Bueno? ¡Habla Oak! Si es por el Tauros perdido, ya lo encontré.
+[if known] {smile} Ah, there you are! I was just about to put the kettle on. What's the matter? || ¡Ah, eres tú! Estaba por poner la tetera. ¿Qué sucede?
+- A man called Don Cobbledome sent me a list. You're on it, Professor. || Un tal Don Cobbledome me mandó una lista. Usted está en ella, profesor. => {serious} Cobbledome. Oh dear. Sit down somewhere quiet and tell me all of it. || Cobbledome. Ay, no. Siéntate en un lugar tranquilo y cuéntamelo todo.
+- Somebody is planning to ruin you, Professor. || Alguien planea arruinarlo, profesor. => {thinking} Ruin me? I've a laboratory full of mud and an old car. Who'd bother? ...Ah. Cobbledome. || ¿A mí? Tengo un laboratorio lleno de lodo y un auto viejo. ¿Quién querría? ...Ah. Cobbledome.
+{neutral} He's a very rich man who buys everything at once, so that everyone else has to come and ask him for it. || Es un hombre muy rico que lo compra todo de una vez, para que los demás tengan que ir a pedírselo.
+{serious} He did it with cards first. If he's holding Pokémon for money now, then children all over the region are waiting for one to come home. || Empezó con las cartas. Si ahora retiene Pokémon por dinero, hay niños en toda la región esperando que uno vuelva a casa.
+- What can we do? || ¿Qué podemos hacer? => {neutral} You've already started. You warned someone. Do that again with the next name. || Ya empezaste. Le avisaste a alguien. Haz lo mismo con el siguiente nombre.
+- He told me to forget the call. || Me dijo que olvidara la llamada. => {smile} People have been telling me to forget things all my life. I manage it fine without help. || Toda la vida me han dicho que olvide cosas. Me sale muy bien sin ayuda.
+{smile} Call me whenever you need to. I mean that. Even if it's late. Especially if it's late. || Llámame cuando lo necesites. En serio. Aunque sea tarde. Sobre todo si es tarde.
+
+=== arc1 | The Sketchbook || El cuaderno de dibujos
+{smile} I found my old sketchbook this morning. I used to draw every Pokémon I met. No Pokédex in those days! || Esta mañana encontré mi viejo cuaderno. Dibujaba a cada Pokémon que conocía. ¡En esos tiempos no había Pokédex!
+{thinking} There's one page I've never shown to my colleagues. A Pikachu and a small green Pokémon, asleep side by side in a forest. || Hay una página que nunca les enseñé a mis colegas. Un Pikachu y un pequeño Pokémon verde, dormidos juntos en un bosque.
+- What was the green one? || ¿Qué era el verde? => {neutral} A Celebi. I was a boy, I got lost in the woods, and I came home with a story nobody believed. || Un Celebi. Yo era un niño, me perdí en el bosque y volví con una historia que nadie creyó.
+- Why haven't you shown it? || ¿Por qué no la ha enseñado? => {smile} Because they'd ask me for the date, and the date is the part nobody would believe. || Porque me preguntarían la fecha, y la fecha es lo que nadie creería.
+{neutral} That drawing is why I became a professor. I wanted to be able to say "I saw it" and have somebody write it down. || Por ese dibujo me hice profesor. Quería poder decir "yo lo vi" y que alguien lo anotara.
+{smile} So if you ever see something strange, call me first. I'll believe you. || Así que si algún día ves algo raro, llámame primero. Yo te voy a creer.
+
+=== arc2 | Agatha || Agatha
+{neutral} Do you know who was the best trainer I ever faced? Agatha. Long before she joined the Elite Four. || ¿Sabes quién fue el mejor rival que tuve? Agatha. Mucho antes de que entrara al Alto Mando.
+{smile} One final of ours went on for eight hours. The referee sat down. Then he lay down. || Una de nuestras finales duró ocho horas. El árbitro se sentó. Luego se acostó.
+- Who won? || ¿Quién ganó? => {smile} I did, by very little. She still says there was sun in Gengar's eyes. It was night. || Yo, por muy poco. Ella todavía dice que a Gengar le daba el sol en los ojos. Era de noche.
+- Are you still friends? || ¿Siguen siendo amigos? => {thinking} She calls me a duff old man in front of children. I take that as a yes. || Me llama viejo inútil delante de los niños. Yo lo tomo como un sí.
+{neutral} When I gave up battling to study, she was furious. She thought I was wasting myself on a Pokédex. || Cuando dejé los combates para estudiar, se puso furiosa. Creía que me desperdiciaba con una Pokédex.
+{smile} She may be right. But I never enjoyed a trophy as much as a child asking me what a Caterpie eats. || Quizá tenga razón. Pero ningún trofeo me ha gustado tanto como un niño preguntándome qué come un Caterpie.
+
+=== arc3 | His Name || Su nombre
+{flustered} I need to tell someone this, and I'd like it not to be my granddaughter. || Necesito contarle esto a alguien, y prefiero que no sea mi nieta.
+{neutral} A child came to pick a first Pokémon. I was introducing my grandson, and I couldn't remember his name. My own grandson! || Vino un niño a escoger su primer Pokémon. Yo le presentaba a mi nieto y no pude recordar su nombre. ¡Mi propio nieto!
+- What did you do? || ¿Qué hizo? => {flustered} I asked the other child. He gave me a silly one, and I repeated it. || Le pregunté al otro niño. Me dijo un nombre chistoso y yo lo repetí.
+- Was he upset? || ¿Se enojó? => {thinking} He laughed. A little too fast. That's how you know, with him. || Se rió. Demasiado rápido. Con él, así se nota.
+{serious} When he became Champion I arrived just in time to see him lose, and I told him he had forgotten to love his Pokémon. || Cuando fue Campeón, llegué justo para verlo perder, y le dije que había olvidado querer a sus Pokémon.
+{neutral} It was true, and it was the wrong moment. A grandfather should have hugged him first. I've told him so since. || Era cierto, y era mal momento. Un abuelo lo habría abrazado primero. Ya se lo dije después.
+
+=== arc4 | On the Radio || En la radio
+{happy} Did you know I had a radio programme? In Goldenrod, with a lovely host called Mary. || ¿Sabías que tuve un programa de radio? En Ciudad Trigal, con una conductora encantadora que se llama Mary.
+{neutral} I'd say where a Pokémon could be found, and by the afternoon there'd be fifty trainers in that field. || Yo decía dónde se encontraba un Pokémon, y en la tarde ya había cincuenta entrenadores en ese campo.
+- That's quite some power. || Eso es mucho poder. => {thinking} Yes. The farmers wrote to me. Some very colourful letters. || Sí. Los granjeros me escribían. Unas cartas muy coloridas.
+- Did you ever get one wrong? || ¿Se equivocó alguna vez? => {flustered} I sent everybody to the wrong side of a lake once. They had a picnic and thanked me. || Una vez mandé a todos al lado equivocado de un lago. Hicieron un picnic y me dieron las gracias.
+{smile} I liked to finish with a poem. Mary would play the music a little earlier every week. || Me gustaba terminar con un poema. Cada semana Mary ponía la música un poquito antes.
+{happy} "Slowpoke by the sea, he has been bitten again, he will know by noon." I'm still rather proud of that one. || "Slowpoke en el mar, otra vez lo han mordido, lo sabrá después." Todavía estoy orgulloso de ese.
+
+=== arc5 | Everyone Leaves From Here || Todos salen de aquí
+{neutral} It's quiet in the laboratory. Three children set out this morning. || Está callado el laboratorio. Esta mañana salieron tres niños.
+{thinking} I give them a Pokémon, I wave, and then I go back in and wash three cups. It's always the cups that get me. || Les doy un Pokémon, les digo adiós y luego entro a lavar tres tazas. Lo que me pega son las tazas.
+- Do they come back? || ¿Regresan? => {smile} They do! Taller. They tell me everything in the first ten minutes and then they eat all my biscuits. || ¡Sí! Más altos. Me lo cuentan todo en diez minutos y luego se acaban mis galletas.
+- Don't you want to go with them? || ¿No le dan ganas de irse con ellos? => {neutral} Every time. My knees and I discuss it, and my knees win. || Siempre. Lo discuto con mis rodillas, y ganan ellas.
+{smile} A phone call isn't the same as going along. But when you tell me about your day, I see a bit of the road. || Una llamada no es lo mismo que ir. Pero cuando me cuentas tu día, alcanzo a ver un pedazo del camino.
+{neutral} I'm proud of you. I should say that more, to everyone. I'm starting with you. || Estoy orgulloso de ti. Debería decirlo más seguido, a todos. Empiezo contigo.
+
+=== m_turn | The New Assistant || El nuevo ayudante
+{serious} I had a visitor today. He offered me a brand-new laboratory, all paid for. || Hoy tuve visita. Me ofrecieron un laboratorio nuevecito, todo pagado.
+{neutral} I only had to move every Pokémon at my ranch into his care while they built it. || Nada más tenía que dejarle a todos los Pokémon de mi rancho mientras lo construían.
+- Every Pokémon? Professor! || ¿Todos los Pokémon? ¡Profesor! => {smile} Don't worry. I may forget names, but I don't forget a thing like that. || No te preocupes. Se me olvidan los nombres, pero una cosa así no.
+- What did you say to him? || ¿Qué le dijo? => {smile} I read him a poem. He left in the second verse. || Le leí un poema. Se fue en el segundo verso.
+{neutral} Those Pokémon belong to children who are travelling. They left them with me because they trust me. So thank you for the warning. || Esos Pokémon son de niños que están de viaje. Me los dejaron porque confían en mí. Así que gracias por el aviso.
+
+=== m_muk | Hugged by a Muk || El abrazo de Muk
+{flustered} Hello! Forgive me if I sound muffled. There's a Muk on top of me. || ¡Hola! Perdona si me oyes raro. Tengo un Muk encima.
+- Do you need help? || ¿Necesita ayuda? => {smile} No, no, he's only saying good morning. He belongs to a boy who's travelling, and he misses him. || No, no, solo me da los buenos días. Es de un niño que anda de viaje, y lo extraña.
+- Doesn't he smell? || ¿No huele mal? => {thinking} He did at first. Then one day I noticed that he didn't any more. Or that I had stopped noticing. || Al principio sí. Un día me di cuenta de que ya no. O de que yo había dejado de notarlo.
+{happy} You can't work, you can't write, you can't stand up. It's the nicest quarter of an hour of my day. || No se puede trabajar, ni escribir, ni pararse. Son los mejores quince minutos de mi día.
+
+=== m_night | Night Rounds || Ronda nocturna
+when: night
+{neutral} You're awake as well? I'm out at the ranch with a lantern. || ¿Tú tampoco duermes? Yo ando en el rancho con una lámpara.
+- What are you looking for? || ¿Qué busca? => {neutral} Nothing. I count them before bed. The Oddish ruin the sum, they keep walking. || Nada. Los cuento antes de dormir. Los Oddish me arruinan la suma, no dejan de caminar.
+- Go to sleep, Professor. || Váyase a dormir, profesor. => {smile} My granddaughter says the same. In exactly that tone. || Mi nieta me dice lo mismo. Con ese mismo tono.
+{smile} There's a Snorlax asleep across the gate, so I'll be here a while. Tell me something, if you have the time. || Hay un Snorlax dormido en el portón, así que voy para largo. Cuéntame algo, si tienes tiempo.
+
+=== m_tauros | Thirty Tauros || Treinta Tauros
+{neutral} A boy once sent me thirty Tauros in a single afternoon. Thirty! He'd only wanted one. || Un niño me mandó treinta Tauros en una sola tarde. ¡Treinta! Él solo quería uno.
+{flustered} They arrive here, you see. When a trainer carries too many, the rest come to me. I was having lunch. || Es que llegan aquí. Cuando alguien lleva demasiados, los demás vienen a mí. Yo estaba comiendo.
+- What did you do with them? || ¿Qué hizo con ellos? => {happy} I ran! Then I bought hay. In that order. || ¡Correr! Luego compré heno. En ese orden.
+- Could you tell them apart? || ¿Los distinguía? => {smile} By the end of the month, yes. One of them liked the piano. || Al mes, sí. A uno le gustaba el piano.
+{neutral} They stampede every day at four. The whole town sets its clocks by them. || Hacen estampida todos los días a las cuatro. El pueblo entero pone el reloj con ellos.
+
+=== daily
+Good morning! Today a child asked me whether Ditto knows who it really is. / I've been staring at the wall for an hour. What do you think? || ¡Buenos días! Hoy un niño me preguntó si Ditto sabe quién es en realidad. / Llevo una hora viendo la pared. ¿Tú qué crees?
+I've lost my glasses, and I don't wear glasses. / So whose have I been looking for all morning? Anyway! How are you? || Perdí mis lentes, y yo no uso lentes. / ¿Entonces de quién son los que he buscado toda la mañana? En fin, ¿cómo estás?
+A Bulbasaur here has taken charge of the ranch. He breaks up fights and tells everyone when to sleep. / I asked him for the afternoon off and he said yes. || Un Bulbasaur se hizo cargo del rancho. Separa las peleas y manda a todos a dormir. / Le pedí la tarde libre y me dijo que sí.
+I wrote a poem about Magikarp this morning. My assistant says it's very long. / So is a river, I told him. How is your day going? || Hoy escribí un poema sobre Magikarp. Mi ayudante dice que es muy largo. / Un río también, le dije. ¿Cómo va tu día?
+[rain] It's raining, and every Pokémon at the ranch has come into my office. / I'm writing on top of a Snorlax. It's surprisingly comfortable. || Está lloviendo y todos los Pokémon del rancho se metieron a mi oficina. / Estoy escribiendo encima de un Snorlax. Es más cómodo de lo que parece.
+[shop] A boy came by with a card he'd bought at your shop, and he told me its Pokédex entry by heart. / I've been trying to get children to read that for forty years. Well done. || Vino un niño con una carta que compró en tu tienda, y se sabía de memoria lo que dice la Pokédex. / Llevo cuarenta años intentando que los niños la lean. Muy bien hecho.
+
+=== checkin
+Hello, hello! I was hoping the telephone would ring. / Tell me, how is everything? || ¡Hola, hola! Tenía ganas de que sonara el teléfono. / Cuéntame, ¿cómo va todo?
+Oak speaking! Oh, it's you. Good, I thought it was the university. / What can I do for you? || ¡Habla Oak! Ah, eres tú. Qué bueno, creí que era la universidad. / ¿En qué te ayudo?
+
+=== quiz
+? What did young Oak draw in the forest? || ¿Qué dibujó Oak de niño en el bosque?
+= A Pikachu and a Celebi || Un Pikachu y un Celebi ; A Mew || Un Mew ; Three Eevee || Tres Eevee ; His grandson || A su nieto
+? Who was his great rival? || ¿Quién fue su gran rival?
+= Agatha ; Lorelei ; Bruno ; Lance
+? Whose name did he forget? || ¿Qué nombre olvidó?
+= His grandson's || El de su nieto ; His assistant's || El de su ayudante ; His own || El suyo ; Mary's || El de Mary
+? Who hosted the radio programme with him? || ¿Quién conducía el programa de radio con él?
+= Mary ; Agatha ; Daisy ; Joy
+? Which Pokémon hugs him every morning? || ¿Qué Pokémon lo abraza cada mañana?
+= Muk ; Snorlax ; Tauros ; Bulbasaur
+? How many Tauros arrived in one afternoon? || ¿Cuántos Tauros llegaron en una tarde?
+= Thirty || Treinta ; Three || Tres ; Ten || Diez ; One hundred || Cien
+
+=== favours
+@ catch_type normal 3
+ask: Could you catch three Normal types? People overlook them, and there's always something new to learn. || ¿Atraparías tres de tipo Normal? La gente no les hace caso, y siempre hay algo que aprender.
+done: Wonderful! This one hides its food and forgets where. I feel understood. || ¡Maravilloso! Este esconde su comida y olvida dónde. Me siento comprendido.
+@ catch_type grass 3
+ask: I'd like to study three Grass types. Any you like. I've cleared a sunny corner for them. || Quiero estudiar tres de tipo Planta. Los que tú quieras. Ya les preparé un rincón con sol.
+done: Splendid. They found the sunny corner before I'd finished pointing. || Espléndido. Encontraron el rincón antes de que terminara de señalarlo.
+@ open_packs 5
+ask: Open five packs and tell me which Pokémon you got. It's a sort of Pokédex, if you think about it. || Abre cinco sobres y dime qué Pokémon te salieron. Si lo piensas, es una especie de Pokédex.
+done: What a list! I wrote them all down. In pencil, on my sleeve. || ¡Qué lista! Los anoté todos. Con lápiz, en la manga.
+@ battle_wins 6
+ask: Win six battles for an old man who misses them a little. || Gana seis combates por un viejo que los extraña un poco.
+done: Six! I was shouting at the telephone. My assistant came to see if I was all right. || ¡Seis! Le estaba gritando al teléfono. Mi ayudante vino a ver si me pasaba algo.
+@ duel_wins 6
+ask: Would you win six card duels? Agatha has started playing and I need somebody to give me advice. || ¿Ganarías seis duelos de cartas? Agatha empezó a jugar y necesito a alguien que me aconseje.
+done: I used your advice. She said "hmph". I haven't been this happy in years. || Usé tu consejo. Ella dijo "hum". Hace años que no estaba tan contento.
+
+=== banter
+start: Now then! What have we here? || ¡A ver, a ver! ¿Qué tenemos aquí?
+start: Take a good look before you answer. || Míralo bien antes de contestar.
+start: I'll make notes. Off you go! || Yo tomo notas. ¡Adelante!
+win: Marvellous! Just marvellous! || ¡Maravilloso! ¡Simplemente maravilloso!
+win: Correct! I'd have needed a book. || ¡Correcto! Yo habría necesitado un libro.
+win: You've got a professor's eye. || Tienes ojo para la ciencia.
+lose: A wrong answer is still a result. || Una respuesta equivocada también es un resultado.
+lose: Never mind. We'll study it tomorrow. || No importa. Mañana lo estudiamos.
+lose: Ah, that one fooled me as well. || Ah, ese también me engañó a mí.

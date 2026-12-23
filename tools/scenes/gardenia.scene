@@ -1,0 +1,134 @@
+# GARDENIA. 2.6.1: every call stands alone; what she tells comes from the games and the anime.
+
+=== don | Are You a Ghost? || ¿Eres un fantasma?
+[if !known] {flustered} H-hello? This isn't a ghost, is it? The phone rang and nobody has this number! || ¿Ho-hola? No eres un fantasma, ¿verdad? ¡Sonó el teléfono y nadie tiene este número!
+[if known] {happy} Hi! I've got soil up to my elbows, so you're on speaker. What's new? || ¡Hola! Tengo tierra hasta los codos, así que estás en altavoz. ¿Qué cuentas?
+- Not a ghost. But it's about Don Cobbledome. || No soy un fantasma. Pero es sobre Don Cobbledome. => {neutral} Oh. I'd almost have preferred the ghost. What does he want? || Ah. Casi prefería al fantasma. ¿Qué quiere?
+- Don Cobbledome wants to ruin you. You're on his list. || Don Cobbledome te quiere arruinar. Estás en su lista. => {serious} Me? What did I ever do to him? ...Oh. Actually, I know what I did. || ¿A mí? ¿Yo qué le hice? ...Ah. Bueno, sí sé qué le hice.
+{neutral} He wanted to cut down part of Eterna Forest for a warehouse. To store cards. In a forest! || Quería talar una parte del Bosque Vetusto para hacer una bodega. Para guardar cartas. ¡En un bosque!
+{serious} I stood in front of the first tree with Roserade for two days. On the third day, his trucks left. || Me planté dos días frente al primer árbol con Roserade. Al tercero se fueron sus camiones.
+- Good for you! || ¡Bien hecho! => {smile} My legs hurt for a week. But the tree's still there. I'll show you some day. || Me dolieron las piernas una semana. Pero el árbol sigue ahí. Un día te lo enseño.
+- He steals Pokémon too. || También roba Pokémon. => {serious} What? No. No, that's it. Tell me what I can do. || ¿Qué? No. No, hasta aquí. Dime qué puedo hacer.
+{neutral} I'll warn people here in Eterna. And if you're ever scared, call me. I'm scared a lot, so I'll understand. || Le voy a avisar a la gente de Ciudad Vetusta. Y si algo te asusta, llámame. A mí me asustan muchas cosas, así que te voy a entender.
+
+=== arc1 | The Old Chateau || La mansión vieja
+{flustered} Okay. I'm in front of the Old Chateau. I told myself that today I'd go in. || Bueno. Estoy frente a la vieja mansión del bosque. Me prometí que hoy sí entraba.
+{neutral} It's an old house in Eterna Forest, all boarded up. They say someone walks around inside. Without feet. || Es una casa vieja en el Bosque Vetusto, toda tapiada. Dicen que alguien camina adentro. Sin pies.
+- You don't have to go in. || No tienes que entrar. => {flustered} I'm a Gym Leader! I tell children to be brave! And I've come here every week for a year! || ¡Soy líder de Gimnasio! ¡Les digo a los niños que sean valientes! ¡Y vengo cada semana desde hace un año!
+- I'm on the phone with you. Go on. || Estoy en la línea contigo. Dale. => {flustered} Okay. Okay. One foot. ...Something creaked. It was me. It was my shoe. || Bueno. Bueno. Un pie. ...Algo rechinó. Fui yo. Fue mi zapato.
+{serious} I sent a trainer in once, to check it for me. I said I had something to do. I had nothing to do. || Una vez mandé a alguien a revisarla por mí. Le dije que yo tenía cosas que hacer. No tenía nada que hacer.
+{smile} ...All right, I touched the door. With one finger. That's further than ever. I'm going home now. Fast. || ...Ya, toqué la puerta. Con un dedo. Es más que nunca. Ahora me voy a mi casa. Rápido.
+
+=== arc2 | The Cacnea I Was Lent || El Cacnea que me dejaron
+{smile} Do you want to hear about the Pokémon that hugged his trainer too much? || ¿Quieres oír la historia del Pokémon que abrazaba demasiado a su entrenador?
+{neutral} It was a Cacnea. All spines. He loved his trainer so much that he'd run and hug him every single time. || Era un Cacnea. Puras espinas. Quería tanto a su entrenador que corría a abrazarlo cada vez.
+- That must have hurt! || ¡Eso debía doler! => {happy} You could hear it three streets away! And he never once told him off for it. || ¡Se oía a tres calles! Y ni una sola vez lo regañó.
+- That's really sweet. || Qué tierno. => {smile} It was. Painful, but sweet. || Sí. Doloroso, pero tierno.
+{thinking} One day he asked me to train Cacnea, because I could teach him things that he couldn't. He pretended not to care. || Un día me pidió que lo entrenara yo, porque podía enseñarle cosas que él no. Fingió que no le importaba.
+{neutral} He walked away very fast, and I heard him crying behind the first tree. He worked for some bad people, you know. || Se fue muy rápido y lo oí llorar detrás del primer árbol. Trabajaba con gente mala, ¿sabes?
+{serious} I've never known what to think about that. I just know that he loved his Pokémon. || Nunca supe qué pensar de eso. Solo sé que quería a su Pokémon.
+
+=== arc3 | I Get Carried Away || Me emociono de más
+{flustered} I embarrassed myself again. A trainer came in with a Turtwig, and I hugged it before I said hello. || Otra vez hice el ridículo. Llegó alguien con un Turtwig y lo abracé antes de saludar.
+- What did the trainer say? || ¿Qué dijo su entrenador? => {happy} "Excuse me, that's mine." And I said, "Are you sure?" Out loud! || "Disculpe, es mío". Y yo le dije: "¿Seguro?". ¡En voz alta!
+- And the Turtwig? || ¿Y el Turtwig? => {smile} He fell asleep on my shoulder. So at least one of them liked me. || Se durmió en mi hombro. Por lo menos a uno le caí bien.
+{neutral} It's just that I see that little leaf on the head and something happens to me. || Es que veo esa hojita en la cabeza y algo me pasa.
+{thinking} When I was a girl, people said plants are boring because they don't do anything. I'd sit there and watch them do things all day. || De niña me decían que las plantas son aburridas porque no hacen nada. Yo me sentaba a verlas hacer cosas todo el día.
+{smile} A sprout can lift a stone. It takes weeks, and nobody sees it, but it can. I'd like to be that kind of strong. || Un brote puede levantar una piedra. Tarda semanas y nadie lo ve, pero puede. Yo quisiera ser fuerte así.
+
+=== arc4 | Lost in the Forest || Perdida en el bosque
+{neutral} When I was seven I got lost in Eterna Forest. For a whole night. || A los siete años me perdí en el Bosque Vetusto. Una noche entera.
+- Is that why you're afraid of ghosts? || ¿Por eso te dan miedo los fantasmas? => {thinking} I think so. I heard someone breathing next to me and I never found out who it was. || Creo que sí. Oí a alguien respirar junto a mí y nunca supe quién era.
+- You must have been so scared. || Debiste tener mucho miedo. => {neutral} I was. I counted leaves to calm down. I got to two thousand. || Sí. Conté hojas para calmarme. Llegué a dos mil.
+{smile} In the morning I had a blanket of leaves over me. All arranged, one on top of another. I didn't do that. || En la mañana tenía encima una cobija de hojas. Acomodadas, una sobre otra. Yo no hice eso.
+{neutral} My mother says it was the wind. I think that it was a Budew, or lots of them. || Mi mamá dice que fue el viento. Yo creo que fue un Budew, o muchos.
+{thinking} So I'm afraid of that forest, and it's also the place that took care of me. Both are true. || Así que le tengo miedo a ese bosque, y también es el lugar que me cuidó. Las dos cosas son ciertas.
+
+=== arc5 | I Went In || Entré
+{happy} I WENT IN! Into the Chateau! With both feet! || ¡ENTRÉ! ¡A la mansión! ¡Con los dos pies!
+- I knew you could! || ¡Sabía que podías! => {happy} I didn't! I had no idea! My eyes were closed for half of it! || ¡Yo no! ¡No tenía idea! ¡La mitad la hice con los ojos cerrados!
+- What was inside? || ¿Qué había adentro? => {neutral} Dust. A long table. And a television that was on, which we're not going to talk about. || Polvo. Una mesa larga. Y una televisión encendida, de la que no vamos a hablar.
+{thinking} I said "good evening", just in case. I sat on the stairs for ten minutes, and nothing bad happened. || Dije "buenas noches", por si acaso. Me senté diez minutos en la escalera y no pasó nada malo.
+{neutral} I was still scared the whole time. I used to think that brave people weren't. || Tuve miedo todo el rato. Antes creía que la gente valiente no tenía.
+{smile} And I kept thinking "I have to tell them about this". So you were sort of there with me. Thank you. || Y no dejaba de pensar "se lo tengo que contar". Así que de algún modo estabas ahí. Gracias.
+
+=== m_turn | Flowers with a Price Tag || Flores con etiqueta
+{serious} Somebody came to the Gym saying they were from a gardening club. They wanted to "borrow" my Roserade for a contest. || Vino alguien al Gimnasio diciendo que era de un club de jardinería. Quería "prestado" a mi Roserade para un concurso.
+- There was no contest. || No había concurso. => {neutral} No! I asked what flowers they grew, and they said "yellow ones". || ¡No! Le pregunté qué flores cultivaba y me dijo "amarillas".
+- You didn't lend her! || ¡No se la prestaste! => {serious} Of course not! She'd already smelled the lie, and she's got poison in both hands. || ¡Claro que no! Ella ya había olido la mentira, y tiene veneno en las dos manos.
+{serious} They'd been round half the town. One neighbour nearly handed over his Cherubi. He'd had it since he was a boy. || Ya habían pasado por medio pueblo. Un vecino casi les entrega a su Cherubi. Lo tiene desde niño.
+{smile} I got there in time because you'd told me what to look for. He sent you some cherries. I ate a few, sorry. || Llegué a tiempo porque tú me dijiste qué buscar. Te mandó unas cerezas. Me comí algunas, perdón.
+
+=== m_clock | The Flower Clock || El reloj de flores
+{neutral} I built a clock out of flowers in my Gym. The hands are real, and the petals open at different hours. || Hice un reloj de flores en mi Gimnasio. Las manecillas son de verdad y los pétalos se abren a distintas horas.
+- Does it keep good time? || ¿Da bien la hora? => {happy} No! It's always spring o'clock! But people stand there and smile. || ¡No! ¡Siempre marca las primavera en punto! Pero la gente se queda ahí sonriendo.
+- How long did it take? || ¿Cuánto te tomó? => {thinking} A year. Cherrim kept closing whenever a cloud went by, and I'd lose eleven o'clock. || Un año. Cherrim se cerraba cada vez que pasaba una nube, y yo perdía las once.
+{smile} An old man comes every day at three to see one flower open. We don't talk. It's nice. || Un señor viene todos los días a las tres a ver abrirse una flor. No hablamos. Es bonito.
+
+=== m_night | What Was That? || ¿Qué fue eso?
+when: night
+{flustered} Did you hear that? Something tapped on my window. || ¿Oíste eso? Algo tocó en mi ventana.
+- It's probably a branch. || Seguro es una rama. => {flustered} It's got little eyes. ...Oh. It's Budew. She wants to come in. || Tiene ojitos. ...Ah. Es Budew. Quiere entrar.
+- Booo! || ¡Buuu! => {flustered} DON'T DO THAT! ...I threw a slipper. I threw a slipper at the phone. || ¡NO HAGAS ESO! ...Aventé una pantufla. Le aventé una pantufla al teléfono.
+{neutral} Stay on the line until I get to the kitchen, okay? It's twelve steps. I've counted them. || No cuelgues hasta que llegue a la cocina, ¿sí? Son doce pasos. Los tengo contados.
+
+=== m_rain | Mud || Lodo
+when: rain
+{happy} It's raining! I'm outside with no shoes on and it's wonderful! || ¡Está lloviendo! ¡Estoy afuera sin zapatos y es una maravilla!
+- You'll catch a cold. || Te vas a resfriar. => {smile} That's what my mom says. Grotle's got a whole puddle on his back, he's so happy. || Eso dice mi mamá. Grotle trae un charco entero en la espalda, está feliz.
+- I want to do that too. || Yo también quiero. => {happy} Then do it! Two minutes! Wiggle your toes and call me back! || ¡Pues hazlo! ¡Dos minutos! ¡Mueve los dedos de los pies y luego me llamas!
+{neutral} My best ideas come when I'm covered in mud. Don't ask me why. Seeds are the same. || Mis mejores ideas llegan cuando estoy llena de lodo. No me preguntes por qué. A las semillas les pasa igual.
+
+=== daily
+Hi! I named every plant in the Gym, and now I feel guilty when I water them in the wrong order. / How are you today? || ¡Hola! Les puse nombre a todas las plantas del Gimnasio y ahora me da culpa regarlas en desorden. / ¿Cómo estás hoy?
+Cherubi sat on a challenger's head for the whole battle and nobody told him. / I did, at the end. He asked if he could keep going like that. || Cherubi pasó todo el combate sentado en la cabeza de un retador y nadie le dijo. / Yo le dije al final. Preguntó si podía seguir así.
+I walked past the Old Chateau today without running. / I walked very fast. But I walked! Did you do something brave today? || Hoy pasé frente a la mansión vieja sin correr. / Caminé muy rápido. ¡Pero caminé! ¿Hiciste algo valiente hoy?
+Somebody left a cactus at my door with a note that said "please". / I think I've adopted a cactus. What's happening over there? || Alguien dejó un cactus en mi puerta con una nota que decía "por favor". / Creo que adopté un cactus. ¿Qué pasa por allá?
+[night] I'm not scared. I just wanted to hear a voice that belonged to somebody. / So, hi. How was your day? || No tengo miedo. Solo quería oír una voz que fuera de alguien. / Así que hola. ¿Qué tal tu día?
+[shop] I left a pot of flowers for your shop with the delivery person. They like morning sun. / And someone to say hello to them. You don't have to. But they like it. || Le dejé a quien reparte una maceta para tu tienda. Le gusta el sol de la mañana. / Y que la saluden. No es obligatorio. Pero le gusta.
+
+=== checkin
+Hi, hi! Wait, let me put down this Turtwig. He's not mine. / Okay! What's up? || ¡Hola, hola! Espera, déjame bajar a este Turtwig. No es mío. / ¡Listo! ¿Qué pasa?
+Oh, good, it's you and not a ghost! / How's everything? || ¡Ah, qué bueno, eres tú y no un fantasma! / ¿Cómo va todo?
+
+=== quiz
+? What is Gardenia afraid of? || ¿A qué le tiene miedo Gardenia?
+= Ghosts || A los fantasmas ; Bugs || A los bichos ; Water || Al agua ; Heights || A las alturas
+? Where is the Old Chateau? || ¿Dónde está la mansión vieja?
+= In Eterna Forest || En el Bosque Vetusto ; In Hearthome City || En Ciudad Corazón ; On an island || En una isla ; By a lake || Junto a un lago
+? Which Pokémon hugged its trainer too much? || ¿Qué Pokémon abrazaba demasiado a su entrenador?
+= Cacnea ; Turtwig ; Roserade ; Cherubi
+? How old was she when she got lost? || ¿Cuántos años tenía cuando se perdió?
+= Seven || Siete ; Four || Cuatro ; Ten || Diez ; Twelve || Doce
+? What covered her in the morning? || ¿Qué la cubría en la mañana?
+= Leaves || Hojas ; Snow || Nieve ; A coat || Un abrigo ; Moss || Musgo
+? What did she build in her Gym? || ¿Qué hizo en su Gimnasio?
+= A flower clock || Un reloj de flores ; A pool || Una piscina ; A tower || Una torre ; A maze of mirrors || Un laberinto de espejos
+
+=== favours
+@ catch_type grass 4
+ask: Could you catch four Grass types? I want to know what's growing where you are. || ¿Atraparías cuatro de tipo Planta? Quiero saber qué crece por donde andas.
+done: Aaah! They've all got little leaves! I'm fine. I'm calm. I'm not calm. || ¡Aaah! ¡Todos tienen hojitas! Estoy bien. Estoy tranquila. No estoy tranquila.
+@ catch_type ghost 2
+ask: I'm going to be brave. Catch two Ghost types and tell me something nice about them. || Voy a ser valiente. Atrapa dos de tipo Fantasma y cuéntame algo bonito de ellos.
+done: One of them likes berries? Okay. So do I. That's one thing we've got in common. || ¿A uno le gustan las bayas? Bueno. A mí también. Ya tenemos algo en común.
+@ battle_wins 6
+ask: Win six battles for me! I'll plant a seed for each one. || ¡Gana seis combates por mí! Voy a plantar una semilla por cada uno.
+done: Six seeds, all in a row. I'll call you when they come up. || Seis semillas, en filita. Te llamo cuando broten.
+@ open_packs 4
+ask: Open four packs and tell me if any of the art has flowers. I collect those. || Abre cuatro sobres y dime si algún dibujo tiene flores. Esas las colecciono.
+done: That sounds so pretty! I'm going to look for that one for myself. || ¡Suena precioso! Esa la voy a buscar para mí.
+@ duel_wins 5
+ask: Win five card duels? My trainers play at lunch and I always forget whose turn it is. || ¿Ganas cinco duelos de cartas? Mis entrenadoras juegan a la hora de comer y siempre olvido a quién le toca.
+done: Five! I told them. Now they want you at lunch instead of me. || ¡Cinco! Les conté. Ahora te quieren a ti en la comida y no a mí.
+
+=== banter
+start: Okay! Deep breath, like a tree! || ¡Bueno! ¡Respira hondo, como un árbol!
+start: I'm ready! As long as it isn't a ghost! || ¡Lista! ¡Mientras no sea un fantasma!
+start: Let's grow this one slowly. || Este hay que dejarlo crecer despacio.
+win: Yes! It bloomed! || ¡Sí! ¡Floreció!
+win: You're amazing! I'm hugging a plant for you! || ¡Genial! ¡Estoy abrazando una planta por ti!
+win: We got it! Roserade is dancing! || ¡Lo logramos! ¡Roserade está bailando!
+lose: Oh well. Not every seed comes up. || Ni modo. No todas las semillas brotan.
+lose: That's okay! More water tomorrow! || ¡No pasa nada! ¡Mañana más agua!
+lose: Aw. I really thought that was it. || Ay. De verdad creí que era esa.

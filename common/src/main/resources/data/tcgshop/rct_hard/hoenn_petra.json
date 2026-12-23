@@ -1,0 +1,225 @@
+{
+  "name": {
+    "literal": "Petra"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 2
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 2
+    }
+  ],
+  "team": [
+    {
+      "species": "nosepass",
+      "gender": "MALE",
+      "level": 21,
+      "nature": "relaxed",
+      "ability": "sturdy",
+      "moveset": [
+        "wideguard",
+        "thunderwave",
+        "rockslide",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 252,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "eviolite"
+      ]
+    },
+    {
+      "species": "lileep",
+      "gender": "FEMALE",
+      "level": 21,
+      "nature": "calm",
+      "ability": "stormdrain",
+      "moveset": [
+        "ancientpower",
+        "gigadrain",
+        "confuseray",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 0,
+        "spd": 252,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "anorith",
+      "gender": "MALE",
+      "level": 21,
+      "nature": "jolly",
+      "ability": "battlearmor",
+      "moveset": [
+        "rockblast",
+        "bugbite",
+        "rocktomb",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    },
+    {
+      "species": "dwebble",
+      "gender": "FEMALE",
+      "level": 21,
+      "nature": "jolly",
+      "ability": "sturdy",
+      "moveset": [
+        "shellsmash",
+        "rockslide",
+        "bugbite",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "white_herb"
+      ]
+    },
+    {
+      "species": "roggenrola",
+      "gender": "MALE",
+      "level": 21,
+      "nature": "adamant",
+      "ability": "sturdy",
+      "moveset": [
+        "rockslide",
+        "headbutt",
+        "sandattack",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "hard_stone"
+      ]
+    },
+    {
+      "species": "carbink",
+      "gender": "GENDERLESS",
+      "level": 21,
+      "nature": "bold",
+      "ability": "clearbody",
+      "moveset": [
+        "reflect",
+        "lightscreen",
+        "powergem",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 252,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "light_clay"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

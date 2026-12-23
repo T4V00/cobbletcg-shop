@@ -1,0 +1,231 @@
+{
+  "name": {
+    "literal": "Sabrina"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 4
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 4
+    }
+  ],
+  "team": [
+    {
+      "species": "indeedee",
+      "gender": "FEMALE",
+      "level": 55,
+      "nature": "sassy",
+      "ability": "psychicsurge",
+      "moveset": [
+        "followme",
+        "helpinghand",
+        "expandingforce",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 0,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 0,
+        "spd": 252,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "psychic_seed"
+      ],
+      "aspects": [
+        "female"
+      ]
+    },
+    {
+      "species": "hatterene",
+      "gender": "FEMALE",
+      "level": 55,
+      "nature": "quiet",
+      "ability": "magicbounce",
+      "moveset": [
+        "trickroom",
+        "expandingforce",
+        "dazzlinggleam",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 0,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "life_orb"
+      ],
+      "gimmicks": {
+        "tera": "fire"
+      }
+    },
+    {
+      "species": "slowbro",
+      "gender": "MALE",
+      "level": 55,
+      "nature": "relaxed",
+      "ability": "regenerator",
+      "moveset": [
+        "trickroom",
+        "scald",
+        "psyshock",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 0,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 252,
+        "spa": 4,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:slowbronite"
+      ]
+    },
+    {
+      "species": "reuniclus",
+      "gender": "FEMALE",
+      "level": 55,
+      "nature": "quiet",
+      "ability": "magicguard",
+      "moveset": [
+        "expandingforce",
+        "focusblast",
+        "shadowball",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 0,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 4,
+        "spa": 252,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "medicham",
+      "gender": "MALE",
+      "level": 55,
+      "nature": "brave",
+      "ability": "purepower",
+      "moveset": [
+        "zenheadbutt",
+        "drainpunch",
+        "bulletpunch",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 4,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "gallade",
+      "gender": "MALE",
+      "level": 55,
+      "nature": "brave",
+      "ability": "sharpness",
+      "moveset": [
+        "sacredsword",
+        "psychocut",
+        "leafblade",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 0
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 4,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "lum_berry"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

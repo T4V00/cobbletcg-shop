@@ -134,6 +134,7 @@ public final class LeagueHelpPanel {
         Ui.rounded(ctx, qx, qy, qs, qs, 8, open ? 0xCCFFFFFF : qh ? 0x66FFFFFF : 0x2AFFFFFF);
         if (qh || open) Ui.roundedOutline(ctx, qx, qy, qs, qs, 8, 0xAAFFFFFF);
         Ui.text(ctx, Component.literal("?").withStyle(ChatFormatting.BOLD), qx, qy, qs, qs, open ? 0xFF1A1D2A : 0xFFFFFFFF, !open);
+        dev.tcgshop.client.gamepad.Hotspots.add(ctx, qx, qy, qs, qs); // 2.3.0: controller hotspot
         if (!open) {
             // deferred: the phone draws us inside its scissor and the tooltip would be cut off on the right
             if (qh) DeckBuilderPanel.deferTooltip(List.of(Component.translatable("tcgshop.league.help.button").getVisualOrderText()));
@@ -231,6 +232,7 @@ public final class LeagueHelpPanel {
         }
         ctx.flush();
         m.popPose();
+        for (Hit hit : hits) dev.tcgshop.client.gamepad.Hotspots.add(ctx, hit.x, hit.y, hit.w, hit.h); // 2.3.0: controller hotspots
     }
 
     private static int rankColor(int rank) { return RANK_COLORS[Mth.clamp(rank, 0, RANK_COLORS.length - 1)]; }

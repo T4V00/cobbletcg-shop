@@ -1,0 +1,252 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "tcgshop:block/sealed/body",
+    "body": "tcgshop:block/sealed/body",
+    "foil": "tcgshop:block/sealed/foil",
+    "window": "tcgshop:block/sealed/window",
+    "label": "tcgshop:block/sealed/label_etb"
+  },
+  "elements": [
+    {
+      "from": [
+        3.0,
+        0,
+        4.0
+      ],
+      "to": [
+        13.0,
+        6,
+        12.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#body",
+          "uv": [
+            3.0,
+            10,
+            13.0,
+            16
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#body",
+          "uv": [
+            3.0,
+            10,
+            13.0,
+            16
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#body",
+          "uv": [
+            4.0,
+            10,
+            12.0,
+            16
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#body",
+          "uv": [
+            4.0,
+            10,
+            12.0,
+            16
+          ],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            3.0,
+            4.0,
+            13.0,
+            12.0
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#body",
+          "uv": [
+            3.0,
+            4.0,
+            13.0,
+            12.0
+          ],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        5.5,
+        3.5
+      ],
+      "to": [
+        13.5,
+        8,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#body",
+          "uv": [
+            2.5,
+            8,
+            13.5,
+            10.5
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#body",
+          "uv": [
+            2.5,
+            8,
+            13.5,
+            10.5
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#body",
+          "uv": [
+            3.5,
+            8,
+            12.5,
+            10.5
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#body",
+          "uv": [
+            3.5,
+            8,
+            12.5,
+            10.5
+          ],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            2.5,
+            3.5,
+            13.5,
+            12.5
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#body",
+          "uv": [
+            2.5,
+            3.5,
+            13.5,
+            12.5
+          ],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        7.0,
+        5.49,
+        3.49
+      ],
+      "to": [
+        9.0,
+        8.01,
+        12.51
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foil",
+          "uv": [
+            7.0,
+            7.99,
+            9.0,
+            10.51
+          ]
+        },
+        "south": {
+          "texture": "#foil",
+          "uv": [
+            7.0,
+            7.99,
+            9.0,
+            10.51
+          ]
+        },
+        "east": {
+          "texture": "#foil",
+          "uv": [
+            3.49,
+            7.99,
+            12.51,
+            10.51
+          ]
+        },
+        "west": {
+          "texture": "#foil",
+          "uv": [
+            3.49,
+            7.99,
+            12.51,
+            10.51
+          ]
+        },
+        "up": {
+          "texture": "#foil",
+          "uv": [
+            7.0,
+            3.49,
+            9.0,
+            12.51
+          ]
+        },
+        "down": {
+          "texture": "#foil",
+          "uv": [
+            7.0,
+            3.49,
+            9.0,
+            12.51
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.0,
+        0.5,
+        3.98
+      ],
+      "to": [
+        11.0,
+        5.5,
+        3.98
+      ],
+      "faces": {
+        "north": {
+          "texture": "#label",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

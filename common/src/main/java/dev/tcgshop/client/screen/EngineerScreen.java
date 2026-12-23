@@ -1,6 +1,7 @@
 package dev.tcgshop.client.screen;
 
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -62,10 +63,12 @@ public class EngineerScreen extends Screen {
         ctx.drawString(font, title.copy().withStyle(ChatFormatting.BOLD), x + 10, y + 8, 0xFFFFD98A);
         ctx.drawString(font, Component.translatable("tcgshop.engineer.subtitle"), x + 10, y + 19, 0xFFE8D8B8, false);
         search.render(ctx, mx, my, delta);
+        Hotspots.add(ctx, search.getX(), search.getY(), search.getWidth(), search.getHeight()); // 2.3.0: controller hotspot (search box)
         ctx.fill(x + 6, y + 36, x + w - 6, y + h - 6, 0xFF1C1F24);
         panel.beginFrame();
         int fy = y + 40;
-        Ui.text(ctx, Component.translatable("tcgshop.engineer.hint"), x + 10, fy, w - 20, 10, 0xFFB8AE98, false);
+        Ui.text(ctx, Component.translatable("tcgshop.engineer.hint"), x + 10, fy, w - 60, 10, 0xFFB8AE98, false);
+        panel.renderSort(ctx, x + w - 44, fy - 2, mx, my); // 2.4.0: his catalogue opens by price too, and can be changed
         panel.render(ctx, x + 10, fy + 14, w - 20, h - 64, mx, my, System.nanoTime() / 1e9);
         int nw = Math.min(w - 24, 260);
         ctx.enableScissor(x + 6, y + 36, x + w - 6, y + h - 6);

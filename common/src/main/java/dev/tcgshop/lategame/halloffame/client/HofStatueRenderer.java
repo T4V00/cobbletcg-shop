@@ -100,7 +100,7 @@ public class HofStatueRenderer implements BlockEntityRenderer<HofStatueBlockEnti
         m.scale(-SCALE, -SCALE, SCALE);
         m.translate(0, -1.501, 0);
         ResourceLocation tex = finish == 3 ? MARBLE : skin.texture();
-        model.renderToBuffer(m, vcp.getBuffer(RenderType.entityCutoutNoCull(tex)), lit, overlay, TINT[Math.floorMod(finish, TINT.length)]);
+        model.renderToBuffer(m, vcp.getBuffer(dev.masterball.api.client.RenderTypeCache.entityCutoutNoCull(tex)), lit, overlay, TINT[Math.floorMod(finish, TINT.length)]);
         m.popPose();
         // name on the plaque of the plinth's front (north before rotation)
         String name = be.ownerName();

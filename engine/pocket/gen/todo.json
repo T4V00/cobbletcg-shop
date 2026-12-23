@@ -1,0 +1,886 @@
+{
+ "generated": "2026-12-18T06:30:44.559Z",
+ "counts": {
+  "total": 383,
+  "vanilla": 150,
+  "pattern": 179,
+  "todo": 54
+ },
+ "weights": {
+  "1": 35,
+  "2": 34,
+  "3": 34
+ },
+ "batches": {
+  "1": [
+   {
+    "id": "A1 020",
+    "fullName": "Victreebel A1",
+    "class": "VictreebelA1",
+    "file": "engine/pocket/sets/set-pocket-a1/victreebel.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Fragrance Trap",
+      "text": "If this Pokémon is in the Active Spot, once during your turn, you may switch in 1 of your opponent's Benched Basic Pokémon to the Active Spot."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "A1 123",
+    "fullName": "Gengar ex A1",
+    "class": "GengarExA1",
+    "file": "engine/pocket/sets/set-pocket-a1/gengar-ex.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Shadowy Spellbind",
+      "text": "As long as this Pokémon is in the Active Spot, your opponent can't use any Supporter cards from their hand."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "A1 205",
+    "fullName": "Ditto A1",
+    "class": "DittoA1",
+    "file": "engine/pocket/sets/set-pocket-a1/ditto.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Copy Anything",
+      "text": "Choose 1 of your opponent's Pokémon's attacks and use it as this attack. If this Pokémon doesn't have the necessary Energy to use that attack, this attack does nothing."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "A1 209",
+    "fullName": "Porygon A1",
+    "class": "PorygonA1",
+    "file": "engine/pocket/sets/set-pocket-a1/porygon.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Data Scan",
+      "text": "Once during your turn, you may look at the top card of your deck."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "A1 216",
+    "fullName": "Helix Fossil A1",
+    "class": "HelixFossilA1",
+    "file": "engine/pocket/sets/set-pocket-a1/helix-fossil.ts",
+    "kind": "fossil",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Helix Fossil",
+      "text": "Play this card as if it were a 40-HP Basic {C} Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "A1 220",
+    "fullName": "Misty A1",
+    "class": "MistyA1",
+    "file": "engine/pocket/sets/set-pocket-a1/misty.ts",
+    "kind": "supporter",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Misty",
+      "text": "Choose 1 of your {W} Pokémon, and flip a coin until you get tails. For each heads, take a {W} Energy from your Energy Zone and attach it to that Pokémon."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "A1 223",
+    "fullName": "Giovanni A1",
+    "class": "GiovanniA1",
+    "file": "engine/pocket/sets/set-pocket-a1/giovanni.ts",
+    "kind": "supporter",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Giovanni",
+      "text": "During this turn, attacks used by your Pokémon do +10 damage to your opponent's Active Pokémon."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "A1a 018",
+    "fullName": "Gyarados ex A1a",
+    "class": "GyaradosExA1a",
+    "file": "engine/pocket/sets/set-pocket-a1a/gyarados-ex.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Rampaging Whirlpool",
+      "text": "Discard a random Energy from among the Energy attached to all Pokémon (both yours and your opponent's)."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "A1a 046",
+    "fullName": "Aerodactyl ex A1a",
+    "class": "AerodactylExA1a",
+    "file": "engine/pocket/sets/set-pocket-a1a/aerodactyl-ex.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Primeval Law",
+      "text": "Your opponent can't play any Pokémon from their hand to evolve their Active Pokémon."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "A1a 062",
+    "fullName": "Chatot A1a",
+    "class": "ChatotA1a",
+    "file": "engine/pocket/sets/set-pocket-a1a/chatot.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Mimic",
+      "text": "Shuffle your hand into your deck. Draw a card for each card in your opponent's hand."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "A1a 064",
+    "fullName": "Pokémon Flute A1a",
+    "class": "PokemonFluteA1a",
+    "file": "engine/pocket/sets/set-pocket-a1a/pokemon-flute.ts",
+    "kind": "item",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Pokémon Flute",
+      "text": "Put a Basic Pokémon from your opponent's discard pile onto their Bench."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "A1a 067",
+    "fullName": "Blue A1a",
+    "class": "BlueA1a",
+    "file": "engine/pocket/sets/set-pocket-a1a/blue.ts",
+    "kind": "supporter",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Blue",
+      "text": "During your opponent's next turn, all of your Pokémon take -10 damage from attacks from your opponent's Pokémon."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "P-A 044",
+    "fullName": "Raichu P-A",
+    "class": "RaichuPA",
+    "file": "engine/pocket/sets/set-pocket-pa/raichu.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Resilience Link",
+      "text": "If you have Arceus or Arceus ex in play, this Pokémon takes -30 damage from attacks."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "P-A 058",
+    "fullName": "Pachirisu P-A",
+    "class": "PachirisuPA",
+    "file": "engine/pocket/sets/set-pocket-pa/pachirisu.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Plasma",
+      "text": "Take a {L} Energy from your Energy Zone and attach it to 1 of your Benched {L} Pokémon."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "P-A 085",
+    "fullName": "Vanillite P-A",
+    "class": "VanillitePA",
+    "file": "engine/pocket/sets/set-pocket-pa/vanillite.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Sweets Relay",
+      "text": "If 1 of your Pokémon used Sweets Relay during your last turn, this attack does 20 more damage."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "P-A 104",
+    "fullName": "Milotic P-A",
+    "class": "MiloticPA",
+    "file": "engine/pocket/sets/set-pocket-pa/milotic.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Healing Ripples",
+      "text": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may heal 60 damage from 1 of your {W} Pokémon."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "P-A 110",
+    "fullName": "Entei ex P-A",
+    "class": "EnteiExPA",
+    "file": "engine/pocket/sets/set-pocket-pa/entei-ex.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Legendary Pulse",
+      "text": "At the end of your turn, if this Pokémon is in the Active Spot, draw a card."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "P-A 113",
+    "fullName": "Mimikyu P-A 113",
+    "class": "Mimikyu113PA",
+    "file": "engine/pocket/sets/set-pocket-pa/mimikyu-113.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Try to Imitate",
+      "text": "Flip a coin. If heads, choose 1 of your opponent's Active Pokémon's attacks and use it as this attack."
+     }
+    ],
+    "weight": 1
+   }
+  ],
+  "2": [
+   {
+    "id": "A1 030",
+    "fullName": "Lilligant A1",
+    "class": "LilligantA1",
+    "file": "engine/pocket/sets/set-pocket-a1/lilligant.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Leaf Supply",
+      "text": "Take a {G} Energy from your Energy Zone and attach it to 1 of your Benched {G} Pokémon."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "A1 089",
+    "fullName": "Greninja A1",
+    "class": "GreninjaA1",
+    "file": "engine/pocket/sets/set-pocket-a1/greninja.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Water Shuriken",
+      "text": "Once during your turn, you may do 20 damage to 1 of your opponent's Pokémon."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "A1 132",
+    "fullName": "Gardevoir A1",
+    "class": "GardevoirA1",
+    "file": "engine/pocket/sets/set-pocket-a1/gardevoir.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Psy Shadow",
+      "text": "Once during your turn, you may take 1 {P} Energy from your Energy Zone and attach it to the {P} Pokémon in the Active Spot."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "A1 159",
+    "fullName": "Kabutops A1",
+    "class": "KabutopsA1",
+    "file": "engine/pocket/sets/set-pocket-a1/kabutops.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Leech Life",
+      "text": "Heal from this Pokémon the same amount of damage you did to your opponent's Active Pokémon."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "A1 210",
+    "fullName": "Aerodactyl A1",
+    "class": "AerodactylA1",
+    "file": "engine/pocket/sets/set-pocket-a1/aerodactyl.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Primal Wingbeat",
+      "text": "Flip a coin. If heads, your opponent shuffles their Active Pokémon into their deck."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "A1 217",
+    "fullName": "Dome Fossil A1",
+    "class": "DomeFossilA1",
+    "file": "engine/pocket/sets/set-pocket-a1/dome-fossil.ts",
+    "kind": "fossil",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Dome Fossil",
+      "text": "Play this card as if it were a 40-HP Basic {C} Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "A1 221",
+    "fullName": "Blaine A1",
+    "class": "BlaineA1",
+    "file": "engine/pocket/sets/set-pocket-a1/blaine.ts",
+    "kind": "supporter",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Blaine",
+      "text": "During this turn, attacks used by your Ninetales, Rapidash, or Magmar do +30 damage to your opponent's Active Pokémon."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "A1 224",
+    "fullName": "Brock A1",
+    "class": "BrockA1",
+    "file": "engine/pocket/sets/set-pocket-a1/brock.ts",
+    "kind": "supporter",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Brock",
+      "text": "Take 1 {F} Energy from your Energy Zone and attach it to your Golem or Onix."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "A1a 006",
+    "fullName": "Serperior A1a",
+    "class": "SerperiorA1a",
+    "file": "engine/pocket/sets/set-pocket-a1a/serperior.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Jungle Totem",
+      "text": "Each {G} Energy attached to your {G} Pokémon provides 2 {G} Energy. This effect doesn't stack."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "A1a 032",
+    "fullName": "Mew ex A1a",
+    "class": "MewExA1a",
+    "file": "engine/pocket/sets/set-pocket-a1a/mew-ex.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 1,
+      "name": "Genome Hacking",
+      "text": "Choose 1 of your opponent's Active Pokémon's attacks and use it as this attack."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "A1a 065",
+    "fullName": "Mythical Slab A1a",
+    "class": "MythicalSlabA1a",
+    "file": "engine/pocket/sets/set-pocket-a1a/mythical-slab.ts",
+    "kind": "item",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Mythical Slab",
+      "text": "Look at the top card of your deck. If that card is a {P} Pokémon, put it into your hand. If it is not a {P} Pokémon, put it on the bottom of your deck."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "A1a 068",
+    "fullName": "Leaf A1a",
+    "class": "LeafA1a",
+    "file": "engine/pocket/sets/set-pocket-a1a/leaf.ts",
+    "kind": "supporter",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Leaf",
+      "text": "During this turn, the Retreat Cost of your Active Pokémon is 2 less."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "P-A 037",
+    "fullName": "Cresselia ex P-A",
+    "class": "CresseliaExPA",
+    "file": "engine/pocket/sets/set-pocket-pa/cresselia-ex.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Lunar Plumage",
+      "text": "Whenever you attach a {P} Energy from your Energy Zone to this Pokémon, heal 20 damage from this Pokémon."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "P-A 047",
+    "fullName": "Staraptor P-A",
+    "class": "StaraptorPA",
+    "file": "engine/pocket/sets/set-pocket-pa/staraptor.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Defensive Whirlwind",
+      "text": "This Pokémon takes -30 damage from attacks from {F} Pokémon."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "P-A 048",
+    "fullName": "Manaphy P-A",
+    "class": "ManaphyPA",
+    "file": "engine/pocket/sets/set-pocket-pa/manaphy.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Oceanic Gift",
+      "text": "Choose 2 of your Benched Pokémon. For each of those Pokémon, take a {W} Energy from your Energy Zone and attach it to that Pokémon."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "P-A 081",
+    "fullName": "Ultra Necrozma ex P-A",
+    "class": "UltraNecrozmaExPA",
+    "file": "engine/pocket/sets/set-pocket-pa/ultra-necrozma-ex.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 1,
+      "name": "Shoegaze",
+      "text": "Discard the top 5 cards of each player's deck."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "P-A 087",
+    "fullName": "Alcremie P-A",
+    "class": "AlcremiePA",
+    "file": "engine/pocket/sets/set-pocket-pa/alcremie.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Sweets Overload",
+      "text": "This attack does 40 damage for each time your Pokémon used Sweets Relay during this game."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "P-A 106",
+    "fullName": "Zoroark P-A",
+    "class": "ZoroarkPA",
+    "file": "engine/pocket/sets/set-pocket-pa/zoroark.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Illusive Trickery",
+      "text": "If your opponent's Pokémon is Knocked Out by damage from this Pokémon's attacks, during your opponent's next turn, prevent all damage from—and effects of—attacks done to this Pokémon."
+     }
+    ],
+    "weight": 2
+   }
+  ],
+  "3": [
+   {
+    "id": "A1 047",
+    "fullName": "Moltres ex A1",
+    "class": "MoltresExA1",
+    "file": "engine/pocket/sets/set-pocket-a1/moltres-ex.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Inferno Dance",
+      "text": "Flip 3 coins. Take an amount of {R} Energy from your Energy Zone equal to the number of heads and attach it to your Benched {R} Pokémon in any way you like."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "A1 098",
+    "fullName": "Magneton A1",
+    "class": "MagnetonA1",
+    "file": "engine/pocket/sets/set-pocket-a1/magneton.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Volt Charge",
+      "text": "Once during your turn, you may take a {L} Energy from your Energy Zone and attach it to this Pokémon."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "A1 177",
+    "fullName": "Weezing A1",
+    "class": "WeezingA1",
+    "file": "engine/pocket/sets/set-pocket-a1/weezing.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Gas Leak",
+      "text": "Once during your turn, if this Pokémon is in the Active Spot, you may make your opponent's Active Pokémon Poisoned."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "A1 181",
+    "fullName": "Meltan A1",
+    "class": "MeltanA1",
+    "file": "engine/pocket/sets/set-pocket-a1/meltan.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Amass",
+      "text": "Take 1 {M} Energy from your Energy Zone and attach it to this Pokémon."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "A1 218",
+    "fullName": "Old Amber A1",
+    "class": "OldAmberA1",
+    "file": "engine/pocket/sets/set-pocket-a1/old-amber.ts",
+    "kind": "fossil",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Old Amber",
+      "text": "Play this card as if it were a 40-HP Basic {C} Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "A1 222",
+    "fullName": "Koga A1",
+    "class": "KogaA1",
+    "file": "engine/pocket/sets/set-pocket-a1/koga.ts",
+    "kind": "supporter",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Koga",
+      "text": "Put your Muk or Weezing in the Active Spot into your hand."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "A1 226",
+    "fullName": "Lt. Surge A1",
+    "class": "LtSurgeA1",
+    "file": "engine/pocket/sets/set-pocket-a1/lt-surge.ts",
+    "kind": "supporter",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Lt. Surge",
+      "text": "Move all {L} Energy from your Benched Pokémon to your Raichu, Electrode, or Electabuzz in the Active Spot."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "A1a 001",
+    "fullName": "Exeggcute A1a",
+    "class": "ExeggcuteA1a",
+    "file": "engine/pocket/sets/set-pocket-a1a/exeggcute.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Growth Spurt",
+      "text": "Take a {G} Energy from your Energy Zone and attach it to this Pokémon."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "A1a 019",
+    "fullName": "Vaporeon A1a",
+    "class": "VaporeonA1a",
+    "file": "engine/pocket/sets/set-pocket-a1a/vaporeon.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Wash Out",
+      "text": "As often as you like during your turn, you may move a {W} Energy from 1 of your Benched {W} Pokémon to your Active {W} Pokémon."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "A1a 047",
+    "fullName": "Marshadow A1a",
+    "class": "MarshadowA1a",
+    "file": "engine/pocket/sets/set-pocket-a1a/marshadow.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Revenge",
+      "text": "If any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, this attack does 60 more damage."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "A1a 066",
+    "fullName": "Budding Expeditioner A1a",
+    "class": "BuddingExpeditionerA1a",
+    "file": "engine/pocket/sets/set-pocket-a1a/budding-expeditioner.ts",
+    "kind": "supporter",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "Budding Expeditioner",
+      "text": "Put your Mew ex in the Active Spot into your hand."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "P-A 002",
+    "fullName": "X Speed P-A",
+    "class": "XSpeedPA",
+    "file": "engine/pocket/sets/set-pocket-pa/x-speed.ts",
+    "kind": "item",
+    "parts": [
+     {
+      "kind": "trainer",
+      "index": 0,
+      "name": "X Speed",
+      "text": "During this turn, the Retreat Cost of your Active Pokémon is 1 less."
+     }
+    ],
+    "weight": 3
+   },
+   {
+    "id": "P-A 042",
+    "fullName": "Darkrai ex P-A",
+    "class": "DarkraiExPA",
+    "file": "engine/pocket/sets/set-pocket-pa/darkrai-ex.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Nightmare Aura",
+      "text": "Whenever you attach a {D} Energy from your Energy Zone to this Pokémon, do 20 damage to your opponent's Active Pokémon."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "P-A 051",
+    "fullName": "Cyclizar P-A",
+    "class": "CyclizarPA",
+    "file": "engine/pocket/sets/set-pocket-pa/cyclizar.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Overacceleration",
+      "text": "During your next turn, this Pokémon's Overacceleration attack does +20 damage."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "P-A 074",
+    "fullName": "Zeraora P-A",
+    "class": "ZeraoraPA",
+    "file": "engine/pocket/sets/set-pocket-pa/zeraora.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Thunderclap Flash",
+      "text": "At the end of your first turn, take a {L} Energy from your Energy Zone and attach it to this Pokémon."
+     }
+    ],
+    "weight": 2
+   },
+   {
+    "id": "P-A 084",
+    "fullName": "Tapu Koko ex P-A",
+    "class": "TapuKokoExPA",
+    "file": "engine/pocket/sets/set-pocket-pa/tapu-koko-ex.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Plasma Hurricane",
+      "text": "Take a {L} Energy from your Energy Zone and attach it to this Pokémon."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "P-A 107",
+    "fullName": "Miltank P-A",
+    "class": "MiltankPA",
+    "file": "engine/pocket/sets/set-pocket-pa/miltank.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "attack",
+      "index": 0,
+      "name": "Rolling Frenzy",
+      "text": "Until this Pokémon leaves the Active Spot, this Pokémon's Rolling Frenzy attack does +30 damage. This effect stacks."
+     }
+    ],
+    "weight": 1
+   },
+   {
+    "id": "P-A 109",
+    "fullName": "Eevee ex P-A",
+    "class": "EeveeExPA",
+    "file": "engine/pocket/sets/set-pocket-pa/eevee-ex.ts",
+    "kind": "pokemon",
+    "parts": [
+     {
+      "kind": "ability",
+      "index": 0,
+      "name": "Veevee 'volve",
+      "text": "This Pokémon can evolve into any Pokémon that evolves from Eevee if you play it from your hand onto this Pokémon. (This Pokémon can't evolve during your first turn or the turn you play it.)"
+     }
+    ],
+    "weight": 2
+   }
+  ]
+ }
+}

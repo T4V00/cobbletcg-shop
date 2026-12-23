@@ -62,6 +62,8 @@ public final class Titles {
     public static Component display(String titleKey) {
         if (titleKey == null || titleKey.isEmpty() || !titleKey.contains("|")) return Component.empty();
         String[] p = titleKey.split("\\|", 2);
+        if (p[0].equals("partner")) return Component.translatable("tcgshop.title.partner." + p[1]); // 2.3.0: partner bond title
+        if (p[0].equals("story")) return Component.translatable("tcgshop.title.story." + p[1]); // 2.3.0 (story): TCG Champion
         return Component.translatable("tcgshop.title." + p[1], Component.translatable("cobblemon.species." + p[0] + ".name"));
     }
 
@@ -95,9 +97,21 @@ public final class Titles {
         return out;
     }
 
+    /** 2.3.0: the species titles plus the partner titles earned by bond (partners.PartnerBond#titles). */
+    public static List<String> available(ServerPlayer player, CardCollection c) {
+        List<String> out = available(c);
+        try {
+            out.addAll(dev.tcgshop.partners.PartnerBond.titles(player));
+            out.addAll(dev.tcgshop.story.Story.titles(player)); // 2.3.0 (story): the Title Match
+        } catch (Throwable ignored) {
+            // calls / partners unavailable: species titles only
+        }
+        return out;
+    }
+
     public static void select(ServerPlayer player, String key) {
         CardCollection c = CollectionService.playerData(player);
-        if (!key.isEmpty() && !available(c).contains(key)) return;
+        if (!key.isEmpty() && !available(player, c).contains(key)) return;
         c.title = key;
         broadcast(player.getServer());
     }

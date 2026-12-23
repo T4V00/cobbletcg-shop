@@ -204,7 +204,7 @@ public final class Discounts extends SavedData {
         refreshView(st);
         syncAll(s);
         TcgShop.LOGGER.info("Store sale: {} at {}% off for {} day(s)", st.item, pct, days);
-        Component body = Component.translatable("tcgshop.discount.msg", pick.getHoverName(), pct, days);
+        Component body = Component.translatable(FurnitureShop.isFurnitureGood(pick) ? "tcgshop.discount.msg_furniture" : "tcgshop.discount.msg", pick.getHoverName(), pct, days);
         for (UUID u : knownPlayers(s)) dev.tcgshop.phone.PhoneMessages.send(s, u, "tcgshop.msg.sender.shop", body, false);
         return true;
     }
@@ -250,8 +250,12 @@ public final class Discounts extends SavedData {
     @Nullable
     private static ItemStack pickItem(RandomSource r) {
         Map<Item, ItemStack> unique = new LinkedHashMap<>();
-        for (ItemStack st : ShopServer.phoneCatalog()) {
+        List<ItemStack> store = new ArrayList<>(ShopServer.phoneCatalog());
+        for (Item it : FurnitureShop.movedGoods()) store.add(new ItemStack(it)); // 2.4.0: shop gear can still go on sale, now at the Furniture Seller
+        for (ItemStack st : store) {
             if (st.isEmpty() || st.is(TcgBlocks.BOOSTER_BOX_ITEM) || PackLock.locked(st)) continue;
+            // 1.7.0: ShopServer.storePrice never discounts sealed products (one item for every kind/set) or vaults
+            if (dev.tcgshop.shop.sealed.SealedProducts.is(st) || ShopServer.isVault(st)) continue;
             // Pokédolls: the Furniture Vendor buys them back at up to 50 % of their base price (a 50 % sale would be free
             // money), and there are hundreds of them, so they would take almost every sale
             if (ShopServer.isPokedoll(st)) continue;

@@ -1,0 +1,40 @@
+{
+  "type": "rule",
+  "order": 1,
+  "format": "standard",
+  "best_of": 3,
+  "fee": 4000,
+  "color": "#F26B3A",
+  "icon": "minecraft:fire_charge",
+  "rules": [
+    "type:fire"
+  ],
+  "stages": [
+    {
+      "name": "tcgshop.challenge.type_trial.judge",
+      "level": 2,
+      "script": "generic",
+      "decks": [
+        [
+          "dragapult",
+          "dragapult_ex"
+        ],
+        [
+          "hydrapple"
+        ],
+        [
+          "basic_box",
+          "kangaskhan_box"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 12000,
+    "points": 10,
+    "cosmetics": [],
+    "advancement": "challenge_type_trial",
+    "sealed": 0,
+    "repeat_money": 3000
+  }
+}

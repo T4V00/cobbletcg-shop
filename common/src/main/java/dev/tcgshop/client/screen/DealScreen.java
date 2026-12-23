@@ -40,7 +40,7 @@ import java.util.Locale;
  * 1.1: simplified (see {@link #renderHaggle}): one price row and one row of big buttons with a line saying what each
  * does; a customer whose first offer is already good for you gets charm options instead of haggling.
  */
-public class DealScreen extends Screen {
+public class DealScreen extends Screen implements dev.tcgshop.client.NpcScreen {
     // history: what happened each turn
     private static final int H_OPEN = 0, H_YOU_OFFER = 1, H_THEY_COUNTER = 2, H_HOLD = 3, H_INSULT = 4, H_THINK = 5, H_ARG = 6, H_ACCEPT = 7,
             H_DEAL = 8, H_WALK = 9, H_REJECT = 10, H_TIMEOUT = 11, H_YOU_THINK = 12;
@@ -84,6 +84,10 @@ public class DealScreen extends Screen {
     }
 
     public int entityId() { return deal.entityId(); }
+
+    /** 2.4.0: the NPC waits while this is open. */
+    @Override
+    public int npcId() { return deal.entityId(); }
 
     private static double now() { return System.nanoTime() / 1e9; }
 
@@ -403,6 +407,7 @@ public class DealScreen extends Screen {
         Ui.text(ctx, Component.literal(shown).withStyle(ChatFormatting.BOLD), bx, y + 5, boxW, 10, typed != null ? 0xFFFFFFFF : Ui.GOLD, false);
         if (hover) tip = "tcgshop.haggle.tip.type";
         buttons.add(new Btn(bx, y, boxW, rowHeight(), () -> typed = typed == null ? "" : typed));
+        dev.tcgshop.client.gamepad.Hotspots.add(ctx, bx, y, boxW, rowHeight()); // 2.3.0: controller cursor reaches the price box
         bx += boxW + 3;
         for (int i = 2; i < 4; i++) bx = step(ctx, bx, y + 1, steps[i], pct[i], mx, my);
         ctx.drawString(font, ofm, bx + 5, y + 5, 0xFFAAB0C8, false);
@@ -503,6 +508,7 @@ public class DealScreen extends Screen {
         Ui.outline(ctx, x, y, cw, 12, 0x99E0B0FF);
         ctx.drawString(font, label, x + 5, y + 2, 0xFFF0DDFF, false);
         if (hover) tip = "tcgshop.charisma.deal_tip";
+        dev.tcgshop.client.gamepad.Hotspots.add(ctx, x, y, cw, 12); // 2.3.0: hover-only help, reachable with the controller cursor
     }
 
     private int moodColor() {
@@ -649,6 +655,7 @@ public class DealScreen extends Screen {
         float pop = (float) Draw.easeOutBack(Mth.clamp((t - closingSince) / 0.35, 0, 1));
         Ui.roundGradient(ctx, x, y, w, h, Draw.withAlpha(col, 0.55f), Draw.withAlpha(Ui.darken(col, 50), 0.55f));
         Ui.outline(ctx, x, y, w, h, Ui.brighten(col, 40));
+        dev.tcgshop.client.gamepad.Hotspots.add(ctx, x, y, w, h); // 2.3.0: any click closes; gives the controller cursor a target
         Draw.scaledCentered(ctx, Component.literal(icon).withStyle(ChatFormatting.BOLD), x + 24, y + h / 2f - 9 * pop, 2.4f * pop, 0xFFFFFFFF);
         int tx = x + 48, tw = w - 56;
         Component title = switch (outcome) {

@@ -1,0 +1,33 @@
+{
+ "id": "mega_lucario",
+ "name": "Mega Lucario ex",
+ "format": "standard",
+ "tier": 2,
+ "weight": 1.8,
+ "script": "generic",
+ "source": "limitlesstcg.com/decks/list/31710",
+ "cards": [
+  "MEG 76 x3",
+  "MEG 77 x3",
+  "MEG 75 x3",
+  "MEG 72 x2",
+  "MEG 73 x2",
+  "MEG 74 x2",
+  "DRI 10 x1",
+  "POR 62 x1",
+  "MEG 119 x4",
+  "POR 76 x2",
+  "MEG 114 x2",
+  "TEF 145 x1",
+  "MEG 132 x1",
+  "POR 81 x4",
+  "MEG 131 x4",
+  "MEG 116 x4",
+  "MEG 124 x4",
+  "MEG 130 x1",
+  "TWM 163 x1",
+  "ASC 181 x2",
+  "SSP 177 x2",
+  "MEE 14 x11"
+ ]
+}

@@ -77,6 +77,8 @@ public final class TcgBlocks {
     public static final ShopDisplayBlock CARD_LEDGE = register("card_ledge", new ShopDisplayBlock(DisplayKind.LEDGE, furniture(SoundType.WOOD)));
     public static final ShopDisplayBlock BOX_SHELF = register("box_shelf", new ShopDisplayBlock(DisplayKind.BOX_SHELF, furniture(SoundType.WOOD)));
     public static final ShopDisplayBlock CARD_FRAME = register("card_frame", new ShopDisplayBlock(DisplayKind.FRAME, furniture(SoundType.WOOD).noCollission()));
+    /** 2.1.1: Basic Card Stand, the cheapest display (2 small cards, 1 x 1), survival-craftable from paper, a stick and slabs. */
+    public static final ShopDisplayBlock BASIC_CARD_STAND = register("basic_card_stand", new ShopDisplayBlock(DisplayKind.BASIC_STAND, furniture(SoundType.WOOD)));
     // --- home displays (anywhere, no selling)
     public static final ShopDisplayBlock HOME_FRAME = register("home_frame", new ShopDisplayBlock(DisplayKind.FRAME, true, furniture(SoundType.WOOD).noCollission()));
     public static final ShopDisplayBlock HOME_LEDGE = register("home_ledge", new ShopDisplayBlock(DisplayKind.LEDGE, true, furniture(SoundType.WOOD)));
@@ -114,13 +116,15 @@ public final class TcgBlocks {
     public static final Item CARD_LEDGE_ITEM = item("card_ledge", new BlockItem(CARD_LEDGE, new Item.Properties()));
     public static final Item BOX_SHELF_ITEM = item("box_shelf", new BlockItem(BOX_SHELF, new Item.Properties()));
     public static final Item CARD_FRAME_ITEM = item("card_frame", new BlockItem(CARD_FRAME, new Item.Properties()));
+    public static final Item BASIC_CARD_STAND_ITEM = item("basic_card_stand", new BlockItem(BASIC_CARD_STAND, new Item.Properties())); // 2.1.1
     public static final Item HOME_FRAME_ITEM = item("home_frame", new BlockItem(HOME_FRAME, new Item.Properties()));
     public static final Item HOME_LEDGE_ITEM = item("home_ledge", new BlockItem(HOME_LEDGE, new Item.Properties()));
     public static final Item HOME_SHOWCASE_ITEM = item("home_showcase", new BlockItem(HOME_SHOWCASE, new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final Item HOME_CARD_WALL_ITEM = item("home_card_wall", new BlockItem(HOME_CARD_WALL, new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final Item HOME_PEDESTAL_ITEM = item("home_pedestal", new BlockItem(HOME_PEDESTAL, new Item.Properties().rarity(Rarity.UNCOMMON)));
     /** New furniture (for the catalog and the creative tab). */
-    public static final Item[] NEW_SHOP_DISPLAYS = {COUNTER_DISPLAY_ITEM, SHOWCASE_ITEM, CARD_LEDGE_ITEM, BOX_SHELF_ITEM, CARD_FRAME_ITEM};
+    public static final Item[] NEW_SHOP_DISPLAYS = {COUNTER_DISPLAY_ITEM, SHOWCASE_ITEM, CARD_LEDGE_ITEM, BOX_SHELF_ITEM, CARD_FRAME_ITEM,
+            BASIC_CARD_STAND_ITEM}; // 2.1.1: + Basic Card Stand (catalog + creative tab)
     public static final Item[] HOME_DISPLAYS = {HOME_FRAME_ITEM, HOME_LEDGE_ITEM, HOME_SHOWCASE_ITEM, HOME_CARD_WALL_ITEM, HOME_PEDESTAL_ITEM};
     public static final Item CASH_REGISTER_ITEM = item("cash_register", new BlockItem(CASH_REGISTER, new Item.Properties()));
     public static final Item POSTER_ITEM = item("poster", new BlockItem(POSTER, new Item.Properties()));
@@ -134,7 +138,8 @@ public final class TcgBlocks {
     public static final BlockEntityType<ShopDisplayBlockEntity> DISPLAY_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "shop_display"),
             BlockEntityType.Builder.of(ShopDisplayBlockEntity::new, BlackShelves.with(RgbDisplays.with(CARD_STAND, DISPLAY_CASE, PACK_SHELF, GONDOLA, BOX_PALLET, PEDESTAL, CARD_WALL,
-                    COUNTER_DISPLAY, SHOWCASE, CARD_LEDGE, BOX_SHELF, CARD_FRAME, HOME_FRAME, HOME_LEDGE, HOME_SHOWCASE, HOME_CARD_WALL, HOME_PEDESTAL))).build(null)); // 1.0: + RGB displays, 1.2: + Noir shelves
+                    COUNTER_DISPLAY, SHOWCASE, CARD_LEDGE, BOX_SHELF, CARD_FRAME, HOME_FRAME, HOME_LEDGE, HOME_SHOWCASE, HOME_CARD_WALL, HOME_PEDESTAL,
+                    BASIC_CARD_STAND))).build(null)); // 1.0: + RGB displays, 1.2: + Noir shelves, 2.1.1: + Basic Card Stand
     public static final BlockEntityType<BoosterBox.BoxEntity> BOX_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "booster_box"),
             BlockEntityType.Builder.of(BoosterBox.BoxEntity::new, BOOSTER_BOX).build(null));
@@ -155,5 +160,7 @@ public final class TcgBlocks {
         return Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, name), item);
     }
 
-    public static void init() {}
+    public static void init() {
+        dev.tcgshop.shop.sealed.SealedProducts.init(); // 1.7.0: sealed products (item, family blocks, block entity, vaults)
+    }
 }

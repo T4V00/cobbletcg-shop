@@ -78,7 +78,7 @@ public class DroneRenderer extends EntityRenderer<DroneEntity> {
         m.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(pt, e.yRotO, e.getYRot())));
         m.mulPose(Axis.XP.rotationDegrees(-8)); // leans into the flight
         m.scale(-1, -1, 1);
-        VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(TEX));
+        VertexConsumer vc = buf.getBuffer(dev.masterball.api.client.RenderTypeCache.entityCutoutNoCull(TEX));
         root.render(m, vc, light, OverlayTexture.NO_OVERLAY);
         m.popPose();
         super.render(e, yaw, pt, m, buf, light);

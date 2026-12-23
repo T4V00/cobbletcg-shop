@@ -379,7 +379,11 @@ public final class GradeSendPanel {
         grid(ctx, tr, shown, mx, my);
         strip(ctx, tr, px, gy + gh + 3, lw, stripH, mx, my, shown);
         side(ctx, tr, px + lw + 6, py, sideW, ph, mx, my);
-        if (setOpen) dropdown(ctx, tr, mx, my);
+        if (setOpen) {
+            dev.tcgshop.client.gamepad.Hotspots.cover(); // 2.3.0: the dropdown covers the panel: no controller targets underneath
+            dropdown(ctx, tr, mx, my);
+        }
+        hotspots(ctx);
         // the panel is drawn inside the phone's scissor: the tooltip is handed to the screen so it paints it
         // afterwards (renderWithTooltip), outside the scissor, and it is not cut off by the phone's edge
         if (tip != null && mc.screen != null) {
@@ -387,6 +391,21 @@ public final class GradeSendPanel {
             for (Component t : tip) lines.add(t.getVisualOrderText());
             mc.screen.setTooltipForNextRenderPass(lines, DefaultTooltipPositioner.INSTANCE, true);
         }
+    }
+
+    /**
+     * 2.3.0: controller hotspots: the search box, every hit and the visible cards (what mouseClicked tests); while the set
+     * dropdown is open only its rows (a click anywhere else in the panel just closes it).
+     */
+    private void hotspots(GuiGraphics ctx) {
+        if (!dev.tcgshop.client.gamepad.Hotspots.collecting()) return;
+        if (setOpen) {
+            for (Hit h : dropHits) dev.tcgshop.client.gamepad.Hotspots.add(ctx, h.x, h.y, h.w, h.h);
+            return;
+        }
+        dev.tcgshop.client.gamepad.Hotspots.add(ctx, sbX, sbY, sbW, sbH);
+        for (Hit h : hits) dev.tcgshop.client.gamepad.Hotspots.add(ctx, h.x, h.y, h.w, h.h);
+        for (CardRect r : cards) if (r.h >= 6) dev.tcgshop.client.gamepad.Hotspots.add(ctx, r.x, r.y, r.w, r.h);
     }
 
     /** Places a control in the filter bar (wraps to the next line if it does not fit). */

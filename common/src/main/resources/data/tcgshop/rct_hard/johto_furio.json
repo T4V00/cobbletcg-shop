@@ -1,0 +1,228 @@
+{
+  "name": {
+    "literal": "Furio"
+  },
+  "ai": {
+    "type": "rct",
+    "data": {
+      "moveBias": 1.2,
+      "switchBias": 0.35,
+      "statMoveBias": 0.9,
+      "itemBias": 1.0,
+      "maxSelectMargin": 0.05
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 4
+  },
+  "bag": [
+    {
+      "item": "cobblemon:full_restore",
+      "quantity": 4
+    }
+  ],
+  "team": [
+    {
+      "species": "hitmontop",
+      "gender": "MALE",
+      "level": 50,
+      "nature": "careful",
+      "ability": "intimidate",
+      "moveset": [
+        "fakeout",
+        "closecombat",
+        "wideguard",
+        "coaching"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 4,
+        "def": 0,
+        "spa": 0,
+        "spd": 252,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "rocky_helmet"
+      ]
+    },
+    {
+      "species": "hawlucha",
+      "gender": "FEMALE",
+      "level": 50,
+      "nature": "jolly",
+      "ability": "unburden",
+      "moveset": [
+        "closecombat",
+        "bravebird",
+        "swordsdance",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "mega_showdown:hawluchanite"
+      ]
+    },
+    {
+      "species": "hariyama",
+      "gender": "MALE",
+      "level": 50,
+      "nature": "adamant",
+      "ability": "guts",
+      "moveset": [
+        "closecombat",
+        "knockoff",
+        "headlongrush",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "flame_orb"
+      ],
+      "gimmicks": {
+        "tera": "ghost"
+      }
+    },
+    {
+      "species": "conkeldurr",
+      "gender": "FEMALE",
+      "level": 50,
+      "nature": "adamant",
+      "ability": "ironfist",
+      "moveset": [
+        "drainpunch",
+        "machpunch",
+        "icepunch",
+        "knockoff"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 4,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "assault_vest"
+      ]
+    },
+    {
+      "species": "poliwrath",
+      "gender": "MALE",
+      "level": 50,
+      "nature": "adamant",
+      "ability": "waterabsorb",
+      "moveset": [
+        "closecombat",
+        "liquidation",
+        "icywind",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 4,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0
+      },
+      "shiny": false,
+      "heldItem": [
+        "sitrus_berry"
+      ]
+    },
+    {
+      "species": "breloom",
+      "gender": "FEMALE",
+      "level": 50,
+      "nature": "jolly",
+      "ability": "technician",
+      "moveset": [
+        "spore",
+        "machpunch",
+        "bulletseed",
+        "rocktomb"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 4,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 252
+      },
+      "shiny": false,
+      "heldItem": [
+        "focus_sash"
+      ]
+    }
+  ],
+  "battleFormat": "GEN_9_DOUBLES"
+}

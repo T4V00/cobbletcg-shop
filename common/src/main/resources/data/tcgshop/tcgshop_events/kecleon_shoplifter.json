@@ -1,0 +1,60 @@
+{
+  "_comment": "2.0.0 (Phase 6): an invisible Kecleon sneaks to a display and 'takes' an item. It shows itself when you get within 5 blocks: beat it in a trainer battle (sneak + use) or chase it off.",
+  "category": "negative",
+  "tier": "rare",
+  "template": "kecleon",
+  "duration": {
+    "ticks": [
+      6000,
+      9000
+    ]
+  },
+  "conditions": {
+    "minDisplays": 2
+  },
+  "effects": [
+    {
+      "type": "actor",
+      "species": "kecleon",
+      "level": [
+        15,
+        30
+      ],
+      "behaviour": "goto_display",
+      "hidden": true,
+      "revealRadius": 5,
+      "resolve": [
+        "battle",
+        "shoo"
+      ],
+      "shooHits": 8,
+      "theft": {
+        "maxValue": 1500,
+        "guardSeconds": [
+          30,
+          60
+        ]
+      },
+      "reviewTag": "pkmn_thief",
+      "trainer": {
+        "name": "tcgshop.visitor.trainer.kecleon",
+        "team": [
+          "kecleon level=+2"
+        ],
+        "skill": 3,
+        "advancement": "visitor_kecleon"
+      }
+    }
+  ],
+  "review": {
+    "tag": "theft",
+    "chance": 0.5,
+    "mood": -2,
+    "fixedChance": 0.3
+  },
+  "notify": {
+    "lines": "v_kecleon",
+    "count": 6,
+    "chance": 0.3
+  }
+}

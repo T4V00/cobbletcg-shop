@@ -1,0 +1,57 @@
+{
+  "_comment": "2.0.0 (Phase 6): a shiny Pokemon outside the shop: customers walk out to look at it. Shoo it away or feed it a berry.",
+  "category": "negative",
+  "tier": "rare",
+  "template": "shiny",
+  "duration": {
+    "ticks": [
+      5000,
+      8000
+    ]
+  },
+  "conditions": {
+    "time": [
+      1000,
+      12000
+    ]
+  },
+  "effects": [
+    {
+      "type": "actor",
+      "species": [
+        "eevee",
+        "pikachu",
+        "ralts",
+        "growlithe",
+        "vulpix",
+        "teddiursa"
+      ],
+      "level": [
+        5,
+        20
+      ],
+      "behaviour": "outside",
+      "shiny": true,
+      "resolve": [
+        "shoo",
+        "feed"
+      ],
+      "shooHits": 3,
+      "leaveCustomers": {
+        "chance": 0.35,
+        "every": 1200
+      }
+    }
+  ],
+  "review": {
+    "tag": "crowd",
+    "chance": 0.4,
+    "mood": -1,
+    "fixedChance": 0.3
+  },
+  "notify": {
+    "lines": "v_shiny",
+    "count": 6,
+    "chance": 0.35
+  }
+}

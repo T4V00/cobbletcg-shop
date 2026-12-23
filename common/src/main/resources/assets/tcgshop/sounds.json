@@ -25,5 +25,10 @@
   "casino.win":     { "subtitle": "subtitles.tcgshop.casino.win", "sounds": [ { "name": "minecraft:block.amethyst_block.chime", "type": "event", "pitch": 1.5 }, { "name": "minecraft:entity.experience_orb.pickup", "type": "event", "pitch": 1.2 } ] },
   "door.shutter_open":  { "subtitle": "subtitles.tcgshop.door.shutter_open", "sounds": [ { "name": "minecraft:block.grindstone.use", "type": "event", "pitch": 1.1 } ] },
   "door.shutter_close": { "subtitle": "subtitles.tcgshop.door.shutter_close", "sounds": [ { "name": "minecraft:block.piston.contract", "type": "event", "pitch": 0.55 } ] },
-  "door.shutter_stop":  { "subtitle": "subtitles.tcgshop.door.shutter_stop", "sounds": [ { "name": "minecraft:block.iron_trapdoor.close", "type": "event" } ] }
+  "door.shutter_stop":  { "subtitle": "subtitles.tcgshop.door.shutter_stop", "sounds": [ { "name": "minecraft:block.iron_trapdoor.close", "type": "event" } ] },
+  "phone.vibrate":  { "subtitle": "subtitles.tcgshop.phone.vibrate", "sounds": [ { "name": "minecraft:block.note_block.didgeridoo", "type": "event", "pitch": 0.6, "volume": 0.55 } ] },
+  "phone.ring":     { "subtitle": "subtitles.tcgshop.phone.ring", "sounds": [ { "name": "minecraft:block.note_block.pling", "type": "event", "volume": 0.8 } ] },
+  "phone.answer":   { "subtitle": "subtitles.tcgshop.phone.answer", "sounds": [ { "name": "minecraft:block.note_block.chime", "type": "event", "pitch": 1.6, "volume": 0.6 } ] },
+  "phone.hangup":   { "subtitle": "subtitles.tcgshop.phone.hangup", "sounds": [ { "name": "minecraft:block.note_block.bit", "type": "event", "pitch": 0.7, "volume": 0.6 } ] },
+  "phone.blip":     { "sounds": [ { "name": "minecraft:block.note_block.bit", "type": "event", "volume": 0.35 } ] }
 }

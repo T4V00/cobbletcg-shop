@@ -94,10 +94,12 @@ public final class PackOpener {
         if (item == null) return null;
         int tier = CardInfo.packTier(new ItemStack(item));
         if (tier < 0) return null;
+        // 2.2.0: trainer kits, promos and energy bundles are not packs (NonPackOpen unboxes them): never opened here
+        if (dev.masterball.api.card.ProductKind.of(CardInfo.setId(CardInfo.id(new ItemStack(item)))) != dev.masterball.api.card.ProductKind.PACK) return null;
         ItemStack one = takeOne(player, item);
         if (one.isEmpty()) return null;
         String set = CardInfo.setId(CardInfo.id(one));
-        int rippedTier = tier == 0 ? PackContents.rollTier(player.getRandom()) : tier;  // sealed: normal / semi-god / god
+        int rippedTier = tier == 0 ? PackContents.rollTier(set, player.getRandom()) : tier;  // sealed: normal / semi-god / god
         ResourceLocation rippedId = CardInfo.rippedOf(set, rippedTier);
         List<ItemStack> cards = new ArrayList<>(PackContents.open(set, rippedTier, player.getRandom()));
         if (rippedId == null || cards.isEmpty()) { // unknown set: give the pack back
@@ -140,7 +142,9 @@ public final class PackOpener {
                 CardAdvancements.grant(player, "god_pack");
                 dev.tcgshop.lategame.celebrate.Celebrations.onGodPack(player); // 1.3 (C4a): automatic celebration
             }
-            if (pk.tier >= 2) CardAdvancements.grant(player, "semigod_pack");
+            // 1.6.0: a Pocket "+1" pack (tier 2, ~5 %) is not a semi-god pack
+            if (pk.tier == 3 || pk.tier == 2 && !dev.masterball.api.pack.PackContents.isPocket(CardInfo.setId(CardInfo.id(pk.cards.get(0)))))
+                CardAdvancements.grant(player, "semigod_pack");
             if (bad) {
                 col.packsRuined++;
                 CardAdvancements.grant(player, "ruined_pack");
@@ -196,7 +200,7 @@ public final class PackOpener {
         ItemStack bestHit = ItemStack.EMPTY;
         long bestHitPrice = -1;
         for (int i = 0; i < packs; i++) {
-            int tier = PackContents.rollTier(player.getRandom());
+            int tier = PackContents.rollTier(set, player.getRandom()); // 1.6.0: per set (Pocket packs have their own tiers)
             List<ItemStack> cards = new ArrayList<>(PackContents.open(set, tier, player.getRandom()));
             if (cards.isEmpty()) continue;
             List<Long> prices = new ArrayList<>();
@@ -215,7 +219,7 @@ public final class PackOpener {
                 CardAdvancements.grant(player, "god_pack");
                 dev.tcgshop.lategame.celebrate.Celebrations.onGodPack(player); // 1.3 (C4a): automatic celebration
             }
-            if (tier >= 2) CardAdvancements.grant(player, "semigod_pack");
+            if (tier == 3 || tier == 2 && !dev.masterball.api.pack.PackContents.isPocket(set)) CardAdvancements.grant(player, "semigod_pack"); // 1.6.0
             for (ItemStack st : cards) {
                 if (toBinder) toStore.add(st.copy());
                 else player.getInventory().placeItemBackInInventory(st.copy());
@@ -263,9 +267,12 @@ public final class PackOpener {
     private static ItemStack takeOne(ServerPlayer player, Item item) {
         Inventory inv = player.getInventory();
         int slot = -1;
-        if (inv.getItem(inv.selected).is(item)) slot = inv.selected;
-        else if (inv.getItem(Inventory.SLOT_OFFHAND).is(item)) slot = Inventory.SLOT_OFFHAND;
-        else for (int i = 0; i < inv.items.size(); i++) if (inv.getItem(i).is(item)) { slot = i; break; }
+        // 2.1.1: a hot (stolen) pack is never the one opened (it would turn into clean cards)
+        net.minecraft.server.MinecraftServer srv = player.getServer();
+        java.util.function.Predicate<ItemStack> ok = st -> st.is(item) && !dev.tcgshop.entity.CollectorTheft.isHot(srv, st);
+        if (ok.test(inv.getItem(inv.selected))) slot = inv.selected;
+        else if (ok.test(inv.getItem(Inventory.SLOT_OFFHAND))) slot = Inventory.SLOT_OFFHAND;
+        else for (int i = 0; i < inv.items.size(); i++) if (ok.test(inv.getItem(i))) { slot = i; break; }
         return slot < 0 ? ItemStack.EMPTY : inv.getItem(slot).split(1);
     }
 

@@ -67,10 +67,11 @@ public final class PackLock {
         return locked(CardInfo.setId(itemId));
     }
 
-    /** Pack or box of a locked set. */
+    /** Pack, box or sealed product (1.7.0) of a locked set. */
     public static boolean locked(ItemStack st) {
         if (CardInfo.isPack(st)) return locked(CardInfo.setId(CardInfo.id(st)));
         if (st.is(TcgBlocks.BOOSTER_BOX_ITEM)) return locked(st.getOrDefault(TcgBlocks.BOX_SET, ""));
+        if (dev.tcgshop.shop.sealed.SealedProducts.is(st)) return locked(dev.tcgshop.shop.sealed.SealedProducts.set(st)); // 1.7.0
         return false;
     }
 

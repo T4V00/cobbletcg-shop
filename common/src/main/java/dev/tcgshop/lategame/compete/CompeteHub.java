@@ -157,17 +157,17 @@ public final class CompeteHub {
             st.till.merge(player, amount, EmpireKit::sat);
             st.setDirty();
             EmpireKit.message(s, player, Component.translatable(bodyKey, msgArgs(args)));
-            if (p != null) PhoneApps.notice(p, "info", titleKey, "tcgshop.compete.held", PriceService.format(amount));
+            if (p != null) PhoneApps.noticeCat(p, "events", "info", titleKey, "tcgshop.compete.held", PriceService.format(amount));
             return;
         }
-        if (p != null) PhoneApps.notice(p, amount > 0 ? "success" : "info", titleKey, bodyKey, args);
+        if (p != null) PhoneApps.noticeCat(p, "events", amount > 0 ? "success" : "info", titleKey, bodyKey, args);
         else EmpireKit.message(s, player, Component.translatable(bodyKey, msgArgs(args)));
     }
 
-    /** Tells the player (phone notice when online, inbox message otherwise). */
+    /** Tells the player (phone notice when online, inbox message otherwise). 2.0.0: category "events" (notification filter). */
     public static void tell(MinecraftServer s, UUID player, String kind, String titleKey, String bodyKey, Object... args) {
         ServerPlayer p = s.getPlayerList().getPlayer(player);
-        if (p != null) PhoneApps.notice(p, kind, titleKey, bodyKey, args);
+        if (p != null) PhoneApps.noticeCat(p, "events", kind, titleKey, bodyKey, args);
         else EmpireKit.message(s, player, Component.translatable(bodyKey, msgArgs(args)));
     }
 
@@ -191,7 +191,7 @@ public final class CompeteHub {
         if (t != null && t > 0 && CobbleDollarsBridge.isAvailable() && CobbleDollarsBridge.add(p, t)) {
             st.till.remove(p.getUUID());
             st.setDirty();
-            PhoneApps.notice(p, "success", "tcgshop.empire.title", "tcgshop.compete.till_paid", PriceService.format(t));
+            PhoneApps.noticeCat(p, "events", "success", "tcgshop.empire.title", "tcgshop.compete.till_paid", PriceService.format(t));
         }
         List<ItemStack> l = st.items.remove(p.getUUID());
         if (l != null) {
@@ -311,7 +311,7 @@ public final class CompeteHub {
         /** false = it could not start (the player was told why). */
         public static boolean start(ServerPlayer p, String npcName, int level, Result result) {
             if (PLAYING.contains(p.getUUID()) || PtcgDuels.busy(p.getUUID())) {
-                PhoneApps.notice(p, "error", "tcgshop.empire.title", "tcgshop.compete.err.busy");
+                PhoneApps.noticeCat(p, "events", "error", "tcgshop.empire.title", "tcgshop.compete.err.busy");
                 return false;
             }
             BlockPos table = PtcgDuels.freeTableNear(p, 12);

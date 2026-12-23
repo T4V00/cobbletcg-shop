@@ -1,0 +1,50 @@
+{
+ "variants": {
+  "facing=north,powered=false": {
+   "model": "tcgshop:block/motion_sensor"
+  },
+  "facing=north,powered=true": {
+   "model": "tcgshop:block/motion_sensor_on"
+  },
+  "facing=south,powered=false": {
+   "model": "tcgshop:block/motion_sensor",
+   "y": 180
+  },
+  "facing=south,powered=true": {
+   "model": "tcgshop:block/motion_sensor_on",
+   "y": 180
+  },
+  "facing=east,powered=false": {
+   "model": "tcgshop:block/motion_sensor",
+   "y": 90
+  },
+  "facing=east,powered=true": {
+   "model": "tcgshop:block/motion_sensor_on",
+   "y": 90
+  },
+  "facing=west,powered=false": {
+   "model": "tcgshop:block/motion_sensor",
+   "y": 270
+  },
+  "facing=west,powered=true": {
+   "model": "tcgshop:block/motion_sensor_on",
+   "y": 270
+  },
+  "facing=down,powered=false": {
+   "model": "tcgshop:block/motion_sensor",
+   "x": 90
+  },
+  "facing=down,powered=true": {
+   "model": "tcgshop:block/motion_sensor_on",
+   "x": 90
+  },
+  "facing=up,powered=false": {
+   "model": "tcgshop:block/motion_sensor",
+   "x": 270
+  },
+  "facing=up,powered=true": {
+   "model": "tcgshop:block/motion_sensor_on",
+   "x": 270
+  }
+ }
+}

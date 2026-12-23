@@ -108,6 +108,8 @@ public final class CoreUpgrade {
      * the multi-shop notice for the owner.
      */
     public static void apply(ServerLevel sw, ShopZones zones, ShopZones.Zone z, ShopTier to, @Nullable ServerPlayer by) {
+        // 2.2.0: the owner's first Netherite shop opens the door to counterfeit sellers (checked before the tier changes)
+        boolean fakesNow = to == ShopTier.NETHERITE && dev.tcgshop.lategame.staff.StaffHub.netheriteWarnNeeded(sw.getServer(), z.owner);
         int size = sizeAfter(zones, z, to); // 1.3 (C1): the largest side that fits (then the size selector opens)
         z.tier = to.rank();
         z.size = size;
@@ -120,6 +122,11 @@ public final class CoreUpgrade {
             by.displayClientMessage(Component.translatable("tcgshop.shop.upgraded", Component.translatable("tcgshop.shop.tier." + to.key), size, size)
                     .withStyle(ChatFormatting.GREEN), false);
             if (to == ShopTier.NETHERITE) dev.tcgshop.advancement.CardAdvancements.grant(by, "shop_netherite");
+        }
+        if (fakesNow) { // 2.2.0: say it once more, now that it is real (the phone path has no warning screen of its own)
+            ServerPlayer owner = sw.getServer().getPlayerList().getPlayer(z.owner);
+            for (ServerPlayer p : by == null || by == owner ? java.util.Collections.singletonList(owner) : java.util.Arrays.asList(by, owner))
+                if (p != null) p.displayClientMessage(Component.translatable("tcgshop.fake.netherite.now").withStyle(ChatFormatting.RED), false);
         }
         ShopZones.notifyMultiShop(sw.getServer(), z.owner, to); // the owner's limits (a partner may do the upgrade)
         ShopServer.syncZones(sw.getServer());
@@ -210,6 +217,45 @@ public final class CoreUpgrade {
         String why = !EconomyConfig.INSTANCE.directCoreUpgrade ? DISABLED : check(zones, z, to);
         out.putString("up_block", why == null ? "" : why);
         if (to != null) out.putInt("up_size", sizeAfter(zones, z, to));
+        // 2.2.0 (misc): the Netherite counterfeit warning on the upgrade button, and the droppings switches (status window)
+        net.minecraft.server.MinecraftServer srv = dev.tcgshop.lategame.staff.StaffHub.server();
+        out.putBoolean("up_fake_warn", to == ShopTier.NETHERITE && srv != null && dev.tcgshop.lategame.staff.StaffHub.netheriteWarnNeeded(srv, z.owner));
+        out.putBoolean("drop_on", z.droppings);
+        out.putBoolean("drop_global", CleanConfig.INSTANCE.poopEnabled);
+    }
+
+    // ------------------------------------------------------------------ 2.2.0: Netherite upgrade confirm (core item path)
+
+    /** Seconds a Netherite core upgrade stays armed after the warning. */
+    public static final int NETHERITE_CONFIRM_SECONDS = 10;
+    private record Armed(UUID zone, long until) {}
+    private static final java.util.Map<UUID, Armed> ARMED = new java.util.HashMap<>();
+
+    /**
+     * 2.2.0: right-click on a shop block with a Netherite core (ShopCoreBlock.useItemOn). When the owner's first Netherite shop
+     * would open the door to counterfeiters, the first click only warns (chat + action bar) and arms a
+     * {@link #NETHERITE_CONFIRM_SECONDS}-second confirm; a second click on the same shop in time goes on. True = upgrade now.
+     */
+    public static boolean confirmNetheriteCore(ServerPlayer sp, ShopZones.Zone z, ShopTier to) {
+        if (to != ShopTier.NETHERITE || !dev.tcgshop.lategame.staff.StaffHub.netheriteWarnNeeded(sp.getServer(), z.owner)) return true;
+        long now = sp.serverLevel().getGameTime();
+        Armed a = ARMED.get(sp.getUUID());
+        if (armedFor(a == null ? null : a.zone, a == null ? 0 : a.until, z.id, now)) {
+            ARMED.remove(sp.getUUID());
+            return true;
+        }
+        ARMED.put(sp.getUUID(), new Armed(z.id, now + NETHERITE_CONFIRM_SECONDS * 20L));
+        sp.displayClientMessage(Component.translatable("tcgshop.fake.netherite.title").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), false);
+        sp.displayClientMessage(Component.translatable("tcgshop.fake.netherite.warn").withStyle(ChatFormatting.RED), false);
+        sp.displayClientMessage(Component.translatable("tcgshop.fake.netherite.core_confirm", NETHERITE_CONFIRM_SECONDS).withStyle(ChatFormatting.GOLD), false);
+        sp.displayClientMessage(Component.translatable("tcgshop.fake.netherite.bar", NETHERITE_CONFIRM_SECONDS).withStyle(ChatFormatting.RED), true);
+        sp.serverLevel().playSound(null, z.core, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 0.9f, 0.6f);
+        return false;
+    }
+
+    /** Pure: is an armed confirm (zone, until) still valid for this zone at game time now? */
+    public static boolean armedFor(@Nullable UUID armedZone, long until, UUID zone, long now) {
+        return armedZone != null && armedZone.equals(zone) && now <= until && until - now <= NETHERITE_CONFIRM_SECONDS * 20L;
     }
 
     /** Chat line with a clickable "[Upgrade]" (clients without the status window; right-click on the block). */
@@ -222,6 +268,9 @@ public final class CoreUpgrade {
         MutableComponent line = Component.translatable("tcgshop.core_upgrade.offer", Component.translatable("tcgshop.shop.tier." + to.key),
                 Component.literal(PriceService.format(price)).withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.AQUA);
         if (why != null) return line.append(" ").append(reasonText(why, z, to).copy().withStyle(ChatFormatting.RED));
+        if (to == ShopTier.NETHERITE && dev.tcgshop.lategame.staff.StaffHub.server() != null
+                && dev.tcgshop.lategame.staff.StaffHub.netheriteWarnNeeded(dev.tcgshop.lategame.staff.StaffHub.server(), z.owner))
+            line.append(" ").append(Component.translatable("tcgshop.fake.netherite.warn").withStyle(ChatFormatting.RED)); // 2.2.0
         return line.append(" ").append(Component.translatable("tcgshop.core_upgrade.button").withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/tcgshop shopcore upgrade " + z.id + " " + z.tierInfo().key + " " + price))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("tcgshop.core_upgrade.button_hover",

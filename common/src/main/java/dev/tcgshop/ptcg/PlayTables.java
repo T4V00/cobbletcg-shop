@@ -361,7 +361,7 @@ public final class PlayTables {
         s.phase = Phase.APPROACH;
         s.phaseAt = s.startedAt = w.getGameTime();
         double roll = w.getRandom().nextDouble();
-        s.level = roll < 0.55 ? 0 : roll < 0.9 ? 1 : 2; // mostly easy and normal players, sometimes a strong one
+        s.level = roll < 0.30 ? 0 : roll < 0.75 ? 1 : 2; // 1.8.0: shifted toward normal/hard (was 55/35/10): hard now plays ProAi
         NpcPokemonDuel.hold(c);
         c.getNavigation().moveTo(p.getX(), p.getY(), p.getZ(), 0.8);
         LAST_CHALLENGE.put(p.getUUID(), w.getServer().getTickCount());
@@ -611,6 +611,7 @@ public final class PlayTables {
         if (r.nextFloat() < 0.7f) line(l, "lose");
         s.world.sendParticles(ParticleTypes.HAPPY_VILLAGER, w.getX(), w.getY() + 1.6, w.getZ(), 6, 0.3, 0.3, 0.3, 0);
         s.world.playSound(null, s.table, SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 0.4f, 1.6f);
+        dev.tcgshop.duel.quests.TableFees.exhibition(s.world, s.zone, s.table, s.npc.length); // 1.8.0: appearance fees
         end(s);
     }
 

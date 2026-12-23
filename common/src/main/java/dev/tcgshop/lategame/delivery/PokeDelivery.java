@@ -99,7 +99,8 @@ public final class PokeDelivery implements EmpireSystem {
     }
 
     static boolean shippable(ItemStack st) {
-        return !st.isEmpty() && (CardInfo.isPack(st) || st.is(TcgBlocks.BOOSTER_BOX_ITEM));
+        // 1.7.0: sealed products ship too; vaults do not (end-game sink, the route markup would resell it at a profit)
+        return !st.isEmpty() && (CardInfo.isPack(st) || st.is(TcgBlocks.BOOSTER_BOX_ITEM) || ShopServer.isSealedProduct(st));
     }
 
     /** Value of one unit of a shipment: what it costs to buy (the cheaper of the Wholesaler and phone prices). */
@@ -130,6 +131,7 @@ public final class PokeDelivery implements EmpireSystem {
                 k.remove("load");
                 changed = true;
                 CompeteHub.tell(s, u, "success", TITLE, "tcgshop.delivery.arrived", load.getInt("n"), load.getString("name"), PriceService.format(sale));
+                dev.tcgshop.visitors.PelipperCourier.onShipmentArrived(s, u, null); // 2.0.0 (Phase 6): visual courier
             }
             if (!c().deliveryEnabled) {
                 if (changed) Empire.dirty(s);
@@ -237,7 +239,7 @@ public final class PokeDelivery implements EmpireSystem {
         CompoundTag k = courier(l, a.getInt("k"));
         String op = a.getString("op");
         if (!c().deliveryEnabled && !op.equals("collect") && !op.equals("fire")) {
-            PhoneApps.notice(p, "error", TITLE, "tcgshop.cards.err.disabled");
+            PhoneApps.noticeCat(p, "shop", "error", TITLE, "tcgshop.cards.err.disabled");
             return;
         }
         switch (op) {
@@ -245,7 +247,7 @@ public final class PokeDelivery implements EmpireSystem {
                 int t = a.getInt("t");
                 if (t < 0 || t >= TIERS) return;
                 if (l.size() >= c().deliveryMaxCouriers) {
-                    PhoneApps.notice(p, "error", TITLE, "tcgshop.delivery.err.max", c().deliveryMaxCouriers);
+                    PhoneApps.noticeCat(p, "shop", "error", TITLE, "tcgshop.delivery.err.max", c().deliveryMaxCouriers);
                     break;
                 }
                 long price = c().deliveryHire[t];
@@ -256,7 +258,7 @@ public final class PokeDelivery implements EmpireSystem {
                 n.putInt("id", id);
                 n.putInt("t", t);
                 l.add(n);
-                PhoneApps.notice(p, "success", TITLE, "tcgshop.delivery.hired", PhoneApps.KEY_ARG + "tcgshop.delivery.tier." + t, PriceService.format(price));
+                PhoneApps.noticeCat(p, "shop", "success", TITLE, "tcgshop.delivery.hired", PhoneApps.KEY_ARG + "tcgshop.delivery.tier." + t, PriceService.format(price));
                 p.playNotifySound(SoundEvents.PARROT_FLY, SoundSource.PLAYERS, 1f, 1f);
             }
             case "route" -> {
@@ -274,24 +276,27 @@ public final class PokeDelivery implements EmpireSystem {
             case "ship" -> {
                 if (k == null) return;
                 if (k.contains("load")) {
-                    PhoneApps.notice(p, "error", TITLE, "tcgshop.delivery.err.busy");
+                    PhoneApps.noticeCat(p, "shop", "error", TITLE, "tcgshop.delivery.err.busy");
                     break;
                 }
                 int fid = a.getInt("f");
                 if (!hasRoute(s, p.getUUID(), k) || (fid != k.getInt("a") && fid != k.getInt("b"))) {
-                    PhoneApps.notice(p, "error", TITLE, "tcgshop.delivery.err.route");
+                    PhoneApps.noticeCat(p, "shop", "error", TITLE, "tcgshop.delivery.err.route");
                     break;
                 }
                 CompoundTag f = branch(s, p.getUUID(), fid);
                 ItemStack hand = p.getMainHandItem();
                 if (f == null || !shippable(hand)) {
-                    PhoneApps.notice(p, "error", TITLE, "tcgshop.delivery.err.hand");
+                    PhoneApps.noticeCat(p, "shop", "error", TITLE, "tcgshop.delivery.err.hand");
                     break;
                 }
+                // 2.1.1: stolen (hot) products can't be shipped for their value
+                if (dev.tcgshop.entity.CollectorTheft.refuseHot(p, hand)) break;
+                if (dev.tcgshop.partners.PartnerGiftPacks.refuse(p, hand)) break; // 2.3.0: a partner's gift is never shipped for sale
                 long today = EmpireKit.today(s);
                 int used = tripsToday(k, today);
                 if (used >= c().deliveryTripsPerDay) {
-                    PhoneApps.notice(p, "error", TITLE, "tcgshop.delivery.err.trips", c().deliveryTripsPerDay);
+                    PhoneApps.noticeCat(p, "shop", "error", TITLE, "tcgshop.delivery.err.trips", c().deliveryTripsPerDay);
                     break;
                 }
                 int n = Math.min(hand.getCount(), c().deliveryCapacity[tier(k)]);
@@ -310,23 +315,23 @@ public final class PokeDelivery implements EmpireSystem {
                 k.put("load", load);
                 k.putLong("busy", ShopPeak.now(s) + c().deliveryHours[tier(k)] * ShopPeak.HOUR);
                 d.putLong("shipped", EmpireKit.sat(d.getLong("shipped"), val));
-                PhoneApps.notice(p, "success", TITLE, "tcgshop.delivery.shipped", n, name, f.getString("name"), c().deliveryHours[tier(k)]);
+                PhoneApps.noticeCat(p, "shop", "success", TITLE, "tcgshop.delivery.shipped", n, name, f.getString("name"), c().deliveryHours[tier(k)]);
                 TcgShop.LOGGER.info("[delivery] {} shipped {} x {} ({}) to branch {}", p.getGameProfile().getName(), n, name, val, f.getInt("id"));
             }
             case "fire" -> {
                 if (k == null) return;
                 if (k.contains("load")) {
-                    PhoneApps.notice(p, "error", TITLE, "tcgshop.delivery.err.busy");
+                    PhoneApps.noticeCat(p, "shop", "error", TITLE, "tcgshop.delivery.err.busy");
                     break;
                 }
                 for (int i = 0; i < l.size(); i++) if (l.getCompound(i).getInt("id") == k.getInt("id")) { l.remove(i); break; }
-                PhoneApps.notice(p, "info", TITLE, "tcgshop.delivery.fired", PhoneApps.KEY_ARG + "tcgshop.delivery.tier." + tier(k));
+                PhoneApps.noticeCat(p, "shop", "info", TITLE, "tcgshop.delivery.fired", PhoneApps.KEY_ARG + "tcgshop.delivery.tier." + tier(k));
             }
             case "collect" -> {
                 long t = d.getLong("till");
                 if (t <= 0 || !EmpireKit.pay(p, t)) return;
                 d.putLong("till", 0);
-                PhoneApps.notice(p, "success", TITLE, "tcgshop.delivery.collected", PriceService.format(t));
+                PhoneApps.noticeCat(p, "shop", "success", TITLE, "tcgshop.delivery.collected", PriceService.format(t));
             }
             default -> { return; }
         }

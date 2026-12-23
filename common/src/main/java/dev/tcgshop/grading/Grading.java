@@ -280,7 +280,7 @@ public final class Grading {
      * The card's age inside an era does not change the odds.
      */
     public static int roll(RandomSource r, net.minecraft.resources.ResourceLocation card) {
-        return decimalize(r, pickWhole(r, isOldPrint(card) ? OLD_WHOLE : MODERN_WHOLE));
+        return dev.tcgshop.cobblemon.ShopHelpers.gradeRoll(r, card, decimalize(r, pickWhole(r, isOldPrint(card) ? OLD_WHOLE : MODERN_WHOLE))); // 2.0.0: Psychic helper reroll
     }
 
     /**

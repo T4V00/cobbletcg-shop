@@ -1,0 +1,28 @@
+{
+ "id": "retro_haymaker",
+ "name": "Haymaker (Base-Fossil)",
+ "format": "retro",
+ "tier": 1,
+ "weight": 2,
+ "script": "generic",
+ "source": "classic 1999 archetype",
+ "cards": [
+  "BS 7 x4",
+  "BS 20 x4",
+  "JU 10 x3",
+  "JU 6 x2",
+  "BS 88 x4",
+  "BS 91 x4",
+  "BS 92 x4",
+  "BS 79 x3",
+  "BS 93 x4",
+  "BS 84 x4",
+  "BS 71 x2",
+  "BS 74 x2",
+  "BS 80 x2",
+  "BS 95 x2",
+  "BS 97 x8",
+  "BS 100 x4",
+  "BS 96 x4"
+ ]
+}

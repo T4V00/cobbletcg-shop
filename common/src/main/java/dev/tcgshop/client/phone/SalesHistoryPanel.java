@@ -146,6 +146,8 @@ public final class SalesHistoryPanel {
         for (int i = 0; i < tiles.length; i++) {
             int tx = x + i * (tw + gap);
             tile(ctx, font, tx, ty, tw, th, Component.translatable((String) tiles[i][0]), (String) tiles[i][1], (int) tiles[i][2]);
+            if ("tcgshop.history.t.best".equals(tiles[i][0]) && d.contains("best")) // 2.3.0: controller hotspot (tooltip target)
+                dev.tcgshop.client.gamepad.Hotspots.add(ctx, tx, ty, tw, th);
             if ("tcgshop.history.t.best".equals(tiles[i][0]) && d.contains("best") && Ui.in(mouseX, mouseY, tx, ty, tw, th)) {
                 CompoundTag b = d.getCompound("best");
                 tooltip.accept(details(font, b, d.getLong("day")));
@@ -155,6 +157,7 @@ public final class SalesHistoryPanel {
         Component sum = Component.translatable("tcgshop.history.summary", d.getInt("sales"), d.getInt("buys"),
                 d.getInt("sales") == 0 ? "—" : PriceService.format(d.getLong("avg")));
         ctx.drawString(font, Ui.ellipsis(sum.getString(), w - 4), x + 2, sy, 0xFFB8BED6, false);
+        dev.tcgshop.client.gamepad.Hotspots.add(ctx, x, sy - 1, w, 10); // 2.3.0: controller hotspot (tooltip target)
         if (Ui.in(mouseX, mouseY, x, sy - 1, w, 10))
             tooltip.accept(font.split(Component.translatable("tcgshop.history.kept", d.getInt("max"), d.getInt("stored")), 220));
         // ---------------------------------------------------------------- list
@@ -180,6 +183,7 @@ public final class SalesHistoryPanel {
                 boolean hover = Ui.in(mouseX, mouseY, x + 2, Math.max(ry, ly), w - 4, Math.min(ry + ROW, ly + lh) - Math.max(ry, ly));
                 row(ctx, font, rowText(d, l, i, font), e, x + 2, ry, w - 4 - (maxScroll > 0 ? 4 : 0), hover);
                 if (hover) tooltip.accept(details(font, e, d.getLong("day")));
+                if (ry >= ly && ry + ROW <= ly + lh) dev.tcgshop.client.gamepad.Hotspots.add(ctx, x + 2, ry, w - 4, ROW); // 2.3.0: controller (tooltip)
             }
             ctx.disableScissor();
             if (maxScroll > 0) { // scrollbar

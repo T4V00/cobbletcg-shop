@@ -40,6 +40,7 @@ public final class ArenaPanel implements EmpirePanel {
         if (!dome) yy = CompeteClientKit.note(ctx, Component.translatable("tcgshop.arena.need_dome"), x, yy, w, 0xAAFF9F6B, PanelKit.WARN);
         PanelKit.kv(ctx, Component.translatable("tcgshop.arena.hype"), CompeteClientKit.mult(d.getInt("hype")), x + 2, yy, w - 4, PanelKit.GOLD);
         yy += 14;
+        yy = titleMatch(ctx, sink, d, x, yy, w, mx, my, top, bottom); // 2.3.0 (story)
         int show = d.getInt("show");
         if (show >= 0) {
             Component left = PeakClientKit.left(now, d.getLong("due"));
@@ -111,6 +112,30 @@ public final class ArenaPanel implements EmpirePanel {
         yy += 16;
         ctx.disableScissor();
         scroll = PanelKit.clampScroll(scroll, yy + (int) scroll - top, bottom - top);
+    }
+
+    /**
+     * 2.3.0 (story): the Title Match against Don Cobbledome (server: story.TitleMatch). Hidden with the story off; shows
+     * the two requirements while locked, the challenge button once open, and the title once won.
+     */
+    private int titleMatch(GuiGraphics ctx, UpgradesPanel.Sink sink, CompoundTag d, int x, int yy, int w, int mx, int my, int top, int bottom) {
+        String why = d.getString("tWhy");
+        if (!d.contains("tWhy") || why.equals("story_off") || why.equals("disabled")) return yy;
+        yy = CompeteClientKit.header(ctx, Component.translatable("tcgshop.story.arena.title"), x, yy, w);
+        if (why.equals("champion")) return CompeteClientKit.text(ctx, Component.translatable("tcgshop.story.arena.champion"), x, yy, w, PanelKit.GOOD) + 4;
+        boolean dome = d.getBoolean("tDone"); // 2.6.0: every chapter done
+        int badges = d.getInt("tBadges");
+        PanelKit.kv(ctx, Component.translatable("tcgshop.story.arena.req_dome"), dome ? "\u2714" : "\u2718", x + 2, yy, w - 4, dome ? PanelKit.GOOD : PanelKit.WARN);
+        yy += 11;
+        PanelKit.kv(ctx, Component.translatable("tcgshop.story.arena.req_badges"), badges + "/" + dev.tcgshop.story.StoryLogic.CREDENTIAL_BADGES, x + 2, yy, w - 4,
+                badges >= dev.tcgshop.story.StoryLogic.CREDENTIAL_BADGES ? PanelKit.GOOD : PanelKit.WARN);
+        yy += 13;
+        boolean open = why.isEmpty() || why.equals("wait");
+        if (open) yy = CompeteClientKit.text(ctx, Component.translatable(why.isEmpty() ? "tcgshop.story.arena.ready" : "tcgshop.story.arena.wait"), x, yy, w, PanelKit.SOFT);
+        boolean playing = d.getBoolean("tPlaying");
+        PanelKit.button(ctx, sink, x + 4, yy, w - 8, 16, Component.translatable("tcgshop.story.arena.play"), mx, my, why.isEmpty() && !playing, PanelKit.GREEN, top, bottom,
+                () -> PanelKit.act(SYS, "title", null));
+        return yy + 22;
     }
 
     private int extra(GuiGraphics ctx, UpgradesPanel.Sink sink, CompoundTag d, String key, Component label, long price, long wallet, int x, int yy, int w, int mx, int my,

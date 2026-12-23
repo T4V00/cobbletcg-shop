@@ -2,25 +2,19 @@ package dev.tcgshop.entity;
 
 import dev.masterball.api.platform.event.ServerEvents;
 import dev.masterball.api.platform.event.PlayerEvents;
-import dev.masterball.api.card.CardInfo;
 import dev.tcgshop.EconomyConfig;
 import dev.tcgshop.advancement.CardAdvancements;
-import dev.tcgshop.collection.BinderSlots;
 import dev.tcgshop.phone.PhoneMessages;
 import dev.tcgshop.shop.ShopServer;
-import dev.tcgshop.shop.ShopZones;
+import dev.tcgshop.theft.TheftCase;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.Container;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -30,17 +24,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -65,14 +54,14 @@ import java.util.UUID;
  * "Reputation" is applied like a sudden drop of every shop the thief owns (reputation points now, which then recover
  * slowly) plus infamy (lowers the Safety score and fades a few points per day), the same infamy that killing NPCs uses.
  *
- * Pending hunts and voided thefts are kept in the overworld PersistentState "tcgshop_collector_thefts", so the outcome is
- * applied even if the collector's chunk unloads or the server restarts.
+ * 1.9.0: the pending hunts and voided thefts now live in {@link TheftCase} (same overworld data "tcgshop_collector_thefts",
+ * keyed by victim "collector:&lt;uuid&gt;"), shared with the village card shop thefts. The rules here are unchanged.
  */
-public final class CollectorTheft extends SavedData {
-    private static final Factory<CollectorTheft> TYPE = new Factory<>(CollectorTheft::new, CollectorTheft::fromNbt, null);
+public final class CollectorTheft {
+    private CollectorTheft() {}
 
-    /** CUSTOM_DATA key on the stolen card: the UUID of the collector it was stolen from. */
-    public static final String MARK = "tcgshop_stolen_from";
+    /** CUSTOM_DATA key on the stolen card: the UUID of the collector it was stolen from (1.9.0: or "shop:&lt;id&gt;"). */
+    public static final String MARK = TheftCase.MARK;
     /** Speed multiplier of his melee goal (on top of Speed I): a bit slower than a sprinting player. */
     public static final double CHASE_SPEED = 1.05;
     /** XP he drops once robbed (only when a player kills him). */
@@ -83,7 +72,7 @@ public final class CollectorTheft extends SavedData {
     /** Ticks with the thief out of reach before he gives up (20 s); longest hunt (5 min); ticks unloaded that count as an escape (60 s). */
     static final int GIVE_UP_AWAY = 400, HUNT_MAX = 6_000, UNSEEN_LIMIT = 1_200, LEAVE_TICKS = 60;
     /** How long a voided theft is remembered to remove marked copies that show up later (7 Minecraft days). */
-    static final long VOID_KEEP = 7 * 24_000L;
+    static final long VOID_KEEP = TheftCase.VOID_KEEP;
     private static final double BASE_SPEED = 0.27, ARMOR = 10, TOUGHNESS = 2, KNOCKBACK_RES = 0.5, FOLLOW = 64;
     /** What the iron sword in his hand adds to his attack (vanilla modifier); the configured damage includes it. */
     private static final double SWORD_BONUS = 5;
@@ -94,42 +83,23 @@ public final class CollectorTheft extends SavedData {
     /** Phone message variants (tcgshop.collector_theft.msg.<cat>.<n>). */
     static final Map<String, Integer> MSGS = Map.of("escape", 3, "got_back", 3);
 
-    /** A hunt in progress. */
-    static final class Hunt {
-        UUID thief;
-        String card = "";
-        long start, lastSeen;
+    private static TheftCase state(MinecraftServer server) {
+        return TheftCase.get(server);
     }
 
-    /** The collector killed the thief: the stolen card must vanish wherever it turns up. */
-    static final class Voided {
-        UUID thief;
-        String card = "";
-        long time;
-        /** A copy was already taken back (inventory, ender chest, cursor, drops) or its value paid in full: later marked copies only lose the mark. */
-        boolean settled;
-    }
-
-    private final Map<UUID, Hunt> hunts = new HashMap<>();
-    private final Map<UUID, Voided> voided = new HashMap<>();
-
-    public static CollectorTheft get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(TYPE, "tcgshop_collector_thefts");
-    }
-
-    /** 1.1 (CollectorHunt): collectors with an open hunt. */
-    java.util.Set<UUID> huntIds() { return hunts.keySet(); }
+    /** 1.1 (CollectorHunt): collectors with an open hunt. 1.9.0: a live read-only view of TheftCase's set. */
+    static Set<UUID> huntIds(MinecraftServer server) { return state(server).collectorHunts(); }
 
     /** 1.1: the thief that collector is hunting, or null. */
     @Nullable
-    UUID thiefOf(UUID collector) {
-        Hunt h = hunts.get(collector);
+    static UUID thiefOf(MinecraftServer server, UUID collector) {
+        TheftCase.Case h = state(server).get(TheftCase.collectorVictim(collector));
         return h == null ? null : h.thief;
     }
 
     /** 1.1: the collector was just seen (after following a teleport) so the unloaded-escape timer starts over. */
-    void seen(UUID collector, long now) {
-        Hunt h = hunts.get(collector);
+    static void seen(MinecraftServer server, UUID collector, long now) {
+        TheftCase.Case h = state(server).get(TheftCase.collectorVictim(collector));
         if (h != null) h.lastSeen = now;
     }
 
@@ -142,14 +112,10 @@ public final class CollectorTheft extends SavedData {
 
     // ------------------------------------------------------------------ mark
 
-    /** UUID (as text) of the collector this card was stolen from, or null. Common code (also used by the client tooltip). */
+    /** UUID (as text) of the collector this card was stolen from (1.9.0: or "shop:&lt;id&gt;"), or null. Common code (also used by the client tooltip). */
     @Nullable
     public static String stolenFrom(ItemStack st) {
-        if (st == null || st.isEmpty()) return null;
-        CustomData c = st.get(DataComponents.CUSTOM_DATA);
-        if (c == null || !c.contains(MARK)) return null;
-        String s = c.copyTag().getString(MARK);
-        return s.isEmpty() ? null : s;
+        return TheftCase.markOf(st);
     }
 
     public static boolean isStolen(ItemStack st) {
@@ -160,22 +126,22 @@ public final class CollectorTheft extends SavedData {
      * Server: is this card "hot", i.e. stolen from a collector who is still hunting for it (open hunt, or a voided theft
      * whose card has not been taken back yet)? Our storage and sale paths refuse it: General / Personal Binder filing,
      * shop and home displays, quick-sell, collector trades and P2P trades. A stale mark (theft settled) is not hot.
+     * 1.9.0: delegates to {@link TheftCase#isHot} (cards stolen from village card shops too).
      */
     public static boolean isHot(@Nullable MinecraftServer server, ItemStack st) {
-        String from = stolenFrom(st);
-        if (from == null) return false;
-        if (server == null) return true; // no state to look at: assume the worst
-        UUID cid;
-        try { cid = UUID.fromString(from); } catch (IllegalArgumentException ex) { return false; }
-        CollectorTheft s = get(server);
-        if (s.hunts.containsKey(cid)) return true;
-        Voided v = s.voided.get(cid);
-        return v != null && !v.settled;
+        return TheftCase.isHot(server, st);
     }
 
     /** Refuses a hot card: says why and returns true. Normal cards (and stale marks) return false with no message. */
     public static boolean refuseHot(ServerPlayer p, ItemStack st) {
         if (!isHot(p.getServer(), st)) return false;
+        String m = stolenFrom(st);
+        if (m != null && m.startsWith(TheftCase.SHOP)) { // 1.9.0: the shop's guards, not a collector
+            // 2.1.1: a stolen pack / sealed product / box gets its own wording
+            p.displayClientMessage(Component.translatable(dev.masterball.api.card.CardInfo.isCard(st) ? "tcgshop.theft.hot" : "tcgshop.theft.hot_item")
+                    .withStyle(ChatFormatting.RED), false);
+            return true;
+        }
         sayHot(p);
         return true;
     }
@@ -185,15 +151,12 @@ public final class CollectorTheft extends SavedData {
         p.displayClientMessage(Component.translatable("tcgshop.collector_theft.hot").withStyle(ChatFormatting.RED), false);
     }
 
-    private static void strip(ItemStack st) {
-        CustomData.update(DataComponents.CUSTOM_DATA, st, nbt -> nbt.remove(MARK));
-    }
-
     // ------------------------------------------------------------------ steal
 
     /** TraderAction STEAL: the player pockets a random card and the collector turns on them. */
     static void steal(TraderEntity t, ServerPlayer p) {
         if (!(t.level() instanceof ServerLevel w) || t.isRobbed() || !t.isAlive() || p.isSpectator()) return;
+        if (ClosingBell.isLeaving(t)) return; // 2.1.1: rung out: he would never hunt the thief (no free escape)
         if (t.distanceToSqr(p) > STEAL_RANGE * STEAL_RANGE) {
             p.displayClientMessage(Component.translatable("tcgshop.collector_theft.too_far").withStyle(ChatFormatting.GRAY), true);
             return;
@@ -203,21 +166,14 @@ public final class CollectorTheft extends SavedData {
             p.displayClientMessage(Component.translatable("tcgshop.collector_theft.nothing").withStyle(ChatFormatting.GRAY), true);
             return;
         }
-        String cardId = CardInfo.id(card).toString();
-        String cid = t.getStringUUID();
-        CustomData.update(DataComponents.CUSTOM_DATA, card, nbt -> nbt.putString(MARK, cid));
+        // 1.9.0: TheftCase marks the card (the collector's UUID, as before) and opens the hunt record
+        TheftCase.Case h = state(w.getServer()).open(TheftCase.collectorVictim(t.getUUID()), p, card);
+        String cardId = h.card;
         Component name = card.getHoverName();
         p.getInventory().placeItemBackInInventory(card);
 
         t.setRobbed(p.getUUID(), cardId);
         enrage(t, p);
-        CollectorTheft st = get(w.getServer());
-        Hunt h = new Hunt();
-        h.thief = p.getUUID();
-        h.card = cardId;
-        h.start = h.lastSeen = w.getServer().overworld().getGameTime();
-        st.hunts.put(t.getUUID(), h);
-        st.setDirty();
 
         p.displayClientMessage(Component.translatable("tcgshop.collector_theft.stolen", name, t.getDisplayName()).withStyle(ChatFormatting.RED), false);
         p.displayClientMessage(Component.translatable("tcgshop.collector_theft.stolen_hint").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
@@ -270,8 +226,8 @@ public final class CollectorTheft extends SavedData {
             return;
         }
         MinecraftServer server = w.getServer();
-        CollectorTheft st = get(server);
-        Hunt h = st.hunts.get(t.getUUID());
+        TheftCase st = state(server);
+        TheftCase.Case h = st.get(TheftCase.collectorVictim(t.getUUID()));
         if (h == null) { // settled while he was unloaded (escape by timeout) or the record is gone: he has left
             poof(w, t);
             return;
@@ -295,43 +251,46 @@ public final class CollectorTheft extends SavedData {
             t.awayTicks++;
             if (t.getTarget() != null) t.setTarget(null);
         }
-        if (t.awayTicks >= GIVE_UP_AWAY || t.huntTicks >= HUNT_MAX) st.settleEscape(server, t.getUUID(), t);
+        if (t.awayTicks >= GIVE_UP_AWAY || t.huntTicks >= HUNT_MAX) settleEscape(server, t.getUUID(), t);
     }
 
     private static void serverTick(MinecraftServer server) {
         if (server.getTickCount() % 100 != 37) return;
-        CollectorTheft st = get(server);
-        if (st.hunts.isEmpty() && st.voided.isEmpty()) return;
+        TheftCase st = state(server);
+        if (st.idle()) return;
         long now = server.overworld().getGameTime();
         // collectors that stopped ticking (chunk unloaded: the thief ran far away, teleported or never came back)
-        for (Map.Entry<UUID, Hunt> e : new ArrayList<>(st.hunts.entrySet()))
-            if (now - e.getValue().lastSeen > UNSEEN_LIMIT) st.settleEscape(server, e.getKey(), null);
-        if (st.voided.values().removeIf(v -> now - v.time > VOID_KEEP || now < v.time)) st.setDirty();
-        // marked copies that show up after the thief's death (graves, chests): checked while the record is open
-        for (Voided v : st.voided.values()) {
-            if (v.settled) continue;
-            ServerPlayer p = server.getPlayerList().getPlayer(v.thief);
-            if (p != null) scanMarks(p);
+        for (UUID cid : java.util.List.copyOf(st.collectorHunts())) {
+            TheftCase.Case h = st.get(TheftCase.collectorVictim(cid));
+            if (h != null && now - h.lastSeen > UNSEEN_LIMIT) settleEscape(server, cid, null);
         }
+        // 1.9.0: voided expiry + marked copies that show up after the thief's death, Wanted expiry (all victims)
+        st.housekeeping(server, now);
     }
 
     // ------------------------------------------------------------------ outcomes
 
+    /** 1.9.0 (TheftCase.close): an escape with the collector looked up among the loaded entities. */
+    public static void settleEscapeById(MinecraftServer server, UUID collector) {
+        TraderEntity t = null;
+        for (ServerLevel w : server.getAllLevels()) if (w.getEntity(collector) instanceof TraderEntity tr) { t = tr; break; }
+        settleEscape(server, collector, t);
+    }
+
     /** The thief got away (or the hunt timed out): huge reputation loss, he leaves. */
-    void settleEscape(MinecraftServer server, UUID collector, @Nullable TraderEntity t) {
-        Hunt h = hunts.remove(collector);
+    static void settleEscape(MinecraftServer server, UUID collector, @Nullable TraderEntity t) {
+        TheftCase.Case h = state(server).removeCase(TheftCase.collectorVictim(collector));
         if (h == null) return;
-        setDirty();
         EconomyConfig cfg = EconomyConfig.INSTANCE;
         int rep = clampInt(cfg.collectorTheftRepLoss), inf = clampInt(cfg.collectorTheftInfamy);
-        boolean any = penalize(server, h.thief, rep, inf);
-        Component card = cardName(h.card);
+        boolean any = TheftCase.penalize(server, h.thief, rep, inf);
+        Component card = TheftCase.cardName(h.card);
         ServerPlayer p = server.getPlayerList().getPlayer(h.thief);
         if (p != null) {
             p.displayClientMessage(Component.translatable(any ? "tcgshop.collector_theft.escaped" : "tcgshop.collector_theft.escaped_noshop", card, rep)
                     .withStyle(ChatFormatting.GOLD), false);
             CardAdvancements.grant(p, "collector_escape");
-            stripMarks(p, collector.toString());
+            TheftCase.stripMarks(p, collector.toString());
             if (any) ShopServer.syncZones(p);
         }
         PhoneMessages.send(server, h.thief, "tcgshop.msg.sender.collector", msg(server, "escape", card), false);
@@ -343,18 +302,17 @@ public final class CollectorTheft extends SavedData {
     }
 
     /** The robbed collector died: 50% chance (config) of the huge loss. */
-    void settleKilled(MinecraftServer server, TraderEntity t, DamageSource src) {
-        Hunt h = hunts.remove(t.getUUID());
+    static void settleKilled(MinecraftServer server, TraderEntity t, DamageSource src) {
+        TheftCase.Case h = state(server).removeCase(TheftCase.collectorVictim(t.getUUID()));
         if (h == null) return; // already settled (he was leaving)
-        setDirty();
         ServerPlayer killer = killerOf(t, src);
         ServerPlayer p = server.getPlayerList().getPlayer(h.thief);
         if (killer != null && killer.getUUID().equals(h.thief)) CardAdvancements.grant(killer, "collector_slain");
         EconomyConfig cfg = EconomyConfig.INSTANCE;
-        Component name = t.getDisplayName(), card = cardName(h.card);
+        Component name = t.getDisplayName(), card = TheftCase.cardName(h.card);
         if (t.getRandom().nextDouble() < clamp(cfg.collectorKillPenaltyChance, 0, 1)) {
             int rep = clampInt(cfg.collectorTheftRepLoss), inf = clampInt(cfg.collectorTheftInfamy);
-            boolean any = penalize(server, h.thief, rep, inf);
+            boolean any = TheftCase.penalize(server, h.thief, rep, inf);
             if (p != null) {
                 p.displayClientMessage(Component.translatable(any ? "tcgshop.collector_theft.killed_seen" : "tcgshop.collector_theft.killed_seen_noshop", name, rep)
                         .withStyle(ChatFormatting.RED), false);
@@ -364,7 +322,7 @@ public final class CollectorTheft extends SavedData {
         } else if (p != null) {
             p.displayClientMessage(Component.translatable("tcgshop.collector_theft.killed_clean", name, card).withStyle(ChatFormatting.DARK_GREEN), false);
         }
-        if (p != null) stripMarks(p, t.getStringUUID());
+        if (p != null) TheftCase.stripMarks(p, t.getStringUUID());
         // shop customers who saw it run off, same as with any other killing
         if (t.level() instanceof ServerLevel w)
             for (CustomerEntity c : w.getEntitiesOfClass(CustomerEntity.class, t.getBoundingBox().inflate(24), x -> x.isAlive()))
@@ -372,26 +330,27 @@ public final class CollectorTheft extends SavedData {
     }
 
     /** The collector killed the thief: the card vanishes, smaller reputation loss, he leaves satisfied. */
-    void settleThiefDied(MinecraftServer server, TraderEntity t, ServerPlayer p) {
-        Hunt h = hunts.remove(t.getUUID());
+    static void settleThiefDied(MinecraftServer server, TraderEntity t, ServerPlayer p) {
+        String victim = TheftCase.collectorVictim(t.getUUID());
+        TheftCase st = state(server);
+        TheftCase.Case h = st.removeCase(victim);
         if (h == null) return;
         String cid = t.getStringUUID();
-        Voided v = new Voided();
+        TheftCase.Voided v = new TheftCase.Voided();
         v.thief = p.getUUID();
         v.card = h.card;
         v.time = server.overworld().getGameTime();
-        v.settled = confiscate(p, cid);
+        v.settled = TheftCase.confiscate(p, cid);
         // the card is nowhere (stashed, or cashed before the hunt refused it): he takes its market value instead, first
         // from the CobbleDollars the thief carries, then from their shop registers, so dying after getting rid of the card
         // is never better than escaping. Paid in full = settled; a stashed marked copy then only loses the mark. Paid in
         // part (or nothing to take): the record stays open and a marked copy still vanishes.
         if (!v.settled) v.settled = chargeValue(server, p, h.card);
-        voided.put(t.getUUID(), v);
-        setDirty();
+        st.putVoided(victim, v);
         EconomyConfig cfg = EconomyConfig.INSTANCE;
         int rep = clampInt(cfg.collectorDeathRepLoss), inf = clampInt(cfg.collectorDeathInfamy);
-        boolean any = penalize(server, p.getUUID(), rep, inf);
-        Component card = cardName(h.card);
+        boolean any = TheftCase.penalize(server, p.getUUID(), rep, inf);
+        Component card = TheftCase.cardName(h.card);
         p.displayClientMessage(Component.translatable(any ? "tcgshop.collector_theft.died" : "tcgshop.collector_theft.died_noshop", t.getDisplayName(), card, rep)
                 .withStyle(ChatFormatting.RED), false);
         CardAdvancements.grant(p, "collector_revenge");
@@ -407,7 +366,7 @@ public final class CollectorTheft extends SavedData {
         if (!(e.level() instanceof ServerLevel w)) return;
         MinecraftServer server = w.getServer();
         if (e instanceof TraderEntity dead) {
-            if (dead.robber() != null) get(server).settleKilled(server, dead, src);
+            if (dead.robber() != null) settleKilled(server, dead, src);
             return;
         }
         if (!(e instanceof ServerPlayer p)) return;
@@ -415,7 +374,7 @@ public final class CollectorTheft extends SavedData {
         if (src.getEntity() instanceof TraderEntity a) hunter = a;
         else if (p.getKillCredit() instanceof TraderEntity b) hunter = b; // knocked into lava, off a cliff...
         if (hunter == null || !p.getUUID().equals(hunter.robber()) || hunter.leaveTicks >= 0 || !hunter.isAlive()) return;
-        get(server).settleThiefDied(server, hunter, p);
+        settleThiefDied(server, hunter, p);
     }
 
     @Nullable
@@ -426,21 +385,6 @@ public final class CollectorTheft extends SavedData {
 
     // ------------------------------------------------------------------ the card
 
-    /** Removes the marked card from the inventory, ender chest, cursor and the items dropped around the player. */
-    private static boolean confiscate(ServerPlayer p, String cid) {
-        boolean found = removeMarked(p.getInventory(), cid, true) | removeMarked(p.getEnderChestInventory(), cid, true);
-        if (cid.equals(stolenFrom(p.containerMenu.getCarried()))) {
-            p.containerMenu.setCarried(ItemStack.EMPTY);
-            found = true;
-        }
-        for (ItemEntity ie : p.serverLevel().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(8),
-                ie -> cid.equals(stolenFrom(ie.getItem())))) {
-            ie.discard();
-            found = true;
-        }
-        return found;
-    }
-
     /**
      * The marked copy is nowhere to be found (binders, displays and sales refuse a hot card, so it was stashed or got out
      * some other way): he charges its market value, first from the thief's CobbleDollars, then from the registers of
@@ -449,120 +393,31 @@ public final class CollectorTheft extends SavedData {
     private static boolean chargeValue(MinecraftServer server, ServerPlayer p, String cardId) {
         long value = cardValue(cardId);
         if (value <= 0) return false;
-        long fromWallet = 0;
-        if (dev.tcgshop.economy.CobbleDollarsBridge.isAvailable()) {
-            long take = Math.min(value, Math.max(0, dev.tcgshop.economy.CobbleDollarsBridge.getBalance(p)));
-            if (take > 0 && dev.tcgshop.economy.CobbleDollarsBridge.tryCharge(p, take)) fromWallet = take;
-        }
-        long fromShops = fromWallet < value ? takeFromRegisters(server, p.getUUID(), value - fromWallet) : 0;
+        long[] paid = TheftCase.charge(server, p, value);
+        long fromWallet = paid[0], fromShops = paid[1];
         if (fromWallet + fromShops <= 0) return false;
-        Component card = cardName(cardId), wallet = money(fromWallet), shops = money(fromShops);
+        Component card = TheftCase.cardName(cardId), wallet = TheftCase.money(fromWallet), shops = TheftCase.money(fromShops);
         Component msg = fromShops <= 0 ? Component.translatable("tcgshop.collector_theft.paid", card, wallet)
                 : fromWallet <= 0 ? Component.translatable("tcgshop.collector_theft.paid_register", card, shops)
                 : Component.translatable("tcgshop.collector_theft.paid_both", card, wallet, shops);
         p.displayClientMessage(msg.copy().withStyle(ChatFormatting.RED), false);
-        if (fromShops > 0) ShopServer.syncZones(p);
         return fromWallet + fromShops >= value;
-    }
-
-    /** Takes up to `want` from the registers (zone balance) of the shops that player owns. Returns how much it took. */
-    private static long takeFromRegisters(MinecraftServer server, UUID owner, long want) {
-        long got = 0;
-        for (ServerLevel sw : server.getAllLevels()) {
-            if (got >= want) break;
-            ShopZones zs = ShopZones.get(sw);
-            boolean dirty = false;
-            for (ShopZones.Zone z : zs.allAndDormant()) { // 1.1: a dormant shop's till too
-                if (got >= want) break;
-                if (!z.owner.equals(owner) || z.balance <= 0) continue;
-                long take = Math.min(z.balance, want - got);
-                z.balance -= take;
-                got += take;
-                dirty = true;
-            }
-            if (dirty) zs.setDirty();
-        }
-        return got;
-    }
-
-    private static Component money(long v) {
-        return Component.literal(dev.tcgshop.pricing.PriceService.format(v)).withStyle(ChatFormatting.GOLD);
-    }
-
-    /** Removes (remove = true) or un-marks every card stolen from that collector in an inventory. */
-    private static boolean removeMarked(Container inv, String cid, boolean remove) {
-        boolean any = false;
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack s = inv.getItem(i);
-            if (!cid.equals(stolenFrom(s))) continue;
-            if (remove) inv.setItem(i, ItemStack.EMPTY);
-            else strip(s);
-            inv.setChanged();
-            any = true;
-        }
-        return any;
-    }
-
-    /** The theft is settled in the thief's favour: the card is theirs for good (no mark, stacks normally again). */
-    private static void stripMarks(ServerPlayer p, String cid) {
-        removeMarked(p.getInventory(), cid, false);
-        removeMarked(p.getEnderChestInventory(), cid, false);
-        ItemStack cur = p.containerMenu.getCarried();
-        if (cid.equals(stolenFrom(cur))) strip(cur);
     }
 
     /**
      * Checks the marks in a player's inventory and ender chest: cards of an open hunt keep it, cards of a voided theft
      * vanish (or only lose the mark if a copy was already taken back), any other mark is stale and is removed.
+     * 1.9.0: {@link TheftCase#scanMarks} (all victims).
      */
     static void scanMarks(ServerPlayer p) {
-        MinecraftServer server = p.getServer();
-        if (server == null) return;
-        CollectorTheft st = get(server);
-        boolean took = false;
-        for (Container inv : List.<Container>of(p.getInventory(), p.getEnderChestInventory())) {
-            for (int i = 0; i < inv.getContainerSize(); i++) {
-                ItemStack s = inv.getItem(i);
-                String from = stolenFrom(s);
-                if (from == null) continue;
-                UUID cid;
-                try { cid = UUID.fromString(from); } catch (IllegalArgumentException ex) { strip(s); continue; }
-                if (st.hunts.containsKey(cid)) continue;
-                Voided v = st.voided.get(cid);
-                if (v != null && !v.settled) {
-                    inv.setItem(i, ItemStack.EMPTY);
-                    v.settled = true;
-                    st.setDirty();
-                    took = true;
-                } else strip(s);
-                inv.setChanged();
-            }
-        }
-        if (took) p.displayClientMessage(Component.translatable("tcgshop.collector_theft.vanished").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
+        TheftCase.scanMarks(p);
     }
 
     // ------------------------------------------------------------------ reputation
 
-    /**
-     * Sudden drop of every shop the player owns (in any dimension): reputation points now (they recover slowly toward
-     * the shop's target) and infamy (lowers Safety, fades EconomyConfig.infamyDecayPerDay a day). Works offline.
-     * Returns whether they own any shop.
-     */
+    /** 1.9.0: {@link TheftCase#penalize}. */
     static boolean penalize(MinecraftServer server, UUID owner, int rep, int infamy) {
-        boolean any = false;
-        for (ServerLevel sw : server.getAllLevels()) {
-            ShopZones zs = ShopZones.get(sw);
-            for (ShopZones.Zone z : zs.allAndDormant()) { // 1.1: dormant shops too (no dodging it by removing the core)
-                if (!z.owner.equals(owner)) continue;
-                double cur = z.repExact < 0 ? z.reputation : z.repExact;
-                z.repExact = Math.max(0, cur - rep);
-                z.reputation = (int) Math.round(z.repExact);
-                z.infamy = Math.min(100, z.infamy + infamy);
-                zs.setDirty();
-                any = true;
-            }
-        }
-        return any;
+        return TheftCase.penalize(server, owner, rep, infamy);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -577,14 +432,9 @@ public final class CollectorTheft extends SavedData {
         return Component.translatable("tcgshop.collector_theft.msg." + cat + "." + server.overworld().getRandom().nextInt(n), args);
     }
 
-    private static Component cardName(String id) {
-        ItemStack s = id == null || id.isEmpty() ? ItemStack.EMPTY : BinderSlots.stackFor(id, 1);
-        return s.isEmpty() ? Component.literal(id == null ? "?" : id) : s.getHoverName();
-    }
-
     /** Market value of one copy of that card (0 if unknown). */
     private static long cardValue(String id) {
-        ItemStack s = id == null || id.isEmpty() ? ItemStack.EMPTY : BinderSlots.stackFor(id, 1);
+        ItemStack s = id == null || id.isEmpty() ? ItemStack.EMPTY : dev.tcgshop.collection.BinderSlots.stackFor(id, 1);
         return s.isEmpty() ? 0 : Math.max(0, dev.tcgshop.shop.CardSales.unitValue(s));
     }
 
@@ -600,65 +450,5 @@ public final class CollectorTheft extends SavedData {
 
     private static double clamp(double v, double lo, double hi) {
         return Double.isNaN(v) ? lo : Math.max(lo, Math.min(hi, v));
-    }
-
-    // ------------------------------------------------------------------ persistence
-
-    private static CollectorTheft fromNbt(CompoundTag nbt, HolderLookup.Provider lookup) {
-        CollectorTheft s = new CollectorTheft();
-        CompoundTag hs = nbt.getCompound("hunts");
-        for (String k : hs.getAllKeys()) {
-            try {
-                CompoundTag c = hs.getCompound(k);
-                if (!c.hasUUID("thief")) continue;
-                Hunt h = new Hunt();
-                h.thief = c.getUUID("thief");
-                h.card = c.getString("card");
-                h.start = c.getLong("start");
-                h.lastSeen = c.getLong("last_seen");
-                s.hunts.put(UUID.fromString(k), h);
-            } catch (IllegalArgumentException ignored) {
-            }
-        }
-        CompoundTag vs = nbt.getCompound("voided");
-        for (String k : vs.getAllKeys()) {
-            try {
-                CompoundTag c = vs.getCompound(k);
-                if (!c.hasUUID("thief")) continue;
-                Voided v = new Voided();
-                v.thief = c.getUUID("thief");
-                v.card = c.getString("card");
-                v.time = c.getLong("time");
-                v.settled = c.getBoolean("settled");
-                s.voided.put(UUID.fromString(k), v);
-            } catch (IllegalArgumentException ignored) {
-            }
-        }
-        return s;
-    }
-
-    @Override
-    public CompoundTag save(CompoundTag nbt, HolderLookup.Provider lookup) {
-        CompoundTag hs = new CompoundTag();
-        hunts.forEach((id, h) -> {
-            CompoundTag c = new CompoundTag();
-            c.putUUID("thief", h.thief);
-            c.putString("card", h.card);
-            c.putLong("start", h.start);
-            c.putLong("last_seen", h.lastSeen);
-            hs.put(id.toString(), c);
-        });
-        nbt.put("hunts", hs);
-        CompoundTag vs = new CompoundTag();
-        voided.forEach((id, v) -> {
-            CompoundTag c = new CompoundTag();
-            c.putUUID("thief", v.thief);
-            c.putString("card", v.card);
-            c.putLong("time", v.time);
-            c.putBoolean("settled", v.settled);
-            vs.put(id.toString(), c);
-        });
-        nbt.put("voided", vs);
-        return nbt;
     }
 }

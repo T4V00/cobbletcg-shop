@@ -11,6 +11,9 @@ public interface TcgNpc {
     /** Translation key of the role ("tcgshop.role.customer"...). */
     String roleKey();
 
+    /** 2.7.0: false = no role line above the name (the name already is the role). */
+    default boolean showsRole() { return true; }
+
     /** "species|tier" title or empty. */
     String npcTitle();
 
@@ -24,4 +27,10 @@ public interface TcgNpc {
 
     /** Remaining patience while waiting for a deal (0-1000), or -1 if not waiting for anything. */
     default int waitPermille() { return -1; }
+
+    /**
+     * 2.1.0: may it stop and look at the player who just right-clicked it ({@link NpcAttention})? NPCs whose own
+     * logic must keep walking right now (a customer heading to the counter, a cashier serving) return false.
+     */
+    default boolean holdsForTalk() { return true; }
 }

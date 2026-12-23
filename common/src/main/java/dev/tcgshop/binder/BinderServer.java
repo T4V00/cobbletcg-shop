@@ -85,6 +85,8 @@ public final class BinderServer {
 
     /** 1.2: last game time a player asked for a collection sync (at most one per second). */
     private static final java.util.Map<java.util.UUID, Long> SYNC_AT = new java.util.HashMap<>();
+    /** 2.0.0: last game time a player auto-filled (at most twice a second). */
+    private static final java.util.Map<java.util.UUID, Long> FILL_AT = new java.util.HashMap<>();
 
     public static void handle(BinderActionPayload p, ServerPlayer player) {
         switch (p.action()) {
@@ -95,6 +97,7 @@ public final class BinderServer {
             case BinderActionPayload.MARK_SEEN -> CollectionService.markSeen(player, Arrays.asList(p.arg().split(",")));
             case BinderActionPayload.CLEAR_FRESH -> CollectionService.clearFresh(player, p.arg());
             case BinderActionPayload.WISH_TOGGLE -> CollectionService.toggleWish(player, p.arg());
+            case BinderActionPayload.WISH_MANY -> CollectionService.wishMany(player, p.arg()); // 2.0.0: "Wishlist missing"
             case BinderActionPayload.SYNC -> { // 1.2: a screen offering cards wants the "owned" badges up to date
                 long now = player.serverLevel().getGameTime();
                 Long last = SYNC_AT.get(player.getUUID());
@@ -112,7 +115,8 @@ public final class BinderServer {
             case BinderActionPayload.PERSONAL_PLACE, BinderActionPayload.PERSONAL_REMOVE,
                  BinderActionPayload.PERSONAL_ADD_PAGE, BinderActionPayload.PERSONAL_STYLE,
                  BinderActionPayload.PERSONAL_REMOVE_MANY, BinderActionPayload.PERSONAL_MOVE,
-                 BinderActionPayload.PERSONAL_DEPOSIT -> personal(p, player);
+                 BinderActionPayload.PERSONAL_DEPOSIT, BinderActionPayload.PERSONAL_LAYOUT,
+                 BinderActionPayload.PERSONAL_PAGE_NAME, BinderActionPayload.PERSONAL_AUTOFILL -> personal(p, player);
             default -> {}
         }
     }
@@ -127,8 +131,55 @@ public final class BinderServer {
         PersonalBinderData d = st.getOrDefault(TcgItems.PERSONAL_BINDER_DATA, PersonalBinderData.DEFAULT);
         BinderData general = CollectionService.ownedBinder(player);
         boolean generalChanged = false;
+        // 2.0.0: layout / page names live in their own component (PersonalBinderData codecs unchanged)
+        PersonalBinderMeta meta = st.get(BinderComponents.META);
+        if (meta == null) meta = PersonalBinderMeta.DEFAULT;
+        PersonalBinderMeta newMeta = meta;
+        int lay = meta.layout();
 
         switch (p.action()) {
+            case BinderActionPayload.PERSONAL_LAYOUT -> { // 2.0.0: 4 / 9 / 12 pockets per page
+                int l = p.amount();
+                if (l != 4 && l != 9 && l != 12) return;
+                newMeta = meta.withLayout(l);
+                if (!d.fixedSize()) d = d.withMinSlots(BinderUi.alignUp(d.slots().size(), l)); // whole pages in the new layout
+            }
+            case BinderActionPayload.PERSONAL_PAGE_NAME -> { // 2.0.0: amount = first pocket of the page
+                int first = p.amount();
+                if (first < 0 || first >= d.slots().size() || first % lay != 0 || p.arg().length() > 200) return;
+                newMeta = meta.withPageName(first, p.arg());
+                if (newMeta == meta) return;
+            }
+            case BinderActionPayload.PERSONAL_AUTOFILL -> { // 2.0.0: file a whole set in collector-number order
+                long now = player.serverLevel().getGameTime();
+                Long last = FILL_AT.get(player.getUUID());
+                if (last != null && now - last < 10 && now >= last) return; // at most twice a second
+                FILL_AT.put(player.getUUID(), now);
+                if (FILL_AT.size() > 512) FILL_AT.clear();
+                List<String> ids = BinderUi.setCardIds(p.arg());
+                if (ids.isEmpty()) return;
+                if (ids.size() > BinderUi.MAX_IDS_PER_ACTION) ids = ids.subList(0, BinderUi.MAX_IDS_PER_ACTION);
+                final BinderData g = general;
+                // availability is read from the live General Binder inside this same server-thread action, and every
+                // taken copy is removed right below before anything else can run: no window for duplication
+                BinderUi.Fill fill = BinderUi.autofill(d, lay, ids, id -> g == null ? 0 : g.count(id));
+                if (!fill.taken().isEmpty()) {
+                    // re-check every copy before touching anything: all or nothing
+                    java.util.Map<String, Integer> need = new java.util.HashMap<>();
+                    for (String id : fill.taken()) need.merge(id, 1, Integer::sum);
+                    for (java.util.Map.Entry<String, Integer> e : need.entrySet())
+                        if (general == null || general.count(e.getKey()) < e.getValue()) return;
+                    for (String id : fill.taken()) general.remove(id, 1);
+                    dev.tcgshop.TcgShop.LOGGER.debug("[binder] {} auto-filled {}: {} cards, {} wishes", player.getName().getString(), p.arg(),
+                            fill.taken().size(), fill.wished());
+                }
+                d = fill.data();
+                generalChanged = !fill.taken().isEmpty();
+                player.displayClientMessage(Component.translatable("tcgshop.binderui.autofill_done", fill.taken().size(), fill.wished(), fill.already())
+                        .withStyle(ChatFormatting.GREEN), true);
+                if (fill.noRoom() > 0) player.displayClientMessage(Component.translatable(d.fixedSize() ? "tcgshop.binderui.autofill_full_fixed"
+                        : "tcgshop.binderui.autofill_full", fill.noRoom()).withStyle(ChatFormatting.RED), false);
+            }
             case BinderActionPayload.PERSONAL_PLACE -> {
                 int slot = p.amount();
                 if (slot < 0 || slot >= d.limit()) return;
@@ -192,8 +243,8 @@ public final class BinderServer {
                     player.displayClientMessage(Component.translatable("tcgshop.personal.fixed_size", d.capacity()).withStyle(ChatFormatting.RED), true);
                     return;
                 }
-                if (d.pages() >= PersonalBinderData.MAX_PAGES) return;
-                d = d.withPages(d.pages() + 2);
+                if (d.slots().size() >= PersonalBinderData.MAX_SLOTS) return;
+                d = d.withMinSlots(BinderUi.alignUp(d.slots().size() + 2 * lay, lay)); // 2.0.0: two pages of the current layout
             }
             case BinderActionPayload.PERSONAL_STYLE -> {
                 String[] kv = p.arg().split("=", 2);
@@ -207,6 +258,7 @@ public final class BinderServer {
             default -> { return; }
         }
         st.set(TcgItems.PERSONAL_BINDER_DATA, d);
+        if (newMeta != meta) st.set(BinderComponents.META, newMeta); // 2.0.0
         if (generalChanged && general != null) BinderRegistry.get(player.getServer()).setDirty();
         // 1.3.5: cards filed into this Personal Binder (or moved to the General Binder) may complete a set: checked with the
         // binder data just saved on the stack (depositInventory's own credit ran before the stack was updated)

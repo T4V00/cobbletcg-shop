@@ -1,0 +1,547 @@
+{
+ "A1": [],
+ "A1a": [],
+ "P-A": [
+  {
+   "id": "P-A-101",
+   "localId": "101",
+   "name": "Latias",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Psychic"
+   ],
+   "hp": 90,
+   "stage": "Basic",
+   "attacks": [
+    {
+     "cost": [
+      "Psychic"
+     ],
+     "name": "Crossing Flights",
+     "damage": "20+",
+     "effect": "If Latios is on your Bench, this attack does 20 more damage."
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Darkness",
+     "value": "+20"
+    }
+   ],
+   "retreat": 1
+  },
+  {
+   "id": "P-A-102",
+   "localId": "102",
+   "name": "Tropius",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Grass"
+   ],
+   "hp": 100,
+   "stage": "Basic",
+   "attacks": [
+    {
+     "cost": [
+      "Colorless",
+      "Colorless"
+     ],
+     "name": "Double Smash",
+     "damage": "40x",
+     "effect": "Flip 2 coins. This attack does 40 damage for each heads."
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Fire",
+     "value": "+20"
+    }
+   ],
+   "retreat": 2
+  },
+  {
+   "id": "P-A-103",
+   "localId": "103",
+   "name": "Poliwag",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Water"
+   ],
+   "hp": 60,
+   "stage": "Basic",
+   "attacks": [
+    {
+     "cost": [
+      "Colorless"
+     ],
+     "name": "Surprise Attack",
+     "damage": "40",
+     "effect": "Flip a coin. If tails, this attack does nothing."
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Lightning",
+     "value": "+20"
+    }
+   ],
+   "retreat": 1
+  },
+  {
+   "id": "P-A-104",
+   "localId": "104",
+   "name": "Milotic",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Water"
+   ],
+   "hp": 120,
+   "stage": "Stage1",
+   "evolveFrom": "Feebas",
+   "abilities": [
+    {
+     "type": "Ability",
+     "name": "Healing Ripples",
+     "effect": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may heal 60 damage from 1 of your {W} Pokémon."
+    }
+   ],
+   "attacks": [
+    {
+     "cost": [
+      "Water",
+      "Colorless"
+     ],
+     "name": "Aqua Edge",
+     "damage": "60"
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Lightning",
+     "value": "+20"
+    }
+   ],
+   "retreat": 2
+  },
+  {
+   "id": "P-A-105",
+   "localId": "105",
+   "name": "Zorua",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Darkness"
+   ],
+   "hp": 60,
+   "stage": "Basic",
+   "attacks": [
+    {
+     "cost": [
+      "Darkness"
+     ],
+     "name": "Ram",
+     "damage": "20"
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Grass",
+     "value": "+20"
+    }
+   ],
+   "retreat": 1
+  },
+  {
+   "id": "P-A-106",
+   "localId": "106",
+   "name": "Zoroark",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Darkness"
+   ],
+   "hp": 100,
+   "stage": "Stage1",
+   "evolveFrom": "Zorua",
+   "abilities": [
+    {
+     "type": "Ability",
+     "name": "Illusive Trickery",
+     "effect": "If your opponent's Pokémon is Knocked Out by damage from this Pokémon's attacks, during your opponent's next turn, prevent all damage from—and effects of—attacks done to this Pokémon."
+    }
+   ],
+   "attacks": [
+    {
+     "cost": [
+      "Darkness",
+      "Darkness"
+     ],
+     "name": "Night Daze",
+     "damage": "70"
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Grass",
+     "value": "+20"
+    }
+   ],
+   "retreat": 2
+  },
+  {
+   "id": "P-A-107",
+   "localId": "107",
+   "name": "Miltank",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Colorless"
+   ],
+   "hp": 110,
+   "stage": "Basic",
+   "attacks": [
+    {
+     "cost": [
+      "Colorless"
+     ],
+     "name": "Rolling Frenzy",
+     "damage": "10",
+     "effect": "Until this Pokémon leaves the Active Spot, this Pokémon's Rolling Frenzy attack does +30 damage. This effect stacks."
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Fighting",
+     "value": "+20"
+    }
+   ],
+   "retreat": 3
+  },
+  {
+   "id": "P-A-108",
+   "localId": "108",
+   "name": "Phanpy",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Fighting"
+   ],
+   "hp": 70,
+   "stage": "Basic",
+   "attacks": [
+    {
+     "cost": [
+      "Fighting"
+     ],
+     "name": "Flail",
+     "effect": "This attack does damage to your opponent's Active Pokémon equal to the damage this Pokémon has on it."
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Grass",
+     "value": "+20"
+    }
+   ],
+   "retreat": 2
+  },
+  {
+   "id": "P-A-109",
+   "localId": "109",
+   "name": "Eevee ex",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Colorless"
+   ],
+   "hp": 90,
+   "stage": "Basic",
+   "suffix": "EX",
+   "abilities": [
+    {
+     "type": "Ability",
+     "name": "Veevee ’volve",
+     "effect": "This Pokémon can evolve into any Pokémon that evolves from Eevee if you play it from your hand onto this Pokémon. (This Pokémon can't evolve during your first turn or the turn you play it.)"
+    }
+   ],
+   "attacks": [
+    {
+     "cost": [
+      "Colorless"
+     ],
+     "name": "Bite",
+     "damage": "30"
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Fighting",
+     "value": "+20"
+    }
+   ],
+   "retreat": 1
+  },
+  {
+   "id": "P-A-110",
+   "localId": "110",
+   "name": "Entei ex",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Fire"
+   ],
+   "hp": 140,
+   "stage": "Basic",
+   "suffix": "EX",
+   "abilities": [
+    {
+     "type": "Ability",
+     "name": "Legendary Pulse",
+     "effect": "At the end of your turn, if this Pokémon is in the Active Spot, draw a card."
+    }
+   ],
+   "attacks": [
+    {
+     "cost": [
+      "Fire",
+      "Fire"
+     ],
+     "name": "Blazing Beatdown",
+     "damage": "60+",
+     "effect": "If this Pokémon has at least 2 extra {R} Energy attached, this attack does 60 more damage."
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Water",
+     "value": "+20"
+    }
+   ],
+   "retreat": 2
+  },
+  {
+   "id": "P-A-111",
+   "localId": "111",
+   "name": "Pikachu",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Lightning"
+   ],
+   "hp": 60,
+   "stage": "Basic",
+   "attacks": [
+    {
+     "cost": [
+      "Lightning",
+      "Colorless"
+     ],
+     "name": "Quick Attack",
+     "damage": "20+",
+     "effect": "Flip a coin. If heads, this attack does 30 more damage."
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Fighting",
+     "value": "+20"
+    }
+   ],
+   "retreat": 1
+  },
+  {
+   "id": "P-A-112",
+   "localId": "112",
+   "name": "Raichu ex",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Lightning"
+   ],
+   "hp": 140,
+   "stage": "Stage1",
+   "evolveFrom": "Pikachu",
+   "suffix": "EX",
+   "attacks": [
+    {
+     "cost": [
+      "Lightning",
+      "Lightning",
+      "Lightning"
+     ],
+     "name": "Volt Tackle",
+     "damage": "130",
+     "effect": "This Pokémon also does 30 damage to itself."
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Fighting",
+     "value": "+20"
+    }
+   ],
+   "retreat": 1
+  },
+  {
+   "id": "P-A-113",
+   "localId": "113",
+   "name": "Mimikyu",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Psychic"
+   ],
+   "hp": 70,
+   "stage": "Basic",
+   "attacks": [
+    {
+     "cost": [
+      "Psychic",
+      "Psychic"
+     ],
+     "name": "Try to Imitate",
+     "effect": "Flip a coin. If heads, choose 1 of your opponent's Active Pokémon's attacks and use it as this attack."
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Metal",
+     "value": "+20"
+    }
+   ],
+   "retreat": 1
+  },
+  {
+   "id": "P-A-114",
+   "localId": "114",
+   "name": "Machamp",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Fighting"
+   ],
+   "hp": 150,
+   "stage": "Stage2",
+   "evolveFrom": "Machoke",
+   "attacks": [
+    {
+     "cost": [
+      "Fighting",
+      "Fighting",
+      "Fighting"
+     ],
+     "name": "Hurricane Punch",
+     "damage": "50x",
+     "effect": "Flip 4 coins. This attack does 50 damage for each heads."
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Psychic",
+     "value": "+20"
+    }
+   ],
+   "retreat": 2
+  },
+  {
+   "id": "P-A-115",
+   "localId": "115",
+   "name": "Regigigas",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Colorless"
+   ],
+   "hp": 140,
+   "stage": "Basic",
+   "attacks": [
+    {
+     "cost": [
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+     ],
+     "name": "Raging Hammer",
+     "damage": "50+",
+     "effect": "This attack does more damage equal to the damage this Pokémon has on it."
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Fighting",
+     "value": "+20"
+    }
+   ],
+   "retreat": 4
+  },
+  {
+   "id": "P-A-116",
+   "localId": "116",
+   "name": "Shaymin",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Grass"
+   ],
+   "hp": 60,
+   "stage": "Basic",
+   "abilities": [
+    {
+     "type": "Ability",
+     "name": "Fragrant Flower Garden",
+     "effect": "Once during your turn, you may heal 10 damage from each of your Pokémon."
+    }
+   ],
+   "attacks": [
+    {
+     "cost": [
+      "Grass",
+      "Colorless"
+     ],
+     "name": "Flop",
+     "damage": "30"
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Fire",
+     "value": "+20"
+    }
+   ],
+   "retreat": 1
+  },
+  {
+   "id": "P-A-117",
+   "localId": "117",
+   "name": "Absol",
+   "source": "limitless",
+   "category": "Pokemon",
+   "types": [
+    "Darkness"
+   ],
+   "hp": 80,
+   "stage": "Basic",
+   "attacks": [
+    {
+     "cost": [
+      "Darkness"
+     ],
+     "name": "Leap Over",
+     "effect": "This attack does 30 damage to 1 of your opponent's Benched Pokémon."
+    }
+   ],
+   "weaknesses": [
+    {
+     "type": "Grass",
+     "value": "+20"
+    }
+   ],
+   "retreat": 1
+  }
+ ]
+}

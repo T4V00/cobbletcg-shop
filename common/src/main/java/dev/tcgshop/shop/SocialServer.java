@@ -158,6 +158,33 @@ public final class SocialServer {
         return f != null && f.contains(b);
     }
 
+    /** 2.0.0 (Phase 6): a copy of that player's friend list. */
+    public static Set<UUID> friendsOf(MinecraftServer s, UUID p) {
+        Set<UUID> f = Data.get(s).friends.get(p);
+        return f == null ? new LinkedHashSet<>() : new LinkedHashSet<>(f);
+    }
+
+    /** 2.0.0 (Phase 6): last known name of that player (online name first), or "?". */
+    public static String nameOf(MinecraftServer s, UUID p) {
+        ServerPlayer on = s.getPlayerList().getPlayer(p);
+        if (on != null) return on.getGameProfile().getName();
+        String n = Data.get(s).names.get(p);
+        return n == null || n.isEmpty() ? "?" : n;
+    }
+
+    /** 2.0.0 (Phase 6): adds an entry (k, c, q, p, w, t like Data.log) to that player's 60-entry Binder Market history. */
+    public static void addHistory(MinecraftServer s, UUID p, CompoundTag entry) {
+        if (entry == null) return;
+        Data d = Data.get(s);
+        CompoundTag e = entry.copy();
+        if (!e.contains("t")) e.putLong("t", System.currentTimeMillis());
+        List<CompoundTag> h = d.history.computeIfAbsent(p, k -> new ArrayList<>());
+        h.add(0, e);
+        while (h.size() > 60) h.remove(h.size() - 1);
+        if (!d.names.containsKey(p)) d.names.put(p, nameOf(s, p).equals("?") ? "" : nameOf(s, p)); // 2.0.0: save() only writes known players
+        d.setDirty();
+    }
+
     private static void send(ServerPlayer p, String kind, CompoundTag data) {
         ShopServer.flushZones(p); // 1.4.0 (O, A4-07): a zone sync due this tick goes out before the window opens
         if (Net.INSTANCE.canSend(p, UiPayloads.Open.ID)) Net.INSTANCE.send(p, new UiPayloads.Open(kind, data));

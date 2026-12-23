@@ -263,12 +263,20 @@ public final class GradingService extends SavedData {
             before += PriceService.priceCd(card);
             after += PriceService.priceCd(out);
             graded.add(out);
-            if (g >= 100) CardAdvancements.grant(p, "grade_10");
+            if (g >= 100) {
+                CardAdvancements.grant(p, "grade_10");
+                try {
+                    dev.tcgshop.partners.PartnerReactions.onGrade10(p, out.getHoverName()); // 2.3.0 (story phase 3)
+                } catch (Throwable ignored) {
+                    // partners unavailable
+                }
+            }
             if (g >= 95) CardAdvancements.grant(p, "grade_95");
             if (g <= 20) CardAdvancements.grant(p, "grade_bad");
         }
         va[0] += before;
         va[1] += after;
+        dev.tcgshop.partners.games.PartnerGames.graded(p, graded.size()); // 2.4.0: partner favours
         return graded;
     }
 

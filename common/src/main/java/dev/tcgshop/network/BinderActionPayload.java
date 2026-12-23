@@ -24,6 +24,13 @@ public record BinderActionPayload(int action, String arg, int amount) implements
      * hand (nothing is stored if the hand changed meanwhile), amount = hand (0 main, 1 off). See binder.QuickStore.
      */
     public static final int STORE_HELD = 21;
+    /**
+     * 2.0.0 (binder polish). PERSONAL_LAYOUT: amount = 4 / 9 / 12 pockets per page. PERSONAL_PAGE_NAME: amount = first
+     * pocket of the page, arg = name ("" clears). PERSONAL_AUTOFILL: arg = set id (owned copies from the General Binder in
+     * collector-number order into free pockets, missing ones as wish pockets, never duplicates). WISH_MANY: arg = card ids
+     * separated by commas, all added to the wishlist (never toggled off).
+     */
+    public static final int PERSONAL_LAYOUT = 30, PERSONAL_PAGE_NAME = 31, PERSONAL_AUTOFILL = 32, WISH_MANY = 33;
 
     public static final Type<BinderActionPayload> ID = new Type<>(ResourceLocation.fromNamespaceAndPath(TcgShop.MOD_ID, "binder_action"));
     public static final StreamCodec<RegistryFriendlyByteBuf, BinderActionPayload> CODEC = StreamCodec.composite(

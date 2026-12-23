@@ -280,11 +280,13 @@ public final class ShopClient {
                 TcgBlocks.CARD_FRAME, TcgBlocks.HOME_FRAME, TcgBlocks.HOME_LEDGE, TcgBlocks.HOME_CARD_WALL, TcgBlocks.POSTER, TcgBlocks.PLAY_TABLE, TcgBlocks.THEFT_DETECTOR, TcgBlocks.ROULETTE);
         ClientPlatform.INSTANCE.itemRenderer(TcgBlocks.BOOSTER_BOX_ITEM, (stack, mode, m, vcp, light, overlay) ->
                 ShopRenderers.drawBox(m, vcp, light, overlay, stack.getOrDefault(TcgBlocks.BOX_SET, "mew151"),
-                        dev.tcgshop.shop.BoosterBox.W, dev.tcgshop.shop.BoosterBox.H, dev.tcgshop.shop.BoosterBox.D));
+                        dev.tcgshop.shop.BoosterBox.W, dev.tcgshop.shop.BoosterBox.H, dev.tcgshop.shop.BoosterBox.D,
+                        mode == net.minecraft.world.item.ItemDisplayContext.GUI ? ShopRenderers.TEXT_NONE : ShopRenderers.TEXT_ALL)); // 2.2.0: no unreadable texts in slots
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.WHOLESALER, dev.tcgshop.client.render.TcgNpcRenderer::new);
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.TRADER, dev.tcgshop.client.render.TcgNpcRenderer::new);
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.BEGGAR, dev.tcgshop.client.render.TcgNpcRenderer::new);
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.BLACK_MARKET, dev.tcgshop.client.render.TcgNpcRenderer::new);
+        ClientPlatform.INSTANCE.entityRenderer(TcgEntities.COURIER, dev.tcgshop.client.render.TcgNpcRenderer::new); // 2.4.0
         ClientPlatform.INSTANCE.entityRenderer(TcgEntities.FURNITURE_SELLER, dev.tcgshop.client.render.TcgNpcRenderer::new);
         // Manager Goggles in the Accessories face slot (the head slot uses the item model's "head" transform)
         dev.tcgshop.client.render.GogglesFeatureRenderer.register();
@@ -327,12 +329,19 @@ public final class ShopClient {
             if (mc.player == null || mc.options.hideGui || !goggles) return;
             Panel pn = panel;
             if (pn == null) panel = pn = buildPanel(mc); // before the first tick that built it
-            int x = 6, y = 6, w = 180;
+            // 2.3.0: placed, sized and faded by the HUD layout (top-left 6,6 by default)
+            String hid = dev.tcgshop.client.hud.HudElements.GOGGLES;
+            int h = pn.h();
+            dev.tcgshop.client.hud.Hud.gogglesDrawn(h);
+            if (!dev.tcgshop.client.hud.Hud.shown(hid)) return;
+            int w = 180;
+            dev.tcgshop.client.hud.Hud.begin(ctx, hid, dev.tcgshop.client.hud.Hud.x(hid, w, ctx.guiWidth()), dev.tcgshop.client.hud.Hud.y(hid, h, ctx.guiHeight()));
+            try {
+            int x = 0, y = 0;
             List<Component> lines = pn.lines();
             List<Bar> bars = pn.bars();
             int accent = pn.accent();
-            int h = pn.h();
-            Ui.roundGradient(ctx, x, y, w, h, 0xC0161925, 0xC00E1019);
+            Ui.roundGradient(ctx, x, y, w, h, dev.tcgshop.client.hud.Hud.bg(hid, 0xC0161925), dev.tcgshop.client.hud.Hud.bg(hid, 0xC00E1019));
             Ui.outline(ctx, x, y, w, h, accent);
             ctx.fill(x + 1, y + 1, x + 3, y + h - 1, accent);
             int ty = y + 5;
@@ -352,6 +361,9 @@ public final class ShopClient {
                     ctx.drawString(mc.font, b.value(), x + w - 6 - mc.font.width(b.value()), ty, b.color(), false);
                     ty += 12;
                 }
+            }
+            } finally {
+                dev.tcgshop.client.hud.Hud.end(ctx);
             }
         });
     }

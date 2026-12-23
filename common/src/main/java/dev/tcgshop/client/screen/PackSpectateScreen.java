@@ -5,6 +5,7 @@ import dev.masterball.api.card.CardInfo;
 import dev.masterball.api.card.Rarity;
 import dev.masterball.api.platform.ClientPlatform;
 import dev.tcgshop.TcgSounds;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.network.PackWatchPayloads;
 import dev.tcgshop.pricing.PriceService;
 import java.util.ArrayList;
@@ -311,6 +312,7 @@ public class PackSpectateScreen extends Screen {
                 cardFace(ctx, CardInfo.texture(CardInfo.id(st)), st, cx, y, cww, chh, ruined(i) ? 0.35f : 1f);
                 Rarity rr = Rarity.of(st);
                 ctx.renderOutline(Math.round(cx), Math.round(y), Math.round(cww), Math.round(chh), ruined(i) ? 0xFFB02020 : rr.tier > 0 ? rr.color : 0xFF202020);
+                Hotspots.add(ctx, cx, y, cww, chh); // 2.3.0: controller: tooltip cards
                 if (mouseX >= cx && mouseX < cx + cww && mouseY >= y && mouseY < y + chh) { hovered = st; hoveredPrice = price(i, k); }
             }
         }

@@ -171,7 +171,7 @@ public class ScalperEntity extends Monster implements TcgNpc, dev.tcgshop.compat
         super.customServerAiStep();
         ensureIdentity();
         if (talkCooldown > 0) talkCooldown--;
-        if (timer > 0) timer--;
+        if (timer > 0 && !(mode == Mode.OFFERING && NpcAttention.talking(this))) timer--; // 2.4.0: the 20 s to decide stop while you read the offer
         if (tickCount % 10 != 0 || !(level() instanceof ServerLevel sw)) return;
         if (dev.tcgshop.compat.CobblemonBattles.isFighting(this) || dev.tcgshop.compat.NpcPokemonDuel.busy(this)) return;
         if ((mode == Mode.CALM || mode == Mode.SATISFIED) && random.nextFloat() < 0.006f) lookForRival(sw);
@@ -364,6 +364,7 @@ public class ScalperEntity extends Monster implements TcgNpc, dev.tcgshop.compat
         playSound(SoundEvents.VILLAGER_AMBIENT, 1f, 0.7f);
         CardAdvancements.grant(p, "scalper_meet");
         if (Net.INSTANCE.canSend(p, ScalperOfferPayload.ID)) {
+            NpcAttention.invite(this, p); // 2.4.0: his window opens on its own
             Net.INSTANCE.send(p, new ScalperOfferPayload(getId(), new ItemStack(pick), offerPrice, market));
         }
     }
@@ -423,7 +424,7 @@ public class ScalperEntity extends Monster implements TcgNpc, dev.tcgshop.compat
     public static void shopVisitSpawner(ServerLevel world) {
         if (world.getGameTime() % SHOP_CHECK != 900) return;
         double chance = dev.tcgshop.EconomyConfig.INSTANCE.scalperShopVisitChance;
-        if (chance <= 0 || world.players().isEmpty()) return;
+        if (chance <= 0 || world.players().isEmpty() || dev.tcgshop.story.FairMarket.scalpersBlocked()) return; // 2.3.0 (story): Fair Market
         double perCheck = Math.min(1, chance * SHOP_CHECK / 12_000.0);
         for (dev.tcgshop.shop.ShopZones.Zone z : new ArrayList<>(dev.tcgshop.shop.ShopZones.get(world).all())) {
             if (!shopEligible(z) || world.random.nextDouble() >= perCheck) continue;

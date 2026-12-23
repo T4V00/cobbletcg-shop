@@ -1,0 +1,24 @@
+{
+ "id": "pk_gyarados_greninja",
+ "name": "Gyarados ex / Greninja",
+ "format": "pocket",
+ "tier": 1,
+ "weight": 2.4,
+ "script": "generic",
+ "source": "play.limitlesstcg.com/decks/gyarados-ex-a1a-greninja-a1 (POCKET, A1a era tournament list)",
+ "zone": [
+  "water"
+ ],
+ "cards": [
+  "A1a 17 x2",
+  "A1a 18 x2",
+  "A1 87 x2",
+  "A1 88 x2",
+  "A1 89 x2",
+  "A1a 56 x2",
+  "A1 220 x2",
+  "P-A 7 x2",
+  "A1a 68 x2",
+  "P-A 5 x2"
+ ]
+}

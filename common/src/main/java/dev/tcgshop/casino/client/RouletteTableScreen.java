@@ -4,6 +4,7 @@ import dev.tcgshop.TcgSounds;
 import dev.tcgshop.casino.CasinoGame;
 import dev.tcgshop.casino.RouletteMath;
 import dev.tcgshop.client.binder.Ui;
+import dev.tcgshop.client.gamepad.Hotspots;
 import dev.tcgshop.client.screen.Draw;
 import org.lwjgl.glfw.GLFW;
 
@@ -245,10 +246,19 @@ public class RouletteTableScreen extends CasinoScreen {
         boolean hoverGrid = can && mx >= gx && mx < gx + 12 * cw && my >= gy && my < gy + 3 * ch + 3;
         // zero
         drawCell(ctx, lx, gy, 18, 3 * ch, 0, mx, my);
-        if (can) areas.add(new Area(lx, gy, 18, 3 * ch, () -> place(RouletteMath.mask(0), -9, 1.5f * ch)));
+        if (can) {
+            areas.add(new Area(lx, gy, 18, 3 * ch, () -> place(RouletteMath.mask(0), -9, 1.5f * ch)));
+            Hotspots.add(ctx, lx, gy, 18, 3 * ch); // 2.3.0: controller cursor target
+        }
         for (int c = 0; c < 12; c++)
             for (int r = 0; r < 3; r++) drawCell(ctx, gx + c * cw, gy + r * ch, cw, ch, number(c, r), mx, my);
-        if (can) areas.add(new Area(gx, gy, 12 * cw, 3 * ch + 3, () -> clickGrid(lastMx - gx, lastMy - gy)));
+        if (can) {
+            areas.add(new Area(gx, gy, 12 * cw, 3 * ch + 3, () -> clickGrid(lastMx - gx, lastMy - gy)));
+            // 2.3.0: one controller target per number (its centre is a straight bet); splits, corners and streets
+            // are aimed with the stick between cells, like with a mouse
+            for (int c = 0; c < 12; c++)
+                for (int r = 0; r < 3; r++) Hotspots.add(ctx, gx + c * cw, gy + r * ch, cw, ch);
+        }
         // columns 2 to 1
         for (int r = 0; r < 3; r++) {
             int col = 2 - r; // top row = third column
@@ -282,6 +292,7 @@ public class RouletteTableScreen extends CasinoScreen {
             if (v > max) break;
             CasinoDraw.chip(ctx, cxp + 9, by + 9, 9, v, chipValue == v);
             areas.add(new Area(cxp, by, 18, 18, () -> chipValue = v));
+            Hotspots.add(ctx, cxp, by, 18, 18); // 2.3.0: controller cursor target
             cxp += 22;
         }
         int ry = by + 24;
@@ -356,7 +367,10 @@ public class RouletteTableScreen extends CasinoScreen {
         if (hit) Ui.outline(ctx, x + 1, y + 1, w - 2, h - 2, 0xFFFFD34D);
         Ui.outline(ctx, x, y, w, h, 0xFFE8E8E8);
         Ui.text(ctx, label, x, y, w, h, 0xFFFFFFFF, true);
-        if (can) areas.add(new Area(x, y, w, h, () -> place(mask, x - gx + w / 2f, y - gy + h / 2f)));
+        if (can) {
+            areas.add(new Area(x, y, w, h, () -> place(mask, x - gx + w / 2f, y - gy + h / 2f)));
+            Hotspots.add(ctx, x, y, w, h); // 2.3.0: controller cursor target
+        }
     }
 
     /** Small marker where a chip would go, so splits, corners and streets are easy to aim. */

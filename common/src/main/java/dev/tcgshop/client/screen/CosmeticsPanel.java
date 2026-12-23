@@ -26,7 +26,15 @@ import static dev.tcgshop.client.screen.Draw.withAlpha;
 public final class CosmeticsPanel {
     public interface AreaSink { void add(int x, int y, int w, int h, Runnable r); }
 
-    private static final int SURF = 0xF0171A26, SURF2 = 0xF01F2333, LINE = 0xFF2C3149;
+    /** 2.2.1: phone surfaces; the day values, switched to the night palette at the start of each tab render ({@link #nightFrame}). */
+    private static int SURF = 0xF0171A26, SURF2 = 0xF01F2333, LINE = 0xFF2C3149;
+
+    /** 2.2.1: night mode: this frame's surface colours (NightPalette PANEL / PANEL_ALT / BORDER; int writes only). */
+    static void nightFrame() {
+        SURF = dev.tcgshop.client.ui.NightMode.color(dev.tcgshop.client.ui.NightPalette.PANEL);
+        SURF2 = dev.tcgshop.client.ui.NightMode.color(dev.tcgshop.client.ui.NightPalette.PANEL_ALT);
+        LINE = dev.tcgshop.client.ui.NightMode.color(dev.tcgshop.client.ui.NightPalette.BORDER);
+    }
     private String hoverKey = "";
     private double hoverAt;
 
@@ -56,7 +64,7 @@ public final class CosmeticsPanel {
 
     private static float frac(JsonObject c, Cosmetics.Rule r, int arg) {
         if (r == Cosmetics.Rule.FREE) return 1;
-        if (r == Cosmetics.Rule.LOOT) return 0;
+        if (r == Cosmetics.Rule.LOOT || r == Cosmetics.Rule.ITEM) return 0; // 2.2.1: ITEM = collector coin (no progress)
         return Mth.clamp(prog(c, r) / (float) Math.max(1, arg), 0, 1);
     }
 
@@ -76,6 +84,7 @@ public final class CosmeticsPanel {
     // ------------------------------------------------------------------ coins
 
     public double coins(GuiGraphics ctx, JsonObject L, int px, int py, int pw, int ph, int mx, int my, double t, double scroll, AreaSink areas) {
+        nightFrame(); // 2.2.1: night mode surfaces for this frame
         JsonObject c = cos(L);
         Set<String> un = unlocked(c);
         String eq = c.has("coin") ? c.get("coin").getAsString() : "gold";
@@ -105,7 +114,7 @@ public final class CosmeticsPanel {
         Ui.text(ctx, Component.translatable("tcgshop.coin." + show.id()).withStyle(ChatFormatting.BOLD), px, ty, lw, 10, showOwned ? Ui.GOLD : 0xFFB8BCCB, true);
         ty += 12;
         ty = wrapC(ctx, ruleText(show.rule(), show.arg()), px + 6, ty, lw - 12, 0xFF9AA0B8);
-        if (!showOwned && show.rule() != Cosmetics.Rule.LOOT) {
+        if (!showOwned && show.rule() != Cosmetics.Rule.LOOT && show.rule() != Cosmetics.Rule.ITEM) {
             float f = frac(c, show.rule(), show.arg());
             Ui.progress(ctx, px + 10, ty + 2, lw - 20, 5, f, 0xFFE8B730);
             String pr = Math.min(prog(c, show.rule()), show.arg()) + " / " + show.arg();
@@ -148,8 +157,8 @@ public final class CosmeticsPanel {
             }
             Component name = Component.translatable("tcgshop.coin." + k.id());
             small(ctx, name, cx + cell / 2f, cy + 44, cell - 6, owned ? 0xFFFFFFFF : 0xFF8A8FA8);
-            if (!owned && k.rule() != Cosmetics.Rule.LOOT) Ui.progress(ctx, cx + 8, cy + cellH - 9, cell - 16, 3, frac(c, k.rule(), k.arg()), 0xFFE8B730);
-            else if (!owned) small(ctx, Component.translatable("tcgshop.cos.loot"), cx + cell / 2f, cy + cellH - 11, cell - 6, 0xFFC890FF);
+            if (!owned && k.rule() != Cosmetics.Rule.LOOT && k.rule() != Cosmetics.Rule.ITEM) Ui.progress(ctx, cx + 8, cy + cellH - 9, cell - 16, 3, frac(c, k.rule(), k.arg()), 0xFFE8B730);
+            else if (!owned) small(ctx, Component.translatable(k.rule() == Cosmetics.Rule.ITEM ? "tcgshop.cos.collector" : "tcgshop.cos.loot"), cx + cell / 2f, cy + cellH - 11, cell - 6, k.rule() == Cosmetics.Rule.ITEM ? 0xFFE8B730 : 0xFFC890FF); // 2.2.1
             final boolean o2 = owned;
             clip(areas, cx + 2, cy + 2, cell - 4, cellH - 4, top, viewH, () -> {
                 click(o2);
@@ -173,6 +182,7 @@ public final class CosmeticsPanel {
     }
 
     public double boards(GuiGraphics ctx, JsonObject L, int px, int py, int pw, int ph, int mx, int my, double t, double scroll, AreaSink areas) {
+        nightFrame(); // 2.2.1: night mode surfaces for this frame
         JsonObject c = cos(L);
         Set<String> un = unlocked(c);
         String eq = c.has("board") ? c.get("board").getAsString() : "classic";
@@ -262,17 +272,160 @@ public final class CosmeticsPanel {
         ctx.disableScissor();
     }
 
+    // ------------------------------------------------------------------ 1.8.0: style (sleeves, playmats, binder covers, phone frames)
+
+    private static final Cosmetics.Kind[] STYLE_KINDS = {Cosmetics.Kind.SLEEVE, Cosmetics.Kind.PLAYMAT, Cosmetics.Kind.BINDER_COVER, Cosmetics.Kind.PHONE_FRAME};
+
+    private static String equippedId(JsonObject c, Cosmetics.Kind k) {
+        if (!c.has("equipped")) return "classic";
+        JsonObject eq = c.getAsJsonObject("equipped");
+        return eq.has(k.prefix) && !eq.get(k.prefix).isJsonNull() ? eq.get(k.prefix).getAsString() : "classic";
+    }
+
+    private static List<Cosmetics.Extra> extrasOf(Cosmetics.Kind k, Set<String> owned) {
+        List<Cosmetics.Extra> l = new ArrayList<>();
+        for (Cosmetics.Extra x : Cosmetics.EXTRAS) {
+            if (x.kind() != k) continue;
+            // 2.3.0 (partners phase 3): the 32 partner sleeves (bond 45) are listed only once owned
+            if (x.id().startsWith("partner_") && !owned.contains(x.key())) continue;
+            l.add(x);
+        }
+        return l;
+    }
+
+    /**
+     * 1.8.0: the League "Style" tab: equip the sleeve (your face-down cards in duels), playmat (under your duel board),
+     * binder cover (the collection binder's frame) and phone frame (this phone's casing). Same flow as Coins / Boards:
+     * click one you own = equip it (league action "cosmetic" with the kind's prefix); the server answers with a sync.
+     */
+    public double styles(GuiGraphics ctx, JsonObject L, int px, int py, int pw, int ph, int mx, int my, double t, double scroll, AreaSink areas) {
+        nightFrame(); // 2.2.1: night mode surfaces for this frame
+        JsonObject c = cos(L);
+        Set<String> un = unlocked(c);
+        // large preview: the hovered cosmetic, else the equipped sleeve
+        int lw = Math.min(130, pw / 3);
+        Cosmetics.Extra show = null;
+        int hi = hoverKey.indexOf(':');
+        if (hi > 0) {
+            Cosmetics.Kind hk = Cosmetics.Kind.byPrefix(hoverKey.substring(0, hi));
+            if (hk != null && hk != Cosmetics.Kind.COIN && hk != Cosmetics.Kind.BOARD) show = Cosmetics.extra(hk, hoverKey.substring(hi + 1));
+        }
+        if (show == null) show = Cosmetics.extra(Cosmetics.Kind.SLEEVE, equippedId(c, Cosmetics.Kind.SLEEVE));
+        if (show == null) show = Cosmetics.extra(Cosmetics.Kind.SLEEVE, "classic");
+        Ui.roundGradient(ctx, px, py, lw, ph, SURF2, SURF);
+        Ui.outline(ctx, px, py, lw, ph, LINE);
+        int ty = py + 6;
+        if (show != null) {
+            boolean showOwned = un.contains(show.key()) || show.rule() == Cosmetics.Rule.FREE;
+            boolean on = show.id().equals(equippedId(c, show.kind()));
+            int vx = px + 6, vy = py + 6, vw = lw - 12, vh = Math.min(ph - 80, Math.round(vw * 1.15f));
+            ctx.fill(vx, vy, vx + vw, vy + vh, 0xFF10131D);
+            styleThumb(ctx, show.kind(), show.id(), vx + 4, vy + 4, vw - 8, vh - 8);
+            if (!showOwned) {
+                ctx.fill(vx, vy, vx + vw, vy + vh, 0x88000000);
+                lock(ctx, vx + vw / 2, vy + vh / 2);
+            }
+            Ui.outline(ctx, vx - 1, vy - 1, vw + 2, vh + 2, on ? Ui.GOLD : 0x66FFFFFF);
+            ty = vy + vh + 4;
+            small(ctx, Component.translatable("tcgshop.cos.kind." + show.kind().prefix), px + lw / 2f, ty, lw - 8, 0xFF9AA0B8);
+            ty += 8;
+            Ui.text(ctx, Component.translatable(Cosmetics.nameKey(show.key())).withStyle(ChatFormatting.BOLD), px, ty, lw, 10,
+                    showOwned ? 0xFFFFFFFF : 0xFFB8BCCB, true);
+            ty = wrapC(ctx, ruleText(show.rule(), show.arg()), px + 6, ty + 12, lw - 12, 0xFF9AA0B8);
+            if (showOwned) Ui.text(ctx, Component.translatable(on ? "tcgshop.cos.equipped" : "tcgshop.cos.click_equip"), px, ty + 1, lw, 10,
+                    on ? 0xFF6BE07B : 0xFFDDE3F0, false);
+        }
+        // sections: one grid per kind
+        int gx = px + lw + 8, gw = pw - lw - 8;
+        int cols = Math.max(1, gw / 50), cell = gw / cols, cellH = Math.round(cell * 1.1f) + 12, headH = 14;
+        int content = 0;
+        for (Cosmetics.Kind k : STYLE_KINDS) content += headH + ((extrasOf(k, un).size() + cols - 1) / cols) * cellH + 6;
+        int top = py, viewH = ph;
+        scroll = Mth.clamp(scroll, 0, Math.max(0, content - viewH));
+        String newHover = "";
+        ctx.enableScissor(gx, top, gx + gw, top + viewH);
+        int y = top - (int) scroll;
+        for (Cosmetics.Kind k : STYLE_KINDS) {
+            List<Cosmetics.Extra> list = extrasOf(k, un);
+            String eq = equippedId(c, k);
+            int have = 0;
+            for (Cosmetics.Extra x : list) if (x.rule() == Cosmetics.Rule.FREE || un.contains(x.key())) have++;
+            if (y + headH > top && y < top + viewH)
+                ctx.drawString(tr(), Component.translatable("tcgshop.cos.style_section." + k.prefix, have, list.size()).withStyle(ChatFormatting.BOLD),
+                        gx + 2, y + 3, 0xFFFFFFFF, false);
+            y += headH;
+            for (int i = 0; i < list.size(); i++) {
+                Cosmetics.Extra x = list.get(i);
+                int cx = gx + (i % cols) * cell, cy = y + (i / cols) * cellH;
+                if (cy + cellH < top || cy > top + viewH) continue;
+                boolean owned = x.rule() == Cosmetics.Rule.FREE || un.contains(x.key()), on = x.id().equals(eq);
+                boolean hover = Ui.in(mx, my, cx + 2, cy + 2, cell - 4, cellH - 4) && Ui.in(mx, my, gx, top, gw, viewH);
+                if (hover) newHover = x.key();
+                int tw = cell - 6, th = cellH - 16, tx = cx + 3, tyy = cy + 2 - (hover ? 1 : 0);
+                ctx.fill(tx, tyy, tx + tw, tyy + th, 0xFF10131D);
+                styleThumb(ctx, k, x.id(), tx + 2, tyy + 2, tw - 4, th - 4);
+                if (!owned) {
+                    ctx.fill(tx, tyy, tx + tw, tyy + th, 0x99000000);
+                    lock(ctx, tx + tw / 2, tyy + th / 2);
+                }
+                Ui.outline(ctx, tx - 1, tyy - 1, tw + 2, th + 2, on ? Ui.GOLD : hover ? 0xCCFFFFFF : 0x44FFFFFF);
+                if (on) {
+                    Ui.round(ctx, tx + tw - 11, tyy + 2, 9, 9, 0xFF2E9C5A);
+                    ctx.drawString(tr(), "✔", tx + tw - 10, tyy + 3, 0xFFFFFFFF, false);
+                }
+                small(ctx, Component.translatable(Cosmetics.nameKey(x.key())), cx + cell / 2f, cy + cellH - 12, cell - 6, owned ? 0xFFFFFFFF : 0xFF8A8FA8);
+                final boolean o2 = owned;
+                clip(areas, cx + 2, cy + 2, cell - 4, cellH - 4, top, viewH, () -> {
+                    click(o2);
+                    if (o2) equip(k.prefix, x.id());
+                });
+            }
+            y += ((list.size() + cols - 1) / cols) * cellH + 6;
+        }
+        ctx.disableScissor();
+        scrollbar(ctx, gx + gw - 3, top, viewH, content, scroll);
+        hoverKey = newHover;
+        return scroll;
+    }
+
+    /** 1.8.0: a cosmetic of the new kinds drawn to fit the box (the default look for "classic"). */
+    private static void styleThumb(GuiGraphics ctx, Cosmetics.Kind k, String id, int x, int y, int w, int h) {
+        if (w <= 2 || h <= 2) return;
+        switch (k) {
+            case SLEEVE -> {
+                int ch = h, cw = Math.round(h * Draw.CARD_RATIO);
+                if (cw > w) { cw = w; ch = Math.round(w / Draw.CARD_RATIO); }
+                CosmeticSkins.cardBack(ctx, id, x + (w - cw) / 2, y + (h - ch) / 2, cw, ch);
+            }
+            case PLAYMAT -> {
+                if (!CosmeticSkins.playmat(ctx, id, x, y, w, h, 1f)) CosmeticSkins.classicPlaymat(ctx, x, y, w, h);
+            }
+            case BINDER_COVER -> {
+                if (!CosmeticSkins.binderCover(ctx, id, x, y, w, h)) CosmeticSkins.classicCover(ctx, x, y, w, h);
+                int top = Math.min(10, h / 4);
+                ctx.fillGradient(x + 4, y + top, x + w - 4, y + h - 4, 0xFF262A3C, 0xFF1A1D2A);
+            }
+            case PHONE_FRAME -> {
+                int phh = h - 2, pww = Math.round(phh * 0.56f);
+                if (pww > w - 2) { pww = w - 2; phh = Math.round(pww / 0.56f); }
+                CosmeticSkins.phoneThumb(ctx, id, x + (w - pww) / 2, y + (h - phh) / 2, pww, phh);
+            }
+            default -> {}
+        }
+    }
+
     // ------------------------------------------------------------------ achievements
 
     private record Goal(String key, Cosmetics.Rule rule, int arg, int accent, boolean coin, int index) {}
 
     public double goals(GuiGraphics ctx, JsonObject L, int px, int py, int pw, int ph, int mx, int my, double t, double scroll) {
+        nightFrame(); // 2.2.1: night mode surfaces for this frame
         JsonObject c = cos(L);
         Set<String> un = unlocked(c);
         List<Goal> gs = new ArrayList<>();
         for (int i = 0; i < Cosmetics.COINS.size(); i++) {
             Cosmetics.Coin k = Cosmetics.COINS.get(i);
-            if (k.rule() != Cosmetics.Rule.FREE) gs.add(new Goal("coin:" + k.id(), k.rule(), k.arg(), k.face(), true, i));
+            if (k.rule() != Cosmetics.Rule.FREE && k.rule() != Cosmetics.Rule.ITEM) gs.add(new Goal("coin:" + k.id(), k.rule(), k.arg(), k.face(), true, i));
         }
         for (int i = 0; i < Cosmetics.BOARDS.size(); i++) {
             Cosmetics.Board b = Cosmetics.BOARDS.get(i);

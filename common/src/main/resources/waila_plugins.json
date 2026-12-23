@@ -1,0 +1,10 @@
+{
+  "tcgshop:extras": {
+    "entrypoints": {
+      "common": "dev.tcgshop.compat.tooltip.WthitCommonPlugin",
+      "client": "dev.tcgshop.compat.tooltip.WthitClientPlugin"
+    },
+    "side": "*",
+    "required": []
+  }
+}

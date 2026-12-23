@@ -40,7 +40,7 @@ import java.util.UUID;
  * of yours of similar value (at least 85% of its own) and always takes a fancy to one of yours: it buys it
  * above market price (115%). Meant for earning some money before owning a shop. Leaves after a day and a half.
  */
-public class TraderEntity extends PathfinderMob implements TcgNpc {
+public class TraderEntity extends PathfinderMob implements TcgNpc, Hunter {
     public static final double MIN_RATIO = 0.85, WISH_BONUS = 1.15;
     /**
      * TraderAction.action (besides MarketPayloads.TRADE / SELL_WISH): 1.0, sell him every Mega Stone (does not use up a deal).
@@ -256,11 +256,12 @@ public class TraderEntity extends PathfinderMob implements TcgNpc {
             for (int i = 0; i < 36; i++) {
                 ItemStack st = inv.getItem(i);
                 if (CardInfo.isCard(st) && CardInfo.id(st).toString().equals(wid) && dev.masterball.api.card.PrintVariant.of(st).key.equals(wvar)
-                        && !CollectorTheft.isHot(player.getServer(), st)) return i; // 1.0 beta 3: never the hunted copy
+                        && !CollectorTheft.isHot(player.getServer(), st) // 1.0 beta 3: never the hunted copy
+                        && !dev.tcgshop.partners.PartnerSigned.isSigned(st)) return i; // 2.3.0: an existing wish never matches a partner-signed copy
             }
             if (hash < 0) {
                 int b = view.find(dev.tcgshop.collection.BinderSlots.stackFor(wid, 1));
-                if (b >= 0) return b;
+                if (b >= 0 && !dev.tcgshop.partners.PartnerSigned.isSigned(view.peek(b))) return b;
             }
         }
         // picks a new one from inventory and Binder: prefers the most valuable ones, with some randomness
@@ -268,6 +269,7 @@ public class TraderEntity extends PathfinderMob implements TcgNpc {
         for (int i = 0; i < 36; i++) if (CardInfo.isCard(inv.getItem(i)) && !CollectorTheft.isHot(player.getServer(), inv.getItem(i))) cards.add(i);
         int n = view.binderSize();
         for (int i = 0; i < n; i++) cards.add(dev.tcgshop.collection.BinderSlots.BASE + i);
+        cards.removeIf(s -> dev.tcgshop.partners.PartnerSigned.isSigned(view.peek(s))); // 2.3.0: a partner-signed card is never wished for
         if (cards.isEmpty()) return -1;
         // 1.4.0 (O, A6-01): each card's value worked out once (the comparator used to look both slots up, sorting the whole
         // Binder id list each time); a stable sort on the same keys gives the same order, top window and pick
@@ -317,6 +319,7 @@ public class TraderEntity extends PathfinderMob implements TcgNpc {
     public void action(ServerPlayer player, MarketPayloads.TraderAction a) {
         if (distanceToSqr(player) > 10 * 10) return;
         if (isRobbed()) return; // 1.0 beta 3: no deals with a robbed collector
+        if (ClosingBell.isLeaving(this)) return; // 2.1.1: rung out: no more business (a stall left open, or a forged packet)
         if (a.action() == STEAL) { // 1.0 beta 3: steal one random card (confirmed on the client)
             CollectorTheft.steal(this, player);
             return;
@@ -370,6 +373,7 @@ public class TraderEntity extends PathfinderMob implements TcgNpc {
      */
     public void offer(ServerPlayer player, List<Integer> rawIndices, List<Integer> rawSlots, int talk) {
         if (distanceToSqr(player) > 10 * 10 || rawSlots == null || rawIndices == null || isRobbed()) return;
+        if (ClosingBell.isLeaving(this)) return; // 2.1.1: rung out: no more deals
         if (tradesLeft(player) <= 0) {
             player.displayClientMessage(Component.translatable("tcgshop.trader.no_more").withStyle(ChatFormatting.GRAY), true);
             return;
@@ -481,6 +485,7 @@ public class TraderEntity extends PathfinderMob implements TcgNpc {
     public void tick() {
         super.tick();
         if (level().isClientSide) return;
+        if (ClosingBell.tick(this)) return; // 2.1.1: rung out with the Closing Bell: walking away
         if (!hasCustomName()) {
             setCustomName(Component.literal(NpcIdentity.randomName(random)));
             setCustomNameVisible(true);
@@ -492,6 +497,7 @@ public class TraderEntity extends PathfinderMob implements TcgNpc {
             CollectorTheft.huntTick(this);
             return;
         }
+        if (NpcAttention.talking(this)) return; // 2.4.0: someone has its window open: neither the stay nor the shop visit ends
         if (shopZone != null && tickCount % 100 == 0 && level() instanceof net.minecraft.server.level.ServerLevel sw) { // 1.1
             dev.tcgshop.shop.ShopZones.Zone z = dev.tcgshop.shop.ShopZones.get(sw).byId(shopZone);
             if (z == null || z.closed) endShopVisit();
@@ -534,10 +540,22 @@ public class TraderEntity extends PathfinderMob implements TcgNpc {
 
     // ------------------------------------------------------------------ 1.1: hunting extras (CollectorHunt)
 
-    public boolean isHuntFlying() { return huntFlying; }
+    @Override public boolean isHuntFlying() { return huntFlying; }
+
+    // 1.9.0: Hunter (CollectorHunt.HuntGoal is shared with the village card shop guards)
+    @Override public PathfinderMob hunterMob() { return this; }
+    @Override @org.jetbrains.annotations.Nullable public net.minecraft.world.entity.LivingEntity huntTarget() { return getTarget(); }
+    @Override public boolean isHunting() { return robber != null && leaveTicks < 0; }
+    @Override public int stunTicks() { return stunTicks; }
+    @Override public void setStunTicks(int t) { stunTicks = t; }
+    @Override public List<CollectorHunt.Edit> huntEdits() { return huntEdits; }
+    @Override public int maxHuntEdits() { return dev.tcgshop.npc.NpcConfig.INSTANCE.collectorMaxBlockEdits; }
+    @Override public int huntEditsMade() { return editsMade; }
+    @Override public void setHuntEditsMade(int n) { editsMade = n; }
 
     /** Starts / ends the elytra flight (the elytra stays on while he hunts, so you see it coming). */
-    void setHuntFlying(boolean on) {
+    @Override
+    public void setHuntFlying(boolean on) {
         if (on == huntFlying) return;
         huntFlying = on;
         if (on) {

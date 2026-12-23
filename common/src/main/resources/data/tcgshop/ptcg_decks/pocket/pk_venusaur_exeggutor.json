@@ -1,0 +1,26 @@
+{
+ "id": "pk_venusaur_exeggutor",
+ "name": "Venusaur ex / Exeggutor ex",
+ "format": "pocket",
+ "tier": 3,
+ "weight": 0.6,
+ "script": "generic",
+ "source": "play.limitlesstcg.com/decks/venusaur-ex-exeggutor-ex-a1 (POCKET, A1 era tournament list)",
+ "zone": [
+  "grass"
+ ],
+ "cards": [
+  "A1 21 x2",
+  "A1 23 x2",
+  "A1 22 x1",
+  "A1 1 x2",
+  "A1 2 x2",
+  "A1 4 x2",
+  "A1 219 x2",
+  "P-A 7 x2",
+  "A1 225 x1",
+  "P-A 5 x2",
+  "P-A 1 x1",
+  "P-A 2 x1"
+ ]
+}

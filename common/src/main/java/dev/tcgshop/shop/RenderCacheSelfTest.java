@@ -11,7 +11,8 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  *   <li>{@link Grading#format} (table of "0.0" .. "9.9", "10") against String.format for every grade from -5 to 130;</li>
  *   <li>{@link DisplayKind#slotLightRel} (per kind and facing) against the per-frame Vec3 computation it replaced;</li>
- *   <li>{@link ParkKind#byId} (map) against the scan, for every kind, an unknown id and null.</li>
+ *   <li>{@link ParkKind#byId} (map) against the scan, for every kind, an unknown id and null;</li>
+ *   <li>1.5.0: {@link DisplayLod#level} is monotonic, never hides anything within 16 blocks and switches at 16 / 32 / 48.</li>
  * </ul>
  * The client-only caches (slab labels, box names, price tags, park quads) rebuild on a generation / model / value change
  * and cannot run on a dedicated server.
@@ -40,6 +41,17 @@ public final class RenderCacheSelfTest {
         }
         for (ParkKind k : ParkKind.values()) check(ParkKind.byId(k.id) == ParkKind.byIdUncached(k.id), "park kind " + k.id);
         check(ParkKind.byId("no_such_ride") == null && ParkKind.byId(null) == null, "unknown park kind");
-        return grades + " grades, " + slots + " slot offsets, " + ParkKind.values().length + " park kinds";
+        // 1.5.0: display LOD: nothing is ever hidden within 16 blocks, the levels rise with distance and stay in range
+        int lods = 0, prev = DisplayLod.NEAR;
+        for (double d = 0; d <= 200; d += 0.25, lods++) {
+            int l = DisplayLod.level(d * d);
+            check(l >= DisplayLod.NEAR && l <= DisplayLod.SEALED && l >= prev, "lod at " + d + ": " + l);
+            if (d <= DisplayLod.DETAIL) check(l == DisplayLod.NEAR, "lod hides content at " + d);
+            prev = l;
+        }
+        check(DisplayLod.level(16.01 * 16.01) == DisplayLod.MID && DisplayLod.level(32.01 * 32.01) == DisplayLod.FAR
+                && DisplayLod.level(48.01 * 48.01) == DisplayLod.SEALED, "lod thresholds");
+        check(DisplayLod.level(Double.NaN) == DisplayLod.NEAR && DisplayLod.level(-1) == DisplayLod.NEAR, "lod bad input");
+        return grades + " grades, " + slots + " slot offsets, " + ParkKind.values().length + " park kinds, " + lods + " lod distances";
     }
 }

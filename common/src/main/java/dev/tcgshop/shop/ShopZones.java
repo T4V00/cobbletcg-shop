@@ -89,6 +89,8 @@ public class ShopZones extends SavedData {
          * these can pop out a pack when a player mops them; droppings placed by commands, events or tests never roll.
          */
         public final java.util.Set<Long> naturalPoops = new java.util.HashSet<>();
+        /** 2.2.0: the owner's per-shop droppings switch (ext "droppings_off", only written when off; old zones: on). Cleanliness.droppingsOn. */
+        public boolean droppings = true;
         /** 1.1: graffiti on the shop's walls (block positions, GraffitiBlock) and floor-mess incidents seen on the last tick (not saved). */
         public final java.util.Set<Long> graffiti = new java.util.LinkedHashSet<>();
         public int floorDirt;
@@ -481,6 +483,7 @@ public class ShopZones extends SavedData {
             if (!poops.isEmpty()) x.putLongArray("poops", poops.stream().mapToLong(Long::longValue).toArray());
             if (!naturalPoops.isEmpty()) x.putLongArray("poops_n", naturalPoops.stream().filter(poops::contains).mapToLong(Long::longValue).toArray());
             if (!graffiti.isEmpty()) x.putLongArray("graffiti", graffiti.stream().mapToLong(Long::longValue).toArray());
+            if (!droppings) x.putBoolean("droppings_off", true); // 2.2.0: only written when off, so untouched shops save as before
             c.put("ext", x);
             return c;
         }
@@ -563,6 +566,7 @@ public class ShopZones extends SavedData {
             for (long l : x.getLongArray("poops")) z.poops.add(l);
             for (long l : x.getLongArray("poops_n")) if (z.poops.contains(l)) z.naturalPoops.add(l); // 1.2: absent = none natural
             for (long l : x.getLongArray("graffiti")) z.graffiti.add(l);
+            z.droppings = !x.getBoolean("droppings_off"); // 2.2.0: absent = droppings on
             return z;
         }
     }
@@ -610,9 +614,10 @@ public class ShopZones extends SavedData {
         return false;
     }
 
-    /** Packs, boxes and Mystery Box (the "sealed" products). */
+    /** Packs, boxes, Mystery Box, 1.7.0: sealed products and vaults (the "sealed" products). */
     public static boolean isSealed(ItemStack st) {
-        return dev.masterball.api.card.CardInfo.isPack(st) || st.is(TcgBlocks.BOOSTER_BOX_ITEM) || st.is(TcgBlocks.MYSTERY_BOX);
+        return dev.masterball.api.card.CardInfo.isPack(st) || st.is(TcgBlocks.BOOSTER_BOX_ITEM) || st.is(TcgBlocks.MYSTERY_BOX)
+                || dev.tcgshop.shop.sealed.SealedProducts.is(st) || ShopServer.isVault(st); // 1.7.0
     }
 
     public static AABB boxFor(BlockPos core, ShopTier t) {

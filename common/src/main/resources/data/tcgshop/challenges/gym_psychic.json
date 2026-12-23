@@ -1,0 +1,46 @@
+{
+  "type": "gym",
+  "order": 5,
+  "format": "standard",
+  "best_of": 1,
+  "fee": 4000,
+  "color": "#B04BC9",
+  "icon": "minecraft:amethyst_shard",
+  "requires": [
+    "gym_lightning"
+  ],
+  "stages": [
+    {
+      "name": "tcgshop.challenge.gym_psychic.trainer",
+      "level": 2,
+      "script": "generic",
+      "decks": [
+        [
+          "gardevoir",
+          "slowking"
+        ]
+      ]
+    },
+    {
+      "name": "tcgshop.challenge.gym_psychic.leader",
+      "level": 3,
+      "script": "alakazam",
+      "decks": [
+        [
+          "alakazam",
+          "gardevoir"
+        ]
+      ]
+    }
+  ],
+  "rewards": {
+    "money": 15000,
+    "points": 11,
+    "cosmetics": [
+      "sleeve:gym_psychic"
+    ],
+    "advancement": "challenge_gym_psychic",
+    "sealed": 0,
+    "repeat_money": 3750
+  }
+}

@@ -37,7 +37,7 @@ import static dev.tcgshop.client.screen.Draw.withAlpha;
  * Auto-fill (the cheapest offer he accepts, duplicates first), right-click zoom on any card, and a confirmation summary
  * before the offer (or a talk attempt) is sent. The server still validates everything (TraderEntity).
  */
-public class TraderScreen extends Screen {
+public class TraderScreen extends Screen implements dev.tcgshop.client.NpcScreen {
     private record Area(int x, int y, int w, int h, Runnable action) {}
 
     /** Undo snapshot: his picks and your selection. */
@@ -80,6 +80,10 @@ public class TraderScreen extends Screen {
     }
 
     public int entity() { return data.entity(); }
+
+    /** 2.4.0: the NPC waits while this is open. */
+    @Override
+    public int npcId() { return data.entity(); }
 
     public void update(MarketPayloads.TraderOpen p) {
         data = p;
@@ -183,6 +187,7 @@ public class TraderScreen extends Screen {
             String pr = PriceService.format(data.prices().get(k));
             Ui.text(ctx, Component.literal(pr), cx - 4, cy + ch + 2, cw + 8, 10, on ? Ui.GOLD : 0xFFE8D9A8, true);
             if (hover) { hovered = st; hoveredPrice = data.prices().get(k); }
+            if (!zoom.isOpen() && !summary.isOpen()) dev.tcgshop.client.gamepad.Hotspots.add(ctx, cx, cy, cw, ch); // 2.3.0: controller cursor reaches his cards
             int fk = k;
             areas.add(new Area(cx, cy - lift, cw, ch, () -> { // 1.1: several of his cards, up to your tier's limit
                 snapshot();
@@ -329,7 +334,9 @@ public class TraderScreen extends Screen {
                 Component.translatable("tcgshop.zoom.hint").withStyle(ChatFormatting.DARK_GRAY)), mouseX, mouseY);
         hisBar.renderPanel(ctx, mouseX, mouseY, delta, width, height);
         mineBar.renderPanel(ctx, mouseX, mouseY, delta, width, height);
+        if (summary.isOpen()) dev.tcgshop.client.gamepad.Hotspots.cover(); // 2.3.0: the summary covers the screen: no controller targets underneath
         summary.render(ctx, width, height, mouseX, mouseY);
+        if (zoom.isOpen()) dev.tcgshop.client.gamepad.Hotspots.cover(); // 2.3.0: the zoomed card covers the screen: no controller targets underneath
         zoom.render(ctx, width, height, mouseX, mouseY);
     }
 

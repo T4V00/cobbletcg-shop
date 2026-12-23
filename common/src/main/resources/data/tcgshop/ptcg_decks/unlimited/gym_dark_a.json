@@ -1,0 +1,31 @@
+{
+ "id": "gym_dark_a",
+ "name": "Darkrai-EX / Sableye (Worlds 2013)",
+ "format": "unlimited",
+ "tier": 1,
+ "weight": 0,
+ "script": "generic",
+ "source": "limitlesstcg.com/decks/list/3946",
+ "cards": [
+  "DEX 63 x4",
+  "DEX 62 x3",
+  "BCR 49 x2",
+  "PLF 47 x1",
+  "DEX 98 x4",
+  "DEX 96 x4",
+  "DEX 93 x4",
+  "EPO 95 x4",
+  "PLS 123 x4",
+  "DEX 99 x3",
+  "DEX 102 x3",
+  "BLW 94 x3",
+  "PLS 117 x2",
+  "DEX 94 x2",
+  "BCR 128 x1",
+  "DRX 116 x1",
+  "BCR 137 x1",
+  "DEX 92 x2",
+  "PLS 126 x2",
+  "BLW 111 x10"
+ ]
+}

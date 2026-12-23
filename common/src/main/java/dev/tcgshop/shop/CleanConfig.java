@@ -139,6 +139,10 @@ public class CleanConfig {
                 + "the reputation factor (+5 .. -20), arrivals (down to x0.5) and the customer's mood on entering.");
         _help.put("poop*", "Customers and Pokémon inside the shop sometimes leave droppings (more when the shop is busy or already dirty). "
                 + "They never pile up beyond poopMax (or 2 + side / 8), add bad smell over time and are cleaned with the mop.");
+        _help.put("poopEnabled", "2.2.0: false = the droppings mechanic is off for every shop on this server: no new droppings, the ones already "
+                + "in a shop are removed on its next cleanliness tick, they no longer count in the score or add smell, and customers stop complaining "
+                + "about them. Operators can also flip it in game (Mod options, \"Shop droppings (server)\"). Each owner can turn droppings off for "
+                + "one shop only from its status window (right-click the shop block): Droppings On / Off.");
         _help.put("grime*", "Foot traffic: each finished visit adds 1 grime with grimePerVisit chance. The mop scrubs mopGrime per swipe on the floor; "
                 + "wall fresheners remove sprayGrime per puff.");
         _help.put("graffiti*", "When grime is at least graffitiMinGrime, customers inside sometimes paint graffiti on the walls (at most graffitiMax). "
@@ -188,8 +192,13 @@ public class CleanConfig {
         c.migrate();
         c.sanitize();
         INSTANCE = c;
+        save();
+    }
+
+    /** 2.2.0: writes the current values (the in-game droppings switch saves through this). */
+    public static void save() {
         try (Writer w = Files.newBufferedWriter(FILE)) {
-            GSON.toJson(c, w);
+            GSON.toJson(INSTANCE, w);
         } catch (Exception e) {
             TcgShop.LOGGER.error("Could not save {}", FILE, e);
         }

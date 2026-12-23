@@ -116,6 +116,7 @@ public class ParkNpcEntity extends PathfinderMob implements TcgNpc {
         super.tick();
         if (level().isClientSide || tickCount % 10 != 0) return;
         ServerLevel w = (ServerLevel) level();
+        if (!riding && dev.tcgshop.entity.NpcAttention.talking(this)) return; // 2.4.0: someone is talking to it: the visit does not run out
         life += 10;
         if (owner == null || !ParkCrowd.active(owner, w.getGameTime())) { discard(); return; }
         if (talkCooldown > 0) talkCooldown -= 10;

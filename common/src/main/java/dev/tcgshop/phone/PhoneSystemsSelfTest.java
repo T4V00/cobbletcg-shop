@@ -258,7 +258,7 @@ public final class PhoneSystemsSelfTest {
     }
 
     private static void casino(ServerLevel w, BlockPos near) {
-        java.util.random.RandomGenerator g = java.util.random.RandomGenerator.of("L64X128MixRandom");
+        java.util.random.RandomGenerator g = new java.util.SplittableRandom(241);
         StringBuilder sb = new StringBuilder();
         for (int b = 0; b < DiceMath.COUNT; b++) {
             double exact = DiceMath.rtp(b);

@@ -1,0 +1,178 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "tcgshop:block/sealed/body",
+    "body": "tcgshop:block/sealed/body",
+    "foil": "tcgshop:block/sealed/foil",
+    "window": "tcgshop:block/sealed/window",
+    "label": "tcgshop:block/sealed/label_tin"
+  },
+  "elements": [
+    {
+      "from": [
+        4.0,
+        0,
+        5.0
+      ],
+      "to": [
+        12.0,
+        9.0,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#body",
+          "uv": [
+            4.0,
+            7.0,
+            12.0,
+            16
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#body",
+          "uv": [
+            4.0,
+            7.0,
+            12.0,
+            16
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#body",
+          "uv": [
+            5.0,
+            7.0,
+            11.0,
+            16
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#body",
+          "uv": [
+            5.0,
+            7.0,
+            11.0,
+            16
+          ],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            4.0,
+            5.0,
+            12.0,
+            11.0
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#body",
+          "uv": [
+            4.0,
+            5.0,
+            12.0,
+            11.0
+          ],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        9.0,
+        4.5
+      ],
+      "to": [
+        12.5,
+        10,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foil",
+          "uv": [
+            3.5,
+            6,
+            12.5,
+            7.0
+          ]
+        },
+        "south": {
+          "texture": "#foil",
+          "uv": [
+            3.5,
+            6,
+            12.5,
+            7.0
+          ]
+        },
+        "east": {
+          "texture": "#foil",
+          "uv": [
+            4.5,
+            6,
+            11.5,
+            7.0
+          ]
+        },
+        "west": {
+          "texture": "#foil",
+          "uv": [
+            4.5,
+            6,
+            11.5,
+            7.0
+          ]
+        },
+        "up": {
+          "texture": "#foil",
+          "uv": [
+            3.5,
+            4.5,
+            12.5,
+            11.5
+          ]
+        },
+        "down": {
+          "texture": "#foil",
+          "uv": [
+            3.5,
+            4.5,
+            12.5,
+            11.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.0,
+        1,
+        4.98
+      ],
+      "to": [
+        11.0,
+        7,
+        4.98
+      ],
+      "faces": {
+        "north": {
+          "texture": "#label",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
