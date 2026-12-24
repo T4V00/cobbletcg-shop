@@ -374,7 +374,7 @@ public final class PtcgDuels {
             p.displayClientMessage(Component.translatable("tcgshop.duel.wait_cancel").withStyle(ChatFormatting.GRAY), true);
             return;
         }
-        if (other == null || other.distanceToSqr(table.getCenter()) > 12 * 12 || BY_PLAYER.containsKey(waiting)) {
+        if (other == null || other.distanceToSqr(table.getCenter()) > 12 * 12 || playing(waiting)) {
             deckFor(p, null, true, (deck, f) -> { // 2.1.0: a table PvP match may be Pocket
                 if (deck == null) return;
                 WAITING.put(table, p.getUUID());
@@ -401,9 +401,22 @@ public final class PtcgDuels {
         return m != null && !m.over;
     }
 
+    /**
+     * 2.7.1: is that player in a match that is still going on? A finished match stays registered for a few seconds (its
+     * result screen); it used to count as busy, so the next game of a best-of-3 was refused. It is closed here instead.
+     */
+    private static boolean playing(UUID player) {
+        Match m = BY_PLAYER.get(player);
+        if (m == null) return false;
+        if (!m.over) return true;
+        remove(m);
+        return false;
+    }
+
     /** Is that player in a match (any mode) or in the league queue? */
     public static boolean busy(UUID player) {
-        return BY_PLAYER.containsKey(player) || QUEUE.contains(player) || starting(player);
+        Match m = BY_PLAYER.get(player);
+        return m != null && !m.over || QUEUE.contains(player) || starting(player);
     }
 
     /** Is a tournament match of that player accepted and still being set up (deck check)? */
@@ -456,7 +469,7 @@ public final class PtcgDuels {
      */
     public static boolean startNpcMatch(ServerPlayer p, BlockPos table, String npcName, int level, long shownReward, @Nullable NpcMatchHook hook) {
         BlockPos t = table.immutable();
-        if (BY_PLAYER.containsKey(p.getUUID())) return false;
+        if (playing(p.getUUID())) return false;
         if (tableMatch(t) != null) {
             p.displayClientMessage(Component.translatable("tcgshop.duel.table_busy").withStyle(ChatFormatting.RED), true);
             return false;
@@ -480,7 +493,7 @@ public final class PtcgDuels {
 
     /** Same, played at that play table when it is not null (board on the table, result line for the bystanders). */
     public static boolean startTournamentAi(ServerPlayer p, @Nullable BlockPos table, String npcName, int level, NpcMatchHook hook) {
-        if (BY_PLAYER.containsKey(p.getUUID()) || starting(p.getUUID())) {
+        if (playing(p.getUUID()) || starting(p.getUUID())) {
             p.displayClientMessage(Component.translatable("tcgshop.ptcg.challenge.busy_self").withStyle(ChatFormatting.RED), true);
             return false;
         }
@@ -508,7 +521,7 @@ public final class PtcgDuels {
 
     /** Same, played at that play table when it is not null. */
     public static boolean startTournamentPvp(ServerPlayer a, ServerPlayer b, @Nullable BlockPos table, PvpMatchHook hook) {
-        if (a == b || BY_PLAYER.containsKey(a.getUUID()) || BY_PLAYER.containsKey(b.getUUID()) || starting(a.getUUID()) || starting(b.getUUID())) return false;
+        if (a == b || playing(a.getUUID()) || playing(b.getUUID()) || starting(a.getUUID()) || starting(b.getUUID())) return false;
         if (!engineReady(a) || !engineReady(b)) return false;
         for (ServerPlayer x : new ServerPlayer[]{a, b}) {
             WAITING.values().removeIf(u -> u.equals(x.getUUID()));
@@ -558,7 +571,7 @@ public final class PtcgDuels {
     public static boolean startAi(ServerPlayer p, @Nullable BlockPos table, Mode mode, int level, @Nullable String opponentName,
                                   @Nullable String format, @Nullable String forcedDeckId, @Nullable String script, @Nullable PvpMatchHook hook) {
         UUID who = p.getUUID();
-        if (BY_PLAYER.containsKey(who) || starting(who)) {
+        if (playing(who) || starting(who)) {
             p.displayClientMessage(Component.translatable("tcgshop.ptcg.challenge.busy_self").withStyle(ChatFormatting.RED), true);
             firePvp(hook, null, -2);
             return false;
@@ -591,7 +604,7 @@ public final class PtcgDuels {
         // 1.8.0: a format match uses that format's saved deck; League play (format null) the selected format's deck
         // 2.1.0: a selected Pocket format only plays in friendly matches against the AI with no hook (else Standard)
         deckFor(p, format == null || format.isBlank() ? null : format, pocketAllowed(mode, hook != null), (deck, used) -> {
-            if (deck == null || BY_PLAYER.containsKey(p.getUUID())) { fireHook(hook, who, -2); return; }
+            if (deck == null || playing(p.getUUID())) { fireHook(hook, who, -2); return; }
             if (opponentName != null && table != null && tableMatch(table) != null) { fireHook(hook, who, -2); return; } // someone took the table meanwhile
             Match m = new Match("m" + (++counter), p.serverLevel(), table, mode, Math.max(0, Math.min(LEVELS.length - 1, level)));
             m.hook = hook;
@@ -694,7 +707,7 @@ public final class PtcgDuels {
             if (d1 == null) { b.displayClientMessage(Component.translatable("tcgshop.ptcg.opp_no_deck", a.getDisplayName()).withStyle(ChatFormatting.RED), false); firePvp(hook, null, -2); return; }
             deckFor(b, null, pocketOk, quietB, (d2, f2) -> {
                 if (d2 == null) { a.displayClientMessage(Component.translatable("tcgshop.ptcg.opp_no_deck", b.getDisplayName()).withStyle(ChatFormatting.RED), false); firePvp(hook, null, -2); return; }
-                if (BY_PLAYER.containsKey(a.getUUID()) || BY_PLAYER.containsKey(b.getUUID()) || (table != null && tableMatch(table) != null)) { firePvp(hook, null, -2); return; }
+                if (playing(a.getUUID()) || playing(b.getUUID()) || (table != null && tableMatch(table) != null)) { firePvp(hook, null, -2); return; }
                 if (PocketRules.isPocket(f1) != PocketRules.isPocket(f2)) { // 2.1.0: a Pocket deck never meets a paper deck
                     for (ServerPlayer x : new ServerPlayer[]{a, b})
                         x.displayClientMessage(Component.translatable("tcgshop.ptcg.pocket.mismatch").withStyle(ChatFormatting.RED), false);
@@ -1013,6 +1026,11 @@ public final class PtcgDuels {
         List<String> saved = new ArrayList<>(e.deckFor(fmt));
         List<String> zone = PocketRules.isPocket(fmt) ? PocketRules.cleanZone(e.pocketZone) : List.of(); // 2.1.0
         boolean legacy = e.legacyCheck && format == null && fmt.equals(League.FORMATS[0]);
+        // 2.7.1: no deck saved for this format: a deck of another format that is also legal here comes before an automatic one
+        List<List<String>> others = new ArrayList<>();
+        if (saved.isEmpty() && !PocketRules.isPocket(fmt))
+            for (String f : new String[]{e.format, "standard", "expanded", "unlimited", "glc"})
+                if (!PocketRules.isPocket(f) && !e.deckFor(f).isEmpty()) others.add(new ArrayList<>(e.deckFor(f)));
         List<String> standardDeck = e.legacyCheck ? new ArrayList<>(e.deckFor(League.FORMATS[0])) : List.of();
         boolean checkLegacy = e.legacyCheck;
         MinecraftServer server = p.getServer();
@@ -1030,6 +1048,9 @@ public final class PtcgDuels {
                 String v = own != null ? "NOT_OWNED:" + own : PtcgEngine.str(api, "validateDeck", deckJson(saved, fmt, zone), fmt);
                 return new Object[]{v.isEmpty() ? saved : null, v, false, fmt, legacyIllegal};
             }
+            for (List<String> d : others)
+                if (ownership(d, pool) == null && PtcgEngine.str(api, "validateDeck", GSON.toJson(d), fmt).isEmpty())
+                    return new Object[]{d, "", false, fmt, legacyIllegal};
             Map<String, Integer> legalPool = legalPool(api, pool, fmt);
             if (legalPool.isEmpty()) return new Object[]{null, "NO_CARDS", true, fmt, legacyIllegal};
             List<String> auto = GSON.fromJson(PocketRules.isPocket(fmt) // 2.1.0: a 20-card Pocket deck
@@ -1207,7 +1228,7 @@ public final class PtcgDuels {
         PtcgEngine.call(api -> new String[]{PtcgEngine.str(api, "view", m.id, 1), PtcgEngine.str(api, "view", m.id, 2)})
                 .whenComplete((v, ex) -> server.execute(() -> {
                     m.pending--;
-                    if (ex != null || v == null) return;
+                    if (ex != null || v == null || MATCHES.get(m.id) != m) return; // 2.7.1: closed meanwhile (the next game may be on screen)
                     for (int i = 0; i < 2; i++) {
                         try { m.views[i] = JsonParser.parseString(v[i]).getAsJsonObject(); } catch (Exception ignored) {}
                     }
@@ -1488,6 +1509,7 @@ public final class PtcgDuels {
                 m.botNext = now + 10;
                 PtcgEngine.call(api -> PtcgEngine.bool(api, "botStep", m.id)).whenComplete((acted, ex) -> server.execute(() -> {
                     m.pending--;
+                    if (ex != null) dev.tcgshop.TcgShop.LOGGER.warn("[duels] the AI's move failed in match {}", m.id, ex); // 2.7.1
                     if (Boolean.TRUE.equals(acted)) {
                         m.lastChange = m.world.getGameTime();
                         m.botNext = m.world.getGameTime() + BOT_STEP_DELAY;
@@ -1526,8 +1548,8 @@ public final class PtcgDuels {
     /** Challenges another player to a friendly real-TCG match (no league points). */
     public static void challenge(ServerPlayer from, @Nullable ServerPlayer to) {
         if (to == null || to == from) return;
-        if (BY_PLAYER.containsKey(from.getUUID())) { from.displayClientMessage(Component.translatable("tcgshop.ptcg.challenge.busy_self").withStyle(ChatFormatting.RED), true); return; }
-        if (BY_PLAYER.containsKey(to.getUUID())) { from.displayClientMessage(Component.translatable("tcgshop.ptcg.challenge.busy", to.getDisplayName()).withStyle(ChatFormatting.RED), true); return; }
+        if (playing(from.getUUID())) { from.displayClientMessage(Component.translatable("tcgshop.ptcg.challenge.busy_self").withStyle(ChatFormatting.RED), true); return; }
+        if (playing(to.getUUID())) { from.displayClientMessage(Component.translatable("tcgshop.ptcg.challenge.busy", to.getDisplayName()).withStyle(ChatFormatting.RED), true); return; }
         if (!engineReady(from)) return;
         deckFor(from, deck -> {
             if (deck == null) return;
@@ -1741,7 +1763,7 @@ public final class PtcgDuels {
             out.addProperty("check", check);
             out.addProperty("queued", QUEUE.contains(p.getUUID()));
             out.addProperty("queueSize", QUEUE.size());
-            out.addProperty("inMatch", BY_PLAYER.containsKey(p.getUUID()));
+            out.addProperty("inMatch", playing(p.getUUID()));
             out.add("deck", GSON.toJsonTree(check ? e.deck : deck));
             if (check) out.add("checked", GSON.toJsonTree(deck));
             out.addProperty("format", e.format); // 1.8.0: format chips + legality badges

@@ -59,8 +59,13 @@ public final class SceneRunner {
     /** The scene a call plays (null = an ordinary call). */
     public static @Nullable Scene sceneOf(@Nullable CallQueue.Call c) {
         if (c == null) return null;
-        if (SCRIPT.equals(c.script())) return c.args().length < 2 ? null : Scenes.find(c.args()[0], c.args()[1]);
-        return StoryLogic.storyScript(c.script()) ? Scenes.find(Scenes.STORY, c.script().substring("story_".length())) : null;
+        return sceneOf(c.script(), java.util.Arrays.asList(c.args()));
+    }
+
+    /** 2.7.1: the same from a stored script and its args (missed calls, phone messages). */
+    public static @Nullable Scene sceneOf(@Nullable String script, java.util.List<String> args) {
+        if (SCRIPT.equals(script)) return args.size() < 2 ? null : Scenes.find(args.get(0), args.get(1));
+        return StoryLogic.storyScript(script) ? Scenes.find(Scenes.STORY, script.substring("story_".length())) : null;
     }
 
     /** 2.5.0: story scenes whose caller the id does not tell ("stranger" = Don Cobbledome before he has a name). */

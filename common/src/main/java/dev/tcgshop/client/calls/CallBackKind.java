@@ -44,6 +44,7 @@ public final class CallBackKind implements MessageKinds.Renderer {
         g.drawString(tr, Ui.ellipsis(dev.tcgshop.client.partners.PartnerPortrait.name(partner, prof).getString(), w - 44), x + 36, y + 7, 0xFFFFFFFF, false);
         CallArt.icon(g, CallArt.ICON_DECLINE, x + 36, y + 18, 9);
         g.drawString(tr, Ui.ellipsis(SNIPPET.getString(), w - 56), x + 48, y + 19, 0xFFFF9A90, false);
+        if (dev.tcgshop.calls.PhoneContacts.onlyCallsYou(m.extra().getString("partner"))) return y + h + 4; // 2.7.1: Don Cobbledome cannot be called
         int bw = Math.min(w - 12, 120), by = y + h - 16;
         Ui.button(g, x + w - bw - 6, by - 1, bw, 14, Component.translatable("tcgshop.call.kind.button"), mx, my, true, 0xFF2FA85A);
         sink.add(x + w - bw - 6, by - 1, bw, 14, () -> ClientCall.callBack(m.id()));

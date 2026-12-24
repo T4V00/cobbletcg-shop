@@ -17431,6 +17431,7 @@
   "tcgshop.call.chat.answer": "[Contestar]",
   "tcgshop.call.chat.answer.hover": "Contestar la llamada",
   "tcgshop.call.chat.decline": "[Rechazar]",
+  "tcgshop.call.no_call_back": "No se puede devolver la llamada a este número.",
   "tcgshop.call.chat.missed": "Llamada perdida de %s.",
   "tcgshop.call.chat.declined": "Rechazaste una llamada de %s.",
   "tcgshop.call.chat.call_back": "[Devolver llamada]",

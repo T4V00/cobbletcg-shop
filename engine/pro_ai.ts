@@ -125,6 +125,15 @@ const DEPTH = [0, 0, 8, 12, 12];
 /** 1.8.0: time box per step in ms (Hard thinks less; the contract caps every level at 250 ms). */
 const TIME = [0, 0, 200, 250, 250];
 /**
+ * 2.7.1: Minecraft's Java runs GraalJS as an interpreter: about 30 ms per simulation, 50 times slower than Node. The time
+ * box alone left 6-8 simulations per step, all spent before the attacks (last in phase order), so Hard and above passed
+ * every turn. A step now keeps going past TIME until it has done MIN_SIMS, up to SLOW_MS; fast engines never notice.
+ */
+const MIN_SIMS = [0, 0, 28, 40, 40];
+const SLOW_MS = 1200;
+/** 2.7.1: "pass" only beats an attack that deals damage when the attack is worse by more than this (heavy self-harm). */
+const PASS_MARGIN = 250;
+/**
  * 1.8.0: hidden-information samples per step; their values are averaged per first action. Two samples tested even
  * with one at Champion (81.7 % vs 80-83 %, 120 games) at a higher ms/step, so every level uses one for now.
  */
@@ -1196,7 +1205,10 @@ export class ProAi {
     const deadline = Date.now() + Math.min(this.opts.ms || 250, TIME[this.level]);
     const w = pocketState(state) ? this.pocketWeights() : this.w;
     learned = this.learned;
-    planDeadline = deadline;
+    // 2.7.1: a slow engine gets more time (see MIN_SIMS); an explicit ms option (tests) is still respected
+    const minSims = this.opts.ms ? 0 : Math.min(MIN_SIMS[this.level], budget);
+    const hard = this.opts.ms ? deadline : Math.max(deadline, Date.now() + SLOW_MS);
+    planDeadline = hard;
 
     // a runaway turn (an ability that never fails, a loop): attack if possible, else pass
     if (this.turnActions > 40) {
@@ -1212,7 +1224,7 @@ export class ProAi {
       const left = samples - k;
       const subBudget = Math.floor((budget - sims) / left);
       const subDeadline = Date.now() + Math.max(10, (deadline - Date.now()) / left);
-      const r = this.search(state, me, subBudget, subDeadline);
+      const r = this.search(state, me, subBudget, subDeadline, Math.ceil(minSims / samples), hard);
       sims += r.sims;
       for (const [key, e] of r.values) {
         const t = totals.get(key);
@@ -1231,6 +1243,16 @@ export class ProAi {
       const v = t.sum / t.n;
       if (v > bestValue) { bestValue = v; bestAction = t.action; }
     }
+    // 2.7.1: never end the turn without attacking when an attack deals damage and is not clearly worse than passing
+    if (bestAction instanceof PassTurnAction) {
+      let atkValue = -Infinity, atk: Action | null = null;
+      for (const t of totals.values()) {
+        if (!(t.action instanceof AttackAction) || t.sum / t.n <= atkValue || !this.dealsDamage(pl, t.action.name)) continue;
+        atkValue = t.sum / t.n;
+        atk = t.action;
+      }
+      if (atk && atkValue > bestValue - PASS_MARGIN) { bestAction = atk; bestValue = atkValue; }
+    }
     aiStats.sims += sims;
     const dbg = (globalThis as any).PTCG_AI_DEBUG;
     if (dbg) {
@@ -1244,10 +1266,11 @@ export class ProAi {
   }
 
   /** One determinized beam search; returns the best value reached by each first action. */
-  private search(state: State, me: number, budget: number, deadline: number): { values: Map<string, { action: Action, value: number }>, sims: number } {
+  private search(state: State, me: number, budget: number, deadline: number, minSims: number, hard: number): { values: Map<string, { action: Action, value: number }>, sims: number } {
     const pl = state.players.find(p => p.id === me)!;
     const w = pocketState(state) ? this.pocketWeights() : this.w; // 2.1.0
     let sims = 0;
+    const late = () => { const t = Date.now(); return t > hard || (t > deadline && sims >= minSims); }; // 2.7.1
     const values = new Map<string, { action: Action, value: number }>();
     const note = (a: Action, v: number) => {
       const k = this.rootKey(a);
@@ -1259,7 +1282,7 @@ export class ProAi {
     // 1.8.0: "pass" is simulated too: end-of-turn effects (Ignition Energy and other energy discarded at the end of the
     // turn, Pokemon Checkup damage, the opponent's draw) used to be invisible to every line that did not attack
     const passValue = (from: State): number => {
-      if (sims < budget && Date.now() <= deadline) {
+      if (sims < budget && !late()) {
         const ps = new Sim(from, this.rand, true, this.resolvers);
         sims++;
         if (ps.run(pass)) return evaluate(ps.store.state, me, w);
@@ -1284,8 +1307,12 @@ export class ProAi {
           const ids = npl.playableCardIds || [];
           playable = ids.length > 0 ? new Set(ids) : null;
         }
-        for (const cand of candidates(node.state, npl, playable)) {
-          if (sims >= budget || Date.now() > deadline) { out = true; if (Date.now() > deadline) aiStats.timeouts++; break; }
+        let cands = candidates(node.state, npl, playable);
+        // 2.7.1: attacking right now is always looked at first, whatever happens to the rest of the time box
+        if (depth === 0) cands = cands.filter(c => c.terminal).concat(cands.filter(c => !c.terminal));
+        for (const cand of cands) {
+          const slow = late();
+          if (sims >= budget || (slow && !(depth === 0 && cand.terminal))) { out = true; if (slow) aiStats.timeouts++; break; }
           if (depth === 0 && (this.repeats[this.keyOf(cand.action)] || 0) >= 3) continue;
           const first = node.first || cand.action;
           const sim = new Sim(node.state, this.rand, true, this.resolvers);
@@ -1310,7 +1337,7 @@ export class ProAi {
             seen.add(sig);
             value = PASS_SIM ? passValue(after) : evaluate(after, me, w) + 6;
             for (const atk of candidates(after, after.players.find(p => p.id === me)!, new Set<number>()).filter(c => c.terminal)) {
-              if (sims >= budget || Date.now() > deadline) break;
+              if (sims >= budget || late()) break;
               const a1 = new Sim(after, this.rand, true, this.resolvers);
               sims++;
               if (!a1.run(atk.action)) continue;
@@ -1361,6 +1388,15 @@ export class ProAi {
       if (e.n >= 30) { e.sum -= e.sum / e.n; e.n--; }
       e.sum += dealt; e.n++;
     }
+  }
+
+  /** 2.7.1: does this attack of the Active do damage (printed, or seen in the simulations)? */
+  private dealsDamage(pl: Player, name: string): boolean {
+    const a = pl.active.getPokemonCard();
+    if (!a) return false;
+    const e = this.learned.get(a.fullName + '|' + name);
+    if (e) return e.sum > 0;
+    return a.attacks.some(x => x.name === name && (x.damage || 0) > 0);
   }
 
   /** 2.1.0: the script weights times POCKET_WEIGHTS. */

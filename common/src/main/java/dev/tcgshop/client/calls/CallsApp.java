@@ -319,6 +319,7 @@ public final class CallsApp implements PhoneApp {
             int bw = Math.min(64, w / 4), bx = x + w - bw - 4, tx = x + 40, tw = bx - tx - 4;
             g.drawString(font, Ui.ellipsis(name(r.who()).getString(), tw), tx, ry + 4, lost ? RED : 0xFFFFFFFF, false);
             small(g, Component.translatable("tcgshop.calls.type." + r.type()).append(" · ").append(age(ClientCallLog.age(r))).getString(), tx, ry + 14, tw, 0xFF9AA2BC);
+            if (dev.tcgshop.calls.PhoneContacts.onlyCallsYou(r.who())) continue; // 2.7.1: Don Cobbledome calls you
             boolean full = !clipped(ry, rh, y, h);
             Ui.button(g, bx, ry + 4, bw, 15, Component.translatable(lost ? "tcgshop.call.kind.button" : "tcgshop.calls.call"), full ? mx : -9999, my, !waiting, GREEN);
             if (full && !waiting) sink.add(bx, ry + 4, bw, 15, () -> {

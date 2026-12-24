@@ -86,9 +86,55 @@ public final class VillageShopSelfTest {
                 fails.add(d.id + ": placement threw " + e);
             }
         }
+        String villages = villages(world, st, set, fails); // 2.7.1
         for (String f : fails) TcgShop.LOGGER.error("[selftest] village_shops FAIL: {}", f);
         return loaded + "/70 designs loaded, " + placed + " built (" + blocks + " blocks checked), protection "
-                + (protTested ? "tested" : "NOT tested") + ", " + (fails.isEmpty() ? "all ok" : fails.size() + " FAIL");
+                + (protTested ? "tested" : "NOT tested") + ", " + villages + ", " + (fails.isEmpty() ? "all ok" : fails.size() + " FAIL");
+    }
+
+    /**
+     * 2.7.1: villages of this seed that get a shop beside them, without generating a chunk: every shop start near a village
+     * is worked out and must be clear of its houses. At least 80 % of the villages must have one.
+     */
+    private static String villages(ServerLevel world, Structure shop, StructureSet shopSet, List<String> fails) {
+        if (shop == null || shopSet == null || !(shopSet.placement() instanceof RandomSpreadStructurePlacement grid)) return "villages NOT tested";
+        var reg = world.registryAccess();
+        var src = world.getChunkSource();
+        var gen = src.getGenerator();
+        long seed = world.getSeed(), t0 = System.currentTimeMillis();
+        List<String> sets = WorldLootConfig.INSTANCE.villageStructureSets;
+        int found = 0, with = 0, touching = 0;
+        long layouts = 0, layoutMax = 0;
+        for (String name : sets) {
+            StructureSet vs = reg.registryOrThrow(Registries.STRUCTURE_SET).get(net.minecraft.resources.ResourceLocation.parse(name));
+            if (vs == null || !(vs.placement() instanceof RandomSpreadStructurePlacement pl)) continue;
+            for (int i = 0; i < 900 && found < 80 && System.currentTimeMillis() - t0 < 12_000; i++) {
+                var cp = pl.getPotentialStructureChunk(seed, (i % 30 - 15) * pl.spacing(), (i / 30 - 15) * pl.spacing());
+                BlockPos village = new BlockPos(cp.getMiddleBlockX(), 0, cp.getMiddleBlockZ());
+                var ctx = new Structure.GenerationContext(reg, gen, gen.getBiomeSource(), src.randomState(), world.getStructureManager(), seed, cp, world, b -> true);
+                long a = System.nanoTime();
+                List<BoundingBox> houses = VillageAdjacentPlacement.villagePieces(ctx, village, sets);
+                a = (System.nanoTime() - a) / 1_000_000;
+                layouts += a;
+                layoutMax = Math.max(layoutMax, a);
+                if (houses == null || houses.isEmpty()) continue;
+                found++;
+                boolean has = false;
+                for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+                    var sc = grid.getPotentialStructureChunk(seed, cp.x + dx * grid.spacing(), cp.z + dz * grid.spacing());
+                    var start = shop.generate(reg, gen, gen.getBiomeSource(), src.randomState(), world.getStructureManager(), seed, sc, 0, world, shop.biomes()::contains);
+                    if (!start.isValid()) continue;
+                    BoundingBox b = start.getPieces().get(0).getBoundingBox();
+                    if (VillageAdjacentPlacement.gap(houses, b.getCenter().getX(), b.getCenter().getZ(), 0, 0) > 60) continue; // another village's
+                    has = true;
+                    for (BoundingBox h : houses) if (h.intersects(b.minX(), b.minZ(), b.maxX(), b.maxZ())) { touching++; break; }
+                }
+                if (has) with++;
+            }
+        }
+        if (touching > 0) fails.add(touching + " shops placed on a village house");
+        if (found >= 10 && with < found * 0.8) fails.add("only " + with + " of " + found + " villages get a shop");
+        return with + "/" + found + " villages with a shop (" + (System.currentTimeMillis() - t0) + " ms, layouts " + layouts + " ms, slowest " + layoutMax + ")";
     }
 
     /** The Java side of tools/validate_designs.py (village rules). */

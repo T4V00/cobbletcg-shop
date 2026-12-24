@@ -100,12 +100,15 @@ public final class VillageAdjacentPlacement {
             // towards the candidate chunk (or any side if the candidate is the village chunk itself)
             double base = (cx == village.getX() && cz == village.getZ()) ? rnd.nextDouble() * Math.PI * 2
                     : Math.atan2(cz - village.getZ(), cx - village.getX());
+            List<BoundingBox> houses = villagePieces(ctx, village, r.villageSets()); // 2.7.1
             for (int i = 0; i < r.tries(); i++) {
                 double ang = base + (rnd.nextDouble() - 0.5) * (Math.PI * 2 / 3); // +-60 degrees
                 int dist = r.minDistance() + rnd.nextInt(Math.max(1, r.maxDistance() - r.minDistance() + 1));
                 int x = village.getX() + (int) Math.round(Math.cos(ang) * dist);
                 int z = village.getZ() + (int) Math.round(Math.sin(ang) * dist);
                 if (Math.abs(x - cx) > MAX_OFFSET || Math.abs(z - cz) > MAX_OFFSET) continue;
+                // 2.7.1: a spot on a village house used to be accepted here and the whole building was dropped later
+                if (houses != null && gap(houses, x, z, r.halfW(), r.halfD()) < HOUSE_MARGIN) { sizeBound[0] = true; continue; }
                 // 1.9.0: the cheap flat-ground test first, the avoid-set scan only for spots that pass it (same result)
                 Integer y = flatGround(ctx, x, z, r.halfW(), r.halfD(), r.maxSlope());
                 if (y == null) { sizeBound[0] = true; continue; }
@@ -121,6 +124,112 @@ public final class VillageAdjacentPlacement {
         return Optional.of(new BlockPos(cx, y, cz));
     }
 
+    /** 2.7.1: free blocks kept between a village piece and our building. */
+    private static final int HOUSE_MARGIN = 3;
+
+    private record VillageKey(long seed, long chunk, List<String> sets) {}
+
+    /** 2.7.1: layouts of the last villages looked at (several candidates and structures ask for the same one). */
+    private static final Map<VillageKey, Optional<List<BoundingBox>>> LAYOUTS = new ConcurrentHashMap<>();
+
+    /**
+     * 2.7.1: the boxes of every piece (houses and streets) of the village starting in that chunk, or null when no village
+     * really starts there. The layout is worked out like ChunkGenerator does it (same weighted pick, same seed), from
+     * noise and placement math only, so it is safe during world generation and matches the village that gets built.
+     */
+    @Nullable
+    public static List<BoundingBox> villagePieces(Structure.GenerationContext ctx, BlockPos village, List<String> villageSets) {
+        VillageKey key = new VillageKey(ctx.seed(), new ChunkPos(village).toLong(), List.copyOf(villageSets));
+        Optional<List<BoundingBox>> known = LAYOUTS.get(key);
+        if (known == null) {
+            known = Optional.ofNullable(layout(ctx, new ChunkPos(village), villageSets));
+            if (LAYOUTS.size() >= 512) LAYOUTS.clear();
+            LAYOUTS.put(key, known);
+        }
+        return known.orElse(null);
+    }
+
+    @Nullable
+    private static List<BoundingBox> layout(Structure.GenerationContext ctx, ChunkPos cp, List<String> villageSets) {
+        Registry<StructureSet> sets = ctx.registryAccess().registry(Registries.STRUCTURE_SET).orElse(null);
+        if (sets == null) return null;
+        for (String name : villageSets) {
+            ResourceLocation id = name == null ? null : ResourceLocation.tryParse(name);
+            StructureSet set = id == null ? null : sets.get(id);
+            if (set == null || !(set.placement() instanceof RandomSpreadStructurePlacement pl)
+                    || !pl.getPotentialStructureChunk(ctx.seed(), cp.x, cp.z).equals(cp)) continue;
+            List<StructureSet.StructureSelectionEntry> left = new ArrayList<>(set.structures());
+            WorldgenRandom rnd = new WorldgenRandom(new net.minecraft.world.level.levelgen.LegacyRandomSource(0L));
+            rnd.setLargeFeatureSeed(ctx.seed(), cp.x, cp.z);
+            int total = 0;
+            for (StructureSet.StructureSelectionEntry e : left) total += e.weight();
+            while (!left.isEmpty()) {
+                int k = 0;
+                if (left.size() > 1 || set.structures().size() > 1) {
+                    int roll = rnd.nextInt(total);
+                    for (StructureSet.StructureSelectionEntry e : left) {
+                        roll -= e.weight();
+                        if (roll < 0) break;
+                        k++;
+                    }
+                }
+                StructureSet.StructureSelectionEntry e = left.remove(k);
+                total -= e.weight();
+                Structure st = e.structure().value();
+                StructureStart start;
+                try {
+                    start = st.generate(ctx.registryAccess(), ctx.chunkGenerator(), ctx.biomeSource(), ctx.randomState(), ctx.structureTemplateManager(),
+                            ctx.seed(), cp, 0, ctx.heightAccessor(), st.biomes()::contains);
+                } catch (RuntimeException ex) {
+                    dev.tcgshop.TcgShop.LOGGER.warn("[worldgen] could not work out the village at {}: {}", cp, ex.toString());
+                    return List.of(); // unknown layout: the check while building still protects the village
+                }
+                if (!start.isValid()) continue;
+                List<BoundingBox> out = new ArrayList<>();
+                start.getPieces().forEach(pc -> out.add(pc.getBoundingBox()));
+                return out;
+            }
+        }
+        return null;
+    }
+
+    /** 2.7.1: horizontal distance (blocks) between a footprint around (x, z) and the closest box (0 = they touch or overlap). */
+    static int gap(List<BoundingBox> boxes, int x, int z, int halfW, int halfD) {
+        int best = Integer.MAX_VALUE;
+        for (BoundingBox b : boxes) {
+            int dx = Math.max(0, Math.max(b.minX() - (x + halfW), (x - halfW) - b.maxX()));
+            int dz = Math.max(0, Math.max(b.minZ() - (z + halfD), (z - halfD) - b.maxZ()));
+            best = Math.min(best, Math.max(dx, dz));
+        }
+        return best;
+    }
+
+    /**
+     * 2.7.1: the best spot beside a village: free of its houses and streets, dry and flat, the closest to them first.
+     * Distances are blocks from the village start; the result stays within {@link #MAX_OFFSET} of (cx, cz).
+     */
+    public static Optional<BlockPos> besideVillage(Structure.GenerationContext ctx, BlockPos village, List<BoundingBox> houses, int half,
+                                                   int minDistance, int maxDistance, int maxSlope) {
+        WorldgenRandom rnd = ctx.random();
+        int cx = ctx.chunkPos().getMiddleBlockX(), cz = ctx.chunkPos().getMiddleBlockZ();
+        List<int[]> spots = new ArrayList<>();
+        for (int i = 0; i < 240; i++) {
+            double ang = rnd.nextDouble() * Math.PI * 2;
+            int dist = minDistance + rnd.nextInt(Math.max(1, maxDistance - minDistance + 1));
+            int x = village.getX() + (int) Math.round(Math.cos(ang) * dist), z = village.getZ() + (int) Math.round(Math.sin(ang) * dist);
+            if (Math.abs(x - cx) > MAX_OFFSET || Math.abs(z - cz) > MAX_OFFSET) continue;
+            int gap = houses.isEmpty() ? dist : gap(houses, x, z, half, half);
+            if (gap >= HOUSE_MARGIN) spots.add(new int[]{gap, x, z});
+        }
+        spots.sort(java.util.Comparator.comparingInt(s -> s[0]));
+        for (int i = 0; i < Math.min(40, spots.size()); i++) {
+            int[] s = spots.get(i);
+            Integer y = flatGround(ctx, s[1], s[2], half, half, maxSlope);
+            if (y != null) return Optional.of(new BlockPos(s[1], y, s[2]));
+        }
+        return Optional.empty();
+    }
+
     /** Center of the closest village start (of those sets) within radius blocks of (x, z), or null. */
     @Nullable
     public static BlockPos nearestVillage(Structure.GenerationContext ctx, int x, int z, int radius, List<String> villageSets) {
@@ -132,7 +241,9 @@ public final class VillageAdjacentPlacement {
             ResourceLocation id = key == null ? null : ResourceLocation.tryParse(key);
             StructureSet set = id == null ? null : sets.get(id);
             if (set == null) continue;
-            BlockPos p = nearestStart(ctx, set, x, z, bestD);
+            // 2.7.1: asks for the village that is really built there: guessing from the biome of one point missed a quarter of
+            // the villages of data packs with many village kinds (Cobbleverse), and they got no shop, gym or anything else
+            BlockPos p = nearestStart(ctx, set, x, z, bestD, start -> villagePieces(ctx, start, List.of(key)) != null);
             if (p != null) {
                 bestD = (long) (p.getX() - x) * (p.getX() - x) + (long) (p.getZ() - z) * (p.getZ() - z);
                 best = p;
@@ -178,14 +289,15 @@ public final class VillageAdjacentPlacement {
         long r2 = (long) radius * radius;
         for (var e : reg.entrySet()) {
             if (!sets.test(e.getKey().location())) continue;
-            if (nearestStart(ctx, e.getValue(), x, z, r2) != null) return true;
+            StructureSet set = e.getValue();
+            if (nearestStart(ctx, set, x, z, r2, start -> setBiome(ctx, set, start.getX(), start.getZ())) != null) return true;
         }
         return false;
     }
 
-    /** Closest potential start of a random_spread set within sqrt(maxD2) of (x, z) whose biome accepts one of its structures. */
+    /** Closest potential start of a random_spread set within sqrt(maxD2) of (x, z) that passes `real`. */
     @Nullable
-    private static BlockPos nearestStart(Structure.GenerationContext ctx, StructureSet set, int x, int z, long maxD2) {
+    private static BlockPos nearestStart(Structure.GenerationContext ctx, StructureSet set, int x, int z, long maxD2, Predicate<BlockPos> real) {
         if (!(set.placement() instanceof RandomSpreadStructurePlacement placement)) return null;
         int spacing = Math.max(1, placement.spacing());
         int reach = Math.max(1, (int) Math.ceil(Math.sqrt(maxD2) / 16.0 / spacing));
@@ -198,8 +310,9 @@ public final class VillageAdjacentPlacement {
                 int vx = start.getMiddleBlockX(), vz = start.getMiddleBlockZ();
                 long d2 = (long) (vx - x) * (vx - x) + (long) (vz - z) * (vz - z);
                 if (d2 > bestD) continue;
-                if (!setBiome(ctx, set, vx, vz)) continue;
-                best = new BlockPos(vx, 0, vz);
+                BlockPos at = new BlockPos(vx, 0, vz);
+                if (!real.test(at)) continue;
+                best = at;
                 bestD = d2;
             }
         }
@@ -226,15 +339,18 @@ public final class VillageAdjacentPlacement {
         int[][] pts = {{0, 0}, {-halfW, -halfD}, {halfW, -halfD}, {-halfW, halfD}, {halfW, halfD}};
         int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE, sum = 0;
         for (int[] p : pts) {
-            int floor = gen.getBaseHeight(x + p[0], z + p[1], Heightmap.Types.OCEAN_FLOOR_WG, ctx.heightAccessor(), ctx.randomState());
-            int surface = gen.getBaseHeight(x + p[0], z + p[1], Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState());
-            if (surface > floor) return null; // water (or lava) on top
+            // 2.7.1: one column instead of two height lookups (each one sets up the whole terrain noise again)
+            var column = gen.getBaseColumn(x + p[0], z + p[1], ctx.heightAccessor(), ctx.randomState());
+            int floor = ctx.heightAccessor().getMaxBuildHeight();
+            while (floor > ctx.heightAccessor().getMinBuildHeight() && column.getBlock(floor - 1).isAir()) floor--;
+            if (floor > ctx.heightAccessor().getMinBuildHeight() && !Heightmap.Types.OCEAN_FLOOR_WG.isOpaque().test(column.getBlock(floor - 1)))
+                return null; // water (or lava) on top
             if (floor <= gen.getSeaLevel() - 2) return null; // dry pit far below the sea: odd spot for a building
             min = Math.min(min, floor);
             max = Math.max(max, floor);
             sum += floor;
+            if (max - min > maxSlope) return null;
         }
-        if (max - min > maxSlope) return null;
         return Math.round(sum / (float) pts.length) - 1; // getBaseHeight = first free block above the ground
     }
 

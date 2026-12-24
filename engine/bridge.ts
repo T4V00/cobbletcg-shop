@@ -374,7 +374,10 @@ function botStep(id: string): boolean {
     try {
       action = bot.decodeNextAction(m.store.state);
     } catch (e) {
-      action = undefined;
+      // 2.7.1: a bot that breaks on its own turn used to freeze the match: it ends its turn instead
+      const s = m.store.state, act = s.players[s.activePlayer];
+      action = s.phase === GamePhase.PLAYER_TURN && act && act.id === Number(key) && !s.prompts.some(p => p.result === undefined)
+        ? new PassTurnAction(Number(key)) : undefined;
     }
     if (!action) continue;
     const err = m.dispatch(action);
@@ -716,6 +719,16 @@ function deckProblem(deck: string[]): string {
  * complete evolution lines, key trainers (respecting single ACE SPEC / Radiant and banned combinations)
  * and free basic Energy of the main type up to 60. chaos (0..1) = how much randomness when choosing (easy AI = a lot).
  */
+/**
+ * 2.7.1: the card a line continues down to. LV.X cards (and a few misprinted entries) "evolve" from a card of their own
+ * name: taking them as their own previous stage looped forever and froze every duel until the game was restarted.
+ */
+function previousStage(cur: PokemonCard, line: PokemonCard[], byName: { [n: string]: Card[] }): PokemonCard | undefined {
+  if (line.length >= 5) return undefined;
+  return (byName[cur.evolvesFrom] || []).find(c => c instanceof PokemonCard && c.evolvesFrom !== c.name
+    && !line.some(l => l === c || (l.name === c.name && l !== cur))) as PokemonCard | undefined;
+}
+
 function buildDeckOnce(pool: { [f: string]: number }, house: boolean, rand: () => number, chaos: number, seeds: string[] = []): string[] {
   const cm = CardManager.getInstance();
   const avail = (f: string) => house ? 4 : (pool[f] || 0);
@@ -766,9 +779,9 @@ function buildDeckOnce(pool: { [f: string]: number }, house: boolean, rand: () =
     const line: PokemonCard[] = [c];
     let cur = c;
     while (cur.evolvesFrom) {
-      const prev = (byName[cur.evolvesFrom] || []).filter(x => x instanceof PokemonCard) as PokemonCard[];
-      if (prev.length === 0) break;
-      cur = prev[0];
+      const prev = previousStage(cur, line, byName);
+      if (!prev) break
+      cur = prev;
       line.unshift(cur);
     }
     cur = c;
@@ -806,9 +819,9 @@ function buildDeckOnce(pool: { [f: string]: number }, house: boolean, rand: () =
     const line: PokemonCard[] = [top];
     let cur: PokemonCard = top, ok = true;
     while (cur.evolvesFrom) {
-      const prev = (byName[cur.evolvesFrom] || []).filter(c => c instanceof PokemonCard) as PokemonCard[];
-      if (prev.length === 0) { ok = false; break; }
-      cur = prev[0];
+      const prev = previousStage(cur, line, byName);
+      if (!prev) { ok = false; break; }
+      cur = prev;
       line.unshift(cur);
     }
     if (!ok || line[0].stage !== Stage.BASIC) continue;
@@ -948,6 +961,7 @@ function buildPocketDeck(poolJson: string, seed: number, chaos?: number, seedsJs
       const line: PokemonCard[] = [top];
       let cur = top;
       while (cur.evolvesFrom) {
+        if (line.length >= 5) return null; // 2.7.1: a card that evolves from its own name must not loop forever
         const prev = byName[cur.evolvesFrom];
         if (!prev || !prev.length) return null;
         cur = prev[0];

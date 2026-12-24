@@ -65,7 +65,7 @@ The dollar limits are real-world pack prices. The **Basic Phone** item only open
 - **Real prices.** Values come from real market data and move a little every day.
 - **Sealed products:** boxes, Elite Trainer Boxes, tins, bundles, collections and more, for the sets that really had them.
 - The **General Binder** (G) holds everything with no limit. **Personal Binders** are for your own pages.
-- Finishing a set pays 500,000 and a Master Ball, once per set.
+- Finishing a set pays 500,000 and a Master Ball, once per set. Only cards from packs and gifts in the game count, not cards from other players.
 - **Nerd Gloves** let you open packs with Space. **Box-Opening Gloves** open whole boxes at once.
 - **Trade** with friends from the phone, or with `/tcgtrade <player>` close by.
 

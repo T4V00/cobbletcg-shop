@@ -7,17 +7,21 @@ L = json.load(open(R / 'common/src/main/resources/assets/tcgshop/lang/en_us.json
 GH = 'https://github.com/T4V00/'
 JAR = {'api_fabric': GH + 'masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar',
        'api_neo': GH + 'masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar',
-       'mod_fabric': GH + 'cobbletcg-shop/releases/download/v2.7.0/masterball-traders-2.7.0.jar',
-       'mod_neo': GH + 'cobbletcg-shop/releases/download/v2.7.0/masterball-traders-neoforge-2.7.0.jar'}
+       'mod_fabric': GH + 'cobbletcg-shop/releases/download/v2.7.1/masterball-traders-2.7.1.jar',
+       'mod_neo': GH + 'cobbletcg-shop/releases/download/v2.7.1/masterball-traders-neoforge-2.7.1.jar'}
 OUT.mkdir(exist_ok=True); (OUT / 'icons').mkdir(exist_ok=True); (OUT / 'images').mkdir(exist_ok=True)
 slug = lambda t: re.sub(r'[^\w\- ]', '', re.sub(r'<[^>]+>|\*', '', html.unescape(t)).lower()).strip().replace(' ', '-')
+IC3 = R / 'tools/site/icons3d'   # blocks with only a 3D model, drawn by gen_block_icons.py
 icon = {}
 for k, v in L.items():
     m = re.fullmatch(r'(item|block)\.tcgshop\.([a-z0-9_]+)', k)
-    if m and (TEX / f'{m[2]}.png').exists():
+    if m and (IC3 / f'{m[2]}.png').exists(): icon[html.escape(v, quote=False)] = m[2]
+    elif m and (TEX / f'{m[2]}.png').exists():
         b = (TEX / f'{m[2]}.png').read_bytes(); w, h = struct.unpack('>II', b[16:24])
         if w == h: icon[html.escape(v, quote=False)] = m[2]
 def ic(i, c='ico'):
+    d3 = c == 'ico' and (IC3 / f'{i}.png').exists() or not (TEX / f'{i}.png').exists()
+    if d3: shutil.copy(IC3 / f'{i}.png', OUT / 'icons' / f'3d_{i}.png'); return f'<img class="{c} d3" src="icons/3d_{i}.png" alt="" loading="lazy">'
     shutil.copy(TEX / f'{i}.png', OUT / 'icons'); return f'<img class="{c}" src="icons/{i}.png" alt="">'
 
 # (file, title, icon, group, one line, markdown source, wide)
@@ -134,7 +138,7 @@ def shell(cur, title, desc, body, toc=(), wide=False):
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:image" content="https://t4v00.github.io/cobbletcg-shop/images/shop_classic.jpg">
 <link rel="icon" href="icons/general_binder.png"><link rel="stylesheet" href="style.css">
 <script>try{{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script></head>
-<body class="{cur}"><a class="skip" href="#main">Skip to content</a>
+<body class="p-{cur}"><a class="skip" href="#main">Skip to content</a>
 <header><button id="menu" aria-label="Menu" aria-expanded="false">☰</button><a class="brand" href="index.html">{ic('general_binder')}<span>MasterBall Traders Co.</span></a>
 <div class="search"><input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off"><div id="res" hidden></div></div>
 <a class="top" href="install.html">Download</a><a class="top gh" href="{GH}cobbletcg-shop">GitHub</a><button id="theme" aria-label="Change theme">◐</button></header>
@@ -163,7 +167,7 @@ cards = lambda g: '<div class="cards">' + ''.join(f'<a href="{f}.html">{ic(i, "b
 GAL = [('card_wall', 'Card walls with prices'), ('glass_case', 'Glass case, stands and pedestal'), ('shop_neon_wide', 'RGB shop'), ('neon_wall', 'RGB card wall'), ('shop_lounge', 'Black and gold lounge'), ('pyramid', 'Card pyramid'), ('black_gold', 'Gallery and slab cabinet'), ('card_stand2', 'Card stands')]
 VID = '''<h2 id="trailer">Trailer</h2><video class="vid" controls preload="none" playsinline poster="images/trailer.jpg" src="trailer.mp4"></video>'''
 gal = '<h2 id="gallery">Shops made with the mod</h2><div class="gal">' + ''.join(f'<a href="images/{a}.jpg"><img src="images/{a}.jpg" alt="{b}" loading="lazy"><span>{b}</span></a>' for a, b in GAL) + '</div><p class="foot">Photos taken in the game with shaders. The card pictures are the optional official art, which the mod only downloads if you accept it.</p>'
-home = f'''<section class="hero"><img src="images/shop_classic.jpg" alt="A decorated card shop with card walls, glass cases and stands"><div><p class="kick">Version 2.7.0 · Minecraft 1.21.1 · Fabric and NeoForge</p><h1>Open your own Pokémon card shop</h1><p>The complete guide to MasterBall Traders Co.: items, prices, progression, story and answers.</p><p><a class="btn s" href="getting-started.html"><b>Getting started</b></a> <a class="btn s alt" href="install.html"><b>Install</b></a></p></div></section>
+home = f'''<section class="hero"><img src="images/shop_classic.jpg" alt="A decorated card shop with card walls, glass cases and stands"><div><p class="kick">Version 2.7.1 · Minecraft 1.21.1 · Fabric and NeoForge</p><h1>Open your own Pokémon card shop</h1><p>The complete guide to MasterBall Traders Co.: items, prices, progression, story and answers.</p><p><a class="btn s" href="getting-started.html"><b>Getting started</b></a> <a class="btn s alt" href="install.html"><b>Install</b></a></p></div></section>
 {BTN}''' + VID + gal + ''.join(f'<h2 id="{slug(g)}">{g}</h2>{cards(g)}' for g in groups) + f'<p class="foot">Fan-made project, not affiliated with Nintendo or The Pokémon Company. Made with the help of Claude (Anthropic). Found a mistake? <a href="{GH}cobbletcg-shop/issues">Tell us on GitHub</a>.</p>'
 (OUT / 'index.html').write_text(shell('index', 'MasterBall Traders Co. documentation', 'Items, guides, progression, story and answers for the MasterBall Traders Co. Minecraft mod', home, (), True), encoding='utf-8', newline='\n')
 (OUT / 'search.js').write_text('window.IDX=' + json.dumps(idx, ensure_ascii=False, separators=(',', ':')), encoding='utf-8', newline='\n')

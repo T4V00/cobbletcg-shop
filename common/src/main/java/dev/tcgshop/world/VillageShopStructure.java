@@ -34,6 +34,9 @@ public class VillageShopStructure extends Structure {
             "pagoda", "dome", "windmill", "arcade", "bigtop", "galleon") /* 2.7.0: the last six */;
     public static final List<String> THEMES = List.of("oak", "sandstone", "spruce", "acacia", "cherry");
 
+    /** 2.7.1: farthest (blocks) a shop may be from the village start: big villages reach 116 blocks. */
+    private static final int VILLAGE_REACH = 120;
+
     public VillageShopStructure(StructureSettings config) {
         super(config);
     }
@@ -57,10 +60,32 @@ public class VillageShopStructure extends Structure {
         int cx = ctx.chunkPos().getMiddleBlockX(), cz = ctx.chunkPos().getMiddleBlockZ();
         BlockPos near = VillageAdjacentPlacement.nearestVillage(ctx, cx, cz, c.villageShopSearch, c.villageStructureSets);
         if (near != null && !VillageAdjacentPlacement.closestCandidate(ctx, VillageShops.VILLAGE_SHOP_SET, near)) return Optional.empty();
+        Optional<BlockPos> spot;
+        if (near != null) {
+            // 2.7.1: the spot is chosen knowing where the houses are (before, about half the shops landed on one and were
+            // dropped while building); a village too crowded or hilly for the drawn design gets the small kiosk
+            if (rnd.nextDouble() >= c.villageShopNearChance) return Optional.empty();
+            java.util.List<net.minecraft.world.level.levelgen.structure.BoundingBox> houses =
+                    VillageAdjacentPlacement.villagePieces(ctx, near, c.villageStructureSets);
+            if (houses == null) return Optional.empty(); // no village really starts there
+            int far = Math.min(VILLAGE_REACH, c.villageShopMaxDistance + 56);
+            spot = VillageAdjacentPlacement.besideVillage(ctx, near, houses, half, c.villageShopMinDistance, far, c.villageShopMaxSlope);
+            if (spot.isEmpty()) {
+                StructureDesign small = StructureDesign.get(FOLDER, "kiosk_oak");
+                if (small != null) {
+                    arche = "kiosk";
+                    size = small;
+                    half = (Math.max(size.w, size.d) + 1) / 2;
+                    spot = VillageAdjacentPlacement.besideVillage(ctx, near, houses, half, c.villageShopMinDistance, far, c.villageShopMaxSlope + 3);
+                }
+            }
+            if (spot.isEmpty()) dev.tcgshop.TcgShop.LOGGER.info("[village shops] no room for a card shop beside the village at {} {}", near.getX(), near.getZ());
+        } else {
         VillageAdjacentPlacement.Rules rules = new VillageAdjacentPlacement.Rules(c.villageStructureSets, c.villageShopSearch,
                 c.villageShopNearChance, c.villageShopStandaloneChance, c.villageShopMinDistance, c.villageShopMaxDistance,
                 half, half, c.villageShopMaxSlope, 16, 0, null, 0);
-        Optional<BlockPos> spot = VillageAdjacentPlacement.pick(ctx, rules);
+        spot = VillageAdjacentPlacement.pick(ctx, rules);
+        }
         if (spot.isEmpty()) return Optional.empty();
         BlockPos center = spot.get();
         String theme = theme(biomeAt(ctx, center));

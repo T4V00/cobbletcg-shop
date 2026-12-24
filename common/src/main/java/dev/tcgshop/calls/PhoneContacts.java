@@ -50,6 +50,16 @@ public final class PhoneContacts {
     /** Like {@link #who(String, String)} for everyone a call can show ("wholesaler", "don", "wren"... are no partners). */
     private static final java.util.Set<String> STORY_FACES = java.util.Set.of("don", "stranger", "emma", "jenny", "looker");
 
+    /**
+     * 2.7.1: Don Cobbledome ("stranger" before he has a name) calls the player, never the other way round: no «Call back»
+     * for him anywhere (Recents, chat, phone messages). Takes a face ("don") or the form of the call log ("npc:don").
+     */
+    public static boolean onlyCallsYou(String who) {
+        if (who == null) return false;
+        String f = who.startsWith("npc:") ? who.substring(4) : who;
+        return f.equals("don") || f.equals("stranger");
+    }
+
     static String face(String face, String prof) {
         return face != null && (face.equals(WHOLESALER) || STORY_FACES.contains(face)) ? "npc:" + face : who(face, prof);
     }

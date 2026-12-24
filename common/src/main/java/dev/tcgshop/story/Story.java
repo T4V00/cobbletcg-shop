@@ -439,9 +439,25 @@ public final class Story {
             PROLOGUE_AT.remove(p.getUUID());
             return false;
         }
-        if (System.currentTimeMillis() < at) return true;
+        if (System.currentTimeMillis() < at || Calls.silent(p)) return true;
         if (Calls.ringNow(p, e.legacy ? dev.tcgshop.scene.SceneRunner.PROLOGUE_LEGACY : dev.tcgshop.scene.SceneRunner.PROLOGUE)) PROLOGUE_AT.remove(p.getUUID());
         return true;
+    }
+
+    /** 2.7.1: a call from Don Cobbledome was missed or declined. It cannot be called back, so he rings again soon by himself. */
+    public static void donMissed(ServerPlayer p, @Nullable dev.tcgshop.scene.Scenes.Scene s) {
+        if (s == null) return;
+        StoryState st = StoryState.get(p.server);
+        boolean first = st.entry(p.getUUID()).beats.add("missed:" + s.id());
+        st.setDirty();
+        if (s.id().startsWith("prologue")) {
+            PROLOGUE_AT.put(p.getUUID(), System.currentTimeMillis() + (first ? PROLOGUE_AGAIN_MS : HUNG_UP_MS));
+            return;
+        }
+        int retry = dev.tcgshop.calls.CallsConfig.INSTANCE.storyRetryMinutes;
+        CallState cs = CallState.get(p.server);
+        cs.entry(p.getUUID()).storyPending.put("story_" + s.id(), System.currentTimeMillis() - Math.max(0, retry) * 60_000L + hungUpWait(first, retry));
+        cs.setDirty();
     }
 
     /** 2.6.1: how long until a story call the player hung up on rings again (0 = calls never ring again). */

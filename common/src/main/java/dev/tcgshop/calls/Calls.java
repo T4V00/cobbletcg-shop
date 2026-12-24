@@ -598,6 +598,14 @@ public final class Calls {
         CallState.Entry e = st.entry(p.getUUID());
         if (!declined) e.missed++;
         if (c.direct()) { st.setDirty(); return; } // the player's own call: nothing to call back
+        if (PhoneContacts.onlyCallsYou(callerOf(p, c))) { // 2.7.1: nobody calls Don Cobbledome back: he rings again himself
+            dev.tcgshop.story.Story.donMissed(p, SceneRunner.sceneOf(c));
+            st.setDirty();
+            logCall(p, how, whoOf(p, c), c.script(), new ArrayList<>(java.util.Arrays.asList(c.args())));
+            if (!quiet) p.sendSystemMessage(Component.translatable(declined ? "tcgshop.call.chat.declined" : "tcgshop.call.chat.missed",
+                    Component.translatable(callerKey(callerOf(p, c), c.prof()))).withStyle(ChatFormatting.GRAY));
+            return;
+        }
         e.missedScript = c.script();
         e.missedProf = c.prof();
         e.missedArgs = new ArrayList<>(java.util.Arrays.asList(c.args()));
@@ -706,17 +714,21 @@ public final class Calls {
         else PhoneContacts.sync(p);
     }
 
+    private static void noCallBack(ServerPlayer p) {
+        sendState(p, "refused", 0);
+        p.displayClientMessage(Component.translatable("tcgshop.call.no_call_back").withStyle(ChatFormatting.GRAY), true);
+    }
+
     /** Recents: calls back (a call that was not answered is replayed; the others ring the same contact again). */
     static void recent(ServerPlayer p, long id) {
         CallState.Rec r = CallState.get(p.server).entry(p.getUUID()).rec(id);
         if (r == null) return;
-        if (r.unanswered() && !r.returned && CallScripts.valid(r.script)) {
-            if (!callBack(p, r.script, r.args)) sendState(p, "refused", 0);
+        if (PhoneContacts.onlyCallsYou(r.who)) { // they call you, never the other way round (2.7.1: a missed call neither)
+            noCallBack(p);
             return;
         }
-        if (r.who.equals("npc:don") || r.who.equals("npc:stranger")) { // they call you, never the other way round
-            sendState(p, "refused", 0);
-            p.displayClientMessage(Component.translatable("tcgshop.contact.wholesaler.no_answer").withStyle(ChatFormatting.GRAY), true);
+        if (r.unanswered() && !r.returned && CallScripts.valid(r.script)) {
+            if (!callBack(p, r.script, r.args)) sendState(p, "refused", 0);
             return;
         }
         String key = r.who.startsWith("npc:") ? r.who.substring(4)
@@ -834,6 +846,11 @@ public final class Calls {
         CallsConfig cfg = CallsConfig.INSTANCE;
         if (!cfg.enabled || !hasAnyPhone(p)) {
             p.displayClientMessage(Component.translatable(cfg.enabled ? "tcgshop.call.need_phone" : "tcgshop.call.disabled").withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        Scenes.Scene was = SceneRunner.sceneOf(script, args); // 2.7.1: also the messages and missed calls of older saves
+        if (was != null && PhoneContacts.onlyCallsYou(SceneRunner.faceOf(was))) {
+            noCallBack(p);
             return false;
         }
         CallState st = CallState.get(p.server);

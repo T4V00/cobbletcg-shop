@@ -720104,6 +720104,9 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
   var WIDTH = [0, 0, 5, 7, 7];
   var DEPTH = [0, 0, 8, 12, 12];
   var TIME = [0, 0, 200, 250, 250];
+  var MIN_SIMS = [0, 0, 28, 40, 40];
+  var SLOW_MS = 1200;
+  var PASS_MARGIN = 250;
   var SAMPLES = [0, 0, 1, 1, 1];
   var aiStats = { steps: 0, ms: 0, sims: 0, timeouts: 0, fallbacks: 0, maxMs: 0 };
   globalThis.PTCG_AI = aiStats;
@@ -721142,7 +721145,9 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
       const deadline = Date.now() + Math.min(this.opts.ms || 250, TIME[this.level]);
       const w = pocketState(state) ? this.pocketWeights() : this.w;
       learned = this.learned;
-      planDeadline = deadline;
+      const minSims = this.opts.ms ? 0 : Math.min(MIN_SIMS[this.level], budget);
+      const hard = this.opts.ms ? deadline : Math.max(deadline, Date.now() + SLOW_MS);
+      planDeadline = hard;
       if (this.turnActions > 40) {
         const root = candidates(state, pl, null).filter((c) => c.terminal);
         return root.length ? root[0].action : new PassTurnAction(me);
@@ -721154,7 +721159,7 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
         const left = samples - k;
         const subBudget = Math.floor((budget - sims) / left);
         const subDeadline = Date.now() + Math.max(10, (deadline - Date.now()) / left);
-        const r = this.search(state, me, subBudget, subDeadline);
+        const r = this.search(state, me, subBudget, subDeadline, Math.ceil(minSims / samples), hard);
         sims += r.sims;
         for (const [key2, e] of r.values) {
           const t = totals.get(key2);
@@ -721181,6 +721186,18 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
           bestAction = t.action;
         }
       }
+      if (bestAction instanceof PassTurnAction) {
+        let atkValue = -Infinity, atk = null;
+        for (const t of totals.values()) {
+          if (!(t.action instanceof AttackAction) || t.sum / t.n <= atkValue || !this.dealsDamage(pl, t.action.name)) continue;
+          atkValue = t.sum / t.n;
+          atk = t.action;
+        }
+        if (atk && atkValue > bestValue - PASS_MARGIN) {
+          bestAction = atk;
+          bestValue = atkValue;
+        }
+      }
       aiStats.sims += sims;
       const dbg = globalThis.PTCG_AI_DEBUG;
       if (dbg) {
@@ -721192,10 +721209,14 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
       return bestAction;
     }
     /** One determinized beam search; returns the best value reached by each first action. */
-    search(state, me, budget, deadline) {
+    search(state, me, budget, deadline, minSims, hard) {
       const pl = state.players.find((p) => p.id === me);
       const w = pocketState(state) ? this.pocketWeights() : this.w;
       let sims = 0;
+      const late = () => {
+        const t = Date.now();
+        return t > hard || t > deadline && sims >= minSims;
+      };
       const values = /* @__PURE__ */ new Map();
       const note = (a, v) => {
         const k = this.rootKey(a);
@@ -721206,7 +721227,7 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
       const root = { state: this.determinize(state, me), first: null, depth: 0, score: 0 };
       const pass = new PassTurnAction(me);
       const passValue = (from) => {
-        if (sims < budget && Date.now() <= deadline) {
+        if (sims < budget && !late()) {
           const ps = new Sim(from, this.rand, true, this.resolvers);
           sims++;
           if (ps.run(pass)) return evaluate(ps.store.state, me, w);
@@ -721230,10 +721251,13 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
             const ids = npl.playableCardIds || [];
             playable = ids.length > 0 ? new Set(ids) : null;
           }
-          for (const cand of candidates(node.state, npl, playable)) {
-            if (sims >= budget || Date.now() > deadline) {
+          let cands = candidates(node.state, npl, playable);
+          if (depth === 0) cands = cands.filter((c) => c.terminal).concat(cands.filter((c) => !c.terminal));
+          for (const cand of cands) {
+            const slow = late();
+            if (sims >= budget || slow && !(depth === 0 && cand.terminal)) {
               out = true;
-              if (Date.now() > deadline) aiStats.timeouts++;
+              if (slow) aiStats.timeouts++;
               break;
             }
             if (depth === 0 && (this.repeats[this.keyOf(cand.action)] || 0) >= 3) continue;
@@ -721258,7 +721282,7 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
               seen.add(sig);
               value = PASS_SIM ? passValue(after) : evaluate(after, me, w) + 6;
               for (const atk of candidates(after, after.players.find((p) => p.id === me), /* @__PURE__ */ new Set()).filter((c) => c.terminal)) {
-                if (sims >= budget || Date.now() > deadline) break;
+                if (sims >= budget || late()) break;
                 const a1 = new Sim(after, this.rand, true, this.resolvers);
                 sims++;
                 if (!a1.run(atk.action)) continue;
@@ -721315,6 +721339,14 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
         e.sum += dealt;
         e.n++;
       }
+    }
+    /** 2.7.1: does this attack of the Active do damage (printed, or seen in the simulations)? */
+    dealsDamage(pl, name) {
+      const a = pl.active.getPokemonCard();
+      if (!a) return false;
+      const e = this.learned.get(a.fullName + "|" + name);
+      if (e) return e.sum > 0;
+      return a.attacks.some((x) => x.name === name && (x.damage || 0) > 0);
     }
     /** 2.1.0: the script weights times POCKET_WEIGHTS. */
     pocketWeights() {
@@ -734900,7 +734932,8 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
       try {
         action = bot.decodeNextAction(m.store.state);
       } catch (e) {
-        action = void 0;
+        const s = m.store.state, act2 = s.players[s.activePlayer];
+        action = s.phase === 2 /* PLAYER_TURN */ && act2 && act2.id === Number(key) && !s.prompts.some((p) => p.result === void 0) ? new PassTurnAction(Number(key)) : void 0;
       }
       if (!action) continue;
       const err = m.dispatch(action);
@@ -735301,6 +735334,10 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
     if (!new DeckAnalyser(deck).isValid(1 /* STANDARD */)) return "ENGINE_RULES";
     return "";
   }
+  function previousStage(cur, line, byName) {
+    if (line.length >= 5) return void 0;
+    return (byName[cur.evolvesFrom] || []).find((c) => c instanceof PokemonCard && c.evolvesFrom !== c.name && !line.some((l) => l === c || l.name === c.name && l !== cur));
+  }
   function buildDeckOnce(pool2, house, rand2, chaos, seeds = []) {
     const cm = CardManager.getInstance();
     const avail = (f) => house ? 4 : pool2[f] || 0;
@@ -735362,9 +735399,9 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
       const line = [c];
       let cur = c;
       while (cur.evolvesFrom) {
-        const prev = (byName[cur.evolvesFrom] || []).filter((x) => x instanceof PokemonCard);
-        if (prev.length === 0) break;
-        cur = prev[0];
+        const prev = previousStage(cur, line, byName);
+        if (!prev) break;
+        cur = prev;
         line.unshift(cur);
       }
       cur = c;
@@ -735402,12 +735439,12 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
       const line = [top];
       let cur = top, ok = true;
       while (cur.evolvesFrom) {
-        const prev = (byName[cur.evolvesFrom] || []).filter((c) => c instanceof PokemonCard);
-        if (prev.length === 0) {
+        const prev = previousStage(cur, line, byName);
+        if (!prev) {
           ok = false;
           break;
         }
-        cur = prev[0];
+        cur = prev;
         line.unshift(cur);
       }
       if (!ok || line[0].stage !== 2 /* BASIC */) continue;
@@ -735552,6 +735589,7 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
         const line = [top];
         let cur = top;
         while (cur.evolvesFrom) {
+          if (line.length >= 5) return null;
           const prev = byName[cur.evolvesFrom];
           if (!prev || !prev.length) return null;
           cur = prev[0];

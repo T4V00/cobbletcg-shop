@@ -106,7 +106,8 @@ public class TcgShopClient {
             if (Minecraft.getInstance().screen instanceof dev.tcgshop.client.screen.RouletteScreen s) s.onResult(p);
         }));
         ClientPlatform.INSTANCE.receive(PtcgPayloads.View.ID, p -> Minecraft.getInstance().execute(() -> {
-            if (Minecraft.getInstance().screen instanceof dev.tcgshop.client.screen.PtcgDuelScreen s) s.update(p.json());
+            // 2.7.1: the next game of a series gets a fresh screen (the finished one kept its result, log and intro state)
+            if (Minecraft.getInstance().screen instanceof dev.tcgshop.client.screen.PtcgDuelScreen s && !(p.open() && s.finished())) s.update(p.json());
             else if (p.open()) Minecraft.getInstance().setScreen(new dev.tcgshop.client.screen.PtcgDuelScreen(p.json()));
         }));
         ClientPlatform.INSTANCE.receive(PtcgPayloads.League.ID, p -> Minecraft.getInstance().execute(() ->

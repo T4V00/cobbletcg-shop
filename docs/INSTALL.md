@@ -6,8 +6,8 @@ The mod does not start without **MasterBall Traders API**. If the CurseForge app
 
 | Loader | The API (required) | The mod |
 |---|---|---|
-| **Fabric** | **[⬇ DOWNLOAD](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar)** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.0/masterball-traders-2.7.0.jar) |
-| **NeoForge** | **[⬇ DOWNLOAD](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar)** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.0/masterball-traders-neoforge-2.7.0.jar) |
+| **Fabric** | **[⬇ DOWNLOAD](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar)** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.1/masterball-traders-2.7.1.jar) |
+| **NeoForge** | **[⬇ DOWNLOAD](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar)** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.1/masterball-traders-neoforge-2.7.1.jar) |
 
 Then put the file in your `mods` folder. In the CurseForge app: open your profile, press the **⋮** menu, **Open Folder**, then open `mods`.
 
@@ -44,6 +44,6 @@ Install the same files on the server and on every client. Everybody needs the sa
 
 1. **Back up your world.**
 2. Delete the old mod **and** the old API from `mods`.
-3. Add the 2.7.0 mod and the 1.2.2 API. The new mod does not start with an older API.
+3. Add the 2.7.1 mod and the 1.2.2 API. The new mod does not start with an older API.
 
 Your shop, money, cards, binders and badges stay. The story starts as an option for worlds that already existed.

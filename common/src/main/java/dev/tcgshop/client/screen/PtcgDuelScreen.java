@@ -347,6 +347,9 @@ public class PtcgDuelScreen extends Screen {
 
     private boolean canAct() { return myTurn() && prompt() == null && !b(v, "waiting"); }
 
+    /** 2.7.1: this match has ended (its result is showing). */
+    public boolean finished() { return v != null && over(); }
+
     private boolean over() { return i(v, "phase", 0) == 7 || i(v, "winner", -1) != -1; }
 
     @Nullable
@@ -1769,6 +1772,7 @@ public class PtcgDuelScreen extends Screen {
         slabOverlay(ctx, x, y, w, h, gradeOf(mine, f));
         int hp = i(p, "hp", 0), dmg = i(p, "dmg", 0), left = Math.max(0, hp - dmg);
         int ph = hpPill(ctx, x, y, w, h, left, hp, key, t);
+        damageCounters(ctx, x, y, w, dmg, key, t); // 2.7.1
         JsonArray en = arr(p, "en");
         int er = Math.max(3, Math.min(6, w / 9));
         int eBase = y + h - ph / 2 - 3;
@@ -1811,6 +1815,28 @@ public class PtcgDuelScreen extends Screen {
             text(ctx, rs, x + w / 2f - rw / 2f + 5, y - 9.4f, 0xFFFFFFFF, 0.6f, false);
         }
         if (hover) hoverOutline(ctx, x, y, w, h);
+    }
+
+    /**
+     * 2.7.1: damage counters on the card's top right corner, like the ones put on a real card: up to three overlapping
+     * tokens (one per 100 started) and the total damage on the front one. Pops when the Pokemon is hit.
+     */
+    private void damageCounters(GuiGraphics ctx, int x, int y, int w, int dmg, String key, double t) {
+        if (dmg <= 0) return;
+        double hit = t - hitAt.getOrDefault(key, -10.0);
+        float pop = hit < 0.5 ? 1 + 0.35f * (float) Math.sin(hit / 0.5 * Math.PI) : 1;
+        int r = Math.round(Mth.clamp(w / 6f, 6, 12) * pop);
+        int col = dmg >= 200 ? 0xFFC4122F : dmg >= 100 ? 0xFFE8391F : 0xFFF27A1A;
+        int tx = x + w - r + 2, ty = y + r - 2, back = Math.min(2, (dmg - 1) / 100);
+        for (int k = back; k >= 0; k--) {
+            int ox = tx - k * 3, oy = ty + k * 3;
+            StylePainter.circle(ctx, ox, oy + 1, r + 1, 0x60000000);
+            StylePainter.circle(ctx, ox, oy, r + 1, 0xFFFFFFFF);
+            StylePainter.circle(ctx, ox, oy, r, k == 0 ? col : Ui.darken(col, 40));
+        }
+        String n = String.valueOf(dmg);
+        float sc = Math.min(1.1f * pop, (2 * r - 2) / (float) Math.max(1, font.width(n)));
+        text(ctx, n, tx - font.width(n) * sc / 2f + 0.5f, ty - 4 * sc + 0.5f, 0xFFFFFFFF, sc, true);
     }
 
     /** Remaining HP in a large health-colored pill over the card's bottom edge. Returns its height. */

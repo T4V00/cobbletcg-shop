@@ -17431,6 +17431,7 @@
   "tcgshop.call.chat.answer": "[Answer]",
   "tcgshop.call.chat.answer.hover": "Answer the call",
   "tcgshop.call.chat.decline": "[Decline]",
+  "tcgshop.call.no_call_back": "This number cannot be called back.",
   "tcgshop.call.chat.missed": "Missed call from %s.",
   "tcgshop.call.chat.declined": "You declined a call from %s.",
   "tcgshop.call.chat.call_back": "[Call back]",
