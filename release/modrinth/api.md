@@ -2,6 +2,8 @@
 
 **The Pokémon TCG card library behind [MasterBall Traders Co.](https://modrinth.com/mod/masterball-traders-co)** On its own it only adds the card and pack items.
 
+[![Watch the trailer](https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/trailer.jpg)](https://t4v00.github.io/cobbletcg-shop/index.html#trailer)
+
 ## What it has
 
 - **26,000+ cards from 221 sets**, from Base Set to today, plus TCG Pocket cards as collectibles.

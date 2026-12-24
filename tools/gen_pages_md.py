@@ -131,7 +131,7 @@ The mod does not start without it. Get the file for your loader and put it in yo
 
 **👉 [GET THE API ON MODRINTH]({MR})**''')
     return t
-mod=mr(mod); i=api.index('## Direct downloads'); api=api[:i]+api[api.index('## What it has'):]
+mod=mr(mod); i=api.index('## Direct downloads'); api=api[:i]+trailer+'\n\n'+api[api.index('## What it has'):]
 w('release/modrinth/mod.md',mod); w('release/modrinth/api.md',api)
 CFM='https://www.curseforge.com/minecraft/mc-mods/'
 tab=lambda m:f'''| Loader | The mod | The API (required) |
@@ -174,8 +174,10 @@ Build the [API](https://github.com/T4V00/masterball-api) first, next to this fol
 
 {cred}''')
 r=open('../masterball-api/README.md',encoding='utf-8').read()
-a=r.index("## ⚠️ CurseForge can't download it?"); b=r.index('## Images: where they come from')
-r=r[:a]+f'''## ⚠️ CurseForge can't download it? Click DOWNLOAD
+r=re.sub(r'\[!\[Watch the trailer\].*\n+','',r); a=r.index("## ⚠️ CurseForge can't download it?"); b=r.index('## Images: where they come from')
+r=r[:a]+f'''{trailer}
+
+## ⚠️ CurseForge can't download it? Click DOWNLOAD
 
 {tab(1)}
 

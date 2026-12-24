@@ -253,6 +253,7 @@ def api_page(loader):
     s.append(center(c(p['name'], GOLD), 'h1'))
     s.append(center(f'<strong>{c("The Pokémon TCG card library behind MasterBall Traders Co.", PINK)}</strong>'))
     s.append(center('🃏 <strong>26,000+ cards</strong> &nbsp;·&nbsp; 🗂️ <strong>221 sets</strong> &nbsp;·&nbsp; ✨ <strong>official rarities</strong>'))
+    s.append(trailer())
     s.append(api_notice(loader))
     s.append(you_are_here('api', loader))
     s.append(docs_row())
