@@ -2773,14 +2773,26 @@ public class PhoneScreen extends Screen {
         options.add("");
         options.addAll(ClientCollection.titles);
         int cols = sw >= 420 ? 3 : 2, gap = 6, cw = (sw - 24 - gap * (cols - 1)) / cols, y0 = sy + 44;
+        // 2.7.2: the list scrolls (it stopped at the bottom of the screen and the rest could not be chosen)
+        int bottom = sy + sh - 14, rows = (options.size() + cols - 1) / cols, max = Math.max(0, rows * 20 - 4 - (bottom - y0));
+        listScroll = Mth.clamp(listScroll, 0, max);
+        ctx.enableScissor(sx, y0, sx + sw, bottom);
+        boolean inList = Ui.in(mouseX, mouseY, sx, y0, sw, bottom - y0);
         for (int i = 0; i < options.size(); i++) {
             String opt = options.get(i);
-            int x = sx + 12 + (i % cols) * (cw + gap), y = y0 + (i / cols) * 20;
-            if (y > sy + sh - 26) break;
+            int x = sx + 12 + (i % cols) * (cw + gap), y = y0 + (i / cols) * 20 - (int) listScroll;
+            if (y + 16 <= y0 || y >= bottom) continue;
             boolean sel = opt.equals(ClientCollection.title);
             Component label = opt.isEmpty() ? Component.translatable("tcgshop.binder.no_title") : Titles.display(opt);
-            Ui.chip(ctx, x, y, cw, 16, label, sel, Ui.in(mouseX, mouseY, x, y, cw, 16), 0xFFB983FF, 0);
-            areas.add(pooled(x, y, cw, 16, () -> ClientCollection.action(BinderActionPayload.TITLE_SET, opt, 0)));
+            Ui.chip(ctx, x, y, cw, 16, label, sel, inList && Ui.in(mouseX, mouseY, x, y, cw, 16), 0xFFB983FF, 0);
+            int ay = Math.max(y, y0), ah = Math.min(y + 16, bottom) - ay;
+            areas.add(pooled(x, ay, cw, ah, () -> ClientCollection.action(BinderActionPayload.TITLE_SET, opt, 0)));
+        }
+        ctx.disableScissor();
+        if (max > 0) {
+            int track = bottom - y0, bar = Math.max(16, track * track / (track + max)), by = y0 + (int) ((track - bar) * listScroll / max);
+            ctx.fill(sx + sw - 7, y0, sx + sw - 5, bottom, 0x33FFFFFF);
+            ctx.fill(sx + sw - 7, by, sx + sw - 5, by + bar, 0xFFB983FF);
         }
         if (ClientCollection.titles.isEmpty())
             paragraph(ctx, Component.translatable("tcgshop.binder.no_titles"), sx + 14, y0 + 30, sw - 28, 0xFFCCCCCC);

@@ -130,7 +130,7 @@ public final class AuctionState extends SavedData {
     final List<Result> results = new ArrayList<>();
     final Map<UUID, Player> players = new HashMap<>();
 
-    private AuctionState() {}
+    AuctionState() {}
 
     public static AuctionState get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(TYPE, "tcgshop_auctions");

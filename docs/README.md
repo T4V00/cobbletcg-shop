@@ -2,7 +2,7 @@
 
 **Read it on the website, with search: [t4v00.github.io/cobbletcg-shop](https://t4v00.github.io/cobbletcg-shop/)**
 
-These files are its source. Everything about version **2.7.1** (Minecraft 1.21.1, Fabric and NeoForge).
+These files are its source. Everything about version **2.7.2** (Minecraft 1.21.1, Fabric and NeoForge).
 
 | Page | What is in it | Spoilers |
 |---|---|---|

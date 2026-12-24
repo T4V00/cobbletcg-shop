@@ -83,6 +83,7 @@ public class GeneralBinderScreen extends Screen {
     private List<Row> rows = new ArrayList<>();
     private int contentHeight;
     private boolean dirty = true, titlesOpen;
+    private double titlesScroll;
     private String lastClickedTab;
     private long lastClickTime;
     /** Cards that have been new while the binder is open: «New» keeps them even after they have been seen. */
@@ -1353,13 +1354,27 @@ public class GeneralBinderScreen extends Screen {
                 ry += 10;
             }
         }
+        // 2.7.2: the list scrolls (titles past the bottom of the panel could not be chosen)
+        int top = ry, bottom = y + h - 24, max = Math.max(0, options.size() * 17 - 2 - (bottom - top));
+        titlesScroll = net.minecraft.util.Mth.clamp(titlesScroll, 0, max);
+        ctx.enableScissor(x, top, x + w, bottom);
+        boolean inList = Ui.in(mouseX, mouseY, x, top, w, bottom - top);
+        ry -= (int) titlesScroll;
         for (String opt : options) {
-            if (ry > y + h - 18) break;
+            if (ry >= bottom) break;
+            if (ry + 15 <= top) { ry += 17; continue; }
             boolean sel = opt.equals(ClientCollection.title);
             Component label = opt.isEmpty() ? Component.translatable("tcgshop.binder.no_title") : Titles.display(opt);
-            Ui.chip(ctx, x + 8, ry, w - 16, 15, label, sel, Ui.in(mouseX, mouseY, x + 8, ry, w - 16, 15), 0xFFB983FF, 0);
-            areas.add(new Area(x + 8, ry, w - 16, 15, () -> ClientCollection.action(BinderActionPayload.TITLE_SET, opt, 0)));
+            Ui.chip(ctx, x + 8, ry, w - 16, 15, label, sel, inList && Ui.in(mouseX, mouseY, x + 8, ry, w - 16, 15), 0xFFB983FF, 0);
+            int ay = Math.max(ry, top), ah = Math.min(ry + 15, bottom) - ay;
+            areas.add(new Area(x + 8, ay, w - 16, ah, () -> ClientCollection.action(BinderActionPayload.TITLE_SET, opt, 0)));
             ry += 17;
+        }
+        ctx.disableScissor();
+        if (max > 0) {
+            int track = bottom - top, bar = Math.max(14, track * track / (track + max)), by = top + (int) ((track - bar) * titlesScroll / max);
+            ctx.fill(x + w - 5, top, x + w - 3, bottom, 0x33FFFFFF);
+            ctx.fill(x + w - 5, by, x + w - 3, by + bar, 0xFFB983FF);
         }
         Ui.button(ctx, x + w - 58, y + h - 20, 50, 15, Component.translatable("gui.done"), mouseX, mouseY, true, 0xFF3C8A4A);
         areas.add(new Area(x + w - 58, y + h - 20, 50, 15, () -> titlesOpen = false));
@@ -1653,7 +1668,8 @@ public class GeneralBinderScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double h, double v) {
         if (zoom.isOpen()) return true;
-        if (Ui.in(mouseX, mouseY, sideX, sideY, sideW, listH)) sideScroll -= v * SET_ROW_H;
+        if (titlesOpen && !Ui.in(mouseX, mouseY, sideX, sideY, sideW, listH)) titlesScroll -= v * 34; // 2.7.2
+        else if (Ui.in(mouseX, mouseY, sideX, sideY, sideW, listH)) sideScroll -= v * SET_ROW_H;
         else scroll = Mth.clamp(scroll - v * (cellH + GAP), 0, Math.max(0, contentHeight - gridH + 8));
         return true;
     }

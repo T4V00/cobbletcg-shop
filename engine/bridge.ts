@@ -45,6 +45,8 @@ import { ChooseAttackPrompt } from '../../vendor/twinleafgg/ptcg-server/src/game
 import { DeckAnalyser } from '../../vendor/twinleafgg/ptcg-server/src/game/cards/deck-analyser';
 import { Format, CardTag } from '../../vendor/twinleafgg/ptcg-server/src/game/store/card/card-types';
 import { CheckHpEffect, CheckAttackCostEffect, CheckProvidedEnergyEffect, CheckRetreatCostEffect } from '../../vendor/twinleafgg/ptcg-server/src/game/store/effects/check-effects';
+import { EndTurnEffect, BetweenTurnsEffect, BeginTurnEffect, DrawCardForTurnEffect, DrewTopdeckEffect, AfterAttackEffect } from '../../vendor/twinleafgg/ptcg-server/src/game/store/effects/game-phase-effects';
+import { MoveCardsEffect } from '../../vendor/twinleafgg/ptcg-server/src/game/store/effects/game-effects';
 import { StateUtils } from '../../vendor/twinleafgg/ptcg-server/src/game/store/state-utils';
 import { SimpleTacticsAi } from '../../vendor/twinleafgg/ptcg-server/src/simple-bot/simple-tactics-ai';
 import { allSimpleTactics, allPromptResolvers, defaultStateScores, defaultArbiterOptions } from '../../vendor/twinleafgg/ptcg-server/src/simple-bot/simple-bot-definitions';
@@ -58,6 +60,48 @@ import { AttachZoneEnergyAction } from '../../vendor/twinleafgg/ptcg-server/src/
 import { PocketPointCard } from '../../vendor/twinleafgg/ptcg-server/src/game/store/reducers/setup-reducer';
 import { isPocketCard, isPocketStub, pocketDeckProblem, suggestZoneFor, cleanZone, POCKET_HOUSE } from './formats';
 import { POCKET_DECK_SIZE, POCKET_MAX_COPIES, POCKET_POINTS, POCKET_HAND_MAX, POCKET_BENCH, POCKET_TURN_LIMIT, POCKET_POINT_NAME, zoneType, zoneKey } from './pocket/rules';
+
+// ------------------------------------------------------------------ engine guards (2.7.2)
+
+// Attached Tools and Energies live in their own lists: findCardList did not look there, so older Tools that ask where
+// they are (Buffer Piece, Flyinium Z...) threw at the end of every turn and nobody could pass.
+const findCardList = StateUtils.findCardList;
+StateUtils.findCardList = function (state: State, card: Card) {
+  return StateUtils.findPokemonSlot(state, card) || findCardList.call(StateUtils, state, card);
+};
+
+// Four cards take a Tool off its Pokémon before moving it, and the move then found nothing: the Tool left the game.
+const storeReduceEffect = Store.prototype.reduceEffect;
+Store.prototype.reduceEffect = function (this: Store, state: State, effect: any): State {
+  const tools: Card[] = effect instanceof MoveCardsEffect && !(this as any).calculatingPlayability
+    ? (effect.cards || []).filter(c => c instanceof TrainerCard && c.trainerType === TrainerType.TOOL) : [];
+  state = storeReduceEffect.call(this, state, effect);
+  for (const c of tools) {
+    const lists = [effect.source, effect.destination];
+    if (lists.some(l => l.cards.includes(c) || (l.tools || []).includes(c))) continue;
+    try { StateUtils.findCardList(state, c); } catch (e) {
+      if (effect.destination instanceof PokemonCardList) effect.destination.tools.push(c); else effect.destination.cards.push(c);
+    }
+  }
+  return state;
+};
+
+/** Effects no player asks for: a card that breaks on one of them is skipped, it must never stop a turn from ending. */
+function isUpkeep(e: any): boolean {
+  return e instanceof EndTurnEffect || e instanceof BetweenTurnsEffect || e instanceof BeginTurnEffect || e instanceof DrawCardForTurnEffect
+    || e instanceof DrewTopdeckEffect || e instanceof AfterAttackEffect;
+}
+const callReduceEffect = (Store.prototype as any).callReduceEffect;
+(Store.prototype as any).callReduceEffect = function (card: Card, store: any, state: State, effect: any): State {
+  try {
+    return callReduceEffect.call(this, card, store, state, effect);
+  } catch (e) {
+    // a rule of the game (GameError) still stops an action; a bug inside a card that is only watching does not
+    const own = effect.trainerCard === card || effect.pokemonCard === card || effect.energyCard === card || effect.card === card || effect.source === card;
+    if (isUpkeep(effect) || (e instanceof Error && !(e instanceof RangeError) && !own)) return state;
+    throw e;
+  }
+};
 
 // ------------------------------------------------------------------ cards
 
@@ -505,7 +549,11 @@ function promptView(state: State, p: Prompt<any>, defs: Set<string>): any {
   } else if (p instanceof MoveEnergyPrompt) {
     o.kind = 'moveEnergy';
     o.targets = boardTargets(currentMatch, state, p.getPerspectivePlayerId(), p.playerType, p.slots, [], defs);
-    o.blockedFrom = p.options.blockedFrom || [];
+    // 2.7.2: a Pokémon whose every Energy is blocked (N's Plan: your Active) can't be a source either
+    o.blockedFrom = (p.options.blockedFrom || []).concat((p.options.blockedMap || []).filter(b => {
+      const t = o.targets.find((x: any) => x.player === b.source.player && x.slot === b.source.slot && x.index === b.source.index);
+      return !!t && t.en.every((e: any) => b.blocked.includes(e.i));
+    }).map(b => b.source));
     o.blockedTo = p.options.blockedTo || [];
     o.min = p.options.min;
     o.max = p.options.max === undefined ? 99 : p.options.max;

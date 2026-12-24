@@ -136,12 +136,12 @@ w('release/modrinth/mod.md',mod); w('release/modrinth/api.md',api)
 CFM='https://www.curseforge.com/minecraft/mc-mods/'
 tab=lambda m:f'''| Loader | The mod | The API (required) |
 |---|---|---|
-| **Fabric** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.1/masterball-traders-2.7.1.jar) · [CurseForge]({CFM}masterball-traders-co) | **[⬇ DOWNLOAD]({AF})** · [CurseForge]({CFM}masterball-traders-api-fabric) |
-| **NeoForge** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.1/masterball-traders-neoforge-2.7.1.jar) · [CurseForge]({CFM}masterball-traders-co-neoforge) | **[⬇ DOWNLOAD]({AN})** · [CurseForge]({CFM}masterball-traders-api-neoforge) |'''
+| **Fabric** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.2/masterball-traders-2.7.2.jar) · [CurseForge]({CFM}masterball-traders-co) | **[⬇ DOWNLOAD]({AF})** · [CurseForge]({CFM}masterball-traders-api-fabric) |
+| **NeoForge** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.2/masterball-traders-neoforge-2.7.2.jar) · [CurseForge]({CFM}masterball-traders-co-neoforge) | **[⬇ DOWNLOAD]({AN})** · [CurseForge]({CFM}masterball-traders-api-neoforge) |'''
 rel=lambda t:t
 w('README.md',f'''# MasterBall Traders Co.
 
-**Open your own Pokémon card shop in Minecraft.** For Cobblemon worlds, on Fabric and NeoForge 1.21.1. Current version: **2.7.1**.
+**Open your own Pokémon card shop in Minecraft.** For Cobblemon worlds, on Fabric and NeoForge 1.21.1. Current version: **2.7.2**.
 
 {trailer}
 

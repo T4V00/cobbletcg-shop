@@ -110,10 +110,9 @@ public final class GrailAuctions implements EmpireSystem {
         AuctionState st = AuctionState.get(server);
         long now = now(server);
         boolean dirty = false;
-        if (c().auctionsEnabled && now >= st.nextAt && anyUnlocked(server)) {
-            draw(server, st, now);
-            dirty = true;
-        }
+        // 2.7.2: a week without a single lot (worlds where 1.3-2.7.1 drew an empty catalogue) gets a new catalogue at once
+        if (c().auctionsEnabled && (now >= st.nextAt || st.lots.isEmpty() && server.getTickCount() % 200 == 11) && anyUnlocked(server)
+                && draw(server, st, now)) dirty = true;
         Random r = new Random(server.overworld().getSeed() ^ now * 0x9E3779B97F4A7C15L);
         for (AuctionState.Lot l : st.lots) {
             if (l.done) continue;
@@ -137,14 +136,16 @@ public final class GrailAuctions implements EmpireSystem {
     /** The most valuable cards of the catalogue (standard print, today's market), best first. */
     private static List<ItemStack> pool() {
         List<ItemStack> all = new ArrayList<>();
-        for (CardCatalog.SetInfo s : CardCatalog.sets())
+        for (CardCatalog.SetInfo s : CardCatalog.sets()) {
+            if (s.pocket() || !CardCatalog.isObtainable(s.id())) continue;
             for (CardCatalog.CardDef d : s.cards().values()) {
-                ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CardInfo.NS, s.id() + "/" + d.leaf());
+                ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CardInfo.NS, s.id() + "/cards/" + d.leaf());
                 Item it = CardInfo.item(id);
                 if (it == null) continue;
                 ItemStack card = new ItemStack(it);
                 if (CardInfo.isCard(card)) all.add(card);
             }
+        }
         // 1.4.0 (O, B6): each card is priced once (not inside the comparator); the stable sort on the same keys gives the same order
         record Priced(ItemStack stack, long price) {}
         List<Priced> priced = new ArrayList<>(all.size());
@@ -155,13 +156,16 @@ public final class GrailAuctions implements EmpireSystem {
         return all.size() > c().auctionPool ? new ArrayList<>(all.subList(0, c().auctionPool)) : all;
     }
 
-    /** Draws the next catalogue (finished lots of the previous one are dropped; their results stay). */
-    private static void draw(MinecraftServer server, AuctionState st, long now) {
-        st.lots.removeIf(l -> l.done);
+    /** Draws the next catalogue (finished lots of the previous one are dropped; their results stay); false = no cards to sell. */
+    static boolean draw(MinecraftServer server, AuctionState st, long now) {
         long week = (long) c().auctionWeekDays * 24_000L;
-        st.nextAt = now + week;
         List<ItemStack> pool = pool();
-        if (pool.isEmpty()) return;
+        if (pool.isEmpty()) {
+            if (now >= st.nextAt) TcgShop.LOGGER.warn("[auctions] no cards to put up for auction");
+            return false;
+        }
+        st.lots.removeIf(l -> l.done);
+        st.nextAt = now + week;
         Random r = new Random(server.overworld().getSeed() ^ now * 0xC2B2AE3D27D4EB4FL ^ st.nextLot);
         Set<Integer> used = new HashSet<>();
         int lots = c().auctionLots;
@@ -192,6 +196,7 @@ public final class GrailAuctions implements EmpireSystem {
             st.lots.add(l);
         }
         TcgShop.LOGGER.info("[auctions] new catalogue: {} lots, next one at game time {}", lots, st.nextAt);
+        return true;
     }
 
     /** One NPC check of an open lot; true = an NPC bid. */

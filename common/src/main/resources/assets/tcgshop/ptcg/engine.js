@@ -19805,6 +19805,7 @@ var global = globalThis; var process = globalThis.process || { env: {}, argv: []
   // bridge.ts
   init_store();
   init_state();
+  init_pokemon_card_list();
   init_card();
   init_pokemon_card();
   init_trainer_card();
@@ -19885,6 +19886,8 @@ var global = globalThis; var process = globalThis.process || { env: {}, argv: []
   init_deck_analyser();
   init_card_types();
   init_check_effects();
+  init_game_phase_effects();
+  init_game_effects();
   init_state_utils();
 
   // ../../vendor/twinleafgg/ptcg-server/src/simple-bot/simple-tactics-ai.ts
@@ -734637,6 +734640,39 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
   // bridge.ts
   init_game_actions();
   init_setup_reducer();
+  var findCardList = StateUtils.findCardList;
+  StateUtils.findCardList = function(state, card) {
+    return StateUtils.findPokemonSlot(state, card) || findCardList.call(StateUtils, state, card);
+  };
+  var storeReduceEffect = Store.prototype.reduceEffect;
+  Store.prototype.reduceEffect = function(state, effect) {
+    const tools = effect instanceof MoveCardsEffect && !this.calculatingPlayability ? (effect.cards || []).filter((c) => c instanceof TrainerCard && c.trainerType === 3 /* TOOL */) : [];
+    state = storeReduceEffect.call(this, state, effect);
+    for (const c of tools) {
+      const lists = [effect.source, effect.destination];
+      if (lists.some((l) => l.cards.includes(c) || (l.tools || []).includes(c))) continue;
+      try {
+        StateUtils.findCardList(state, c);
+      } catch (e) {
+        if (effect.destination instanceof PokemonCardList) effect.destination.tools.push(c);
+        else effect.destination.cards.push(c);
+      }
+    }
+    return state;
+  };
+  function isUpkeep(e) {
+    return e instanceof EndTurnEffect || e instanceof BetweenTurnsEffect || e instanceof BeginTurnEffect || e instanceof DrawCardForTurnEffect || e instanceof DrewTopdeckEffect || e instanceof AfterAttackEffect;
+  }
+  var callReduceEffect = Store.prototype.callReduceEffect;
+  Store.prototype.callReduceEffect = function(card, store, state, effect) {
+    try {
+      return callReduceEffect.call(this, card, store, state, effect);
+    } catch (e) {
+      const own = effect.trainerCard === card || effect.pokemonCard === card || effect.energyCard === card || effect.card === card || effect.source === card;
+      if (isUpkeep(effect) || e instanceof Error && !(e instanceof RangeError) && !own) return state;
+      throw e;
+    }
+  };
   var initialized = false;
   function init() {
     if (initialized) return CardManager.getInstance().getAllCards().length;
@@ -735070,7 +735106,10 @@ Attacks used by the [L] Pok\xE9mon this card is attached to do 20 more damage to
     } else if (p instanceof MoveEnergyPrompt) {
       o.kind = "moveEnergy";
       o.targets = boardTargets(currentMatch, state, p.getPerspectivePlayerId(), p.playerType, p.slots, [], defs2);
-      o.blockedFrom = p.options.blockedFrom || [];
+      o.blockedFrom = (p.options.blockedFrom || []).concat((p.options.blockedMap || []).filter((b) => {
+        const t = o.targets.find((x) => x.player === b.source.player && x.slot === b.source.slot && x.index === b.source.index);
+        return !!t && t.en.every((e) => b.blocked.includes(e.i));
+      }).map((b) => b.source));
       o.blockedTo = p.options.blockedTo || [];
       o.min = p.options.min;
       o.max = p.options.max === void 0 ? 99 : p.options.max;
