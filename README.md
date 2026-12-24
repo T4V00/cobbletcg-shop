@@ -1,6 +1,6 @@
 # MasterBall Traders Co.
 
-**Open your own Pokémon card shop in Minecraft.** For Cobblemon worlds, on Fabric and NeoForge 1.21.1. Current version: **2.7.2**.
+**Open your own Pokémon card shop in Minecraft.** For Cobblemon worlds, on Fabric and NeoForge 1.21.1. Current version: **2.7.3**.
 
 [![Watch the trailer](https://raw.githubusercontent.com/T4V00/cobbletcg-shop/main/docs/images/trailer.jpg)](https://t4v00.github.io/cobbletcg-shop/index.html#trailer)
 
@@ -8,8 +8,8 @@
 
 | Loader | The mod | The API (required) |
 |---|---|---|
-| **Fabric** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.2/masterball-traders-2.7.2.jar) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-co) | **[⬇ DOWNLOAD](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar)** · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-api-fabric) |
-| **NeoForge** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.2/masterball-traders-neoforge-2.7.2.jar) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-co-neoforge) | **[⬇ DOWNLOAD](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar)** · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-api-neoforge) |
+| **Fabric** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.3/masterball-traders-2.7.3.jar) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-co) | **[⬇ DOWNLOAD](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar)** · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-api-fabric) |
+| **NeoForge** | [⬇ Download](https://github.com/T4V00/cobbletcg-shop/releases/download/v2.7.3/masterball-traders-neoforge-2.7.3.jar) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-co-neoforge) | **[⬇ DOWNLOAD](https://github.com/T4V00/masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar)** · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/masterball-traders-api-neoforge) |
 
 The file downloads at once. Put the mod **and** the API, for the same loader, in your `mods` folder.
 

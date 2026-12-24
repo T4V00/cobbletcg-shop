@@ -1,6 +1,6 @@
 # Items
 
-Every item of the mod in version 2.7.2, with its default price in CobbleDollars. The difficulty mode and events can change prices. "-" means it has no fixed price or it is not sold.
+Every item of the mod in version 2.7.3, with its default price in CobbleDollars. The difficulty mode and events can change prices. "-" means it has no fixed price or it is not sold.
 
 [Recipes](#recipes) · [Shop blocks](#shop-blocks) · [Tools and phones](#tools-phones-and-binders) · [Building plans](#building-plans) · [Displays](#displays) · [Black and gold displays](#noir-displays) · [RGB displays](#rgb-displays) · [Home displays](#home-displays) · [Lights](#lights) · [Decoration](#decoration-and-shop-equipment) · [Casino](#casino) · [Luxury](#luxury-and-late-game) · [Theme park](#theme-park) · [Badges and trophies](#badges-and-trophies) · [Sealed products](#cards-packs-and-sealed-products)
 

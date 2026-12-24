@@ -60,3 +60,6 @@ loom {
         client { runDir = '../run' }
     }
 }
+
+// 2.7.3: outlines of a few Cobblemon classes (../common/src/stubs, compile only, never packaged) for compat/TrainerActor
+dependencies { compileOnly files(project(':common').file('build/classes/java/stubs')) { builtBy ':common:compileStubsJava' } }

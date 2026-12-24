@@ -96,6 +96,7 @@ public final class PhoneClient {
         if (c.length == PhoneTier.values().length) costs = c;
         calls = !d.contains("calls") || d.getBoolean("calls");
         callUsed = d.getBoolean("callUsed");
+        callReadyMs = net.minecraft.Util.getMillis() + d.getInt("callLeft") * 1000L;
         furnTier = d.contains("furnTier") ? d.getInt("furnTier") : PhoneTier.FURN_CALL_TIER;
         basic = d.getBoolean("basic"); // 2.1.1: absent (older server) = full phone
         basicCost = d.getLong("basicCost");
@@ -131,6 +132,11 @@ public final class PhoneClient {
     public static double sellBonus() {
         return PhoneTier.SELL_BONUS[tier];
     }
+
+    /** 2.7.3: minutes until the next daily call. */
+    public static int callMinutes() { return dev.tcgshop.phone.PhoneUpgrades.minutes((int) ((callReadyMs - net.minecraft.Util.getMillis()) / 1000)); }
+
+    private static long callReadyMs;
 
     public static boolean canCall() {
         return enabled && calls && tier >= PhoneTier.CALL_TIER && !callUsed;

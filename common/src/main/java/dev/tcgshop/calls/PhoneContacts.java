@@ -21,9 +21,9 @@ public final class PhoneContacts {
     public static final String PARTNER = "partner", OAK = "oak", WHOLESALER = "wholesaler", FURNITURE = "furniture", COLLECTOR = "collector";
     public static final List<String> KEYS = List.of(PARTNER, OAK, WHOLESALER, FURNITURE, COLLECTOR);
 
-    /** why = "" (can be called), "tier" (needs phone tier {@code tier}), "today" (already called today), "off" (turned off by the server) or "hidden" (not in the list). */
-    public record State(String why, int tier) {
-        static final State READY = new State("", 0), OFF = new State("off", 0), TODAY = new State("today", 0), HIDDEN = new State("hidden", 0);
+    /** why = "" (can be called), "tier" (needs phone tier {@code tier}), "today" (called less than a day ago: {@code left} seconds to go), "off" (turned off by the server) or "hidden" (not in the list). */
+    public record State(String why, int tier, int left) {
+        static final State READY = new State("", 0, 0), OFF = new State("off", 0, 0), HIDDEN = new State("hidden", 0, 0);
 
         public boolean ready() { return why.isEmpty(); }
     }
@@ -35,7 +35,9 @@ public final class PhoneContacts {
             case PARTNER -> cfg.enabled && cfg.professorApp ? State.READY : State.OFF;
             case OAK -> who(p, PARTNER).equals(who(p, OAK)) ? State.HIDDEN // Prof. Oak is the partner (or the region's professor) already
                     : cfg.enabled && cfg.professorApp ? State.READY : State.OFF;
-            case WHOLESALER -> cfg.enabled ? State.READY : State.OFF; // the call itself decides (Calls#dialWholesaler)
+            case WHOLESALER -> !cfg.enabled ? State.OFF
+                    : dev.tcgshop.scene.SceneRunner.nextWholesaler(p) != null ? State.READY // they have something to say: any tier, no daily call
+                    : daily(p, pc.callsEnabled, PhoneTier.CALL_TIER, false); // 2.7.3: the real state, not always «Available»
             case COLLECTOR -> daily(p, pc.callsEnabled, PhoneTier.CALL_TIER, false);
             case FURNITURE -> daily(p, pc.furnitureCallMinTier <= PhoneTier.MAX_LEVEL, pc.furnitureCallMinTier, true);
             default -> State.HIDDEN;
@@ -66,8 +68,9 @@ public final class PhoneContacts {
 
     private static State daily(ServerPlayer p, boolean on, int tier, boolean furniture) {
         if (!on) return State.OFF;
-        if (PhoneUpgrades.level(p) < tier) return new State("tier", tier);
-        return PhoneUpgrades.callUsed(p, furniture) ? State.TODAY : State.READY;
+        if (PhoneUpgrades.level(p) < tier) return new State("tier", tier, 0);
+        int left = PhoneUpgrades.callLeft(p, furniture);
+        return left > 0 ? new State("today", 0, left) : State.READY;
     }
 
     /** Who a contact is: "partner:&lt;id&gt;", "prof:&lt;id&gt;" or "npc:&lt;key&gt;" (the form of the call log). */
@@ -105,6 +108,7 @@ public final class PhoneContacts {
             c.putString("who", who(p, k));
             c.putString("why", s.why);
             c.putInt("tier", s.tier);
+            c.putInt("left", s.left);
             cs.add(c);
         }
         t.put("contacts", cs);

@@ -180,6 +180,7 @@ public final class PhoneUpgrades {
         d.putLongArray("costs", c.tierCosts.clone());
         d.putBoolean("calls", c.callsEnabled);
         d.putBoolean("callUsed", callUsed(p.getServer(), e));
+        d.putInt("callLeft", left(p.getServer(), e.lastCallTick));
         d.putInt("furnTier", c.furnitureCallMinTier); // 1.1: daily Furniture Seller call
         d.putBoolean("furnUsed", used(p.getServer(), e.lastFurnCallTick));
         d.putBoolean("basic", BasicPhone.basicMode(p)); // 2.1.1: Basic Phone without a TCG Phone: Market + upgrade only
@@ -215,6 +216,19 @@ public final class PhoneUpgrades {
         PhoneState.Entry e = entry(p);
         return used(p.getServer(), furniture ? e.lastFurnCallTick : e.lastCallTick);
     }
+
+    /** 2.7.3: seconds until that call can be made again (0 = now). A day is 24000 ticks played: 20 minutes; sleeping does not skip it. */
+    public static int callLeft(ServerPlayer p, boolean furniture) {
+        PhoneState.Entry e = entry(p);
+        return left(p.getServer(), furniture ? e.lastFurnCallTick : e.lastCallTick);
+    }
+
+    private static int left(MinecraftServer server, long last) {
+        return used(server, last) ? (int) ((last + CALL_COOLDOWN - server.overworld().getGameTime() + 19) / 20) : 0;
+    }
+
+    /** Whole minutes, at least 1. */
+    public static int minutes(int seconds) { return Math.max(1, (seconds + 59) / 60); }
 
     // ------------------------------------------------------------------ catalogs (phone Market and Wholesaler)
 
@@ -399,7 +413,7 @@ public final class PhoneUpgrades {
         if (level(p) < PhoneTier.CALL_TIER) return;
         PhoneState.Entry e = entry(p);
         if (callUsed(p.getServer(), e)) {
-            p.displayClientMessage(Component.translatable("tcgshop.phoneup.call.used").withStyle(ChatFormatting.YELLOW), true);
+            p.displayClientMessage(Component.translatable("tcgshop.phoneup.call.used", minutes(callLeft(p, false))).withStyle(ChatFormatting.YELLOW), true);
             sync(p, null, null);
             return;
         }
@@ -430,7 +444,7 @@ public final class PhoneUpgrades {
         }
         PhoneState.Entry e = entry(p);
         if (used(p.getServer(), e.lastFurnCallTick)) {
-            p.displayClientMessage(Component.translatable("tcgshop.phoneup.furn_call.used").withStyle(ChatFormatting.YELLOW), true);
+            p.displayClientMessage(Component.translatable("tcgshop.phoneup.furn_call.used", minutes(callLeft(p, true))).withStyle(ChatFormatting.YELLOW), true);
             sync(p, null, null);
             return;
         }

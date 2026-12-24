@@ -49,3 +49,6 @@ processResources {
 
 // Lets console commands (e.g. "tcgshop debug selftest", "stop") piped into ./gradlew :neoforge:runServer reach the dev server
 tasks.matching { it.name == 'runServer' }.configureEach { standardInput = System.in }
+
+// 2.7.3: outlines of a few Cobblemon classes (../common/src/stubs, compile only, never packaged) for compat/TrainerActor
+dependencies { compileOnly files(project(':common').file('build/classes/java/stubs')) { builtBy ':common:compileStubsJava' } }

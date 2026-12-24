@@ -816,7 +816,12 @@ public final class Calls {
         }
         if (next == null || !CallQueue.tryDial(l, System.currentTimeMillis(), 0L) || !offer(p, SceneRunner.SCRIPT, CallQueue.PROGRESS, true, next)) {
             sendState(p, "refused", 0);
-            p.displayClientMessage(Component.translatable("tcgshop.contact.wholesaler.no_answer").withStyle(ChatFormatting.GRAY), true);
+            PhoneContacts.State s = PhoneContacts.state(p, PhoneContacts.WHOLESALER); // 2.7.3: and why
+            p.displayClientMessage((switch (s.why()) {
+                case "tier" -> Component.translatable("tcgshop.contact.wholesaler.no_answer.tier", dev.tcgshop.phone.PhoneUpgrades.tierName(s.tier()));
+                case "today" -> Component.translatable("tcgshop.contact.wholesaler.no_answer.today", dev.tcgshop.phone.PhoneUpgrades.minutes(s.left()));
+                default -> Component.translatable("tcgshop.contact.wholesaler.no_answer");
+            }).withStyle(ChatFormatting.GRAY), true);
             return;
         }
         SceneRunner.wholesalerCalled(p);

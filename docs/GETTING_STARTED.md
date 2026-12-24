@@ -25,7 +25,7 @@
 |---|---|---|
 | **Phone Market** | Packs, boxes, sealed products, shop blocks, tools, maps, shop kits | Your phone. A courier brings the order after about a minute |
 | **Mysterious Wholesaler** | The same kind of stock, cheaper. Also buys cards and vanilla items | Travels near players |
-| **Furniture Seller** | Displays, decoration, lights, casino games, statues, building plans | Call from the phone once a day |
+| **Furniture Seller** | Displays, decoration, lights, casino games, statues, building plans | Call from the phone, once every 20 minutes of play |
 | **CREATive Engineer** | Create parts, machines and Create buildings | Travels near players. Only with Create |
 | **Village card shops** | Singles, sealed products and exclusive packs | Near most villages |
 

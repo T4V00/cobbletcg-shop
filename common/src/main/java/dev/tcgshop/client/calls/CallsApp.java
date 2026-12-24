@@ -151,6 +151,7 @@ public final class CallsApp implements PhoneApp {
         return switch (c.why()) {
             case "" -> Component.translatable("tcgshop.calls.why.ready");
             case "tier" -> Component.translatable("tcgshop.phoneup.requires", PhoneClient.tierName(c.tier()));
+            case "today" -> Component.translatable("tcgshop.calls.why.today", ClientCallLog.minutesLeft(c)); // 2.7.3
             default -> Component.translatable("tcgshop.calls.why." + c.why());
         };
     }

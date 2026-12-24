@@ -89,7 +89,7 @@ public final class UpgradesPanel {
         if (tier >= PhoneTier.CALL_TIER) {
             ctx.drawString(tr, Component.translatable("tcgshop.phoneup.call.title").withStyle(ChatFormatting.BOLD), x + 8, by, Ui.GOLD, false);
             boolean can = PhoneClient.canCall();
-            ctx.drawString(tr, Component.translatable(can ? "tcgshop.phoneup.call.ready" : PhoneClient.calls ? "tcgshop.phoneup.call.used_today" : "tcgshop.phoneup.call.off"),
+            ctx.drawString(tr, Component.translatable(can ? "tcgshop.phoneup.call.ready" : PhoneClient.calls ? "tcgshop.phoneup.call.used_today" : "tcgshop.phoneup.call.off", PhoneClient.callMinutes()),
                     x + 8, by + 11, can ? 0xFF6BE07B : 0xFF9A9FB8, false);
             // 2.4.0: the calls themselves are in the Calls app
             Ui.button(ctx, x + 8, by + 26, lw - 16, 18, Component.translatable("tcgshop.calls.open"), mouseX, mouseY, true, 0xFF2FA85A);

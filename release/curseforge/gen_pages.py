@@ -14,15 +14,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CF = 'https://www.curseforge.com/minecraft/mc-mods/'
 GH_MOD = 'https://github.com/T4V00/cobbletcg-shop'
 GH_API = 'https://github.com/T4V00/masterball-api'
-GH_REL = GH_MOD + '/releases/tag/v2.7.2'
+GH_REL = GH_MOD + '/releases/tag/v2.7.3'
 GH_API_REL = GH_API + '/releases/tag/v1.2.2'
 # CurseForge has not approved any Fabric API file yet: the Fabric pages show a big notice with the GitHub download
 FABRIC_API_PENDING = True
 DOCS = 'https://t4v00.github.io/cobbletcg-shop/'
 API_JAR = {'fabric': GH_API + '/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar',
            'neoforge': GH_API + '/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar'}
-MOD_JAR = {'fabric': GH_MOD + '/releases/download/v2.7.2/masterball-traders-2.7.2.jar',
-           'neoforge': GH_MOD + '/releases/download/v2.7.2/masterball-traders-neoforge-2.7.2.jar'}
+MOD_JAR = {'fabric': GH_MOD + '/releases/download/v2.7.3/masterball-traders-2.7.3.jar',
+           'neoforge': GH_MOD + '/releases/download/v2.7.3/masterball-traders-neoforge-2.7.3.jar'}
 
 PROJ = {
     ('mod', 'fabric'): dict(name='MasterBall Traders Co. (Fabric)', slug='masterball-traders-co',
@@ -234,7 +234,7 @@ def mod_page(loader):
         'Inspired by <strong>TCG Card Shop Simulator</strong> and <strong>Pokémon TCG Pocket</strong>.',
         'Pokémon TCG rules engine from <a href="https://github.com/twinleafgg/twinleafgg">twinleaf.gg</a>, based on <a href="https://github.com/keeshii/ryuu-play">ryuu-play</a> (MIT, included).',
         'Market data from TCGplayer via <a href="https://tcgcsv.com">tcgcsv.com</a>.',
-        f'Source code and every jar: <a href="{GH_REL}">GitHub release v2.7.2</a>.',
+        f'Source code and every jar: <a href="{GH_REL}">GitHub release v2.7.3</a>.',
     ]))
     s.append(h2('🤖', 'AI disclosure', GREY))
     s.append('<p>Made with the help of <strong>Claude</strong> (Anthropic): code, procedurally generated textures, texts and balancing. '

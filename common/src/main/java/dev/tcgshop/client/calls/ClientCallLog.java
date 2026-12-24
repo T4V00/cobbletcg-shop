@@ -23,8 +23,8 @@ public final class ClientCallLog {
         }
     }
 
-    /** A contact; why = "", "tier", "today" or "off" (PhoneContacts.State). */
-    public record Contact(String key, String who, String why, int tier) {}
+    /** A contact; why = "", "tier", "today" or "off" (PhoneContacts.State); left = seconds to wait when it was received. */
+    public record Contact(String key, String who, String why, int tier, int left) {}
 
     private static boolean synced, silent;
     private static long seen, receivedMs, requestedMs = -100_000;
@@ -42,6 +42,11 @@ public final class ClientCallLog {
 
     /** Seconds since a call, now. */
     public static long age(Rec r) { return r.age() + (Util.getMillis() - receivedMs) / 1000; }
+
+    /** 2.7.3: minutes until that contact can be called again, now (at least 1). */
+    public static int minutesLeft(Contact c) {
+        return dev.tcgshop.phone.PhoneUpgrades.minutes(c.left() - (int) ((Util.getMillis() - receivedMs) / 1000));
+    }
 
     /** Calls the player did not hear and has not looked at (badge of the Calls app). */
     public static int unseen() {
@@ -66,7 +71,7 @@ public final class ClientCallLog {
         ListTag ct = t.getList("contacts", Tag.TAG_COMPOUND);
         for (int i = 0; i < ct.size(); i++) {
             CompoundTag c = ct.getCompound(i);
-            cs.add(new Contact(c.getString("k"), c.getString("who"), c.getString("why"), c.getInt("tier")));
+            cs.add(new Contact(c.getString("k"), c.getString("who"), c.getString("why"), c.getInt("tier"), c.getInt("left")));
         }
         contacts = cs;
     }

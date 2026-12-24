@@ -43,3 +43,8 @@ tasks.register('ptcgDeps') {
                 .each { println "${it.name} ${(it.length() / 1024 / 1024).round(1)}MB" }
     }
 }
+
+// 2.7.3: outlines of a few Cobblemon classes (compile only, never packaged) for compat/TrainerActor
+sourceSets { stubs { java { srcDir "src/stubs/java" } } }
+neoForge { addModdingDependenciesTo(sourceSets.stubs) }
+dependencies { compileOnly sourceSets.stubs.output }

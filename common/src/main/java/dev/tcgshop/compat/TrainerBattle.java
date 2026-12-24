@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Array;
@@ -236,11 +237,10 @@ public final class TrainerBattle {
 
             List<Object> npcTeam = buildTeam(teamSpecs);
             if (npcTeam.isEmpty()) return ERR_FAILED;
-            Class<?> aiI = Class.forName("com.cobblemon.mod.common.api.battles.model.ai.BattleAI");
             Object ai = Class.forName("com.cobblemon.mod.common.battles.ai.StrongBattleAI").getConstructor(int.class)
                     .newInstance(Math.max(0, Math.min(5, aiSkill)));
-            Class<?> trainerC = Class.forName("com.cobblemon.mod.common.battles.actor.TrainerBattleActor");
-            Object npcActor = trainerC.getConstructor(String.class, UUID.class, List.class, aiI).newInstance(trainerName, npc.getUUID(), npcTeam, ai);
+            if (!(npc instanceof LivingEntity body)) return ERR_FAILED;
+            Object npcActor = new TrainerActor(trainerName, body, npcTeam, ai); // 2.7.3: with a body, or its Pokémon never come out
 
             Class<?> actorC = Class.forName("com.cobblemon.mod.common.api.battles.model.actor.BattleActor");
             Class<?> sideC = Class.forName("com.cobblemon.mod.common.battles.BattleSide");
@@ -267,6 +267,21 @@ public final class TrainerBattle {
                 TcgShop.LOGGER.warn("Could not start a Cobblemon trainer battle: {}", e.toString());
             }
             return ERR_FAILED;
+        }
+    }
+
+    /** Selftest: null when Cobblemon finds that NPC behind its trainer (asked the way Cobblemon asks), else what is wrong. */
+    @Nullable
+    public static String bodyCheck(LivingEntity npc) {
+        try {
+            Object ai = Class.forName("com.cobblemon.mod.common.battles.ai.StrongBattleAI").getConstructor(int.class).newInstance(1);
+            Object actor = new TrainerActor("test", npc, new ArrayList<>(), ai);
+            Class<?> backed = Class.forName("com.cobblemon.mod.common.api.battles.model.actor.EntityBackedBattleActor");
+            if (!backed.isInstance(actor)) return "no entity";
+            if (backed.getMethod("getEntity").invoke(actor) != npc) return "another entity";
+            return npc.position().equals(backed.getMethod("getInitialPos").invoke(actor)) ? null : "another position";
+        } catch (Throwable e) {
+            return e.toString();
         }
     }
 

@@ -12,15 +12,26 @@ import java.util.List;
 public final class PackDuelSelfTest {
     private PackDuelSelfTest() {}
 
-    public static String run() {
+    public static String run(net.minecraft.server.level.ServerLevel world) {
         List<String> bad = new ArrayList<>();
         curve(bad);
         pick(bad);
         teams(bad);
         lines(bad);
         catalogue(bad);
+        body(bad, world);
         for (String b : bad) TcgShop.LOGGER.warn("[selftest] pack_challenger FAIL: {}", b);
         return bad.isEmpty() ? "OK" : "FAIL (" + bad.size() + "): " + String.join("; ", bad);
+    }
+
+    /** 2.7.3: Cobblemon must see the NPC behind the trainer, or its Pokémon never come out (battle stuck at turn 0). */
+    private static void body(List<String> bad, net.minecraft.server.level.ServerLevel world) {
+        if (!TrainerBattle.available()) return;
+        var npc = dev.tcgshop.entity.TcgEntities.PACK_CHALLENGER.create(world);
+        if (npc == null) { bad.add("no challenger"); return; }
+        npc.moveTo(3, 70, 5);
+        String err = TrainerBattle.bodyCheck(npc);
+        check(bad, err == null, "trainer body: " + err);
     }
 
     private static void check(List<String> bad, boolean ok, String what) { if (!ok) bad.add(what); }
