@@ -57,7 +57,7 @@ cred='''## Credits
 - Market data from TCGplayer, via [tcgcsv.com](https://tcgcsv.com).
 - Inspired by TCG Card Shop Simulator and Pokémon TCG Pocket.
 
-**AI disclosure:** made with the help of Claude (Anthropic): code, procedurally generated textures, texts and balancing. The project is directed, play-tested and curated by a human.
+**AI disclosure:** generative AI was used.
 
 *Fan-made project, not affiliated with or endorsed by Nintendo, The Pokémon Company, Game Freak, Creatures or TCGplayer. No official art is included. Prices are for in-game use only.*
 '''
@@ -117,7 +117,7 @@ Minecraft 1.21.1, Java 21 and Fabric (with Fabric API) or NeoForge 21.1+. Instal
 
 Source code: [GitHub](https://github.com/T4V00/masterball-api)
 
-**AI disclosure:** made with the help of Claude (Anthropic): code, procedurally generated textures and texts. The project is directed, play-tested and curated by a human.
+**AI disclosure:** generative AI was used.
 
 *Fan-made project, not affiliated with or endorsed by Nintendo, The Pokémon Company, Game Freak, Creatures or TCGplayer.*
 '''

@@ -101,4 +101,4 @@ Press **Y** and lower the effects, turn on **Data saver** on the phone and use f
 [Open an issue](https://github.com/T4V00/cobbletcg-shop/issues) with your loader, your mod list and the file `logs/latest.log` or the crash report.
 
 **Is this official? Was AI used?**
-It is a fan project, not affiliated with Nintendo or The Pokémon Company. It was made with the help of Claude (Anthropic): code, generated textures, texts and balancing, directed and play-tested by a person.
+It is a fan project, not affiliated with Nintendo or The Pokémon Company. Generative AI was used.

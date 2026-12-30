@@ -27,6 +27,6 @@ Every item, guide, objective and answer, with search.
 
 Source code: [GitHub](https://github.com/T4V00/masterball-api)
 
-**AI disclosure:** made with the help of Claude (Anthropic): code, procedurally generated textures and texts. The project is directed, play-tested and curated by a human.
+**AI disclosure:** generative AI was used.
 
 *Fan-made project, not affiliated with or endorsed by Nintendo, The Pokémon Company, Game Freak, Creatures or TCGplayer.*
