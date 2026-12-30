@@ -1028,6 +1028,8 @@ public final class PtcgDuels {
         boolean legacy = e.legacyCheck && format == null && fmt.equals(League.FORMATS[0]);
         // 2.7.1: no deck saved for this format: a deck of another format that is also legal here comes before an automatic one
         List<List<String>> others = new ArrayList<>();
+        if (saved.isEmpty()) for (League.SavedDeck sd : e.library(fmt)) // 2.8.0: first, another saved deck of this format
+            if (!sd.cards.isEmpty() && !PocketRules.isPocket(fmt)) others.add(new ArrayList<>(sd.cards));
         if (saved.isEmpty() && !PocketRules.isPocket(fmt))
             for (String f : new String[]{e.format, "standard", "expanded", "unlimited", "glc"})
                 if (!PocketRules.isPocket(f) && !e.deckFor(f).isEmpty()) others.add(new ArrayList<>(e.deckFor(f)));
@@ -1590,7 +1592,7 @@ public final class PtcgDuels {
         try { o = JsonParser.parseString(json).getAsJsonObject(); } catch (Exception ex) { return; }
         String a = o.has("a") ? o.get("a").getAsString() : "sync";
         // 1.8.0: anti-spam: unknown actions are a plain sync (coalesced in leagueSync); real actions at most one per LEAGUE_ACTION_MS
-        boolean known = LEAGUE_ACTIONS.contains(a) || a.startsWith("format:") || a.equals("play") || a.equals("cosmetic") || a.equals("challenge");
+        boolean known = LEAGUE_ACTIONS.contains(a) || a.startsWith("format:") || a.startsWith("deck:") || a.equals("play") || a.equals("cosmetic") || a.equals("challenge");
         if (!known) a = "sync";
         if (!a.equals("sync")) {
             long now = System.currentTimeMillis();
@@ -1644,7 +1646,23 @@ public final class PtcgDuels {
                 } catch (Exception ignored) {}
             }
             default -> {
-                if (a.startsWith("format:")) { // 1.8.0: deck builder format chips
+                if (a.startsWith("deck:")) { // 2.8.0: saved decks: deck:new | deck:copy | deck:use:id | deck:delete:id | deck:rename:id:name
+                    League lg = League.get(p.getServer());
+                    League.Entry e = lg.entry(p.getUUID(), p.getName().getString());
+                    String[] d = a.split(":", 4);
+                    int id = 0;
+                    if (d.length > 2) try { id = Integer.parseInt(d[2]); } catch (NumberFormatException ex) { return; }
+                    boolean done = switch (d[1]) {
+                        case "new" -> e.addDeck(e.format, false);
+                        case "copy" -> e.addDeck(e.format, true);
+                        case "use" -> e.useDeck(e.format, id);
+                        case "delete" -> e.removeDeck(e.format, id);
+                        case "rename" -> d.length > 3 && e.renameDeck(e.format, id, d[3]);
+                        default -> false;
+                    };
+                    if (done) lg.setDirty();
+                    leagueSync(p, "sync", null);
+                } else if (a.startsWith("format:")) { // 1.8.0: deck builder format chips
                     League lg = League.get(p.getServer());
                     if (lg.entry(p.getUUID(), p.getName().getString()).selectFormat(a.substring(7))) lg.setDirty();
                     leagueSync(p, "sync", null);
@@ -1660,7 +1678,7 @@ public final class PtcgDuels {
     /** 1.8.0: last League action (anything but a plain sync) per player, ms: actions closer than LEAGUE_ACTION_MS are ignored. */
     private static final Map<UUID, Long> LAST_ACTION = new HashMap<>();
     private static final long LEAGUE_ACTION_MS = 200;
-    private static final java.util.Set<String> LEAGUE_ACTIONS = java.util.Set.of("sync", "save", "check", "auto", "clear");
+    private static final java.util.Set<String> LEAGUE_ACTIONS = java.util.Set.of("sync", "save", "draft", "check", "auto", "clear");
 
     private static void leagueSync(ServerPlayer p, String a, @Nullable JsonArray deckArr) {
         leagueSync(p, a, deckArr, null);
@@ -1683,6 +1701,7 @@ public final class PtcgDuels {
         List<String> wanted = new ArrayList<>();
         if (deckArr != null) for (JsonElement el : deckArr) wanted.add(el.getAsString());
         String fmt = e.format; // 1.8.0: Check / Save follow the selected format
+        int deckId = e.deckId(fmt); // 2.8.0: the saved deck this action is for
         boolean pocket = PocketRules.isPocket(fmt); // 2.1.0
         List<String> savedZone = PocketRules.cleanZone(e.pocketZone), sentZone = new ArrayList<>();
         if (zoneArr != null) for (JsonElement el : zoneArr) if (el.isJsonPrimitive()) sentZone.add(el.getAsString());
@@ -1705,6 +1724,11 @@ public final class PtcgDuels {
                         checkLegacy ? legacyIllegal(api, standardDeck) : null, z};
                 if (!v.isEmpty()) msg = v;
                 else { deck = wanted; zone = z; msg = "SAVED"; }
+            } else if (a.equals("draft")) { // 2.8.0: an unfinished deck, kept as it is (playing with it says what is wrong)
+                deck = new ArrayList<>();
+                for (String f : wanted) if (deck.size() < 60 && (PtcgCards.brief(f) != null || PtcgCards.isBasicEnergy(f))) deck.add(f);
+                zone = wantedZone;
+                msg = "DRAFT";
             } else if (a.equals("auto") && !pool.isEmpty()) {
                 // with cards already placed in the deck, auto-build fills the rest around them (evolution lines, type, Trainers)
                 Map<String, Integer> legal = legalPool(api, pool, fmt); // 1.8.0: only cards legal in the selected format
@@ -1737,21 +1761,19 @@ public final class PtcgDuels {
             @SuppressWarnings("unchecked") List<String> deck = (List<String>) r[0];
             String msg = (String) r[1], valid = (String) r[2];
             boolean check = msg.equals("CHECK");
-            if (msg.equals("SAVED") || msg.startsWith("AUTO") || msg.equals("CLEARED")) {
+            if (msg.equals("SAVED") || msg.equals("DRAFT") || msg.startsWith("AUTO") || msg.equals("CLEARED")) {
                 // 1.8.0: written by the format it was built / checked for, even if another format was selected meanwhile
-                e.setDeck(fmt, deck);
-                if (pocket) { // 2.1.0: the Pocket deck's Energy Zone
-                    @SuppressWarnings("unchecked") List<String> z = (List<String>) r[6];
-                    e.pocketZone.clear();
-                    e.pocketZone.addAll(z);
-                }
+                // 2.8.0: and in the saved deck it was sent for, even if another one is in use by now
+                @SuppressWarnings("unchecked") List<String> z = (List<String>) r[6]; // 2.1.0: the Pocket deck's Energy Zone
+                e.writeDeck(fmt, deckId, deck, pocket ? z : List.of());
                 if (msg.equals("SAVED") && fmt.equals(League.FORMATS[0])) e.legacyDeck = false; // a Standard deck now: no more notice
                 lg.setDirty();
             }
             if (r[5] != null) legacyMigrate(p, lg, e, (Boolean) r[5]);
-            if (!fmt.equals(e.format) || again) { // 1.8.0: the selected format changed meanwhile: answer with a fresh sync of it
+            boolean moved = !fmt.equals(e.format) || e.deckId(fmt) != deckId; // 2.8.0: + another saved deck in use
+            if (moved || again) { // 1.8.0: the selected format changed meanwhile: answer with a fresh sync of it
                 leagueSync(p, "sync", null);
-                if (!fmt.equals(e.format)) return;
+                if (moved) return;
             }
             JsonObject out = new JsonObject();
             out.addProperty("rating", e.rating);
@@ -1766,6 +1788,16 @@ public final class PtcgDuels {
             out.addProperty("inMatch", playing(p.getUUID()));
             out.add("deck", GSON.toJsonTree(check ? e.deck : deck));
             if (check) out.add("checked", GSON.toJsonTree(deck));
+            JsonArray saved = new JsonArray(); // 2.8.0: the saved decks of this format
+            for (League.SavedDeck sd : e.library(e.format)) {
+                JsonObject s = new JsonObject();
+                s.addProperty("id", sd.id);
+                s.addProperty("name", sd.name);
+                s.addProperty("n", sd.cards.size());
+                saved.add(s);
+            }
+            out.add("decks", saved);
+            out.addProperty("deckId", deckId);
             out.addProperty("format", e.format); // 1.8.0: format chips + legality badges
             out.add("pocketZone", GSON.toJsonTree(check && pocket ? r[6] : PocketRules.cleanZone(e.pocketZone))); // 2.1.0
             out.addProperty("legacy", e.legacyDeck); // 1.8.0: the pre-1.8 deck was moved to Unlimited (deck builder notice)

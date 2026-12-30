@@ -1433,7 +1433,8 @@ public class PhoneScreen extends Screen {
             settingsLabelsGen = dev.tcgshop.client.render.RenderCaches.gen();
             settingsLabels = new String[]{Component.translatable("tcgshop.settings.tab.general").getString(), Component.translatable("tcgshop.settings.tab.wallpaper").getString(),
                     Component.translatable("tcgshop.phonehome.tab.home").getString(), Component.translatable("tcgshop.phonehome.tab.icons").getString(),
-                    Component.translatable("tcgshop.phonehome.tab.notify").getString(), Component.translatable("tcgshop.partner.settings.tab").getString()}; // 2.3.0: + Partner
+                    Component.translatable("tcgshop.phonehome.tab.notify").getString(), Component.translatable("tcgshop.partner.settings.tab").getString(),
+                    Component.translatable("tcgshop.story.settings.label").getString()}; // 2.3.0: + Partner
         }
         int srw = rail(ctx, stabs, settingsLabels, null, settingsTab, a.color(), mouseX, mouseY, k -> {
             settingsTab = k;
@@ -1450,11 +1451,19 @@ public class PhoneScreen extends Screen {
         }
         if (settingsTab.equals("partner")) { // 2.3.0: who calls you + Change
             // 2.3.0 (story): the Story on/off row on top; with the story off there is no partner to show
-            int storyH = dev.tcgshop.client.story.StorySettings.render(ctx, sx + srw, sy + 41, sw - srw - 8, mouseX, mouseY,
+            // 2.8.0: the switch has its own Story tab; here only while there is no partner because the story is off
+            boolean storyOn = dev.tcgshop.client.story.ClientStory.active();
+            int storyH = storyOn ? 0 : dev.tcgshop.client.story.StorySettings.render(ctx, sx + srw, sy + 41, sw - srw - 8, mouseX, mouseY,
                     (x, y, w, h, r) -> areas.add(pooled(x, y, w, h, r)));
-            if (dev.tcgshop.client.story.ClientStory.active())
+            if (storyOn)
                 dev.tcgshop.client.partners.PartnerSettings.render(ctx, sx + srw, sy + 41 + storyH, sw - srw - 8, sh - 52 - storyH, mouseX, mouseY,
                         (x, y, w, h, r) -> areas.add(pooled(x, y, w, h, r)), this);
+            return;
+        }
+        if (settingsTab.equals("story")) { // 2.8.0: Story on / off, easy to find
+            if (dev.tcgshop.client.story.StorySettings.render(ctx, sx + srw, sy + 41, sw - srw - 8, mouseX, mouseY,
+                    (x, y, w, h, r) -> areas.add(pooled(x, y, w, h, r))) == 0)
+                paragraph(ctx, Component.translatable("tcgshop.story.settings.server_off"), sx + srw + 2, sy + 45, sw - srw - 12, 0xFF9AA2BC);
             return;
         }
         if (settingsTab.equals("home") || settingsTab.equals("notify")) {
@@ -1527,7 +1536,7 @@ public class PhoneScreen extends Screen {
         }
     }
 
-    private static final String[] SETTINGS_TABS = {"general", "wallpaper", "home", "icons", "notify", "partner"}; // 2.3.0: + partner
+    private static final String[] SETTINGS_TABS = {"general", "wallpaper", "home", "icons", "notify", "partner", "story"}; // 2.3.0: + partner
     private String[] settingsLabels;
     private int settingsLabelsGen;
 
@@ -3466,6 +3475,26 @@ public class PhoneScreen extends Screen {
 
     private static final int[] AI_COLORS = {0xFF5BD68A, 0xFF4FB4FF, 0xFFFF9F43, 0xFFE05AFF};
 
+    /** 2.8.0: Play tab: the deck you play with, with arrows to change it (unsaved changes send you to the editor instead). */
+    private void deckPicker(GuiGraphics ctx, com.google.gson.JsonObject L, int x, int y, int w, int mouseX, int mouseY) {
+        if (!L.has("decks")) return;
+        com.google.gson.JsonArray decks = L.getAsJsonArray("decks");
+        int n = decks.size(), at = 0;
+        for (int i = 0; i < n; i++) if (gi(decks.get(i).getAsJsonObject(), "id") == gi(L, "deckId")) at = i;
+        var d = decks.get(at).getAsJsonObject();
+        String name = gs(d, "name").isEmpty() ? Component.translatable("tcgshop.league.decks.unnamed", gi(d, "id")).getString() : gs(d, "name");
+        Ui.rounded(ctx, x, y, w, 14, 4, 0xAA0E1018);
+        Ui.text(ctx, Component.literal(Ui.ellipsis(name, w - 34)), x + 16, y + 2, w - 32, 10, 0xFFFFFFFF, false);
+        for (int s = -1; s <= 1 && n > 1; s += 2) {
+            int bx = s < 0 ? x : x + w - 14, id = gi(decks.get(Math.floorMod(at + s, n)).getAsJsonObject(), "id");
+            Ui.button(ctx, bx, y, 14, 14, Component.literal(s < 0 ? "<" : ">"), mouseX, mouseY, true, 0xFF3A5BA0);
+            areas.add(pooled(bx, y, 14, 14, () -> {
+                if (deckDirty) { leagueTab = "deck"; listScroll = 0; }
+                else leagueSend("deck:use:" + id, null);
+            }));
+        }
+    }
+
     private void leaguePlay(GuiGraphics ctx, com.google.gson.JsonObject L, int px, int py, int pw, int ph, int mouseX, int mouseY, double t) {
         boolean queued = L.has("queued") && L.get("queued").getAsBoolean();
         boolean inMatch = L.has("inMatch") && L.get("inMatch").getAsBoolean();
@@ -3490,6 +3519,7 @@ public class PhoneScreen extends Screen {
         String detail = valid.isEmpty() ? Component.translatable("tcgshop.league.play.deck_ok_hint", L.getAsJsonArray("deck").size()).getString()
                 : empty ? Component.translatable(hasPool ? "tcgshop.league.play.deck_auto_hint" : "tcgshop.league.no_pool").getString() : deckErr(valid);
         paragraph(ctx, Component.literal(detail), px + 6, py + 66, lw - 12, 0xFFC8CEE0);
+        deckPicker(ctx, L, px + 8, py + ph - 56, lw - 16, mouseX, mouseY); // 2.8.0
         Ui.button(ctx, px + 8, py + ph - 38, lw - 16, 14, Component.translatable("tcgshop.league.play.edit_deck"), mouseX, mouseY, true, 0xFF2F6FB0);
         areas.add(pooled(px + 8, py + ph - 38, lw - 16, 14, () -> { leagueTab = "deck"; listScroll = 0; }));
         Ui.button(ctx, px + 8, py + ph - 20, lw - 16, 14, Component.translatable("tcgshop.league.auto"), mouseX, mouseY, hasPool, 0xFF5A4AA0);

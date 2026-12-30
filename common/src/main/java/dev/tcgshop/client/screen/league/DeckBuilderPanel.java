@@ -132,6 +132,19 @@ public final class DeckBuilderPanel {
     private String filterKey = "";
     private List<String> filtered = new ArrayList<>();
 
+    // ---- 2.8.0: saved decks bar
+    private static final int BAR_H = 16;
+    private int barX, barY, barW;
+    private double barScroll;
+    private int shownDeck = -1;          // deck in use last frame (the bar scrolls to a new one)
+    private @Nullable String renaming;   // text of the name being typed
+    private int renameId;
+    private int armedId;                 // deck whose switch / delete waits for a second click
+    private boolean armedDelete;
+    private long armedAt;
+    private int waitFrom = -1;           // id in use when a switch was sent: the editor is locked until another one arrives
+    private long waitAt, sentAt;
+
     public DeckBuilderPanel(Host host) {
         this.host = host;
     }
@@ -207,7 +220,7 @@ public final class DeckBuilderPanel {
 
     /** Sends a deck action; 2.1.0: in Pocket the Energy Zone travels with Save / Check. */
     private void send(String action, @Nullable List<String> deck) {
-        if (!pocket || deck == null || !(action.equals("save") || action.equals("check"))) { host.send(action, deck); return; }
+        if (!pocket || deck == null || !(action.equals("save") || action.equals("draft") || action.equals("check"))) { host.send(action, deck); return; }
         JsonObject o = new JsonObject();
         o.addProperty("a", action);
         com.google.gson.JsonArray d = new com.google.gson.JsonArray(), z = new com.google.gson.JsonArray();
@@ -418,6 +431,148 @@ public final class DeckBuilderPanel {
 
     // ------------------------------------------------------------------ validation
 
+    // ------------------------------------------------------------------ 2.8.0: saved decks
+
+    private static Component deckName(JsonObject d) {
+        String n = gs(d, "name");
+        return n.isEmpty() ? Component.translatable("tcgshop.league.decks.unnamed", gi(d, "id")) : Component.literal(n);
+    }
+
+    private boolean armed(int id, boolean delete) {
+        return armedId == id && armedDelete == delete && System.currentTimeMillis() - armedAt < 4000;
+    }
+
+    /** First click arms, second one within 4 s confirms. */
+    private boolean confirm(int id, boolean delete) {
+        if (armed(id, delete)) { armedAt = 0; return true; }
+        armedId = id;
+        armedDelete = delete;
+        armedAt = System.currentTimeMillis();
+        return false;
+    }
+
+    /** Sends a saved-decks action (the server ignores actions closer than 200 ms). switches = another deck comes into use. */
+    private void deckAction(String action, int current, boolean switches) {
+        long now = System.currentTimeMillis();
+        if (now - sentAt < 300) { denied(); return; }
+        sentAt = now;
+        if (switches) {
+            waitFrom = current;
+            waitAt = now;
+            pendingSave = null;
+            saveError = "";
+            undo.clear();
+            deckScroll = 0;
+        }
+        host.send("deck:" + action, null);
+    }
+
+    private void finishRename() {
+        if (renaming != null && !renaming.isBlank()) deckAction("rename:" + renameId + ":" + renaming.strip(), 0, false);
+        renaming = null;
+    }
+
+    /** The saved decks of the format: a chip per deck (wheel scrolls) and New, Copy, Rename and Delete. */
+    private void drawDecks(GuiGraphics ctx, JsonObject L, int x, int y, int w, int mx, int my) {
+        com.google.gson.JsonArray decks = L.getAsJsonArray("decks");
+        int current = gi(L, "deckId"), max = dev.tcgshop.duel.League.MAX_DECKS;
+        boolean dirty = host.dirty(), full = decks.size() >= max;
+        JsonObject cur = null;
+        for (JsonElement e : decks) if (gi(e.getAsJsonObject(), "id") == current) cur = e.getAsJsonObject();
+        if (cur == null) return;
+        String curName = deckName(cur).getString();
+        String[] ids = {"new", "copy", "rename", "delete"};
+        boolean[] on = {!full, !full && !dirty, renaming == null, decks.size() > 1};
+        int[] accents = {0xFF2FA85A, 0xFF2F6FB0, 0xFF4A5470, 0xFF7A2A3A};
+        Component[] labels = new Component[4];
+        int natural = 0;
+        int[] ws = new int[4];
+        for (int i = 0; i < 4; i++) {
+            labels[i] = Component.translatable("tcgshop.league.decks." + (i == 3 && armed(current, true) ? "confirm" : ids[i]));
+            ws[i] = tr().width(labels[i]) + 10;
+            natural += ws[i] + 3;
+        }
+        float shrink = Math.min(1f, w * 0.5f / natural);
+        int bx = x + w;
+        for (int i = 3; i >= 0; i--) {
+            int bw = Math.max(16, Math.round(ws[i] * shrink));
+            bx -= bw + (i == 3 ? 0 : 3);
+            Ui.button(ctx, bx, y, bw, 13, labels[i], mx, my, on[i], accents[i]);
+            if (Ui.in(mx, my, bx, y, bw, 13)) tip(switch (i) {
+                case 0 -> full ? Component.translatable("tcgshop.league.decks.full", max) : Component.translatable(dirty ? "tcgshop.league.decks.hint.new_dirty" : "tcgshop.league.decks.hint.new");
+                case 1 -> full ? Component.translatable("tcgshop.league.decks.full", max) : Component.translatable(dirty ? "tcgshop.league.decks.hint.save_first" : "tcgshop.league.decks.hint.copy", curName);
+                case 2 -> Component.translatable("tcgshop.league.decks.hint.rename", curName);
+                default -> Component.translatable(decks.size() > 1 ? "tcgshop.league.decks.hint.delete" : "tcgshop.league.decks.hint.delete_last", curName);
+            }, mx, my);
+            if (!on[i]) continue;
+            int k = i;
+            hits.add(new Hit(bx, y, bw, 13, (b, sh) -> {
+                if (b != 0) return;
+                click();
+                switch (k) {
+                    case 0 -> deckAction("new", current, true); // with unsaved changes the list stays in the editor, for the new deck
+                    case 1 -> deckAction("copy", current, true);
+                    case 2 -> { renaming = curName; renameId = current; focused = false; }
+                    default -> {
+                        if (!confirm(current, true)) return;
+                        host.setDirty(false);
+                        deckAction("delete:" + current, current, true);
+                    }
+                }
+            }));
+        }
+        barX = x; barY = y; barW = bx - 4 - x;
+        if (renaming != null) { // name being typed, over the chips
+            int rw = Math.min(barW, 190);
+            Ui.rounded(ctx, x, y, rw, 13, 4, 0xEE0E1018);
+            Ui.roundedOutline(ctx, x, y, rw, 13, 4, 0xFFFFFFFF);
+            String shown = renaming;
+            while (!shown.isEmpty() && tr().width(shown) > rw - 10) shown = shown.substring(1);
+            ctx.drawString(tr(), shown, x + 4, y + 3, 0xFFFFFFFF, false);
+            if ((System.currentTimeMillis() / 500) % 2 == 0) ctx.fill(x + 5 + tr().width(shown), y + 2, x + 6 + tr().width(shown), y + 11, 0xFFFFFFFF);
+            hits.add(new Hit(x, y, rw, 13, (b, sh) -> { if (b == 1) renaming = ""; }));
+            return;
+        }
+        int total = 0, curX = 0, curW = 0;
+        int[] cws = new int[decks.size()];
+        for (int i = 0; i < cws.length; i++) {
+            JsonObject d = decks.get(i).getAsJsonObject();
+            cws[i] = Math.min(130, Math.max(34, tr().width(deckName(d)) + 26));
+            if (gi(d, "id") == current) { curX = total; curW = cws[i]; }
+            total += cws[i] + 3;
+        }
+        if (shownDeck != current) { // keep the deck in use visible
+            shownDeck = current;
+            if (curX < barScroll || curX + curW > barScroll + barW) barScroll = curX - 6;
+        }
+        barScroll = Mth.clamp(barScroll, 0, Math.max(0, total - 3 - barW));
+        ctx.enableScissor(x, y - 1, x + barW, y + 14);
+        int cx = x - (int) barScroll;
+        for (int i = 0; i < cws.length; i++) {
+            JsonObject d = decks.get(i).getAsJsonObject();
+            int id = gi(d, "id"), n = gi(d, "n"), cw = cws[i], x0 = Math.max(cx, x), x1 = Math.min(cx + cw, x + barW);
+            boolean sel = id == current, hov = x1 > x0 && Ui.in(mx, my, x0, y, x1 - x0, 13), arm = armed(id, false);
+            if (x1 > x0) {
+                int base = arm ? 0xFFC0392B : sel ? 0xFF3A5BA0 : 0xFF262B3D;
+                Ui.rounded(ctx, cx, y, cw, 13, 4, hov && !sel ? Ui.brighten(base, 18) : base);
+                Ui.roundedOutline(ctx, cx, y, cw, 13, 4, sel ? 0xFF8BC8FF : LINE);
+                ctx.drawString(tr(), Ui.ellipsis(arm ? Component.translatable("tcgshop.league.decks.confirm").getString() : deckName(d).getString(), cw - (arm ? 8 : 24)), cx + 5, y + 3, sel || hov ? 0xFFFFFFFF : 0xFFC8CEE0, false);
+                if (!arm) small(ctx, String.valueOf(n), cx + cw - 4 - tr().width(String.valueOf(n)) * 0.7f, y + 4f, 0.7f, n == deckSize ? 0xFF6BE07B : 0xFFFFC233);
+                if (hov) tip(Component.literal(deckName(d).getString() + " · " + n + "/" + deckSize + "\n").append(Component.translatable(
+                        sel ? "tcgshop.league.decks.hint.in_use" : dirty ? "tcgshop.league.decks.hint.switch_dirty" : "tcgshop.league.decks.hint.switch").withStyle(ChatFormatting.GRAY)), mx, my);
+                if (!sel) hits.add(new Hit(x0, y, x1 - x0, 13, (b, sh) -> {
+                    if (b != 0) return;
+                    click();
+                    if (host.dirty() && !confirm(id, false)) return; // unsaved changes: the second click drops them
+                    host.setDirty(false);
+                    deckAction("use:" + id, current, true);
+                }));
+            }
+            cx += cw + 3;
+        }
+        ctx.disableScissor();
+    }
+
     /** Order-independent deck fingerprint (the same list in another order is the same deck). */
     private static int deckHash(List<String> deck) {
         List<String> sorted = new ArrayList<>(deck);
@@ -449,7 +604,7 @@ public final class DeckBuilderPanel {
         List<String> sent = pendingSave;
         pendingSave = null;
         saveSentOn = null;
-        if (msg.equals("SAVED")) {
+        if (msg.equals("SAVED") || msg.equals("DRAFT")) {
             saveError = "";
             // 2.1.0: the zone the server saved (its suggestion when none was picked), unless you changed the zone while
             // the reply was on its way: then your zone is kept and stays unsaved
@@ -494,6 +649,7 @@ public final class DeckBuilderPanel {
             if (valid.isEmpty()) out.add(new Issue(0, Component.translatable("tcgshop.league.db.engine_ok")));
             else out.add(new Issue(3, Component.translatable("tcgshop.league.db.engine_bad", deckErr(valid))));
         } else if (!dirty) {
+            if (msg.equals("DRAFT")) out.add(new Issue(1, Component.translatable("tcgshop.league.decks.draft_saved"))); // 2.8.0
             if (valid.isEmpty() && s.n == deckSize) out.add(new Issue(0, Component.translatable(msg.equals("SAVED") ? "tcgshop.league.db.saved_ok" : "tcgshop.league.db.stored_ok")));
             else if (!valid.isEmpty() && !valid.equals("EMPTY")) out.add(new Issue(3, Component.translatable("tcgshop.league.db.engine_bad", deckErr(valid))));
             else if (msg.startsWith("AUTO")) out.add(new Issue(0, Component.translatable("tcgshop.league.db.auto_done")));
@@ -547,6 +703,12 @@ public final class DeckBuilderPanel {
         lastRender = System.currentTimeMillis();
         reindex(L);
         absorbSaveReply(L);
+        if (L.has("decks")) { // 2.8.0: saved decks on top
+            drawDecks(ctx, L, px, py + 1, pw, mx, my);
+            py += BAR_H;
+            ph -= BAR_H;
+        }
+        if (waitFrom >= 0 && (gi(L, "deckId") != waitFrom || System.currentTimeMillis() - waitAt > 8000)) waitFrom = -1;
         List<String> deck = host.deck();
         Stats s = new Stats(deck);
         boolean checked = engineChecked(L);
@@ -559,9 +721,10 @@ public final class DeckBuilderPanel {
         int barX = px + 4 + tr().width(n + "/" + deckSize) + 4;
         Ui.progress(ctx, barX, py + 4, 52, 6, Math.min(1f, n / (float) deckSize), col);
         boolean errors = issues.stream().anyMatch(i -> i.level == 3);
+        boolean draft = n != deckSize || errors; // 2.8.0: Save keeps an unfinished deck as a draft
         String[] ids = {"save", "check", "auto", "energy", "undo", "clear"};
         Component[] labels = {
-                Component.translatable("tcgshop.league.save"),
+                Component.translatable(draft && n > 0 && host.dirty() ? "tcgshop.league.decks.draft" : "tcgshop.league.save"),
                 Component.translatable("tcgshop.league.check"),
                 Component.translatable(n > 0 && n < deckSize ? "tcgshop.league.db.autocomplete" : "tcgshop.league.auto"),
                 Component.translatable("tcgshop.league.db.fill_energy"),
@@ -569,7 +732,7 @@ public final class DeckBuilderPanel {
                 Component.translatable("tcgshop.league.deck.clear")};
         boolean hasPool = L.has("pool") && L.getAsJsonArray("pool").size() > 0;
         boolean[] enabled = {
-                host.dirty() && n == deckSize && !errors && !saving(),
+                host.dirty() && n > 0 && n <= deckSize && !saving(),
                 n == deckSize && host.dirty() && !checked,
                 hasPool && n < deckSize,
                 !pocket && n < deckSize && s.pokemonType.keySet().stream().anyMatch(energyByType::containsKey), // 2.1.0: no Energy cards in Pocket
@@ -586,7 +749,7 @@ public final class DeckBuilderPanel {
             int w = Math.max(14, Math.round(widths[i] * shrink));
             bx -= w + 3;
             Ui.button(ctx, bx, py + 1, w, 13, labels[i], mx, my, enabled[i], accents[i]);
-            if (Ui.in(mx, my, bx, py + 1, w, 13)) tip(Component.translatable(dbKey("hint." + ids[i])), mx, my);
+            if (Ui.in(mx, my, bx, py + 1, w, 13)) tip(i == 0 && draft ? Component.translatable("tcgshop.league.decks.hint.draft") : Component.translatable(dbKey("hint." + ids[i])), mx, my);
             if (!enabled[i]) continue;
             String id = ids[i];
             hits.add(new Hit(bx, py + 1, w, 13, (b, sh2) -> {
@@ -600,7 +763,7 @@ public final class DeckBuilderPanel {
                         saveSentOn = ClientPtcg.league;
                         saveSentAt = System.currentTimeMillis();
                         saveError = "";
-                        send("save", new ArrayList<>(pendingSave));
+                        send(draft ? "draft" : "save", new ArrayList<>(pendingSave));
                     }
                     case "check" -> {
                         checkHash = deckHash(host.deck());
@@ -647,6 +810,7 @@ public final class DeckBuilderPanel {
             ctx.drawString(tr(), line3, cx + 4, cy + 21, 0xFFFFD34D, false);
             m.popPose();
         }
+        if (waitFrom >= 0) hits.clear(); // 2.8.0: another deck is on its way: an edit now would go to the wrong one
         // 2.3.0: controller hotspots: every hit of this frame (what mouseClicked tests; screen coordinates)
         for (Hit hit : hits) if (hit.w() >= 3 && hit.h() >= 3) dev.tcgshop.client.gamepad.Hotspots.add(ctx, hit.x(), hit.y(), hit.w(), hit.h());
         // the phone draws this inside its scissor: the tooltip is handed to the screen, which paints it at the end
@@ -1145,6 +1309,7 @@ public final class DeckBuilderPanel {
             Hit h = hits.get(i);
             if (Ui.in(mx, my, h.x, h.y, h.w, h.h)) {
                 focused = false; // the search box refocuses if the click was on it
+                if (renaming != null && h.y != barY) finishRename(); // 2.8.0
                 h.action.run(button, shift);
                 return true;
             }
@@ -1155,12 +1320,17 @@ public final class DeckBuilderPanel {
 
     public boolean mouseScrolled(double mx, double my, double v) {
         if (!shown()) return false;
+        if (Ui.in(mx, my, barX, barY, barW, 13)) { barScroll -= v * 30; return true; } // 2.8.0
         if (Ui.in(mx, my, poolX, poolY, poolW, poolH)) { poolScroll -= v * 30; return true; }
         if (Ui.in(mx, my, deckX, deckY, deckW, deckH)) { deckScroll -= v * 20; return true; }
         return false;
     }
 
     public boolean charTyped(char chr) {
+        if (shown() && renaming != null) { // 2.8.0
+            if (chr >= ' ' && chr != 127 && chr != '\u00a7' && renaming.length() < dev.tcgshop.duel.League.DECK_NAME_MAX) renaming += chr;
+            return true;
+        }
         if (!shown() || !focused) return false;
         if (chr >= ' ' && chr != 127 && query.length() < 40) {
             query += chr;
@@ -1172,6 +1342,16 @@ public final class DeckBuilderPanel {
     /** Keys: with the search box active it takes all of them (Esc / Enter close it); otherwise Ctrl+Z undoes and Ctrl+F searches. */
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (!shown()) return false;
+        if (renaming != null) { // 2.8.0
+            switch (keyCode) {
+                case GLFW.GLFW_KEY_BACKSPACE -> renaming = Screen.hasControlDown() || renaming.isEmpty() ? "" : renaming.substring(0, renaming.length() - 1);
+                case GLFW.GLFW_KEY_ESCAPE -> renaming = null;
+                case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_TAB -> finishRename();
+                default -> { }
+            }
+            return true;
+        }
+        if (waitFrom >= 0) return false;
         if (focused) {
             switch (keyCode) {
                 case GLFW.GLFW_KEY_BACKSPACE -> {
@@ -1192,11 +1372,12 @@ public final class DeckBuilderPanel {
     /** Call when the phone stops drawing the editor (another tab / another app) to release focus and clicks. */
     public void hide() {
         lastRender = 0;
+        renaming = null;
         focused = false;
         hits.clear();
     }
 
-    public boolean searchFocused() { return shown() && focused; }
+    public boolean searchFocused() { return shown() && (focused || renaming != null); }
 
     /** Whether it was drawn just now (if the phone switches tab, it stops receiving input on its own). */
     private boolean shown() { return System.currentTimeMillis() - lastRender < 250; }

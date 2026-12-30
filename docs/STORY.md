@@ -11,7 +11,7 @@ From there you find out what Don is really building, together with characters yo
 - **It is told in phone calls.** Answer them, choose what to say, and call back if you miss one. Hanging up never breaks the story: important calls ring again.
 - **It moves with your progress.** The six chapters follow your [objectives](PROGRESSION.md). There is no time limit.
 - **The TCG gyms matter.** Every gym leader you beat helps the case. You need all fifteen badges for the ending.
-- **You can play without it.** Switch the story off in **Settings > Partner** on the phone. Everything else keeps working.
+- **You can play without it.** Switch the story off in **Settings > Story** on the phone. Everything else keeps working.
 - **You don't need a fortune.** Out-earning Don is optional.
 - **There is something after the end.**
 

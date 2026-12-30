@@ -38,6 +38,9 @@ They are hidden so the game does not stutter. Change `showCardsInCreativeAndReci
 **Can I lose my binder?**
 Not by dying. It stays with you.
 
+**Can I have more than one deck?**
+Yes, since 2.8.0. Open **TCG League > My decks** on the phone and press **New**. You can keep up to 20 decks in each format, and every player has their own.
+
 ## Shop
 
 **Nobody comes to my shop.**
@@ -58,13 +61,13 @@ Chase them. Beating a thief always returns what they took.
 ## Phone and story
 
 **The phone never rings.**
-Carry a phone in your inventory, turn Silent mode off and check that the story is on in **Settings > Partner**.
+Carry a phone in your inventory, turn Silent mode off and check that the story is on in **Settings > Story**.
 
 **I hung up on an important call.**
 It rings again later. You can also call back from the Calls app.
 
 **I don't want the story.**
-Turn it off in **Settings > Partner**.
+Turn it off in **Settings > Story**.
 
 **Do I need 100 trillion to finish?**
 No. That goal is optional.

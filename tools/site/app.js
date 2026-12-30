@@ -26,4 +26,15 @@
     var h=t.previousElementSibling;while(h&&!/H[23]/.test(h.tagName)){h.hidden=!n;h=h.previousElementSibling}if(h)h.hidden=!n&&h.tagName==='H3'||!n})};
   var ls=[].slice.call(document.querySelectorAll('aside a')),hs=ls.map(function(a){return document.getElementById(a.hash.slice(1))});
   if(ls.length)addEventListener('scroll',function(){var k=0;hs.forEach(function(h,i){if(h&&h.getBoundingClientRect().top<110)k=i});ls.forEach(function(a,i){a.classList.toggle('on',i===k)})},{passive:true});
+  // Download box: one click, two files (the mod and the API that fits it)
+  var vs=$('#vers');if(vs){
+    var V=JSON.parse(vs.textContent),sel=$('#ver'),ra=[].slice.call(document.querySelectorAll('[name=ld]')),name={fabric:'Fabric',neoforge:'NeoForge'};
+    var ld=function(){return ra.filter(function(r){return r.checked})[0].value};
+    var up=function(){var x=V[sel.value];ra[1].disabled=!x.neoforge;if(!x.neoforge)ra[0].checked=true;var l=ld(),f=x[l];
+      $('#vn').textContent=x.n+(x.neoforge?'':' This one is only for Fabric.');$('#dls').textContent='Mod '+x.v+' + API '+x.api+', for '+name[l];
+      $('#f0').href=f[0];$('#f1').href=f[1];$('#rel').href=x.url;$('#after').hidden=true};
+    sel.onchange=up;ra.forEach(function(r){r.onchange=up});up();
+    var get=function(u){var i=document.createElement('iframe');i.style.display='none';i.src=u;document.body.appendChild(i);setTimeout(function(){i.remove()},120000)};
+    $('#dl').onclick=function(){var x=V[sel.value],f=x[ld()];get(f[0]);setTimeout(function(){get(f[1])},1500);
+      var a=$('#after');a.hidden=false;a.textContent='Two files are on their way: '+f.map(function(u){return u.split('/').pop()}).join(' and ')+'. If your browser asks, allow it to download several files. If one is missing, use the links below.'}}
 })();

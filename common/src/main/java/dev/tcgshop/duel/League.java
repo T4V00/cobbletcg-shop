@@ -70,6 +70,108 @@ public final class League extends SavedData {
             format = f;
             return true;
         }
+
+        // ---- 2.8.0: several named decks per format. The deck in use is always deckFor(format) (plus pocketZone); its slot
+        // in the library is refreshed from there by library(), so everything that reads deckFor keeps working unchanged.
+        private final Map<String, List<SavedDeck>> library = new HashMap<>();
+        private final Map<String, Integer> inUse = new HashMap<>();
+
+        /** 2.8.0: the saved decks of a format (at least one), the one in use up to date. */
+        public List<SavedDeck> library(String f) {
+            f = League.format(f);
+            List<SavedDeck> l = library.computeIfAbsent(f, k -> new ArrayList<>());
+            if (l.isEmpty()) l.add(new SavedDeck(1, ""));
+            SavedDeck cur = find(l, inUse.getOrDefault(f, 0));
+            if (cur == null) cur = l.get(0);
+            inUse.put(f, cur.id);
+            cur.cards.clear();
+            cur.cards.addAll(deckFor(f));
+            if (dev.tcgshop.ptcg.pocket.PocketRules.isPocket(f)) { cur.zone.clear(); cur.zone.addAll(pocketZone); }
+            return l;
+        }
+
+        /** 2.8.0: id of the deck in use in a format. */
+        public int deckId(String f) {
+            library(f);
+            return inUse.get(League.format(f));
+        }
+
+        private static @org.jetbrains.annotations.Nullable SavedDeck find(List<SavedDeck> l, int id) {
+            for (SavedDeck d : l) if (d.id == id) return d;
+            return null;
+        }
+
+        /** 2.8.0: puts another saved deck in use. */
+        public boolean useDeck(String f, int id) {
+            f = League.format(f);
+            SavedDeck d = find(library(f), id);
+            if (d == null || inUse.get(f) == id) return false;
+            inUse.put(f, id);
+            load(f, d);
+            return true;
+        }
+
+        private void load(String f, SavedDeck d) {
+            setDeck(f, d.cards);
+            if (dev.tcgshop.ptcg.pocket.PocketRules.isPocket(f)) { pocketZone.clear(); pocketZone.addAll(d.zone); }
+        }
+
+        /** 2.8.0: adds a deck (empty, or a copy of the one in use) and puts it in use; false when the format is full. */
+        public boolean addDeck(String f, boolean copy) {
+            f = League.format(f);
+            List<SavedDeck> l = library(f);
+            if (l.size() >= MAX_DECKS) return false;
+            int id = 1;
+            for (SavedDeck d : l) id = Math.max(id, d.id + 1);
+            SavedDeck n = new SavedDeck(id, "");
+            SavedDeck cur = find(l, inUse.get(f));
+            if (copy && cur != null) {
+                n.cards.addAll(cur.cards);
+                n.zone.addAll(cur.zone);
+                if (!cur.name.isEmpty()) n.name = cleanDeckName(cur.name.substring(0, Math.min(cur.name.length(), DECK_NAME_MAX - 2)) + " 2");
+            }
+            l.add(cur == null ? l.size() : l.indexOf(cur) + 1, n);
+            inUse.put(f, id);
+            load(f, n);
+            return true;
+        }
+
+        /** 2.8.0: removes a deck; the one next to it is used if it was in use. The last one cannot be removed (it can be cleared). */
+        public boolean removeDeck(String f, int id) {
+            f = League.format(f);
+            List<SavedDeck> l = library(f);
+            SavedDeck d = find(l, id);
+            if (d == null || l.size() < 2) return false;
+            int at = l.indexOf(d);
+            l.remove(at);
+            if (inUse.get(f) == id) {
+                SavedDeck n = l.get(Math.min(at, l.size() - 1));
+                inUse.put(f, n.id);
+                load(f, n);
+            }
+            return true;
+        }
+
+        public boolean renameDeck(String f, int id, String name) {
+            SavedDeck d = find(library(f), id);
+            if (d == null) return false;
+            d.name = cleanDeckName(name);
+            return true;
+        }
+
+        /** 2.8.0: writes a deck by id, in use or not (a save whose reply arrives after switching decks); false if it is gone. */
+        public boolean writeDeck(String f, int id, List<String> cards, List<String> zone) {
+            f = League.format(f);
+            SavedDeck d = find(library(f), id);
+            if (d == null) return false;
+            List<String> c = new ArrayList<>(cards), z = new ArrayList<>(zone);
+            d.cards.clear();
+            d.cards.addAll(c);
+            d.zone.clear();
+            d.zone.addAll(z);
+            if (inUse.get(f) == id) load(f, d);
+            return true;
+        }
         /** Unlocked ("coin:id" / "board:id") and equipped cosmetics. */
         public final java.util.Set<String> unlocked = new java.util.LinkedHashSet<>();
         public String coin = "gold", board = "classic";
@@ -104,6 +206,41 @@ public final class League extends SavedData {
             }
             peak = Math.max(peak, rating);
         }
+    }
+
+    /** 2.8.0: decks a player can keep in each format, and letters of a deck name. */
+    public static final int MAX_DECKS = 20, DECK_NAME_MAX = 24;
+
+    /** 2.8.0: a saved deck; an empty name is shown as "Deck n". */
+    public static final class SavedDeck {
+        public final int id;
+        public String name;
+        public final List<String> cards = new ArrayList<>(), zone = new ArrayList<>();
+
+        SavedDeck(int id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+    }
+
+    /** 2.8.0: a deck name without control or formatting characters, trimmed to the limit. */
+    public static String cleanDeckName(String s) {
+        StringBuilder b = new StringBuilder();
+        for (char c : s.toCharArray()) if (c >= ' ' && c != 127 && c != '\u00a7') b.append(c);
+        String t = b.toString().strip();
+        return t.length() > DECK_NAME_MAX ? t.substring(0, DECK_NAME_MAX).strip() : t;
+    }
+
+    private static List<String> strings(ListTag l) {
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < l.size(); i++) out.add(l.getString(i));
+        return out;
+    }
+
+    private static ListTag tags(List<String> l) {
+        ListTag t = new ListTag();
+        for (String s : l) t.add(StringTag.valueOf(s));
+        return t;
     }
 
     private final Map<UUID, Entry> players = new HashMap<>();
@@ -215,7 +352,33 @@ public final class League extends SavedData {
         e.pocketZone.add("fire");
         Entry pk = fromNbt(lg.save(new CompoundTag(), null), null).players.get(id);
         if (pk == null || !pk.deckFor("pocket").equals(List.of("P1", "P2")) || !pk.pocketZone.equals(List.of("fire"))) return "FAIL pocket deck / zone round trip";
-        return "ok decks per format, old saves, unknown keys, Challenger AI entry, pocket deck + zone";
+        // 2.8.0: several decks per format
+        if (o.library("standard").size() != 1 || !o.library("standard").get(0).cards.equals(List.of("OLD"))) return "FAIL old deck is not the first saved deck";
+        League lib = new League();
+        Entry m = lib.entry(id, "t");
+        m.deck.add("A");
+        int first = m.deckId("standard");
+        if (!m.addDeck("standard", false) || !m.deck.isEmpty()) return "FAIL a new deck is not empty";
+        int second = m.deckId("standard");
+        m.setDeck("standard", List.of("B"));
+        m.renameDeck("standard", second, "  Fire\u00a7c \n deck that has a name far too long ");
+        if (!m.useDeck("standard", first) || !m.deck.equals(List.of("A"))) return "FAIL switching decks";
+        if (!m.writeDeck("standard", second, List.of("B", "C"), List.of()) || !m.deck.equals(List.of("A"))) return "FAIL late save touched the deck in use";
+        m.addDeck("pocket", true);
+        m.writeDeck("pocket", m.deckId("pocket"), List.of("P"), List.of("fire"));
+        m.addDeck("pocket", false);
+        if (!m.pocketZone.isEmpty()) return "FAIL a new Pocket deck kept the zone";
+        Entry w = fromNbt(lib.save(new CompoundTag(), null), null).players.get(id);
+        if (w == null || w.library("standard").size() != 2 || w.deckId("standard") != first || !w.deck.equals(List.of("A"))) return "FAIL library round trip";
+        SavedDeck s2 = Entry.find(w.library("standard"), second);
+        if (s2 == null || !s2.cards.equals(List.of("B", "C")) || !s2.name.startsWith("Firec") || s2.name.length() > DECK_NAME_MAX) return "FAIL second deck round trip";
+        if (w.library("pocket").size() != 3 || !w.pocketZone.isEmpty()) return "FAIL pocket library round trip";
+        w.useDeck("pocket", 2);
+        if (!w.pocketZone.equals(List.of("fire")) || !w.deckFor("pocket").equals(List.of("P"))) return "FAIL pocket zone of each deck";
+        if (!w.removeDeck("standard", first) || !w.deck.equals(List.of("B", "C")) || w.removeDeck("standard", second)) return "FAIL removing decks";
+        while (w.addDeck("standard", true)) { /* up to the limit */ }
+        if (w.library("standard").size() != MAX_DECKS) return "FAIL deck limit";
+        return "ok several decks per format, decks per format, old saves, unknown keys, Challenger AI entry, pocket deck + zone";
     }
 
     private static League fromNbt(CompoundTag nbt, HolderLookup.Provider lookup) {
@@ -280,6 +443,24 @@ public final class League extends SavedData {
             e.legacyDeck = c.getBoolean("legacy_deck");
             ListTag pz = c.getList("pocket_zone", Tag.TAG_STRING); // 2.1.0
             for (int i = 0; i < pz.size(); i++) e.pocketZone.add(pz.getString(i));
+            CompoundTag lib = c.getCompound("library"); // 2.8.0: absent before; the saved deck becomes the first one
+            for (String f : lib.getAllKeys()) {
+                if (!format(f).equals(f)) continue;
+                CompoundTag ft = lib.getCompound(f);
+                List<SavedDeck> l = new ArrayList<>();
+                ListTag dl = ft.getList("list", Tag.TAG_COMPOUND);
+                for (int i = 0; i < dl.size(); i++) {
+                    CompoundTag dt = dl.getCompound(i);
+                    if (Entry.find(l, dt.getInt("id")) != null) continue;
+                    SavedDeck sd = new SavedDeck(dt.getInt("id"), cleanDeckName(dt.getString("name")));
+                    sd.cards.addAll(strings(dt.getList("cards", Tag.TAG_STRING)));
+                    sd.zone.addAll(strings(dt.getList("zone", Tag.TAG_STRING)));
+                    l.add(sd);
+                }
+                if (l.isEmpty()) continue;
+                e.library.put(f, l);
+                e.inUse.put(f, ft.getInt("use"));
+            }
             lg.players.put(id, e);
         }
         return lg;
@@ -331,6 +512,23 @@ public final class League extends SavedData {
                 for (String s : e.pocketZone) pz.add(StringTag.valueOf(s));
                 c.put("pocket_zone", pz);
             }
+            CompoundTag lib = new CompoundTag(); // 2.8.0
+            for (String f : List.copyOf(e.library.keySet())) {
+                CompoundTag ft = new CompoundTag();
+                ListTag dl = new ListTag();
+                for (SavedDeck sd : e.library(f)) {
+                    CompoundTag dt = new CompoundTag();
+                    dt.putInt("id", sd.id);
+                    dt.putString("name", sd.name);
+                    dt.put("cards", tags(sd.cards));
+                    if (!sd.zone.isEmpty()) dt.put("zone", tags(sd.zone));
+                    dl.add(dt);
+                }
+                ft.put("list", dl);
+                ft.putInt("use", e.inUse.get(f));
+                lib.put(f, ft);
+            }
+            c.put("library", lib);
             p.put(k.toString(), c);
         });
         nbt.put("players", p);

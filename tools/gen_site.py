@@ -1,5 +1,5 @@
 """Builds the documentation website from docs/*.md into ../docs-site (branch gh-pages). Run: python -X utf8 tools/gen_site.py"""
-import html, json, pathlib, re, shutil, struct
+import datetime, html, json, pathlib, re, shutil, struct
 R = pathlib.Path(__file__).resolve().parent.parent
 D, OUT = R / 'docs', R.parent / 'docs-site'
 TEX = R / 'common/src/main/resources/assets/tcgshop/textures/item'
@@ -7,8 +7,8 @@ L = json.load(open(R / 'common/src/main/resources/assets/tcgshop/lang/en_us.json
 GH = 'https://github.com/T4V00/'
 JAR = {'api_fabric': GH + 'masterball-api/releases/download/v1.2.2/masterball-traders-api-1.2.2.jar',
        'api_neo': GH + 'masterball-api/releases/download/v1.2.2/masterball-traders-api-neoforge-1.2.2.jar',
-       'mod_fabric': GH + 'cobbletcg-shop/releases/download/v2.7.3/masterball-traders-2.7.3.jar',
-       'mod_neo': GH + 'cobbletcg-shop/releases/download/v2.7.3/masterball-traders-neoforge-2.7.3.jar'}
+       'mod_fabric': GH + 'cobbletcg-shop/releases/download/v2.8.0/masterball-traders-2.8.0.jar',
+       'mod_neo': GH + 'cobbletcg-shop/releases/download/v2.8.0/masterball-traders-neoforge-2.8.0.jar'}
 OUT.mkdir(exist_ok=True); (OUT / 'icons').mkdir(exist_ok=True); (OUT / 'images').mkdir(exist_ok=True)
 slug = lambda t: re.sub(r'[^\w\- ]', '', re.sub(r'<[^>]+>|\*', '', html.unescape(t)).lower()).strip().replace(' ', '-')
 IC3 = R / 'tools/site/icons3d'   # blocks with only a 3D model, drawn by gen_block_icons.py
@@ -119,14 +119,40 @@ def md(src, page):
         if not p: p = [l]; i += 1
         out.append('<p>' + inline(' ').strip() + '<br>'.join(inline(x) for x in p) + '</p>' if re.match(r'\*\*[^*]+\*\*$', p[0]) else f'<p>{inline(" ".join(p))}</p>')
     return '\n'.join(out), toc
-BTN = f'''<div class="get"><h2 id="download">CurseForge can't download the API?</h2><p>The mod does not start without <strong>MasterBall Traders API</strong>. Click your loader, the file downloads at once. Then put it in your <code>mods</code> folder.</p>
-<div class="btns"><a class="btn" href="{JAR['api_fabric']}"><b>Download</b><span>API for Fabric</span></a><a class="btn" href="{JAR['api_neo']}"><b>Download</b><span>API for NeoForge</span></a></div>
-<p class="also">And the mod itself: <a href="{JAR['mod_fabric']}">Fabric</a> · <a href="{JAR['mod_neo']}">NeoForge</a></p></div>'''
+KOFI = 'https://ko-fi.com/t4v0_'
+CUP = '<svg class="cup" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 8h13v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="currentColor"/><path d="M16 9.5h1.8a2.7 2.7 0 0 1 0 5.4H16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 17.2c-2-1.4-3.3-2.5-3.3-4a1.8 1.8 0 0 1 3.3-1 1.8 1.8 0 0 1 3.3 1c0 1.5-1.3 2.6-3.3 4z" fill="#e2364a"/><path d="M7 5.5c-1-1.2 1-1.8 0-3M11.5 5.5c-1-1.2 1-1.8 0-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+# Every version on GitHub: version, tag, release date, API it needs, one line. Older than 1.1.0: Fabric only, API attached to the same release.
+VERS = [('2.8.0', 'v2.8.0', '2026-12-30', '1.2.2', 'Several saved decks and drafts, and a clear on/off switch for the story.'),
+ ('2.7.3', 'v2.7.3', '2026-12-24', '1.2.2', 'Pokémon battles against people fixed, and real call status.'),
+ ('2.7.0', 'v2.7.0', '2026-12-23', '1.2.2', 'The big one: towns, raids, the story, partners, gyms and the new tower.'),
+ ('1.4.1', 'v1.4.1', '2026-12-08', '0.4.1', 'The version most people have from CurseForge.'),
+ ('1.4.0', 'v1.4.0', '2026-11-30', '0.4.0', 'Much better performance, and up to four Customer\'s Halls per shop.'),
+ ('1.1.0', 'v1.1.0', '2026-11-27', '0.3.0', 'First version for NeoForge.'),
+ ('1.0.1', 'v1.0.1-hotfix', '2026-11-24', '0.2.1', 'Fixes for 1.0.0.'), ('1.0.0', 'v1.0.0', '2026-11-24', '0.2.0', 'First full version.'), ('0.9.0', 'v0.9.0', '2026-11-22', '0.1.0', 'First public test version.')]
+def vfiles(v, tag, api, neo):
+    x = '-neoforge' if neo else ''
+    base = GH + (f'masterball-api/releases/download/v{api}/' if tuple(map(int, api.split('.'))) >= (0, 3, 0) else f'cobbletcg-shop/releases/download/{tag}/')
+    return [GH + f'cobbletcg-shop/releases/download/{tag}/masterball-traders{x}-{v}.jar', base + f'masterball-traders-api{x}-{api}.jar']
+day = lambda d: (lambda x: f'{x:%B} {x.day}, {x.year}')(datetime.date.fromisoformat(d))
+VJS = [{'v': v, 'd': day(d), 'api': a, 'n': n, 'url': GH + f'cobbletcg-shop/releases/tag/{t}', 'fabric': vfiles(v, t, a, 0), 'neoforge': vfiles(v, t, a, 1) if tuple(map(int, v.split('.'))) >= (1, 1, 0) else None} for v, t, d, a, n in VERS]
+NEW = VJS[0]
+def picker():
+    f = NEW['fabric']; o = ''.join(f'<option value="{i}">{x["v"]} · {x["d"]}{" · newest" if not i else ""}</option>' for i, x in enumerate(VJS))
+    return f'''<section class="get" id="download"><h2>Download</h2><p>The mod needs two files: the mod and its API. One click downloads both, and the API is always the one that fits the version you pick.</p>
+<div class="pick"><label for="ver">Version and release date</label><select id="ver">{o}</select>
+<fieldset><legend>Your loader</legend><label><input type="radio" name="ld" value="fabric" checked><span>Fabric</span></label><label><input type="radio" name="ld" value="neoforge"><span>NeoForge</span></label></fieldset></div>
+<p id="vn" aria-live="polite">{NEW['n']}</p>
+<button class="btn" id="dl"><b>Download 2 files</b><span id="dls">Mod {NEW['v']} + API {NEW['api']}, for Fabric</span></button>
+<p id="after" aria-live="polite" hidden></p>
+<p class="also">Or one at a time: <a id="f0" href="{f[0]}">the mod</a> · <a id="f1" href="{f[1]}">the API</a> · <a id="rel" href="{NEW['url']}">what changed</a></p>
+<p class="also">Put both in your <code>mods</code> folder and delete the old ones. You also need Cobblemon, CobbleDollars and, on Fabric, Fabric API: see <a href="install.html">Install</a>. Back up your world before changing version.</p>
+<script type="application/json" id="vers">{json.dumps(VJS, ensure_ascii=False)}</script></section>'''
+BTN = picker()
 groups = []
 for p in PAGES:
     if p[3] not in groups: groups.append(p[3])
 def nav(cur):
-    s = f'<a class="home{" on" if cur == "index" else ""}" href="index.html">Home</a>'
+    s = f'<a class="home{" on" if cur == "index" else ""}" href="index.html">Home</a><a href="index.html#new">{ic("mystery_box")}What\'s new</a><a href="index.html#note">{ic("guest_book") if (TEX / "guest_book.png").exists() else ic("delivery_sheet")}A note from me</a>'
     for g in groups:
         s += f'<h4>{g}</h4>' + ''.join(f'<a href="{f}.html"{" class=on aria-current=page" if f == cur else ""}>{ic(i)}{n}</a>' for f, n, i, gg, d, x in PAGES if gg == g)
     return s
@@ -141,7 +167,7 @@ def shell(cur, title, desc, body, toc=(), wide=False):
 <body class="p-{cur}"><a class="skip" href="#main">Skip to content</a>
 <header><button id="menu" aria-label="Menu" aria-expanded="false">☰</button><a class="brand" href="index.html">{ic('general_binder')}<span>MasterBall Traders Co.</span></a>
 <div class="search"><input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off"><div id="res" hidden></div></div>
-<a class="top" href="install.html">Download</a><a class="top gh" href="{GH}cobbletcg-shop">GitHub</a><button id="theme" aria-label="Change theme">◐</button></header>
+<a class="top" href="index.html#download">Download</a><a class="kofi" href="{KOFI}" target="_blank" rel="noopener" title="Buy me a coffee on Ko-fi">{CUP}<span>Buy me a coffee</span></a><a class="top gh" href="{GH}cobbletcg-shop">GitHub</a><button id="theme" aria-label="Change theme">◐</button></header>
 <div class="wrap"><nav id="nav" aria-label="Pages">{nav(cur)}</nav><main id="main"{' class="wide"' if wide else ''}>{body}</main>{f'<aside aria-label="On this page"><h4>On this page</h4>{t}</aside>' if t else ''}</div>
 <script src="search.js" defer></script><script src="app.js" defer></script></body></html>'''
 idx = []
@@ -167,8 +193,27 @@ cards = lambda g: '<div class="cards">' + ''.join(f'<a href="{f}.html">{ic(i, "b
 GAL = [('card_wall', 'Card walls with prices'), ('glass_case', 'Glass case, stands and pedestal'), ('shop_neon_wide', 'RGB shop'), ('neon_wall', 'RGB card wall'), ('shop_lounge', 'Black and gold lounge'), ('pyramid', 'Card pyramid'), ('black_gold', 'Gallery and slab cabinet'), ('card_stand2', 'Card stands')]
 VID = '''<h2 id="trailer">Trailer</h2><video class="vid" controls preload="none" playsinline poster="images/trailer.jpg" src="trailer.mp4"></video>'''
 gal = '<h2 id="gallery">Shops made with the mod</h2><div class="gal">' + ''.join(f'<a href="images/{a}.jpg"><img src="images/{a}.jpg" alt="{b}" loading="lazy"><span>{b}</span></a>' for a, b in GAL) + '</div><p class="foot">Photos taken in the game with shaders. The card pictures are the optional official art, which the mod only downloads if you accept it.</p>'
-home = f'''<section class="hero"><img src="images/shop_classic.jpg" alt="A decorated card shop with card walls, glass cases and stands"><div><p class="kick">Version 2.7.3 · Minecraft 1.21.1 · Fabric and NeoForge</p><h1>Open your own Pokémon card shop</h1><p>The complete guide to MasterBall Traders Co.: items, prices, progression, story and answers.</p><p><a class="btn s" href="getting-started.html"><b>Getting started</b></a> <a class="btn s alt" href="install.html"><b>Install</b></a></p></div></section>
-{BTN}''' + VID + gal + ''.join(f'<h2 id="{slug(g)}">{g}</h2>{cards(g)}' for g in groups) + f'<p class="foot">Fan-made project, not affiliated with Nintendo or The Pokémon Company. Made with the help of Claude (Anthropic). Found a mistake? <a href="{GH}cobbletcg-shop/issues">Tell us on GitHub</a>.</p>'
+def shot(f, t): return f'<img src="images/{f}.jpg" alt="{t}" loading="lazy">' if f else ''
+NEWS = [('Your own town', 'town', ['Buy buildings and watch them being built: houses, shops, a clinic, a stadium, statues and more', 'Neighbors who live nearby and help you', 'Attackers and raids by Team Rocket and scalpers. You can turn them down or off', 'Create: automatic doors, a castle gate, a windmill and a clock tower']),
+ ('A story, if you want it', 'partners_field', ['It starts with a call from the wrong number', 'Told in phone calls where you choose what to say', 'Pick a partner from the Pokémon world: calls, gifts and rewards', "Don't want it? Turn it off in <b>Settings &gt; Story</b> on the phone"]),
+ ('Card duels', 'gym', ['A much stronger AI, best of 3 and more formats', '15 TCG Gyms with badges, and a new TCG Tower', 'Daily quests, weekly challenges and seasons', 'Thousands more cards you can play with']),
+ ('Many more cards', 'card_wall', ['More than 26,000 cards from 221 sets', 'Elite Trainer Boxes, tins, bundles and collections', 'Shiny cards, coins, posters, trading, gifts and Wonder Pick', 'Official art is optional: the game asks you first']),
+ ('Shops in the world', 'village_shop', ['Card shops near villages, with 30 designs, tournaments and exclusive packs', 'Three ready-made shops you can buy', 'Catch a Pokémon and get a card of it', 'Pack Challengers battle you for sealed packs']),
+ ('Easier to play', 'shop_lounge', ['Six chapters of objectives that tell you what to do next', 'A phone with a home screen, folders, calls and night mode', 'Controller support, in the game and in every menu', 'Better performance and a lot of fixes'])]
+news = '<section id="new"><h2>Everything new since 1.4.1</h2><p class="lead">CurseForge takes longer to approve new versions, so they come out here first. If you have 1.4.1 from CurseForge, all of this is new for you.</p><div class="news">' + ''.join(f'<article>{shot(i, "")}<div><h3>{t}</h3><ul>' + ''.join(f'<li>{x}</li>' for x in l) + '</ul></div></article>' for t, i, l in NEWS) + f'</div><p><a href="{GH}cobbletcg-shop/releases">Read every change, version by version</a></p></section>'
+decks = f'''<section class="hot" id="decks"><div><p class="tag">New in 2.8.0</p><h2>Save several decks</h2><p>Build as many as <mark>20 decks for each format</mark>, give them a name and <mark>switch with one click</mark>. Every player has their own, saved with the world, and the deck you already had stays.</p><p>Not finished? Save it as a draft and go on later.</p><p><a href="duels.html">How duels work</a></p></div><a href="images/decks.jpg">{shot('decks', 'The deck editor on the phone, with three saved decks: Fire rush, Metal wall and Gym team')}</a></section>'''
+coffee = f'<a class="btn s coffee" href="{KOFI}" target="_blank" rel="noopener"><b>{CUP}Buy me a coffee</b></a>'
+note = f'''<section class="me" id="note"><h2>A note from me</h2>
+<p>If you have played the mod, thank you. If you haven't, thank you anyway for being curious enough to open this page.</p>
+<p>I want to be honest about something. <strong>Most of this mod, not to say all of it, is made with AI.</strong> I know that is very controversial, and that for many of you it is a deal breaker. I understand, and I'm sorry. I do what I can to find the time to learn to code. But I really wanted a mod like this to exist so I could play it with my friends, and that is why I used the help of AI.</p>
+<p>I never meant to steal anyone's art, or to stop supporting artists. This is just a way to bring cards that exist in real life into Minecraft, because I want to play with my friends, and we have had a great time. We are on our second playthrough now, trying to finish the mod 100% with all its missions. That is also how we test it ourselves.</p>
+<p>The story mode was an idea that came up between friends. I liked it, so we added it. If you don't like it, or it feels unnecessary to you, you can turn it off in the settings.</p>
+<p>I'm not here to debate, or to defend the indefensible. People are right to be angry about the amount of AI slop mods out there. But please believe me when I say that I have been checking the code the AI writes. I do my best to verify absolutely everything that is added and removed, and every error, and to know everything the AI does and creates. I want you to play without problems, and I don't want an AI to be what fully controls something that many people are going to use.</p>
+<p>Thank you for your patience with that, for the support, and for continuing to play. If you have constructive criticism, <a href="{GH}cobbletcg-shop/issues">let me know</a>, so I can keep updating the mod. The idea is just to have fun and have a good time, alone or with friends.</p>
+<p class="sign">T4V0</p>
+<p class="give">{coffee}<span>The mod is free. If you liked it and want to help, you can leave me a tip on Ko-fi.</span></p></section>'''
+home = f'''<section class="hero"><img src="images/shop_classic.jpg" alt="A decorated card shop with card walls, glass cases and stands"><div><p class="kick">Version {NEW['v']} · {NEW['d']} · Minecraft 1.21.1 · Fabric and NeoForge</p><h1>Open your own Pokémon card shop</h1><p>Sell packs, hunt rare cards, build decks and grow a town, in Minecraft with Cobblemon.</p><p class="acts"><a class="btn s" href="#download"><b>Download {NEW['v']}</b></a><a class="btn s alt" href="#new"><b>What's new</b></a>{coffee}</p></div></section>
+{decks}{BTN}{news}''' + VID + gal + note + ''.join(f'<h2 id="{slug(g)}">{g}</h2>{cards(g)}' for g in groups) + f'<p class="foot">Fan-made project, not affiliated with Nintendo or The Pokémon Company. Made with the help of Claude (Anthropic). Found a mistake? <a href="{GH}cobbletcg-shop/issues">Tell us on GitHub</a>.</p>'
 (OUT / 'index.html').write_text(shell('index', 'MasterBall Traders Co. documentation', 'Items, guides, progression, story and answers for the MasterBall Traders Co. Minecraft mod', home, (), True), encoding='utf-8', newline='\n')
 (OUT / 'search.js').write_text('window.IDX=' + json.dumps(idx, ensure_ascii=False, separators=(',', ':')), encoding='utf-8', newline='\n')
 for f in ('style.css', 'app.js'): shutil.copy(R / 'tools/site' / f, OUT)

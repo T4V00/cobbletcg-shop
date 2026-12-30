@@ -76,6 +76,8 @@ Open **CobbleGrade** on an Ultra phone and send a card. Centering, corners, edge
 ## TCG duels
 
 - Build a deck in the **TCG League** app, sit at a **Competitive Play Table** and pick a level: Easy, Normal, Hard, Champion or Challenger.
+- **Save several decks:** in **TCG League > My decks** you can keep up to 20 decks in each format, with a name for each. **New**, **Copy**, **Rename** and **Delete** are above the deck. Click a deck to use it, or change it with the arrows in the **Play** tab.
+- An unfinished deck can be saved as a draft. Finish it before you play with it.
 - Formats: Standard, Expanded, Unlimited, Gym Leader Challenge, Retro and an experimental TCG Pocket format.
 - Challenge a player with `/tcgduel <player>`.
 - Ranked wins raise your League rating. From Gold, the Easy level no longer counts.
